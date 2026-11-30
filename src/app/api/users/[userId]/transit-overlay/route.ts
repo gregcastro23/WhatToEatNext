@@ -1,14 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
 import { getTransitNatalOverlay, type NatalChartInput } from "@/lib/mcp/synastryTools";
+import { authorizeProfileChartAccess } from "@/lib/users/authorizeProfileChartAccess";
 
 export const dynamic = "force-dynamic";
-
-interface ProfileRow {
-  user_id: string;
-  natal_chart: unknown;
-}
 
 function parseJsonField<T>(value: unknown, fallback: T): T {
   if (!value) return fallback;
@@ -31,26 +26,10 @@ export async function GET(request: NextRequest, { params }: { params: Promise<{ 
     );
   }
 
-  const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
-  const lookupColumn = isUuid ? "u.id::text = $1" : "u.email = $1";
-
   try {
-    const profileResult = await executeQuery<ProfileRow>(
-      `SELECT u.id AS user_id, up.natal_chart
-         FROM users u
-         LEFT JOIN user_profiles up ON up.user_id = u.id
-        WHERE ${lookupColumn}
-        LIMIT 1`,
-      [userId],
-    );
-
-    const [row] = profileResult.rows;
-    if (!row) {
-      return NextResponse.json(
-        { success: false, message: "Profile not found" },
-        { status: 404 },
-      );
-    }
+    const access = await authorizeProfileChartAccess(request, userId, "Profile not found");
+    if (!access.ok) return access.response;
+    const { row } = access;
 
     const rawNatal = parseJsonField<NatalChartInput | null>(row.natal_chart, null);
 

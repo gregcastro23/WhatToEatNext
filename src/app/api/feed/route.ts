@@ -133,7 +133,7 @@ export const GET = withObservability(
       const offset = parseInt(searchParams.get("offset") ?? "0", 10);
 
       const events = await redisCached(
-        `feed:recent:${limit}:${offset}`,
+        `feed:recent:v2:${limit}:${offset}`,
         FEED_CACHE_TTL_SECONDS,
         () => feedDatabase.getRecentEvents(limit, offset),
       );

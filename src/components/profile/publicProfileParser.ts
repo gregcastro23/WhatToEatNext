@@ -26,8 +26,10 @@
  * renders `AgentProfile`, which renders no blocks and so no export; an agent without
  * one has no `agentProfile` to lose, and agents are never an owner session.
  *
- * Policy: the identity fields (`userId`, `name`, `isAgent`, `balances`) are
+ * Policy: the identity fields (`userId`, `name`, `isAgent`) are
  * required; a response without them THROWS, into the page's existing catch.
+ * `balances` is optional (present for owners and agent profiles; omitted for
+ * non-owner viewers of human profiles) — if present and malformed, it THROWS.
  * `createdAt` is only the identity panel's "member since" label and
  * `users.created_at` is nullable in the schema (database/init/01-schema.sql), so a
  * missing one degrades to "" (the panel already treats an unparsable date as "no
@@ -79,7 +81,7 @@ export interface PublicProfile {
   shareIdentity?: boolean;
   natalPositions: NatalPlacement[];
   createdAt: string;
-  balances: ProfileBalances;
+  balances?: ProfileBalances;
   recentActivity: ProfileActivityRow[];
   dietary_preferences?: DietaryPreferencesData;
   profile_layout?: string[];
@@ -132,8 +134,11 @@ function parseIdentity(profile: Record<string, unknown>): { userId: string; name
 function parseProfile(profile: Record<string, unknown>): { profile: PublicProfile; issues: string[] } {
   const issues: string[] = [];
   const identity = parseIdentity(profile);
-  const balances = parseBalances(profile.balances);
-  if (balances === null) throw new TypeError("Public profile response had no valid balances");
+  let balances: ProfileBalances | null = null;
+  if (profile.balances !== undefined) {
+    balances = parseBalances(profile.balances);
+    if (balances === null) throw new TypeError("Public profile response had no valid balances");
+  }
   const vessel = parseAgentVessel(profile.vessel, issues);
   const tasteGraph = parseTasteGraph(profile.tasteGraph, issues);
   const dietary = parseDietaryPreferences(profile.dietary_preferences, issues);
@@ -157,8 +162,8 @@ function parseProfile(profile: Record<string, unknown>): { profile: PublicProfil
       createdAt: createdAtLabel(profile.createdAt, issues),
       social: parseSocial(profile.social, issues),
       natalPositions: parseNatalPositions(profile.natalPositions, issues),
-      balances,
       recentActivity: parseRecentActivity(profile.recentActivity, issues),
+      ...(balances !== null ? { balances } : {}),
       ...(vessel !== null ? { vessel } : {}),
       ...(typeof shareIdentity === "boolean" ? { shareIdentity } : {}),
       ...(dietary !== null ? { dietary_preferences: dietary } : {}),

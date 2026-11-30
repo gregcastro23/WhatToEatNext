@@ -141,7 +141,7 @@ beforeEach(() => {
   resetRelationExistsCache();
   mockProfileRows = [humanRow()];
   mockFeedRows = [
-    { id: "e1", event_type: "recipe_review", metadata_payload: { rating: 5 }, created_at: new Date("2025-11-01T08:00:00Z") },
+    { id: "e1", event_type: "recipe_review", metadata_payload: { rating: 5, identity: { v: 2, share: true, explicit: true }, shareName: true }, created_at: new Date("2025-11-01T08:00:00Z") },
     { id: "e2", event_type: "made_it", metadata_payload: null, created_at: new Date("2025-11-02T08:00:00Z") },
   ];
   mockBalanceRows = [{ spirit: "12.5", essence: "3", matter: "0", substance: "7.25" }];
@@ -157,7 +157,7 @@ beforeEach(() => {
 });
 
 describe("parsePublicProfileResponse over the real /api/users/[userId] handler", () => {
-  it("a human, DB path, seen by another viewer: everything the page reads arrives, with no issues", async () => {
+  it("a human, DB path, seen by another viewer: public fields arrive, private fields are omitted, and only revealed activity arrives", async () => {
     const { status, wire, parsed } = await fetchProfile(OWNER_ID);
     expect(status).toBe(200);
     const { profile, issues } = profileOf(parsed);
@@ -169,13 +169,14 @@ describe("parsePublicProfileResponse over the real /api/users/[userId] handler",
     expect(profile.social).toEqual(servedSocial);
     expect(profile).toMatchObject({ userId: OWNER_ID, name: "Ada", handle: null, isAgent: false, agentSlug: null, bio: "Cooks by the Moon.", dominantElement: "Water", avatarUrl: null });
     expect(profile.createdAt).toBe("2025-03-01T12:00:00.000Z");
-    expect(profile.balances).toEqual({ spirit: 12.5, essence: 3, matter: 0, substance: 7.25 });
-    expect(profile.natalPositions).toEqual([{ planet: "Sun", sign: "scorpio", degree: 21.4, minutes: 24 }, { planet: "Moon", sign: "virgo", degree: 3 }]);
-    expect(profile.recentActivity.map((row) => row.id)).toEqual(["e1", "e2"]);
-    expect(profile.recentActivity[1]?.metadataPayload).toBeNull();
+    expect(profile).not.toHaveProperty("balances");
+    expect(profile).not.toHaveProperty("dietary_preferences");
+    expect(profile).not.toHaveProperty("natalChart");
+    expect(profile).not.toHaveProperty("birthData");
+    expect(profile.natalPositions).toEqual([]);
+    expect(profile.recentActivity.map((row) => row.id)).toEqual(["e1"]);
     expect(profile.social).toEqual({ followers: 5, following: 3, commensals: 7, tablesHosted: 4, tablesJoined: 18, viewer: { follows: true, followedBy: false, isCommensal: false } });
     expect(profile.tasteGraph?.cuisines).toEqual([{ name: "Italian", score: 0.8 }]);
-    expect(profile.dietary_preferences).toEqual({ restrictions: ["vegetarian"] });
     expect(profile.profile_layout).toEqual(["natalChart", "tasteGraph"]);
     expect(profile).not.toHaveProperty("shareIdentity");
     expect(profile).not.toHaveProperty("vessel");
@@ -211,8 +212,11 @@ describe("parsePublicProfileResponse over the real /api/users/[userId] handler",
     expect(served).toHaveProperty("tasteGraph.totalInteractions", 12);
     expect(served).toHaveProperty("natalPositions.0.house", 8);
     expect(served).toHaveProperty("dietary_preferences.allergies.0", "peanut");
+    expect(served).toHaveProperty("balances", { spirit: 12.5, essence: 3, matter: 0, substance: 7.25 });
     const { profile, issues } = profileOf(parsed);
     expect(issues).toEqual([]);
+    expect(profile.recentActivity.map((row) => row.id)).toEqual(["e1", "e2"]);
+    expect(profile.recentActivity[1]?.metadataPayload).toBeNull();
     // The one normalisation: a human's `vessel: null` becomes no key (the declared type has no null).
     const { vessel, ...rest } = served;
     expect(vessel).toBeNull();
@@ -229,6 +233,7 @@ describe("parsePublicProfileResponse over the real /api/users/[userId] handler",
   });
 
   it("per-source isolation: a failed feed query and a missing balance row still give a whole profile", async () => {
+    mockViewer = OWNER_ID;
     mockFeedFails = true;
     mockBalanceRows = [];
     const { profile, issues } = profileOf((await fetchProfile(OWNER_ID)).parsed);

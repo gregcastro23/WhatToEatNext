@@ -165,12 +165,13 @@ describe("read paths resolve identity through the resolver", () => {
       }],
     });
     const [event] = await feedDatabase.getRecentEvents(10, 0);
+    expect(event.actorId).toBe(CURIE);
     expect(event.actorName).toBe("Marie Curie");
     expect(event.actorImage).toBe("https://assets.alchm.kitchen/avatars/curie/a.jpg");
     expect(event.actorRevealed).toBe(true);
   });
 
-  it("a LATER opt-out conceals default-named events on read", async () => {
+  it("a LATER opt-out conceals default-named events on read and omits actorId", async () => {
     mockQuery.mockResolvedValueOnce({
       rows: [{
         ...baseRow,
@@ -182,15 +183,32 @@ describe("read paths resolve identity through the resolver", () => {
     expect(event.actorName).toBe("Anonymous Alchemist");
     expect(event.actorImage).toBeUndefined();
     expect(event.actorRevealed).toBe(false);
+    expect(event.actorId).toBeUndefined();
+    expect("actorId" in event).toBe(false);
   });
 
-  it("legacy (unstamped) default events stay anonymous even with the setting on", async () => {
+  it("legacy (unstamped) default events stay anonymous and omit actorId even with the setting on", async () => {
     mockQuery.mockResolvedValueOnce({
       rows: [{ ...baseRow, metadata_payload: { shareName: false } }],
     });
     const [event] = await feedDatabase.getRecentEvents(10, 0);
     expect(event.actorName).toBe("Anonymous Alchemist");
     expect(event.actorRevealed).toBe(false);
+    expect(event.actorId).toBeUndefined();
+    expect("actorId" in event).toBe(false);
+  });
+
+  it("per-post share:false omits actorId on getRecentEvents", async () => {
+    mockQuery.mockResolvedValueOnce({
+      rows: [{
+        ...baseRow,
+        metadata_payload: { identity: { v: 2, share: false, explicit: true }, shareName: false },
+      }],
+    });
+    const [event] = await feedDatabase.getRecentEvents(10, 0);
+    expect(event.actorRevealed).toBe(false);
+    expect(event.actorId).toBeUndefined();
+    expect("actorId" in event).toBe(false);
   });
 
   it("legacy opt-in events stay revealed even after a later opt-out", async () => {
@@ -198,8 +216,52 @@ describe("read paths resolve identity through the resolver", () => {
       rows: [{ ...baseRow, actor_share_identity: false, metadata_payload: { shareName: true } }],
     });
     const [event] = await feedDatabase.getRecentEvents(10, 0);
+    expect(event.actorId).toBe(CURIE);
     expect(event.actorName).toBe("Marie Curie");
     expect(event.actorRevealed).toBe(true);
+  });
+
+  it("getEventsByActor drops concealed human rows by default", async () => {
+    mockQuery.mockResolvedValueOnce({
+      rows: [
+        {
+          ...baseRow,
+          id: "evt-revealed",
+          metadata_payload: { identity: { v: 2, share: true, explicit: true }, shareName: true },
+        },
+        {
+          ...baseRow,
+          id: "evt-concealed",
+          metadata_payload: { identity: { v: 2, share: false, explicit: true }, shareName: false },
+        },
+      ],
+    });
+    const events = await feedDatabase.getEventsByActor(CURIE, 10, 0);
+    expect(events.map((e) => e.id)).toEqual(["evt-revealed"]);
+    expect(events[0]?.actorId).toBe(CURIE);
+  });
+
+  it("getEventsByActor with includeConcealed:true keeps concealed rows for owner while omitting actorId", async () => {
+    mockQuery.mockResolvedValueOnce({
+      rows: [
+        {
+          ...baseRow,
+          id: "evt-revealed",
+          metadata_payload: { identity: { v: 2, share: true, explicit: true }, shareName: true },
+        },
+        {
+          ...baseRow,
+          id: "evt-concealed",
+          metadata_payload: { identity: { v: 2, share: false, explicit: true }, shareName: false },
+        },
+      ],
+    });
+    const events = await feedDatabase.getEventsByActor(CURIE, 10, 0, { includeConcealed: true });
+    expect(events.map((e) => e.id)).toEqual(["evt-revealed", "evt-concealed"]);
+    expect(events[0]?.actorId).toBe(CURIE);
+    expect(events[1]?.actorRevealed).toBe(false);
+    expect(events[1]?.actorId).toBeUndefined();
+    expect("actorId" in (events[1] ?? {})).toBe(false);
   });
 
   it("agents are always named (getEventsByActor path)", async () => {
@@ -214,6 +276,7 @@ describe("read paths resolve identity through the resolver", () => {
       }],
     });
     const [event] = await feedDatabase.getEventsByActor(CURIE, 10, 0);
+    expect(event.actorId).toBe(CURIE);
     expect(event.actorName).toBe("Leonardo da Vinci");
     expect(event.actorSlug).toBe("leonardo-da-vinci");
     expect(event.actorRevealed).toBe(true);

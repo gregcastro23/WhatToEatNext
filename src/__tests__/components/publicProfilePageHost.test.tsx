@@ -95,6 +95,18 @@ describe("PublicProfilePage load() over the parsed response", () => {
     expect(mockLogged).toEqual([]);
   });
 
+  it("a non-owner human profile without balances, natalPositions, or dietary_preferences renders cleanly", async () => {
+    const publicOnly = wireProfile();
+    delete publicOnly.balances;
+    delete publicOnly.natalPositions;
+    delete publicOnly.dietary_preferences;
+    answerWith(JSON.stringify({ success: true, profile: publicOnly }));
+    render(<Page />);
+    await shown("IDENTITY:Ada|Cooks.|0 placements");
+    expect(screen.getByText("FOLLOWERS:5")).not.toBeNull();
+    expect(mockLogged).toEqual([]);
+  });
+
   it("an enriched agent renders AgentProfile with the parsed feeds and vessel", async () => {
     answerProfile({
       isAgent: true, agentSlug: "ada", handle: "ada@agentic.alchm.kitchen",

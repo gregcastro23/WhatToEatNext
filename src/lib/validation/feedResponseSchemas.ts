@@ -8,21 +8,25 @@ import type {
 import type { TokenType } from "@/types/economy";
 import { TOKEN_TYPES } from "@/types/economy";
 
-export interface FeedEventWire {
-  id: string;
-  actorId: string;
-  actorName: string;
-  actorImage?: string | undefined;
-  actorIsAgent: boolean;
-  actorSlug?: string | undefined;
-  eventType: string;
-  metadataPayload: Record<string, unknown>;
-  createdAt: string;
-  reactionCount?: number | undefined;
-  reactionCounts?: Record<string, number> | undefined;
-  commentCount?: number | undefined;
-  actorRevealed?: boolean | undefined;
-}
+export const FeedEventWireSchema = z
+  .object({
+    id: z.string(),
+    actorId: z.string().optional(),
+    actorName: z.string(),
+    actorImage: z.string().optional(),
+    actorIsAgent: z.boolean().optional().default(false),
+    actorSlug: z.string().optional(),
+    eventType: z.string(),
+    metadataPayload: z.record(z.string(), z.unknown()).optional().default({}),
+    createdAt: z.string(),
+    reactionCount: z.number().optional(),
+    reactionCounts: z.record(z.string(), z.number()).optional(),
+    commentCount: z.number().optional(),
+    actorRevealed: z.boolean().optional(),
+  })
+  .passthrough();
+
+export type FeedEventWire = z.infer<typeof FeedEventWireSchema>;
 
 export interface AgentSummaryWire {
   userId: string;
@@ -54,24 +58,6 @@ export interface SwapRateWire {
   rate: number;
   modifier: number;
 }
-
-export const FeedEventWireSchema = z
-  .object({
-    id: z.string(),
-    actorId: z.string(),
-    actorName: z.string(),
-    actorImage: z.string().optional(),
-    actorIsAgent: z.boolean().optional().default(false),
-    actorSlug: z.string().optional(),
-    eventType: z.string(),
-    metadataPayload: z.record(z.string(), z.unknown()).optional().default({}),
-    createdAt: z.string(),
-    reactionCount: z.number().optional(),
-    reactionCounts: z.record(z.string(), z.number()).optional(),
-    commentCount: z.number().optional(),
-    actorRevealed: z.boolean().optional(),
-  })
-  .passthrough();
 
 export const FeedEnvelopeSchema = z
   .object({

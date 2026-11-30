@@ -9,6 +9,7 @@
  * anyone can inspect an agent or human's alchemical identity without auth.
  */
 import { NextResponse, type NextRequest } from "next/server";
+import { isAgentAccount, isAgentEmail } from "@/lib/agents/canonicalizeAgentEmail";
 import { toClassicalElement } from "@/lib/agents/consciousnessAxes";
 import type { CraftedAgentProfile, HistoricalDiet } from "@/lib/agents/craftedAgentTypes";
 import {
@@ -26,6 +27,7 @@ import { resolveAgentAppearance } from "@/lib/agents/vessel-appearance-manifest"
 import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { executeQuery } from "@/lib/database";
 import { relationExists } from "@/lib/database/relationExists";
+import { resolveFeedActorReveal } from "@/lib/feed/identity";
 import { followDatabase } from "@/services/followDatabaseService";
 import { computeTasteGraph } from "@/services/userInteractionsService";
 import type { ProfileSocialBlock } from "@/types/social";
@@ -167,11 +169,18 @@ export async function GET(
     );
   }
 
-  // Allow lookup by uuid, exact email, or agentic email slug (e.g. 'leonardo-da-vinci')
+  // Allow lookup by uuid for any user, or by agent email / agentic slug for agents only.
   const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
+  if (!isUuid && userId.includes("@") && !isAgentEmail(userId)) {
+    return NextResponse.json(
+      { success: false, message: "Profile not found" },
+      { status: 404 },
+    );
+  }
+
   const lookupColumn = isUuid
     ? "u.id::text = $1"
-    : "(LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen' OR LOWER(u.email) = LOWER($1) || '@agents.alchm.kitchen')";
+    : "((LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen' OR LOWER(u.email) = LOWER($1) || '@agents.alchm.kitchen') AND (COALESCE(u.is_agent, false) = true OR LOWER(u.email) LIKE '%@agentic.alchm.kitchen' OR LOWER(u.email) LIKE '%@agents.alchm.kitchen'))";
 
   try {
     const profileResult = await executeQuery<ProfileRow>(
@@ -193,6 +202,13 @@ export async function GET(
 
     const [row] = profileResult.rows;
     if (!row) {
+      if (isUuid || userId.includes("@")) {
+        return NextResponse.json(
+          { success: false, message: "Profile not found" },
+          { status: 404 },
+        );
+      }
+
       // Check if this slug corresponds to a canonical historical agent from ASOL
       const externalAgent = await fetchAgentProfile(userId);
       if (externalAgent) {
@@ -283,6 +299,13 @@ export async function GET(
     }
 
     const realUserId = row.user_id;
+    const isAgent = isAgentAccount(row);
+    if (!isUuid && !isAgent) {
+      return NextResponse.json(
+        { success: false, message: "Profile not found" },
+        { status: 404 },
+      );
+    }
 
     // Optional viewer — never required (public route); failures count as anon.
     let viewerId: string | null = null;
@@ -291,6 +314,10 @@ export async function GET(
     } catch {
       viewerId = null;
     }
+
+    const isOwner = viewerId !== null && viewerId === realUserId;
+    const canViewPrivateFields = isAgent || isOwner;
+    const currentShareIdentity = row.share_identity !== false;
 
     // Per-source isolation: a single missing table (e.g. migration 32 not
     // applied) or a malformed row should not blank the whole profile. Each
@@ -305,23 +332,47 @@ export async function GET(
       tablesSettled,
       viewerSettled,
     ] = await Promise.allSettled([
-      executeQuery<FeedRow>(
-        `SELECT id, event_type, metadata_payload, created_at
-           FROM feed_events
-          WHERE actor_id = $1
-            AND COALESCE(metadata_payload->>'mcpCatalog', 'true') <> 'false'
-          ORDER BY (event_type IN ('recipe_review', 'recipe_adapted', 'made_it', 'recipe_generation', 'lab_entry', 'weekly_menu')) DESC,
-                   created_at DESC
-          LIMIT 12`,
-        [realUserId],
-      ),
-      executeQuery<BalanceRow>(
-        `SELECT spirit::text, essence::text, matter::text, substance::text
-           FROM token_balances
-          WHERE user_id = $1
-          LIMIT 1`,
-        [realUserId],
-      ),
+      canViewPrivateFields
+        ? executeQuery<FeedRow>(
+            `SELECT id, event_type, metadata_payload, created_at
+               FROM feed_events
+              WHERE actor_id = $1
+                AND COALESCE(metadata_payload->>'mcpCatalog', 'true') <> 'false'
+              ORDER BY (event_type IN ('recipe_review', 'recipe_adapted', 'made_it', 'recipe_generation', 'lab_entry', 'weekly_menu')) DESC,
+                       created_at DESC
+              LIMIT 12`,
+            [realUserId],
+          )
+        : executeQuery<FeedRow>(
+            `SELECT id, event_type, metadata_payload, created_at
+               FROM feed_events
+              WHERE actor_id = $1
+                AND COALESCE(metadata_payload->>'mcpCatalog', 'true') <> 'false'
+                AND jsonb_typeof(metadata_payload) = 'object'
+                AND (
+                  CASE
+                    WHEN jsonb_typeof(metadata_payload->'identity') = 'object'
+                     AND (metadata_payload->'identity'->>'v') = '2'
+                     AND jsonb_typeof(metadata_payload->'identity'->'share') = 'boolean'
+                    THEN (metadata_payload->'identity'->>'share') = 'true'
+                     AND ((metadata_payload->'identity'->>'explicit') = 'true' OR $2::boolean = true)
+                    ELSE (metadata_payload->>'shareName') = 'true'
+                  END
+                )
+              ORDER BY (event_type IN ('recipe_review', 'recipe_adapted', 'made_it', 'recipe_generation', 'lab_entry', 'weekly_menu')) DESC,
+                       created_at DESC
+              LIMIT 12`,
+            [realUserId, currentShareIdentity],
+          ),
+      canViewPrivateFields
+        ? executeQuery<BalanceRow>(
+            `SELECT spirit::text, essence::text, matter::text, substance::text
+               FROM token_balances
+              WHERE user_id = $1
+              LIMIT 1`,
+            [realUserId],
+          )
+        : Promise.resolve<{ rows: BalanceRow[] }>({ rows: [] }),
       computeTasteGraph(realUserId),
       followDatabase.getFollowCounts(realUserId),
       commensalCount(realUserId),
@@ -393,7 +444,7 @@ export async function GET(
 
     // For agent users, pull the rich CraftedAgent profile, interactions,
     // actions, and artifacts from planetary_agents-main in parallel.
-    const slug = row.is_agent ? agentSlugFromEmail(row.email) : null;
+    const slug = isAgent ? agentSlugFromEmail(row.email) : null;
     
     let agentProfile: CraftedAgentProfile | null = null;
     let agentInteractions: AgentInteraction[] = [];
@@ -413,7 +464,7 @@ export async function GET(
       if (actionsRes.status === "fulfilled") agentActions = actionsRes.value;
       if (artifactsRes.status === "fulfilled") agentArtifacts = artifactsRes.value;
 
-      if (!agentProfile && row.is_agent) {
+      if (!agentProfile && isAgent) {
         const diet = Object.keys(dietaryPreferences).length > 0
           ? dietaryPreferences
           : undefined;
@@ -460,7 +511,7 @@ export async function GET(
       appearance?: ReturnType<typeof resolveAgentAppearance>;
     } | null = null;
 
-    if (row.is_agent) {
+    if (isAgent) {
       const appearance = resolveAgentAppearance(slug ?? realUserId);
       const progression = computeAgentProgression({
         id: slug ?? realUserId,
@@ -496,22 +547,31 @@ export async function GET(
       };
     }
 
+    const visibleFeedRows = canViewPrivateFields
+      ? feedResult.rows
+      : feedResult.rows.filter((event) =>
+          resolveFeedActorReveal({
+            isAgent,
+            metadata: event.metadata_payload,
+            currentShareIdentity: row.share_identity,
+          }),
+        );
+
     return NextResponse.json({
       success: true,
       profile: {
         userId: realUserId,
         // Never leak full email for human users — only show the agentic slug.
-        handle: row.is_agent ? row.email : null,
-        name: row.name ?? (row.is_agent ? row.email.split("@")[0] : "Alchemist"),
-        isAgent: row.is_agent,
+        handle: isAgent ? row.email : null,
+        name: row.name ?? (isAgent ? row.email.split("@")[0] : "Alchemist"),
+        isAgent,
         // COALESCE(user_profiles.avatar_url, users.image) — client falls back
         // to the element sigil (AvatarCircle) when null.
         avatarUrl: row.avatar_url ?? null,
         social,
         // Owner-only: the identity default toggle state. Never sent to
         // other viewers.
-        shareIdentity:
-          viewerId === realUserId ? row.share_identity !== false : undefined,
+        shareIdentity: isOwner ? currentShareIdentity : undefined,
         agentSlug: slug,
         agentProfile,
         vessel,
@@ -520,20 +580,24 @@ export async function GET(
         agentArtifacts,
         bio: row.bio,
         dominantElement: row.dominant_element,
-        natalChart,
-        natalPositions,
-        birthData,
-        dietary_preferences: dietaryPreferences,
         profile_layout: profileLayout,
         tasteGraph,
         createdAt: row.created_at,
-        balances: {
-          spirit: parseFloat(balance.spirit) || 0,
-          essence: parseFloat(balance.essence) || 0,
-          matter: parseFloat(balance.matter) || 0,
-          substance: parseFloat(balance.substance) || 0,
-        },
-        recentActivity: feedResult.rows.map((event) => ({
+        ...(canViewPrivateFields
+          ? {
+              natalChart,
+              natalPositions,
+              birthData,
+              dietary_preferences: dietaryPreferences,
+              balances: {
+                spirit: parseFloat(balance.spirit) || 0,
+                essence: parseFloat(balance.essence) || 0,
+                matter: parseFloat(balance.matter) || 0,
+                substance: parseFloat(balance.substance) || 0,
+              },
+            }
+          : {}),
+        recentActivity: visibleFeedRows.map((event) => ({
           id: event.id,
           eventType: event.event_type,
           metadataPayload: event.metadata_payload,

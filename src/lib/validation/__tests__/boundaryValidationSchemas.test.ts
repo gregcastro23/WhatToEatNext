@@ -863,8 +863,9 @@ describe("boundaryValidationSchemas", () => {
       });
       expect(parsedEnvelope.events?.[0]?.actorRevealed).toBe(true);
 
+      const { actorId: _omittedActorId, ...producerWithoutActor } = producerEvent;
       const unrevealedEvent = {
-        ...producerEvent,
+        ...producerWithoutActor,
         id: "evt_prod_2",
         actorName: "Anonymous Alchemist",
         actorImage: undefined,
@@ -873,6 +874,7 @@ describe("boundaryValidationSchemas", () => {
       const parsedUnrevealed = FeedEventWireSchema.parse(unrevealedEvent);
       expect(parsedUnrevealed.actorRevealed).toBe(false);
       expect(parsedUnrevealed.actorName).toBe("Anonymous Alchemist");
+      expect(parsedUnrevealed.actorId).toBeUndefined();
     });
   });
 

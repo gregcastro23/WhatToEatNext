@@ -150,7 +150,7 @@ export default function PublicProfilePage(): React.JSX.Element {
         ) : hasEnrichedAgent ? (
           <AgentProfile
             agent={profile.agentProfile!}
-            balances={profile.balances}
+            balances={profile.balances ?? { spirit: 0, essence: 0, matter: 0, substance: 0 }}
             vessel={profile.vessel ?? null}
             handle={profile.handle}
             interactions={profile.agentInteractions}
@@ -223,34 +223,40 @@ export default function PublicProfilePage(): React.JSX.Element {
                     if (!block) return null;
                     if (block.tab !== activeTab) return null;
                     if (block.visibleTo === "owner" && !isOwner) return null;
+                    if (!isOwner && !profile.isAgent && (blockId === "natalChart" || blockId === "dietaryPrefs")) {
+                      return null;
+                    }
 
                     return <div key={blockId} className="text-white bg-white/5 border border-white/10 rounded-xl overflow-hidden">{block.render({ data: profile, isOwner })}</div>;
                   })}
                 </div>
               </div>
 
-              <div className="grid sm:grid-cols-4 gap-4">
-                {(["spirit", "essence", "matter", "substance"] as const).map((key) => {
-                  const visual = TOKEN_VISUAL[key];
-                  if (!visual) return null;
-                  return (
-                    <div
-                      key={key}
-                      className="glass-base rounded-2xl p-4 border border-white/8 flex items-center gap-3"
-                    >
-                      <span className={`text-xl ${visual.color}`}>{visual.symbol}</span>
-                      <div>
-                        <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold">
-                          {key}
-                        </p>
-                        <p className="text-lg font-black text-white tabular-nums">
-                          {profile.balances[key].toFixed(2)}
-                        </p>
+              {profile.balances && (
+                <div className="grid sm:grid-cols-4 gap-4">
+                  {(["spirit", "essence", "matter", "substance"] as const).map((key) => {
+                    const visual = TOKEN_VISUAL[key];
+                    const { balances } = profile;
+                    if (!visual || !balances) return null;
+                    return (
+                      <div
+                        key={key}
+                        className="glass-base rounded-2xl p-4 border border-white/8 flex items-center gap-3"
+                      >
+                        <span className={`text-xl ${visual.color}`}>{visual.symbol}</span>
+                        <div>
+                          <p className="text-[9px] uppercase tracking-widest text-white/30 font-bold">
+                            {key}
+                          </p>
+                          <p className="text-lg font-black text-white tabular-nums">
+                            {balances[key].toFixed(2)}
+                          </p>
+                        </div>
                       </div>
-                    </div>
-                  );
-                })}
-              </div>
+                    );
+                  })}
+                </div>
+              )}
 
               {placements.length > 0 && (
                 <section className="glass-card-premium rounded-3xl p-6 md:p-8 border-white/8">
