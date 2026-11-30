@@ -33,7 +33,7 @@ import { feedEmitTracker } from "@/services/feedEmitTracker";
 
 export interface FeedEvent {
   id: string;
-  actorId: string;
+  actorId?: string;
   eventType: 'claim_daily' | 'transit_attunement' | 'commensal_request' | 'recipe_generation' | 'insight' | 'lab_entry' | 'made_it' | 'table_memory' | 'other';
   metadataPayload: Record<string, unknown>;
   createdAt: Date;
@@ -553,14 +553,14 @@ class FeedDatabaseService {
 
         return {
           id: row.id,
-          actorId: row.actor_id,
+          ...(revealed ? { actorId: row.actor_id } : {}),
           eventType: row.event_type,
           metadataPayload: row.metadata_payload,
           createdAt: new Date(row.created_at),
           actorName,
           ...(actorImage !== undefined ? { actorImage } : {}),
           actorIsAgent: isAgent,
-          ...(actorSlug !== undefined ? { actorSlug } : {}),
+          ...(revealed && actorSlug !== undefined ? { actorSlug } : {}),
           reactionCount: reactionTotal,
           reactionCounts: byKind,
           commentCount: Number(row.comment_count) || 0,
@@ -576,8 +576,33 @@ class FeedDatabaseService {
   /**
    * Fetch paginated feed events for a specific actor
    */
-  async getEventsByActor(actorId: string, limit = 20, offset = 0): Promise<FeedEvent[]> {
+  async getEventsByActor(
+    actorId: string,
+    limit = 20,
+    offset = 0,
+    options?: { includeConcealed?: boolean },
+  ): Promise<FeedEvent[]> {
     try {
+      const includeConcealed = options?.includeConcealed === true;
+      const revealFilter = includeConcealed
+        ? ""
+        : `
+           AND (
+             COALESCE(u.is_agent, false) = true
+             OR (
+               jsonb_typeof(f.metadata_payload) = 'object'
+               AND (
+                 CASE
+                   WHEN jsonb_typeof(f.metadata_payload->'identity') = 'object'
+                    AND (f.metadata_payload->'identity'->>'v') = '2'
+                    AND jsonb_typeof(f.metadata_payload->'identity'->'share') = 'boolean'
+                   THEN (f.metadata_payload->'identity'->>'share') = 'true'
+                    AND ((f.metadata_payload->'identity'->>'explicit') = 'true' OR COALESCE(up.share_identity, true) = true)
+                   ELSE (f.metadata_payload->>'shareName') = 'true'
+                 END
+               )
+             )
+           )`;
       const result = await executeQuery<FeedEventRow>(
         `SELECT f.*, u.is_agent, u.email as actor_email,
                 COALESCE(up.avatar_url, u.image) as actor_image,
@@ -585,13 +610,14 @@ class FeedDatabaseService {
          FROM feed_events f
          JOIN users u ON f.actor_id = u.id
          LEFT JOIN user_profiles up ON u.id = up.user_id
-         WHERE f.actor_id = $1
+         WHERE f.actor_id = $1${revealFilter}
          ORDER BY f.created_at DESC
          LIMIT $2 OFFSET $3`,
         [actorId, limit, offset]
       );
 
-      return result.rows.map((row): FeedEvent => {
+      const events: FeedEvent[] = [];
+      for (const row of result.rows) {
         const isAgent = row.is_agent === true;
         const actorSlug =
           isAgent && typeof row.actor_email === "string" && row.actor_email.includes("@")
@@ -607,24 +633,28 @@ class FeedDatabaseService {
           metadata: row.metadata_payload,
           currentShareIdentity: row.actor_share_identity,
         });
+        if (!includeConcealed && !revealed) {
+          continue;
+        }
         if (!revealed) {
           actorName = "Anonymous Alchemist";
           actorImage = undefined;
         }
 
-        return {
+        events.push({
           id: row.id,
-          actorId: row.actor_id,
+          ...(revealed ? { actorId: row.actor_id } : {}),
           eventType: row.event_type,
           metadataPayload: row.metadata_payload,
           createdAt: new Date(row.created_at),
           actorName,
           ...(actorImage !== undefined ? { actorImage } : {}),
           actorIsAgent: isAgent,
-          ...(actorSlug !== undefined ? { actorSlug } : {}),
+          ...(revealed && actorSlug !== undefined ? { actorSlug } : {}),
           actorRevealed: revealed,
-        };
-      });
+        });
+      }
+      return events;
     } catch (error) {
       _logger.error("Failed to fetch actor feed events:", error);
       return [];

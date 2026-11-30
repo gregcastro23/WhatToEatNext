@@ -90,7 +90,7 @@ describe("parsePublicProfileResponse guards", () => {
       ["name null", (r: Record<string, unknown>) => { r.name = null; }, "name string"],
       ["isAgent missing", (r: Record<string, unknown>) => { delete r.isAgent; }, "isAgent boolean"],
       ["isAgent the string true", (r: Record<string, unknown>) => { r.isAgent = "true"; }, "isAgent boolean"],
-      ["balances missing", (r: Record<string, unknown>) => { delete r.balances; }, "valid balances"],
+      ["balances null", (r: Record<string, unknown>) => { r.balances = null; }, "valid balances"],
       ["balances an array", (r: Record<string, unknown>) => { r.balances = []; }, "valid balances"],
       ["a balance a string", (r: Record<string, unknown>) => { r.balances = { spirit: "1", essence: 2, matter: 3, substance: 4 }; }, "valid balances"],
       ["a balance null", (r: Record<string, unknown>) => { r.balances = { spirit: 1, essence: null, matter: 3, substance: 4 }; }, "valid balances"],
@@ -140,6 +140,11 @@ describe("parsePublicProfileResponse guards", () => {
       const odd = profileOf(wire((r) => { r.shareIdentity = "yes"; }));
       expect(odd.profile).not.toHaveProperty("shareIdentity");
       expect(odd.issues).toEqual(["shareIdentity: not a boolean, dropped"]);
+    });
+    it("balances: absent is omitted silently with no issues", () => {
+      const absent = profileOf(wire((r) => { delete r.balances; }));
+      expect(absent.profile).not.toHaveProperty("balances");
+      expect(absent.issues).toEqual([]);
     });
     it.each(["vessel", "tasteGraph", "dietary_preferences", "profile_layout"])("%s: null and absent leave no key", (key) => {
       expect(profileOf(wire((r) => { r[key] = null; })).profile).not.toHaveProperty(key);

@@ -1,10 +1,10 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { executeQuery } from "@/lib/database";
 import {
   computeSynastryOverlay,
   type NatalChartInput,
   type NatalPlanetInput,
 } from "@/lib/mcp/synastryTools";
+import { authorizeProfileChartAccess } from "@/lib/users/authorizeProfileChartAccess";
 import {
   SynastryRequestSchema,
   type ParsedSynastryRequest,
@@ -14,11 +14,6 @@ import { createLogger } from "@/utils/logger";
 const _logger = createLogger("users-synastry-api");
 
 export const dynamic = "force-dynamic";
-
-interface ProfileRow {
-  user_id: string;
-  natal_chart: unknown;
-}
 
 type ViewerNatalInput = ParsedSynastryRequest["viewer"]["natalChart"];
 type RawPlanet = NatalPlanetInput | NonNullable<ViewerNatalInput["planets"][string]>;
@@ -76,6 +71,10 @@ export async function POST(
   }
 
   try {
+    const access = await authorizeProfileChartAccess(req, userId, "Agent profile not found");
+    if (!access.ok) return access.response;
+    const { row } = access;
+
     let rawBody: unknown;
     try {
       rawBody = await req.json();
@@ -95,26 +94,6 @@ export async function POST(
     }
 
     const { viewer } = parsed.data;
-
-    const isUuid = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId);
-    const lookupColumn = isUuid ? "u.id::text = $1" : "u.email = $1";
-
-    const profileResult = await executeQuery<ProfileRow>(
-      `SELECT u.id AS user_id, up.natal_chart
-         FROM users u
-         LEFT JOIN user_profiles up ON up.user_id = u.id
-        WHERE ${lookupColumn}
-        LIMIT 1`,
-      [userId],
-    );
-
-    const [row] = profileResult.rows;
-    if (!row) {
-      return NextResponse.json(
-        { success: false, message: "Agent profile not found" },
-        { status: 404 },
-      );
-    }
 
     const rawNatal = parseJsonField<NatalChartInput | null>(row.natal_chart, null);
 

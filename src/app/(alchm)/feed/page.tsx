@@ -819,7 +819,9 @@ function getFeedCardEngagement(
 
 function HumanFeedRow({ event }: { event: FeedEvent }): React.JSX.Element {
   const narration = getEventNarration(event);
-  const actorHref = `/profile/${event.actorSlug ?? event.actorId}`;
+  const revealed = event.actorRevealed === true;
+  const actorProfileKey = revealed ? (event.actorSlug ?? event.actorId) : undefined;
+  const actorHref = actorProfileKey ? `/profile/${actorProfileKey}` : null;
   const viewerKindsMap = React.useContext(ViewerKindsContext);
   // Engagement UI mounts only on Postgres-backed rows (real UUIDs); the live
   // SpacetimeDB store prepends synthetic `stdb-…` ids that carry no reactions.
@@ -830,14 +832,13 @@ function HumanFeedRow({ event }: { event: FeedEvent }): React.JSX.Element {
   // the actor is revealed (identity resolver, PR 4) the real name + avatar
   // head the card; concealed cards keep the pure chart-persona identity.
   if (event.metadataPayload.card === "cooked") {
-    const revealed = event.actorRevealed === true;
     return (
       <CookedDishCard
         eventId={event.id}
         createdAtLabel={formatRelativeTime(event.createdAt)}
         meta={event.metadataPayload}
         {...engagementProps}
-        {...(revealed ? { actorId: event.actorId, actorName: event.actorName } : {})}
+        {...(revealed && event.actorId !== undefined ? { actorId: event.actorId, actorName: event.actorName } : {})}
         {...(revealed && event.actorImage !== undefined ? { actorImage: event.actorImage } : {})}
       />
     );
@@ -872,12 +873,18 @@ function HumanFeedRow({ event }: { event: FeedEvent }): React.JSX.Element {
       </div>
       <div className="flex-1 min-w-0">
         <p className="text-sm text-white/80">
-          <Link
-            href={actorHref}
-            className="font-bold mr-1 underline-offset-2 hover:underline transition-colors text-white hover:text-purple-200"
-          >
-            {event.actorName}
-          </Link>{" "}
+          {actorHref ? (
+            <Link
+              href={actorHref}
+              className="font-bold mr-1 underline-offset-2 hover:underline transition-colors text-white hover:text-purple-200"
+            >
+              {event.actorName}
+            </Link>
+          ) : (
+            <span className="font-bold mr-1 text-white/75">
+              {event.actorName}
+            </span>
+          )}{" "}
           {narration.href ? (
             <Link
               href={narration.href}
