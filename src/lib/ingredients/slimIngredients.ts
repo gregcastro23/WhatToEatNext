@@ -1,6 +1,7 @@
 import "server-only";
 
 import { allIngredients } from "@/data/ingredients";
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { isBoilerplateCoverageIngredient } from "@/lib/ingredients/coverageQuality";
 import { ingredientSlug } from "@/lib/ingredients/ingredientSlug";
 import type { Ingredient } from "@/types";
@@ -77,16 +78,17 @@ export function getSlimIngredients(): SlimIngredient[] {
     // browse page; surfacing them next to curated entries reads as low quality.
     .filter(([, ing]) => !isBoilerplateCoverageIngredient(ing))
     .map(([key, ing]) => {
+      const enriched = enrichIngredientCulinaryProfile(key, ing);
       const picked = Object.fromEntries(
-        Object.entries(ing).filter(
+        Object.entries(enriched).filter(
           ([field, val]) => SLIM_FIELD_SET.has(field) && val !== undefined,
         ),
       );
       const slim: SlimIngredient = {
         ...picked,
-        name: ing.name,
-        category: ing.category,
-        elementalProperties: ing.elementalProperties,
+        name: enriched.name,
+        category: enriched.category,
+        elementalProperties: enriched.elementalProperties,
         slug: ingredientSlug(key),
       };
       return slim;

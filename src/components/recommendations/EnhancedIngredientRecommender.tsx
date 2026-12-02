@@ -16,6 +16,7 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { CulinaryCardButton } from "@/components/ingredients/culinary/CulinaryCardButton";
 import { useAlchemical } from "@/contexts/AlchemicalContext/hooks";
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { calculateKalchm } from "@/data/unified/alchemicalCalculations";
 import type { UnifiedIngredient } from "@/data/unified/unifiedTypes";
 import { usePantry } from "@/hooks/usePantry";
@@ -367,7 +368,8 @@ export const EnhancedIngredientRecommender: React.FC<
       // nutrition) exist for recipe mapping only — keep them off this browse grid.
       const allIngredients = ingredientService
         .getAllIngredientsFlat()
-        .filter((ing) => !isBoilerplateCoverageIngredient(ing));
+        .filter((ing) => !isBoilerplateCoverageIngredient(ing))
+        .map((ing) => enrichIngredientCulinaryProfile(ing.name, ing));
       setIngredients(allIngredients);
     } catch (error) {
       _logger.error("Error loading ingredients:", error).catch(() => {});
@@ -2453,7 +2455,7 @@ export const EnhancedIngredientRecommender: React.FC<
         >
           🧺 In Pantry
         </button>
-        {(peakOnly || pantryOnly || dietFilter !== "all" || selectedCategory || searchQuery) && (
+        {(peakOnly || pantryOnly || dietFilter !== "all" || selectedCategory !== null || searchQuery.length > 0) && (
           <button
             type="button"
             onClick={handleClearFilters}

@@ -5,7 +5,6 @@ import type { UnifiedIngredient } from "@/types/unified";
 import { standardizeIngredient } from "@/utils/dataStandardization";
 import { determineIngredientModality } from "@/utils/ingredientUtils";
 import { beveragesIngredients } from "./beverages/beverages";
-import { curateIngredientRecord } from "./canonicalCuration";
 import { dairy as dairyCollection } from "./dairy";
 import { fruits } from "./fruits";
 import { allGrains } from "./grains";
@@ -19,6 +18,7 @@ import { seafood as seafoodData } from "./proteins/seafood";
 import { seasonings } from "./seasonings";
 import { spices } from "./spices";
 import { warmSpices } from "./spices/warmSpices";
+import { curateIngredientTaxonomy } from "./taxonomyCuration";
 import { _enhancedVegetables } from "./vegetables";
 import { _allVinegars } from "./vinegars/vinegars";
 
@@ -485,7 +485,7 @@ export const allIngredients: Record<string, Ingredient> = ((): Record<
       }
       canonicalKey = shortestVariant.key;
     }
-    finalResult[canonicalKey] = curateIngredientRecord(
+    finalResult[canonicalKey] = curateIngredientTaxonomy(
       canonicalKey,
       merged,
     );

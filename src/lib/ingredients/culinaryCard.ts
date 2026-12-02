@@ -3,6 +3,7 @@
  * hidden), the cited food guides for it, the recipes that use it, and an honest
  * list of what is still undocumented.
  */
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { guidesForCatalogKey } from "@/lib/cooking/foodGuides/registry";
 import type { FoodGuide } from "@/lib/cooking/foodGuides/schema";
 import { containingRows } from "@/lib/search/omnibarParts";
@@ -20,8 +21,12 @@ const RECIPE_LIMIT = 8;
 
 let templates: TemplateIndex | null = null;
 
+function curatedCatalogRecord(entry: CatalogIngredient): ReturnType<typeof catalogRecord> {
+  return enrichIngredientCulinaryProfile(entry.key, catalogRecord(entry));
+}
+
 export function catalogTemplates(): TemplateIndex {
-  templates ??= buildTemplateIndex(getIngredientCatalog().entries.map(catalogRecord));
+  templates ??= buildTemplateIndex(getIngredientCatalog().entries.map(curatedCatalogRecord));
   return templates;
 }
 
@@ -40,7 +45,7 @@ export function missingTopics(sections: readonly CardSection[], guides: readonly
 }
 
 export function buildCulinaryCard(entry: CatalogIngredient, index: SearchIndex): CulinaryCard {
-  const record = catalogRecord(entry);
+  const record = curatedCatalogRecord(entry);
   const base = toDossierCard(record, entry.name);
   const sections = cardSections(record, catalogTemplates());
   const guides = guidesForCatalogKey(entry.key);

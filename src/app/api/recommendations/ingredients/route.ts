@@ -54,6 +54,78 @@ function pickPlanet(ingredient: UnifiedIngredient): string {
   return typeof planet === "string" && planet.length > 0 ? planet : "Sun";
 }
 
+const AFFINITY_MAP: Record<
+  "Fire" | "Water" | "Earth" | "Air",
+  RecommendedIngredient["elemental_affinity"]
+> = {
+  Fire: "fire",
+  Water: "water",
+  Earth: "earth",
+  Air: "air",
+};
+
+function buildLiveAstrologicalContext(now: Date): {
+  hourRuler: string;
+  context: Parameters<typeof rankRecommendableIngredients>[1];
+} {
+  const positions = getAccuratePlanetaryPositions(now);
+  const alignment: Record<string, { sign: string; degree: number }> = {};
+  for (const [planet, data] of Object.entries(positions)) {
+    alignment[planet] = { sign: data.sign, degree: data.degree };
+  }
+  const skyWeights = calculateElementalInfluences(alignment);
+  const { hourRuler } = calculatePlanetaryHoursInfluence(now);
+  const dayRuler = getPlanetaryDayRuler(now);
+  const utcHour = now.getUTCHours();
+  const isDaytime = utcHour >= 6 && utcHour < 18;
+  const sunSign = alignment.Sun?.sign ?? alignment.sun?.sign;
+  const liveAlch = deriveLiveSkyQuantities(positions, isDaytime);
+  return {
+    hourRuler,
+    context: {
+      currentElementals: skyWeights,
+      ...(sunSign ? { zodiacSign: sunSign } : {}),
+      planetaryPositions: alignment,
+      isDaytime,
+      hourRuler,
+      dayRuler,
+      ...(liveAlch ? { alchemical: liveAlch } : {}),
+      date: now,
+    },
+  };
+}
+
+function toRecommendedIngredient(
+  ing: ReturnType<typeof rankRecommendableIngredients>[number],
+): RecommendedIngredient {
+  const resolved = resolveCatalogIngredient(ing.name);
+  const displayName = resolved?.entry.name
+    ? formatIngredientDisplayName(resolved.entry.name)
+    : formatIngredientDisplayName(ing.name);
+  const alch = ing.alchemicalProperties;
+  const rawImage =
+    resolved?.entry.imageUrl ??
+    Reflect.get(ing, "image_url") ??
+    Reflect.get(ing, "imageUrl") ??
+    Reflect.get(ing, "image");
+  return {
+    id: resolved?.entry.slug ?? slugify(ing.name),
+    name: displayName,
+    category: ing.category,
+    elemental_affinity: AFFINITY_MAP[ing.dominantElement],
+    planet: pickPlanet(ing),
+    hue: hueFromName(displayName),
+    match_score: Number(ing.compatibilityScore.toFixed(4)),
+    thermo: {
+      spirit: Number(alch.Spirit.toFixed(4)),
+      essence: Number(alch.Essence.toFixed(4)),
+      matter: Number(alch.Matter.toFixed(4)),
+      substance: Number(alch.Substance.toFixed(4)),
+    },
+    image_url: typeof rawImage === "string" && rawImage.trim().length > 0 ? rawImage : undefined,
+  };
+}
+
 export async function GET(request: Request): Promise<NextResponse> {
   const rl = await rateLimit(request, {
     window: 60_000,
@@ -67,92 +139,17 @@ export async function GET(request: Request): Promise<NextResponse> {
     const limitParam = parseInt(searchParams.get("limit") ?? "8", 10);
     const limit = Math.max(1, Math.min(48, Number.isFinite(limitParam) ? limitParam : 8));
     const categoryParam = searchParams.get("category") ?? undefined;
-
     const now = new Date();
-    const positions = getAccuratePlanetaryPositions(now);
-
-    const alignment: Record<string, { sign: string; degree: number }> = {};
-    for (const [planet, data] of Object.entries(positions)) {
-      alignment[planet] = {
-        sign: data.sign,
-        degree: data.degree,
-      };
-    }
-
-    const skyWeights = calculateElementalInfluences(alignment);
-    const { hourRuler } = calculatePlanetaryHoursInfluence(now);
-    const dayRuler = getPlanetaryDayRuler(now);
-    const utcHour = now.getUTCHours();
-    const isDaytime = utcHour >= 6 && utcHour < 18;
-    const sunSign = alignment.Sun?.sign ?? alignment.sun?.sign;
-    const liveAlch = deriveLiveSkyQuantities(
-      positions,
-      isDaytime,
-    );
-
-    const ranked = rankRecommendableIngredients(
-      Object.values(unifiedIngredients),
-      {
-        currentElementals: skyWeights,
-        ...(sunSign ? { zodiacSign: sunSign } : {}),
-        planetaryPositions: alignment,
-        isDaytime,
-        hourRuler,
-        dayRuler,
-        ...(liveAlch ? { alchemical: liveAlch } : {}),
-        date: now,
-      },
-      {
-        ...(categoryParam ? { selectedCategory: categoryParam } : {}),
-        limit,
-      },
-    );
-
-    const AFFINITY_MAP: Record<
-      "Fire" | "Water" | "Earth" | "Air",
-      RecommendedIngredient["elemental_affinity"]
-    > = {
-      Fire: "fire",
-      Water: "water",
-      Earth: "earth",
-      Air: "air",
-    };
-
-    const items: RecommendedIngredient[] = ranked.map((ing) => {
-      const resolved = resolveCatalogIngredient(ing.name);
-      const displayName = resolved?.entry.name
-        ? formatIngredientDisplayName(resolved.entry.name)
-        : formatIngredientDisplayName(ing.name);
-      const alch = ing.alchemicalProperties;
-      const rawImage =
-        resolved?.entry.imageUrl ??
-        (ing as { image_url?: unknown }).image_url ??
-        (ing as { imageUrl?: unknown }).imageUrl ??
-        (ing as { image?: unknown }).image;
-      return {
-        id: resolved?.entry.slug ?? slugify(ing.name),
-        name: displayName,
-        category: ing.category,
-        elemental_affinity: AFFINITY_MAP[ing.dominantElement],
-        planet: pickPlanet(ing),
-        hue: hueFromName(displayName),
-        match_score: Number(ing.compatibilityScore.toFixed(4)),
-        thermo: {
-          spirit: Number(alch.Spirit.toFixed(4)),
-          essence: Number(alch.Essence.toFixed(4)),
-          matter: Number(alch.Matter.toFixed(4)),
-          substance: Number(alch.Substance.toFixed(4)),
-        },
-        image_url: typeof rawImage === "string" && rawImage.trim().length > 0 ? rawImage : undefined,
-      };
+    const { hourRuler, context } = buildLiveAstrologicalContext(now);
+    const ranked = rankRecommendableIngredients(Object.values(unifiedIngredients), context, {
+      ...(categoryParam ? { selectedCategory: categoryParam } : {}),
+      limit,
     });
-
     const body = RecommendedIngredientsResponseSchema.parse({
       generated_at: now.toISOString(),
       hour_ruler: hourRuler,
-      ingredients: items,
+      ingredients: ranked.map(toRecommendedIngredient),
     });
-
     return NextResponse.json(body, {
       headers: { "Cache-Control": "public, s-maxage=300, stale-while-revalidate=3600" },
     });

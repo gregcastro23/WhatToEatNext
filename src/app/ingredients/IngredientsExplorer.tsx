@@ -44,32 +44,18 @@ import {
   AMAZON_FRESH_CATEGORIES,
   CHAKRA_ALIGNMENTS,
   getAmazonFreshAlternateSearchString,
-  getAmazonFreshMapping,
   normalizeAmazonIngredientKey,
 } from "@/data/amazon";
-import type { AmazonFreshIngredientMapping } from "@/data/amazon";
-import { resolveAsin } from "@/data/amazon/ingredientAsins";
 import { useAlchemical } from "@/hooks/useAlchemical";
 import { usePantry } from "@/hooks/usePantry";
 import { preflightAndSubmitAmazonCart } from "@/lib/amazonCartHandoff";
 import { getAmazonLink } from "@/lib/amazonUrl";
-import { formatIngredientDisplayName } from "@/lib/ingredients/coverageQuality";
 import {
-  ingredientHref,
-  ingredientSlug,
-} from "@/lib/ingredients/ingredientSlug";
-import {
-  buildMatchRationale,
   diversifyScoredIngredients,
-  evaluateSeasonality,
   getCurrentCulinarySeason,
   getPlanetaryDayRuler,
   INGREDIENT_CATEGORIES,
   matchesCategoryFilter,
-  normalizeSeasonList,
-  scoreIngredientForMoment,
-  type SeasonalEvaluation,
-  type SeasonalityInput,
 } from "@/lib/ingredients/recommendationScoring";
 import type { Ingredient } from "@/types";
 import type {
@@ -77,23 +63,24 @@ import type {
   AmazonSearchResult,
 } from "@/types/amazon";
 import { normalizeForDisplay } from "@/utils/elemental/normalization";
-import {
-  classifyIngredientDiet,
-  type DietaryClassification,
-} from "@/utils/ingredientDietaryClassification";
 import { createLogger } from "@/utils/logger";
-import { looseIncludes } from "@/utils/searchNormalize";
 import { getAssetUrl } from "@/utils/urlUtils";
+import {
+  deriveIngredientRow,
+  isSortOption,
+  matchesExplorerBaseFilters,
+  parseExplorerUrlParams,
+  type CulinaryDetailsSummary,
+  type DerivedIngredientRow,
+  type DietaryFilter,
+  type ElementKey,
+  type ExplorerIngredient,
+  type SortOption,
+} from "./explorerHelpers";
 
-export type ExplorerIngredient = Ingredient & {
-  slug?: string;
-  subcategory?: string;
-  subCategory?: string;
-  season?: SeasonalityInput;
-};
-
-type SortOption = "best" | "peak_season" | "cart_ready" | "alpha";
-type DietaryFilter = "all" | "vegan" | "vegetarian";
+export type { ExplorerIngredient };
+type CulinaryDetails = CulinaryDetailsSummary;
+type DerivedIngredient = DerivedIngredientRow;
 
 const SORT_LABELS: Record<SortOption, string> = {
   best: "Best Match (Diverse)",
@@ -106,8 +93,6 @@ const SORT_OPTIONS: readonly SortOption[] = ["best", "peak_season", "cart_ready"
 const PAGE_STEP = 24;
 
 const logger = createLogger("IngredientsExplorer");
-
-type ElementKey = "Fire" | "Water" | "Earth" | "Air";
 
 const ELEMENT_KEYS: readonly ElementKey[] = ["Fire", "Water", "Earth", "Air"];
 
@@ -195,17 +180,7 @@ function asStringArray(value: unknown): string[] {
   return value.map((v) => String(v).trim()).filter(Boolean);
 }
 
-interface CulinaryDetails {
-  flavorTags: string[];        // Primary descriptors (e.g. "warm", "earthy")
-  flavorNotes?: string;        // Sentence-level guidance
-  commonUses: string[];        // Dishes / applications
-  cookingMethods: string[];    // bloom, sauté, infuse, etc.
-  cuisines: string[];          // Cuisine affinity
-  pairings: string[];          // Complementary ingredients
-  substitutions: string[];     // Practical culinary swaps
-  storageSummary?: string;     // Container + shelf-life guidance
-  prepTips: string[];          // Quick technique notes
-}
+// Culinary detail type imported from ./explorerHelpers as CulinaryDetails
 
 interface CulinarySource {
   culinaryProfile?: unknown;
@@ -341,37 +316,7 @@ function getCulinaryDetails(ing: Ingredient): CulinaryDetails {
   };
 }
 
-interface DerivedIngredient {
-  ingredient: ExplorerIngredient;
-  displayName: string;
-  dossierHref: string;
-  culinary: CulinaryDetails;
-  diet: DietaryClassification;
-  dominant: ElementKey;
-  asin: string | null;
-  asinSource?: AmazonSearchResult["source"];
-  amazon: AmazonFreshIngredientMapping;
-  lookup?: AmazonSearchResult;
-  score: number;
-  isPeakInSeason: boolean;
-  seasonalEval: SeasonalEvaluation;
-  seasons: string[];
-  rationale: string;
-  lookupPending: boolean;
-  searchHaystack: string[];
-}
-
-function isSortOption(val: string | null): val is SortOption {
-  return val === "best" || val === "peak_season" || val === "cart_ready" || val === "alpha";
-}
-
-function isDietaryFilter(val: string | null): val is DietaryFilter {
-  return val === "all" || val === "vegan" || val === "vegetarian";
-}
-
-function isElementKey(val: string | null): val is ElementKey {
-  return val === "Fire" || val === "Water" || val === "Earth" || val === "Air";
-}
+// Derived row & URL validators extracted to ./explorerHelpers
 
 export function IngredientsExplorer({
   ingredients,
@@ -409,45 +354,24 @@ export function IngredientsExplorer({
   // Hydrate filters & sort from URL query params once on mount (static-prerender safe)
   useEffect(() => {
     if (typeof window === "undefined") return;
-    const params = new URLSearchParams(window.location.search);
-    const qParam = params.get("q");
-    const catParam = params.get("category");
-    const aisleParam = params.get("aisle");
-    const chakraParam = params.get("chakra");
-    const elParam = params.get("element");
-    const seasonParam = params.get("season");
-    const sortParam = params.get("sort");
-    const dietParam = params.get("diet");
-
-    if (qParam) setSearch(qParam);
-    if (catParam && CATEGORY_CHOICES.some((c) => c.id === catParam)) setCategory(catParam);
-    const matchedAisle = aisleParam
-      ? AMAZON_CATEGORY_CHOICES.find((c) => c === aisleParam)
-      : undefined;
-    if (matchedAisle) setAmazonCategory(matchedAisle);
-    const matchedChakra = chakraParam
-      ? CHAKRA_CHOICES.find((c) => c === chakraParam)
-      : undefined;
-    if (matchedChakra) setChakra(matchedChakra);
-    if (isElementKey(elParam)) setElement(elParam);
-    const matchedSeason = seasonParam
-      ? SEASON_CHOICES.find((c) => c === seasonParam)
-      : undefined;
-    if (matchedSeason) setSeason(matchedSeason);
-    if (params.get("verified") === "1") setVerifiedOnly(true);
-    if (params.get("peak") === "1") setPeakSeasonOnly(true);
-    if (params.get("pantry") === "1") setInPantryOnly(true);
-    if (isDietaryFilter(dietParam)) setDietaryFilter(dietParam);
-    if (isSortOption(sortParam)) setSortBy(sortParam);
-    if (
-      aisleParam ||
-      chakraParam ||
-      elParam ||
-      seasonParam ||
-      params.get("verified") === "1"
-    ) {
-      setMoreFiltersOpen(true);
-    }
+    const patch = parseExplorerUrlParams(window.location.search, {
+      categoryIds: new Set(CATEGORY_CHOICES.map((c) => c.id)),
+      aisles: AMAZON_CATEGORY_CHOICES,
+      chakras: CHAKRA_CHOICES,
+      seasons: SEASON_CHOICES,
+    });
+    if (patch.search) setSearch(patch.search);
+    if (patch.category) setCategory(patch.category);
+    if (patch.amazonCategory) setAmazonCategory(patch.amazonCategory);
+    if (patch.chakra) setChakra(patch.chakra);
+    if (patch.element) setElement(patch.element);
+    if (patch.season) setSeason(patch.season);
+    if (patch.verifiedOnly) setVerifiedOnly(true);
+    if (patch.peakSeasonOnly) setPeakSeasonOnly(true);
+    if (patch.inPantryOnly) setInPantryOnly(true);
+    if (patch.dietaryFilter) setDietaryFilter(patch.dietaryFilter);
+    if (patch.sortBy) setSortBy(patch.sortBy);
+    if (patch.openMoreFilters) setMoreFiltersOpen(true);
     urlHydratedRef.current = true;
   }, []);
 
@@ -600,98 +524,32 @@ export function IngredientsExplorer({
 
   const derived = useMemo<DerivedIngredient[]>(() => {
     const currentSeason = getCurrentCulinarySeason(mountNow);
-    return ingredients.map((ing) => {
-      const displayName = formatIngredientDisplayName(ing.name);
-      const dossierHref = ingredientHref(ing.slug ?? ingredientSlug(ing.name));
-      const culinary = getCulinaryDetails(ing);
-      const diet = classifyIngredientDiet(ing);
-      const rawSeason = ing.seasonality ?? ing.season;
-      const seasons = normalizeSeasonList(rawSeason);
-      const seasonalEval = evaluateSeasonality(rawSeason, currentSeason);
-      const lookupKey = normalizeAmazonIngredientKey(ing.name || "");
-      const staticAsin = resolveAsin(ing.name || "");
-      const liveLookup = amazonLookups[lookupKey];
-      const asin = staticAsin ?? liveLookup?.asin ?? null;
-      const amazon = getAmazonFreshMapping(ing, asin);
-
-      const scored = scoreIngredientForMoment(
-        {
-          name: ing.name,
-          category: ing.category,
-          ...(ing.subcategory ? { subcategory: ing.subcategory } : {}),
-          elementalProperties: ing.elementalProperties,
-          ...(ing.qualities ? { qualities: ing.qualities } : {}),
-          ...(rawSeason !== undefined ? { seasonality: rawSeason } : {}),
-        },
+    return ingredients.map((ing) =>
+      deriveIngredientRow(
+        ing,
+        getCulinaryDetails(ing),
+        currentSeason,
         skyContext,
-      );
-      const rationale = buildMatchRationale(scored, skyContext);
-      const asinSource = staticAsin ? "verified_static_asin_map" : liveLookup?.source;
-      const searchHaystack = [
-        ing.name,
-        displayName,
-        ing.category,
-        ing.subcategory,
-        ing.description,
-        amazon.optimizedSearchString,
-        amazon.primaryBrand,
-        amazon.categoryNode,
-        amazon.chakraAlignment,
-        ...culinary.flavorTags,
-        ...culinary.cookingMethods,
-        ...culinary.pairings,
-        ...culinary.substitutions,
-        ...culinary.commonUses,
-      ].filter((field): field is string => typeof field === "string" && field.length > 0);
-
-      return {
-        ingredient: ing,
-        displayName,
-        dossierHref,
-        culinary,
-        diet,
-        dominant: scored.dominantElement,
-        asin,
-        ...(asinSource !== undefined ? { asinSource } : {}),
-        amazon,
-        ...(liveLookup !== undefined ? { lookup: liveLookup } : {}),
-        score: scored.score,
-        isPeakInSeason: scored.isInSeason,
-        seasonalEval,
-        seasons,
-        rationale,
-        lookupPending: lookupStatus === "loading" && !staticAsin && !liveLookup,
-        searchHaystack,
-      };
-    });
+        amazonLookups,
+        lookupStatus,
+      ),
+    );
   }, [amazonLookups, ingredients, lookupStatus, mountNow, skyContext]);
 
   // Pre-category filtering so each category pill shows live matching counts
   const baseFiltered = useMemo(() => {
-    const trimmedSearch = search.trim();
-    return derived.filter(
-      ({ ingredient, diet, dominant, amazon, asin, isPeakInSeason, seasons, searchHaystack }) => {
-        if (amazonCategory !== "all" && amazon.categoryNode !== amazonCategory) return false;
-        if (chakra !== "all" && amazon.chakraAlignment !== chakra) return false;
-        if (element !== "all" && dominant !== element) return false;
-        if (season !== "all" && !seasons.includes(season)) return false;
-        if (verifiedOnly && !asin) return false;
-        if (peakSeasonOnly && !isPeakInSeason) return false;
-        if (inPantryOnly && !hasItem(ingredient.name)) return false;
-        if (dietaryFilter === "vegan" && diet.isVegan !== "compliant") return false;
-        if (
-          dietaryFilter === "vegetarian" &&
-          diet.isVegetarian !== "compliant" &&
-          diet.isVegan !== "compliant"
-        ) {
-          return false;
-        }
-        if (trimmedSearch && !searchHaystack.some((field) => looseIncludes(field, trimmedSearch))) {
-          return false;
-        }
-        return true;
-      },
-    );
+    const criteria = {
+      amazonCategory,
+      chakra,
+      element,
+      season,
+      verifiedOnly,
+      peakSeasonOnly,
+      inPantryOnly,
+      dietaryFilter,
+      trimmedSearch: search.trim(),
+    };
+    return derived.filter((row) => matchesExplorerBaseFilters(row, criteria, hasItem));
   }, [
     amazonCategory,
     chakra,

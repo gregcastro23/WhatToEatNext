@@ -1,5 +1,6 @@
 jest.mock("server-only", () => ({}));
 
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { resolveDossierTarget } from "@/lib/ingredients/dossier";
 import { getIngredientCatalog, catalogRecord } from "@/lib/ingredients/ingredientCatalog";
 import { buildTemplateIndex, TEMPLATE_FIELDS, ownValue } from "@/lib/ingredients/cardFiller";
@@ -99,13 +100,18 @@ describe("Canonical ingredient catalogue taxonomy & culinary richness", () => {
   });
 
   it("replaces copy-pasted wrong descriptions and achieves 100% rich culinary sections across all 1,002 catalog cards", () => {
-    expect(byKeyOrName("oat milk")?.description).not.toMatch(/lactating dairy cattle/i);
-    expect(byKeyOrName("coconut milk")?.description).not.toMatch(/lactating dairy cattle/i);
-    expect(byKeyOrName("rice flour")?.description).not.toMatch(/Triticum aestivum/i);
-    expect(byKeyOrName("clam juice")?.description).not.toMatch(/snap shut when tapped/i);
+    const slim = getSlimIngredients();
+    const slimByName = (needle: string) =>
+      slim.find((i) => i.name.toLowerCase() === needle.toLowerCase());
+    expect(slimByName("oat milk")?.description).not.toMatch(/lactating dairy cattle/i);
+    expect(slimByName("coconut milk")?.description).not.toMatch(/lactating dairy cattle/i);
+    expect(slimByName("rice flour")?.description).not.toMatch(/Triticum aestivum/i);
+    expect(slimByName("clam juice")?.description).not.toMatch(/snap shut when tapped/i);
 
     const catalog = getIngredientCatalog();
-    const records = catalog.entries.map(catalogRecord);
+    const records = catalog.entries.map((entry) =>
+      enrichIngredientCulinaryProfile(entry.key, catalogRecord(entry)),
+    );
     const templates = buildTemplateIndex(records);
 
     for (const field of [

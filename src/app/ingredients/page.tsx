@@ -12,6 +12,7 @@
 import { getSlimIngredients } from "@/lib/ingredients/slimIngredients";
 import { IngredientsExplorer } from "./IngredientsExplorer";
 import type { Metadata } from "next";
+import type { JSX } from "react";
 
 const DESCRIPTION =
   "Explore 900+ curated culinary ingredients ranked by live elemental and planetary transits, with flavor profiles, cooking methods, pairings, substitutions, and Amazon Fresh sourcing.";
@@ -28,6 +29,6 @@ export const metadata: Metadata = {
   },
 };
 
-export default function IngredientsPage() {
+export default function IngredientsPage(): JSX.Element {
   return <IngredientsExplorer ingredients={getSlimIngredients()} />;
 }

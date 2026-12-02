@@ -93,8 +93,10 @@ describe("content envelope schema v2", () => {
 
   it("pins golden contentHash for featured recipe", () => {
     const commitments = hashesOf(baseRecipe());
+    // Reclassified `chorizo` from `misc` -> `protein` in canonical taxonomy,
+    // aligning featuredRecipe smartServings to 6 (limited by Chorizo, matching yields: 6).
     expect(commitments.contentHash).toBe(
-      "0x2930f8de7fab3702429848b3a71357ebccf31dec0fb3c83a196a6e57c56c28d1",
+      "0xc51a3fbc973fcb509d0178c1d94e5f22f7b839a5a00cabf1a3497e875d159497",
     );
   });
 });
