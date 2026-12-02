@@ -215,11 +215,11 @@ beforeEach(() => {
 afterEach(() => jest.restoreAllMocks());
 
 describe("fast path — a basket the balance can pay is untouched by the bridge", () => {
-  it("pays in one statement, opens no transaction, reads no price", async () => {
+  it("pays in one transaction and reads no price", async () => {
     fund({ spirit: 10, essence: 10, matter: 10, substance: 10 });
     const result = await tokenEconomy.purchaseShopItem(USER, SLUG);
     expect(result).toMatchObject({ success: true, autoSwap: null });
-    expect(db.transactions).toBe(0);
+    expect(db.transactions).toBe(1);
     expect(getLiveOracleQuote).not.toHaveBeenCalled();
     expect(db.balances.get(USER)).toEqual({ spirit: 7.5, essence: 7.5, matter: 7.5, substance: 7.5 });
   });
@@ -234,7 +234,8 @@ describe("auto-swap — a short basket is funded from surplus coins", () => {
 
     expect(result.success).toBe(true);
     if (!result.success) return;
-    expect(db.transactions).toBe(1);
+    // The short fast-path attempt, then the swap and payment together.
+    expect(db.transactions).toBe(2);
     expect(db.rolledBack).toBe(0);
     expect(result.autoSwap?.legs).toEqual([
       { fromToken: "Spirit", toToken: "Essence", fromAmount: 3.125, toAmount: 2.5, rate: 1.25 },
@@ -326,7 +327,7 @@ describe("refusals — nothing moves", () => {
     const result = await tokenEconomy.purchaseShopItem(USER, SLUG, { autoSwap: false });
     expect(result).toEqual({ success: false, reason: "insufficient_funds" });
     expect(getLiveOracleQuote).not.toHaveBeenCalled();
-    expect(db.transactions).toBe(0);
+    expect(db.transactions).toBe(1);
     expect(db.ledger).toEqual([]);
   });
 
@@ -341,7 +342,8 @@ describe("refusals — nothing moves", () => {
       reason: "insufficient_funds",
       autoSwap: { reason: "rates_unavailable", shortfallValue: null, deficits: null },
     });
-    expect(db.transactions).toBe(0);
+    // Only the fast-path attempt: no swap transaction is opened without prices.
+    expect(db.transactions).toBe(1);
   });
 
   it("a user with no balance row is refused as no_balance", async () => {

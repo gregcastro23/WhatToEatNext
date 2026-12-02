@@ -13,7 +13,10 @@ import { randomUUID } from "crypto";
 import { keccak256, toHex } from "viem";
 import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
+import { CLAIM_SEND_LEASE_SECONDS, closeClaim, type ClaimClose } from "@/services/esmsOnchainClaimClosing";
 import type { Hex } from "viem";
+
+export { CLAIM_SEND_LEASE_SECONDS, type ClaimClose };
 
 export interface EsmsClaimAmounts {
   spirit: number;
@@ -147,9 +150,11 @@ export const esmsOnchainClaimService = {
   },
 
   /**
-   * All in-flight claims for a target chain older than `minAgeMinutes`, oldest first — the
-   * reconcile cron's worklist. Fresh claims are skipped so the cron never
-   * races a request that is still confirming its own mint.
+   * In-flight claims for a target chain untouched for `minAgeMinutes`, the one touched least
+   * recently first — the reconcile cron's worklist. Fresh claims are skipped so the cron never
+   * races a request that is still confirming its own mint. The order is by last touch, not by
+   * creation: a claim the sweep keeps holding (its user has no wallet) is touched on every run
+   * and goes to the back, so enough of them cannot fill the worklist and starve the rest.
    */
   async listStalePending(minAgeMinutes: number, limit: number, targetChain: string): Promise<EsmsOnchainClaim[]> {
     try {
@@ -158,7 +163,7 @@ export const esmsOnchainClaimService = {
          WHERE status = 'pending'
            AND target_chain = $1
            AND updated_at < now() - ($2 || ' minutes')::interval
-         ORDER BY created_at ASC LIMIT $3`,
+         ORDER BY updated_at ASC, created_at ASC LIMIT $3`,
         [targetChain, String(Math.max(1, minAgeMinutes)), Math.min(Math.max(limit, 1), 100)],
       );
       return res.rows.map(rowToClaim);
@@ -220,7 +225,7 @@ export const esmsOnchainClaimService = {
       await executeQuery(
         `UPDATE esms_onchain_claims
          SET tx_hash = $2, error = NULL, updated_at = now()
-         WHERE id = $1`,
+         WHERE id = $1 AND status = 'pending'`,
         [id, txHash],
       );
     } catch (err) {
@@ -228,17 +233,21 @@ export const esmsOnchainClaimService = {
     }
   },
 
-  async markMinted(id: string, txHash?: string | null): Promise<void> {
-    try {
-      await executeQuery(
-        `UPDATE esms_onchain_claims
-         SET status = 'minted', tx_hash = COALESCE($2, tx_hash), error = NULL, updated_at = now()
-         WHERE id = $1`,
-        [id, txHash ?? null],
-      );
-    } catch (err) {
-      _logger.error("[esmsOnchainClaimService] markMinted failed:", err);
-    }
+  /**
+   * Close a claim whose mint is confirmed on-chain. Only a pending claim is closed:
+   * `conflict` means the claim was already refunded, and that the caller has found a
+   * double payout, not a claim to record.
+   */
+  async markMinted(id: string, txHash?: string | null): Promise<ClaimClose> {
+    return closeClaim(id, "minted", {
+      // A hash sets the transaction; `null` clears it; no argument keeps the row's.
+      sql: `UPDATE esms_onchain_claims
+            SET status = 'minted', tx_hash = CASE WHEN $3::boolean THEN $2::text ELSE COALESCE($2::text, tx_hash) END,
+                error = NULL, updated_at = now()
+            WHERE id = $1 AND status = 'pending'
+            RETURNING id`,
+      values: [id, txHash ?? null, txHash === null],
+    });
   },
 
   /** Keep the row pending (retryable) but remember why the last attempt failed. */
@@ -247,7 +256,7 @@ export const esmsOnchainClaimService = {
       await executeQuery(
         `UPDATE esms_onchain_claims
          SET error = $2, updated_at = now()
-         WHERE id = $1`,
+         WHERE id = $1 AND status = 'pending'`,
         [id, error.slice(0, 1000)],
       );
     } catch (err) {
@@ -255,17 +264,37 @@ export const esmsOnchainClaimService = {
     }
   },
 
-  /** Close a claim whose debit was re-credited (only for never-mined claims). */
-  async markRefunded(id: string, error: string): Promise<void> {
+  /** Close a claim whose debit was re-credited. Only a pending claim closes: `conflict` = already minted. */
+  async markRefunded(id: string, error: string): Promise<ClaimClose> {
+    return closeClaim(id, "refunded", {
+      sql: `UPDATE esms_onchain_claims
+            SET status = 'refunded', error = $2, updated_at = now()
+            WHERE id = $1 AND status = 'pending'
+            RETURNING id`,
+      values: [id, error.slice(0, 1000)],
+    });
+  },
+
+  /**
+   * Take the right to send this claim's mint, for {@link CLAIM_SEND_LEASE_SECONDS}: given to exactly
+   * one of any callers asking at once, for a pending claim nobody touched within the lease. Every
+   * send of an existing claim asks first, so one sender's refund is never decided while another's
+   * transaction is in flight.
+   */
+  async acquireSendSlot(id: string): Promise<boolean> {
     try {
-      await executeQuery(
+      const taken = await executeQuery(
         `UPDATE esms_onchain_claims
-         SET status = 'refunded', error = $2, updated_at = now()
-         WHERE id = $1 AND status = 'pending'`,
-        [id, error.slice(0, 1000)],
+         SET updated_at = now()
+         WHERE id = $1 AND status = 'pending'
+           AND updated_at < now() - make_interval(secs => $2::double precision)
+         RETURNING id`,
+        [id, CLAIM_SEND_LEASE_SECONDS],
       );
+      return taken.rows.length > 0;
     } catch (err) {
-      _logger.error("[esmsOnchainClaimService] markRefunded failed:", err);
+      _logger.error("[esmsOnchainClaimService] acquireSendSlot failed:", err);
+      return false;
     }
   },
 };

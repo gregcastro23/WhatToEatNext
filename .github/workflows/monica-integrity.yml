@@ -57,6 +57,8 @@ jobs:
     env:
       COSMIC_REFUND_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       SAVED_ADAPTATION_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
+      TOKEN_DEBIT_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
+      CLAIM_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       RECIPE_MINT_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
     steps:
       - uses: actions/checkout@v7
@@ -72,6 +74,16 @@ jobs:
           bun run jest --runInBand src/app/api/generate-cosmic-recipe/__tests__/refundTestDatabaseUrl.test.ts src/app/api/generate-cosmic-recipe/__tests__/refunds.postgres.test.ts
       - name: Saved adaptations preserve immutable versions under concurrent saves
         run: bun run jest --runInBand --runTestsByPath src/lib/recipes/__tests__/savedAdaptationPersistence.postgres.test.ts
+      - name: Parallel token debits cannot overspend
+        # The suite skips without its database, so an empty variable fails the step.
+        run: |
+          test -n "$TOKEN_DEBIT_TEST_DATABASE_URL"
+          bun run jest --runInBand --runTestsByPath src/services/__tests__/tokenDebitConcurrency.postgres.test.ts
+      - name: Closing and sending an on-chain claim, and its refund rows, in the claim ledger
+        # The suite skips without its database, so an empty variable fails the step.
+        run: |
+          test -n "$CLAIM_LEDGER_TEST_DATABASE_URL"
+          bun run jest --runInBand --runTestsByPath src/services/__tests__/esmsOnchainClaimLedger.postgres.test.ts
       - name: Recipe mints are recorded before they are sent, and move only forwards
         # The suite skips without its database, so an empty variable fails the step.
         run: |

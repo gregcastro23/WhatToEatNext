@@ -12,6 +12,7 @@ jest.mock("@/lib/database/connection", () => ({
   executeQuery: (...args: unknown[]): unknown => mockExecuteQuery(...args),
 }));
 
+import { _logger } from "@/lib/logger";
 import { feedDatabase } from "@/services/feedDatabaseService";
 import { agentEconomyActionService } from "@/services/agentEconomyActionService";
 import { RECIPE_REFLECTION_COST } from "@/types/economy";
@@ -133,6 +134,34 @@ describe("FeedDatabaseService — Recipe Reflection Economy Charging", () => {
     expect(result.feedPublished).toBe(true);
     expect(result.recipeCommentStatus).toBe("failed");
     expect(result.recipeCommentSaved).toBe(false);
+  });
+
+  it("does not report a charge that failed on the database as a shortfall", async () => {
+    const warn = jest.spyOn(_logger, "warn").mockImplementation(() => undefined);
+    // The instance the feed service loads for this test.
+    const economy = await import("@/services/agentEconomyActionService");
+    const debit = jest.spyOn(economy.agentEconomyActionService, "debitActionInTx").mockResolvedValue({
+      success: false,
+      reason: "error",
+      error: "canceling statement due to statement timeout",
+    });
+
+    const result = await feedDatabase.publishFeedEvent({
+      actorId: agentActorId,
+      eventType: "recipe_review",
+      metadataPayload: {
+        recipeId: "recipe-123",
+        recipeName: "Truffle Pasta",
+        review: "A review whose charge timed out.",
+        source: "recipe_alteration",
+      },
+    });
+
+    expect(debit).toHaveBeenCalledTimes(1);
+    expect(result.recipeCommentStatus).toBe("failed");
+    const logged = warn.mock.calls.map((call) => call.map(String).join(" "));
+    expect(logged.join("\n")).toContain("charge failed");
+    expect(logged.join("\n")).not.toMatch(/insufficient/i);
   });
 
   it("does not charge human users when posting recipe reviews", async () => {

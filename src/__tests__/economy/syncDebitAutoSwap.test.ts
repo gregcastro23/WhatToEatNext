@@ -264,14 +264,16 @@ describe("sync-debit — Swapping Bridge", () => {
     expect(state.ledger.every((r) => r.key?.startsWith("op-swap-1:"))).toBe(true);
   });
 
-  it("runs the lock, the legs and the debit on the SAME transaction client, in that order", async () => {
+  it("runs the lock, the key probe, the legs and the debit on the SAME transaction client, in that order", async () => {
     state.balances = { spirit: 20, essence: 0, matter: 1, substance: 2.5 };
     await post();
     const lock = state.inTransaction.findIndex((s) => /SELECT spirit::text/.test(s));
+    const probe = state.inTransaction.findIndex((s) => /^SELECT 1 FROM token_transactions/.test(s));
     const firstLeg = state.inTransaction.findIndex((s) => /WITH check_balance AS/.test(s));
     const debit = state.inTransaction.findIndex((s) => /^UPDATE token_balances/.test(s));
     expect(lock).toBeGreaterThanOrEqual(0);
-    expect(firstLeg).toBeGreaterThan(lock);
+    expect(probe).toBeGreaterThan(lock);
+    expect(firstLeg).toBeGreaterThan(probe);
     expect(debit).toBeGreaterThan(firstLeg);
   });
 

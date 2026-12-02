@@ -391,17 +391,7 @@ async function handlePost(req: NextRequest) {
     // Early returns inside commit, which is correct — none of them has written
     // anything that should be undone. Only a throw rolls back.
     const outcome = await withTransaction(async (client) => {
-      // 2. Idempotency check
-      const dup = await executeQuery(
-        `SELECT 1 FROM token_transactions WHERE idempotency_key LIKE $1 LIMIT 1`,
-        [`${idempotencyKey}:%`],
-        { client },
-      );
-      if (dup.rows.length > 0) {
-        return { kind: "already_applied" as const };
-      }
-
-      // 3. Ensure balance row, read current balances — and HOLD the row. The
+      // 2. Ensure balance row, read current balances — and HOLD the row. The
       //    Swapping Bridge below plans its legs from these numbers, so no
       //    concurrent debit may land between this read and its writes.
       await executeQuery(
@@ -416,6 +406,19 @@ async function handlePost(req: NextRequest) {
         [userId],
         { client },
       );
+
+      // 3. Idempotency check, AFTER the lock and as its own statement: a replay
+      //    that waited for the original then sees its ledger rows, and is
+      //    answered 409 rather than judged against the spent balance.
+      const dup = await executeQuery(
+        `SELECT 1 FROM token_transactions WHERE idempotency_key LIKE $1 LIMIT 1`,
+        [`${idempotencyKey}:%`],
+        { client },
+      );
+      if (dup.rows.length > 0) {
+        return { kind: "already_applied" as const };
+      }
+
       const bal = balRow.rows[0] ?? { spirit: "0", essence: "0", matter: "0", substance: "0" };
       const curSpirit = parseFloat(bal.spirit) || 0;
       const curEssence = parseFloat(bal.essence) || 0;
