@@ -3,7 +3,7 @@
  *
  * Security controls for Meta Muse connectors and MCP HTTP gateways:
  * 1. Strict Host header and Origin validation (DNS rebinding / cache poisoning defenses).
- * 2. Origin-bounded CORS policy for platform.muse.ai, meta.ai, and alchm.kitchen.
+ * 2. Origin-bounded CORS policy for platform.muse.ai, meta.ai, meta.com, facebook.com, and alchm.kitchen.
  * 3. Token & credential redaction for error logs and diagnostic telemetry.
  * 4. Input sanitization for string arrays and agent parameters.
  */
@@ -23,6 +23,8 @@ const TRUSTED_ORIGIN_PATTERNS: RegExp[] = [
   /^https:\/\/(.*\.)?whattoeatnext\.com$/,
   /^https:\/\/(.*\.)?muse\.ai$/,
   /^https:\/\/(.*\.)?meta\.ai$/,
+  /^https:\/\/(.*\.)?meta\.com$/,
+  /^https:\/\/(.*\.)?facebook\.com$/,
   /^https:\/\/(.*\.)?google\.com$/,
   /^https:\/\/(.*\.)?claude\.ai$/,
   /^https:\/\/(.*\.)?chatgpt\.com$/,

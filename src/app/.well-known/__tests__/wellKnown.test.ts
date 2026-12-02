@@ -153,11 +153,16 @@ describe("Meta Muse Connector Manifest", () => {
     const json = await res.json();
     expect(json.$schema).toBe("https://platform.muse.ai/schemas/v1/connector.json");
     expect(json.id).toBe("io.github.gregcastro23.alchm-kitchen");
+    expect(json.protocol.version).toBe("2025-03-26");
+    expect(json.openapiUrl).toBe("https://alchm.kitchen/api/mcp/openapi.json");
 
     const auth = json.authentication;
     expect(auth.type).toBe("api_key");
     expect(auth.header).toBe("Authorization");
     expect(auth.valuePrefix).toBe("Bearer ");
+    expect(auth.supported_types).toEqual(["none", "bearer"]);
+    expect(auth.default_type).toBe("none");
+    expect(auth.free_tier_available).toBe(true);
   });
 
   it("returns OAuth2 authentication when ENABLE_MCP_OAUTH=true", async () => {

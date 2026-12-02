@@ -55,5 +55,19 @@
         }
       ]
     }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://alchm.kitchen/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token (Bearer sk_alchm_live_..., minted at https://alchm.kitchen/profile/api-keys). Omit for the 9 free read-only tools, prompts, and resources; required for ESMS-metered tools and culinary profile writes.",
+          "isSecret": true,
+          "isRequired": false
+        }
+      ]
+    }
   ]
 }

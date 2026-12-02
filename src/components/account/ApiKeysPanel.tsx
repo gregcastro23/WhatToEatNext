@@ -426,8 +426,10 @@ export function ApiKeysPanel(): JSX.Element {
                 }}
               >
                 {`{
+  "schema_version": 1,
   "mcp_servers": {
     "alchm-kitchen": {
+      "transport": "streamable_http",
       "url": "https://alchm.kitchen/api/mcp",
       "headers": {
         "Authorization": "Bearer sk_alchm_live_..."
@@ -436,6 +438,12 @@ export function ApiKeysPanel(): JSX.Element {
   }
 }`}
               </pre>
+              <p style={{ margin: "8px 0 0", fontSize: 12 }}>
+                Omit <code>headers</code> for zero-auth access to the 9 free
+                read-only tools, prompts, and resources. In the consumer Meta
+                Muse app, add <code>https://alchm.kitchen/api/mcp</code> under{" "}
+                <strong>Settings → Connectors → Add custom connector</strong>.
+              </p>
             </div>
 
             <p style={{ margin: "12px 0 0" }}>

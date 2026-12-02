@@ -37,14 +37,17 @@ function getConnectorManifest(origin: string): Record<string, unknown> {
     name: "Alchm Kitchen",
     displayName: "Alchm.kitchen Culinary & Planetary Astrology",
     description:
-      "Empower your Muse agent with live planetary transits, culinary ingredient alchemy (ESMS), cosmic recipe search, and synastry overlays.",
+      "Empower your Muse agent with 14 culinary, thermodynamic, and planetary tools: live transits, ingredient ESMS alchemy, cosmic recipe search, hermetic cauldron simulation, and synastry overlays.",
     website: origin,
+    logoUrl: `${origin}/favicon.ico`,
+    contactEmail: "support@alchm.kitchen",
     privacyPolicyUrl: `${origin}/privacy`,
     termsOfServiceUrl: `${origin}/terms`,
     documentationUrl: `${origin}/docs/mcp`,
+    openapiUrl: `${origin}/api/mcp/openapi.json`,
     protocol: {
       type: "mcp",
-      version: "2026-07-28",
+      version: "2025-03-26",
       transport: {
         type: "streamable-http",
         endpoint: `${origin}/api/mcp`,
@@ -64,6 +67,11 @@ function getConnectorManifest(origin: string): Record<string, unknown> {
             header: "Authorization",
             valuePrefix: "Bearer ",
             documentationUrl: `${origin}/profile/api-keys`,
+            supported_types: ["none", "bearer"],
+            default_type: "none",
+            free_tier_available: true,
+            instructions:
+              "9 read-only tools, all 4 prompts, all static resources, and all 4 RFC 6570 resource templates work immediately with zero authentication. Pass Authorization: Bearer sk_alchm_live_... for ESMS-metered tools (what_to_cook_now, generate_cosmic_recipe, create_evidence_snapshot, submit_recipe_reflection) and culinary profile writes (update_culinary_profile).",
           },
   };
 }

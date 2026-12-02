@@ -62,7 +62,7 @@ describe("MCP Streamable HTTP Gateway (/api/mcp)", () => {
     expect(json.result.capabilities.resources).toBeDefined();
   });
 
-  it("returns tools/list with all 13 tools including culinary intelligence tools", async () => {
+  it("returns tools/list with all 14 tools including culinary intelligence and cauldron tools", async () => {
     const req = new Request("http://localhost:3000/api/mcp", {
       method: "POST",
       headers: {
@@ -201,6 +201,31 @@ describe("MCP Streamable HTTP Gateway (/api/mcp)", () => {
     const parsed = JSON.parse(json.result.contents[0].text);
     expect(parsed.cuisines).toContain("Italian");
     expect(parsed.cuisines).toContain("Thai");
+  });
+
+  it("returns resources/read for tool-costs including simulate_hermetic_cauldron", async () => {
+    const req = new Request("http://localhost:3000/api/mcp", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Accept: "application/json, text/event-stream",
+      },
+      body: JSON.stringify({
+        jsonrpc: "2.0",
+        id: 61,
+        method: "resources/read",
+        params: {
+          uri: "alchm://reference/tool-costs",
+        },
+      }),
+    });
+
+    const res = await POST(req);
+    expect(res.status).toBe(200);
+    const json = await res.json();
+    const parsed = JSON.parse(json.result.contents[0].text);
+    expect(parsed.costs.simulate_hermetic_cauldron).toBe("Free (0 ESMS)");
+    expect(Object.keys(parsed.costs).length).toBe(TOOL_NAMES.length);
   });
 
   it("executes get_user_allowance tool over HTTP and returns cost schedule", async () => {

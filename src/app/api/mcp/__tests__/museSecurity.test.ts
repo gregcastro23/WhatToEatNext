@@ -59,7 +59,11 @@ describe("Meta Muse Connector & MCP HTTP Security", () => {
 
       const manifest = await res.json();
       expect(manifest.website).toBe("https://alchm.kitchen");
+      expect(manifest.protocol.version).toBe("2025-03-26");
       expect(manifest.protocol.transport.endpoint).toBe("https://alchm.kitchen/api/mcp");
+      expect(manifest.authentication.supported_types).toEqual(["none", "bearer"]);
+      expect(manifest.authentication.default_type).toBe("none");
+      expect(manifest.authentication.free_tier_available).toBe(true);
     });
   });
 
@@ -69,6 +73,9 @@ describe("Meta Muse Connector & MCP HTTP Security", () => {
       expect(isTrustedOrigin("https://agent.muse.ai")).toBe(true);
       expect(isTrustedOrigin("https://meta.ai")).toBe(true);
       expect(isTrustedOrigin("https://www.meta.ai")).toBe(true);
+      expect(isTrustedOrigin("https://meta.com")).toBe(true);
+      expect(isTrustedOrigin("https://developers.meta.com")).toBe(true);
+      expect(isTrustedOrigin("https://www.facebook.com")).toBe(true);
       expect(isTrustedOrigin("https://alchm.kitchen")).toBe(true);
       expect(isTrustedOrigin("https://agents.alchm.kitchen")).toBe(true);
     });
@@ -77,6 +84,8 @@ describe("Meta Muse Connector & MCP HTTP Security", () => {
       expect(isTrustedOrigin("https://evil-site.com")).toBe(false);
       expect(isTrustedOrigin("https://muse.ai.attacker.org")).toBe(false);
       expect(isTrustedOrigin("https://phishing-meta.ai.com")).toBe(false);
+      expect(isTrustedOrigin("https://meta.com.evil.org")).toBe(false);
+      expect(isTrustedOrigin("https://evilfacebook.com")).toBe(false);
       expect(isTrustedOrigin(null)).toBe(false);
       expect(isTrustedOrigin("*")).toBe(false);
     });
@@ -103,6 +112,18 @@ describe("Meta Muse Connector & MCP HTTP Security", () => {
       expect(res.headers.get("access-control-allow-origin")).toBe("https://platform.muse.ai");
       expect(res.headers.get("access-control-allow-methods")).toContain("POST");
       expect(res.headers.get("access-control-expose-headers")).toContain("Retry-After");
+    });
+
+    it("allows OPTIONS preflight from Meta developer portals with reflected CORS origin", () => {
+      const metaReq = new Request("https://alchm.kitchen/api/mcp", {
+        method: "OPTIONS",
+        headers: { origin: "https://developers.meta.com" },
+      });
+
+      const res = optionsMcp(metaReq);
+      expect(res.status).toBe(204);
+      expect(res.headers.get("access-control-allow-origin")).toBe("https://developers.meta.com");
+      expect(res.headers.get("access-control-allow-methods")).toContain("POST");
     });
 
     it("rejects untrusted browser origins on POST requests with 403 Forbidden", async () => {

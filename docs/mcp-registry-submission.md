@@ -2,7 +2,7 @@
 
 How to list the alchm.kitchen MCP server in the official Model Context Protocol (MCP) registry.
 
-**Submission status:** ⏸ npm package ready (`@alchm/mcp-server@1.6.0`) — registry listing pending `mcp-publisher` step below.
+**Submission status:** ✅ `@alchm/mcp-server@1.6.0` is live on npm and `registry.modelcontextprotocol.io` (`io.github.gregcastro23/alchm-kitchen@1.6.0`, `isLatest: true`) — run `mcp-publisher publish` after updating `mcp-server/server.json` to publish the `remotes` Streamable HTTP block.
 
 > ✅ **Modern Registry Model.** Servers are published to **registry.modelcontextprotocol.io**
 > via `mcp-publisher` + `server.json`. Both the local stdio bundle and the remote
@@ -109,6 +109,20 @@ authenticate instead.)
         }
       ]
     }
+  ],
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://alchm.kitchen/api/mcp",
+      "headers": [
+        {
+          "name": "Authorization",
+          "description": "Optional Bearer token (Bearer sk_alchm_live_..., minted at https://alchm.kitchen/profile/api-keys). Omit for the 9 free read-only tools, prompts, and resources; required for ESMS-metered tools and culinary profile writes.",
+          "isSecret": true,
+          "isRequired": false
+        }
+      ]
+    }
   ]
 }
 ```
@@ -118,7 +132,7 @@ authenticate instead.)
 ## Step 3 — Verify before publishing
 
 1. `MCP_E2E=1 bun test mcp-server/src/__tests__/stdio.test.ts` — `tools/list`
-   must return all **13** registered MCP tools. The two kitchen engines listed after the table run on the WTEN web surface and are not MCP tools, so `tools/list` does not include them:
+   must return all **14** registered MCP tools. The two companion web engines listed after the table run on the WTEN web surface (`compile_adaptation` is web-only; `simulate_hermetic_cauldron` exposes the cauldron engine via MCP):
 
    | Tool | Function | Cost (ESMS) | Annotations |
    | --- | --- | --- | --- |
@@ -130,19 +144,20 @@ authenticate instead.)
    | `compute_triplicate_synastry` | Triplicate harmonic resonance evaluation for maker + taker + sky transits. | Free | `readOnlyHint: true` |
    | `create_evidence_snapshot` | Verifiable atomic snapshot of transits, catalog matches, and elemental vectors. | 10 ESMS | `readOnlyHint: false` |
    | `submit_recipe_reflection` | Post a verified culinary review to the alchemical feed with author signature. | 0.4 ESMS | `readOnlyHint: false` |
-   | `get_user_allowance` | Check live ESMS balances and fee schedule across all 13 tools. | Free | `readOnlyHint: true` |
+   | `get_user_allowance` | Check live ESMS balances and fee schedule across all 14 tools. | Free | `readOnlyHint: true` |
    | `substitute_ingredient` | Context-aware culinary substitutions with ratios, texture impacts, and elemental shifts. | Free | `readOnlyHint: true` |
    | `build_consolidated_grocery_list` | 10-aisle consolidated shopping list with unit conversions, pantry coverage, and actionable search queries. | Free | `readOnlyHint: true` |
    | `what_to_cook_now` | Pantry-first recipe matching scoring available ingredients against tastes, prep time, Solar Return ephemeris, and planetary weather. | 10 ESMS | `readOnlyHint: false` |
    | `update_culinary_profile` | Persist caller allergen guardrails, dietary frameworks, disliked ingredients, and kitchen gear. | Free | `readOnlyHint: false` |
+   | `simulate_hermetic_cauldron` | Simulate IAPWS-IF97 hermetic vessel saturation ceiling, vapour-pressure deficit, cited regimes, and 6-field kinetic profile. | Free | `readOnlyHint: true` |
 
-   Companion WTEN deterministic kitchen engines (surfaced via `/kitchen-lab/alchm` and `/api/recipes/[recipeId]/adapt`; not MCP tools):
-   - **Cauldron vessel simulator** (`src/utils/cauldronVesselCore.ts`, `src/utils/cauldronVesselSimulation.ts`): staged ingredient circuit (ESMS → Kalchm/Monica → series P=IV) run inside the Hermetic Vessel. Its kinetic profile is read off the SI vessel on `/kitchen-lab/physics?tab=vessel` (IAPWS-IF97 saturation ceiling, vapour-pressure deficit, cited regimes), with each SI→circuit mapping shown as a ruling. It replaces the tilt-skillet planner. `calculate_batch_circuit` was never a tool in the published server; an MCP tool backed by `simulateCauldron` is a planned follow-up.
+   Companion WTEN deterministic kitchen engines (surfaced via `/kitchen-lab/alchm` and `/api/recipes/[recipeId]/adapt`):
+   - **Cauldron vessel simulator** (`src/utils/cauldronVesselCore.ts`, `src/utils/cauldronVesselSimulation.ts`): staged ingredient circuit (ESMS → Kalchm/Monica → series P=IV) run inside the Hermetic Vessel, exposed in MCP via `simulate_hermetic_cauldron` (with `calculate_batch_circuit` retained as an alias).
    - **`compile_adaptation`** (`src/utils/dietaryAdaptation.ts` & `src/lib/recipes/savedAdaptationService.ts`): Deterministic multi-persona dietary swap compiler with inline instruction rewriting, elemental/nutrition recomputation, and verified receipt persistence.
 
 2. Verify Full MCP Triad:
    - **4 Prompts**: `cosmic_meal_planning`, `pantry_alchemical_balance`, `historical_culinary_council`, `fast_pantry_dinner`
-   - **7 Static Resources**: `alchm://sky/now`, `alchm://catalog/cuisines`, `alchm://catalog/dietary-restrictions`, `alchm://ontology/esms`, `alchm://agents/roster`, `alchm://economy/tool-costs`, `alchm://account/allowance`, `alchm://account/culinary-profile`
+   - **7 Static Resources**: `alchm://catalog/cuisines`, `alchm://catalog/diets`, `alchm://ontology/esms`, `alchm://roster/historical-agents`, `alchm://reference/tool-costs`, `alchm://account/allowance`, `alchm://account/culinary-profile`
    - **4 Resource Templates**: `alchm://ingredients/{slug}`, `alchm://techniques/{slug}`, `alchm://recipes/{id}`, `alchm://solar-return/{year}`
    - **Interactive Autocomplete**: `completion/complete` for ingredients, techniques, and prompt arguments.
 
