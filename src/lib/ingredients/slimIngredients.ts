@@ -1,9 +1,8 @@
 import "server-only";
 
-import { allIngredients } from "@/data/ingredients";
 import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { isBoilerplateCoverageIngredient } from "@/lib/ingredients/coverageQuality";
-import { ingredientSlug } from "@/lib/ingredients/ingredientSlug";
+import { catalogRecord, getIngredientCatalog } from "@/lib/ingredients/ingredientCatalog";
 import type { Ingredient } from "@/types";
 
 export type SlimIngredient = Ingredient & { slug?: string };
@@ -67,31 +66,37 @@ const SLIM_FIELD_SET: ReadonlySet<string> = new Set<string>(SLIM_FIELDS);
 let cachedSlim: SlimIngredient[] | null = null;
 
 /**
- * Returns the catalog projected down to {@link SLIM_FIELDS}, plus the stable
+ * Returns the union catalog projected down to {@link SLIM_FIELDS}, plus the stable
  * catalog `slug` for dossier deep-links (`/ingredients/[slug]`).
  */
 export function getSlimIngredients(): SlimIngredient[] {
   if (cachedSlim) return cachedSlim;
-  cachedSlim = Object.entries(allIngredients)
-    // Auto-generated recipe-coverage entries (boilerplate copy + placeholder
-    // nutrition) stay in the catalog for recipe mapping but are kept off the
-    // browse page; surfacing them next to curated entries reads as low quality.
-    .filter(([, ing]) => !isBoilerplateCoverageIngredient(ing))
-    .map(([key, ing]) => {
-      const enriched = enrichIngredientCulinaryProfile(key, ing);
-      const picked = Object.fromEntries(
-        Object.entries(enriched).filter(
-          ([field, val]) => SLIM_FIELD_SET.has(field) && val !== undefined,
-        ),
-      );
-      const slim: SlimIngredient = {
-        ...picked,
-        name: enriched.name,
-        category: enriched.category,
-        elementalProperties: enriched.elementalProperties,
-        slug: ingredientSlug(key),
-      };
-      return slim;
+  const rows: SlimIngredient[] = [];
+  for (const entry of getIngredientCatalog().entries) {
+    const base = catalogRecord(entry);
+    if (isBoilerplateCoverageIngredient(base)) continue;
+    const enriched = enrichIngredientCulinaryProfile(entry.key, base);
+    const picked = Object.fromEntries(
+      Object.entries(enriched).filter(
+        ([field, val]) => SLIM_FIELD_SET.has(field) && val !== undefined,
+      ),
+    );
+    const category =
+      typeof enriched.category === "string"
+        ? enriched.category
+        : (entry.source?.category ?? entry.unified?.category ?? "misc");
+    const elementalProperties =
+      entry.source?.elementalProperties ??
+      entry.unified?.elementalProperties ?? { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
+    rows.push({
+      ...picked,
+      name: entry.name,
+      category,
+      elementalProperties,
+      slug: entry.slug,
+      ...(entry.imageUrl !== null ? { image_url: entry.imageUrl, imageUrl: entry.imageUrl } : {}),
     });
+  }
+  cachedSlim = rows;
   return cachedSlim;
 }

@@ -11,9 +11,9 @@
 
 import React, { useMemo } from "react";
 import { useRecipeBuilder } from "@/contexts/RecipeBuilderContext";
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { formatIngredientDisplayName } from "@/lib/ingredients/coverageQuality";
-import { getAllIngredients } from "@/utils/foodRecommender";
-import type { EnhancedIngredient } from "@/utils/foodRecommender";
+import { getBuilderIngredients, type BuilderIngredient } from "./builderIngredientCatalog";
 import { FOCUS_RING } from "./focusRing";
 import {
   computeSuggestions,
@@ -25,7 +25,7 @@ import {
 interface SuggestionChipProps {
   suggestion: SuggestionItem;
   isAlready: boolean;
-  onAdd: (ing: EnhancedIngredient) => void;
+  onAdd: (ing: BuilderIngredient) => void;
 }
 
 function SuggestionChip({ suggestion, isAlready, onAdd }: SuggestionChipProps): React.JSX.Element {
@@ -90,7 +90,7 @@ export default function IngredientSuggestions({
   const { selectedIngredients, addIngredient, hasIngredient } = useRecipeBuilder();
   const allIngredients = useMemo(() => {
     try {
-      return getAllIngredients();
+      return getBuilderIngredients().map((ing) => enrichIngredientCulinaryProfile(ing.name, ing));
     } catch {
       return [];
     }
@@ -102,7 +102,7 @@ export default function IngredientSuggestions({
   const lastSelected = selectedIngredients[selectedIngredients.length - 1];
   if (!lastSelected || suggestions.length === 0) return null;
 
-  const handleAdd = (ing: EnhancedIngredient): void => {
+  const handleAdd = (ing: BuilderIngredient): void => {
     addIngredient({
       name: ing.name,
       ...(ing.category ? { category: ing.category } : {}),

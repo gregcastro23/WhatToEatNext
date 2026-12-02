@@ -340,75 +340,82 @@ interface CategoryRule {
 }
 
 const INFER_CATEGORY_RULES: readonly CategoryRule[] = [
+    {
+        category: "misc",
+        test: (n): boolean => /\b(yeast|baking soda|baking powder|agar|pectin|xanthan|gelatin|extract|jelly|gum|cream of tartar|rose water)\b/.test(n),
+    },
     { category: "vinegar", test: (n): boolean => /\b(vinegar|verjus)\b/.test(n) },
+    { category: "oil", test: (n): boolean => /\b(oil|ghee|lard|tallow|shortening)\b/.test(n) },
+    { category: "culinary_herb", test: (n): boolean => /\b(lemon balm|lemon verbena|dried fennel|bay leaf|curry leaf|lemongrass)\b/.test(n) },
     {
-        category: "nut_seed",
-        test: (n): boolean =>
-            /\b(peanut|almond|cashew|sunflower|sesame|walnut|pistachio|hazelnut)\s+(butter|paste)\b/.test(n) ||
-            /\btahini\b/.test(n),
+        category: "spice",
+        test: (n): boolean => /\b(mustard seed|fennel seed|coriander seed|caraway seed|celery seed|anise)s?\b/.test(n),
     },
     {
-        category: "beverage",
-        test: (n): boolean => /\b(oat|almond|cashew|soy|coconut|rice|hemp)\s+milk\b/.test(n) || /\bsoymilk\b/.test(n),
-    },
-    {
-        category: "beverage",
+        category: "sweetener",
         test: (n): boolean =>
-            /\b(wine|sherry|brandy|cognac|rum|vodka|sake|liqueur|espresso|coffee|tea|matcha|kvas)\b/.test(n) &&
-            !/\bvinegar\b/.test(n),
+            /\b(sugar|honey|syrup|molasses|agave|chocolate|cocoa|cacao|carob|marshmallow|applesauce)\b/.test(n) ||
+            /\b(red bean paste|berry preserves)\b/.test(n),
     },
     {
         category: "seasoning",
         test: (n): boolean =>
-            /\b(stock|broth|dashi|sauce|miso|paste|vinaigrette|mustard|ketchup|mayonnaise|sriracha|tamari|shoyu|kimchi|sauerkraut|salt)\b/.test(n) &&
-            !/\b(red bean|almond|cashew|sesame|nut)\s+paste\b/.test(n) &&
-            !/\b(chocolate\s+sauce|applesauce)\b/.test(n),
-    },
-    { category: "sweetener", test: (n): boolean => /\b(sugar|honey|syrup|molasses|agave|chocolate|cocoa|cacao|carob|marshmallow)\b/.test(n) },
-    {
-        category: "oil",
-        test: (n): boolean =>
-            /\b(oil|ghee|lard|tallow|shortening)\b/.test(n) ||
-            /\b(clarified|brown|unsalted|salted|cultured)\s+butter\b/.test(n) ||
-            n === "butter",
+            /\b(stock|broth|dashi|sauce|miso|vinaigrette|mustard|ketchup|mayonnaise|sriracha|tamari|shoyu|kimchi|sauerkraut|salt|harissa|aonori|clam juice)\b/.test(n) ||
+            /\b(coconut cream|coconut aminos|fermented tofu|preserved radish)\b/.test(n) ||
+            (/\bpaste\b/.test(n) && !/\b(red bean|almond|cashew|sesame|nut)\s+paste\b/.test(n)),
     },
     {
         category: "nut_seed",
         test: (n): boolean =>
-            /\b(pecan|walnut|almond|pistachio|cashew|peanut|hazelnut|chestnut|macadamia|pine nut|sesame seed|poppy seed|flax seed|chia seed|hemp heart|pumpkin seed|sunflower seed)s?\b/.test(n),
+            /\b(peanut|almond|cashew|sunflower|sesame|walnut|pistachio|hazelnut)\s+(butter|paste)\b/.test(n) ||
+            /\b(tahini|chia)\b/.test(n) && !/\bsauce\b/.test(n),
+    },
+    {
+        category: "beverage",
+        test: (n): boolean =>
+            /\b(oat|almond|cashew|soy|coconut|rice|hemp)\s+milk\b/.test(n) ||
+            /\b(soymilk|wine|sherry|brandy|cognac|rum|vodka|sake|liqueur|espresso|coffee|tea|matcha|kvas)\b/.test(n),
+    },
+    {
+        category: "nut_seed",
+        test: (n): boolean =>
+            /\b(pecan|walnut|almond|pistachio|cashew|peanut|hazelnut|macadamia|pine nut|sesame seed|poppy seed|flax seed|chia seed|hemp heart|pumpkin seed|sunflower seed)s?\b/.test(n) ||
+            (/\bchestnut\b/.test(n) && !/\bwater chestnut\b/.test(n)),
     },
     {
         category: "grain",
         test: (n): boolean =>
-            /\b(noodle|pasta|spaghetti|macaroni|udon|soba|ramen|vermicelli|flour|starch|cornmeal|polenta|semolina|couscous|bulgur|quinoa|barley|farro|oats|millet|buckwheat|bread|baguette|tortilla|pita|phyllo|pastry|croissant|rice)\b/.test(n),
+            (/\b(noodles?|pastas?|spaghetti|macaroni|udon|soba|ramen|vermicelli|flour|starch|cornmeal|polenta|semolina|couscous|bulgur|quinoa|barley|farro|oats|millet|buckwheat|bread|baguette|tortilla|pita|phyllo|pastry|croissant|rice)\b/.test(n) &&
+                !/\bquinoa protein\b/.test(n)),
     },
     {
         category: "dairy",
         test: (n): boolean =>
-            /\b(milk|cream|cheese|yogurt|kefir|labneh|quark|ricotta|paneer|feta|mozzarella|cheddar|parmesan|gruyere|pecorino|mascarpone|burrata|halloumi|tvorog|khoya)\b/.test(n) &&
-            !/\bcoconut\b/.test(n) &&
-            !/\bcream of tartar\b/.test(n),
+            /\b(milk|cream|cheese|yogurt|kefir|labneh|quark|ricotta|paneer|feta|mozzarella|cheddar|parmesan|gruyere|pecorino|mascarpone|burrata|halloumi|tvorog|khoya|butter)\b/.test(n) &&
+            !/\bcoconut\b/.test(n),
     },
     {
         category: "vegetable",
         test: (n): boolean =>
-            /\b(bell pepper|poblano|jalapeno|tomatillo|water chestnut|eggplant|tomato|onion|garlic|shallot|scallion|leek|radish|daikon|cabbage|bok choy|broccoli|cauliflower|kale|spinach|chard|arugula|collard|watercress|lettuce|endive|chicory|potato|carrot|beet|parsnip|celeriac|turnip|squash|pumpkin|zucchini|cucumber|celery|asparagus|artichoke|okra|fennel|bamboo shoot|mushroom|wakame|kombu|nori|seaweed|olive)s?\b/.test(n),
+            /\b(green bean|bean sprout|cherry tomato|water chestnut)(?:es|s)?\b/.test(n) ||
+            /\b(bell pepper|poblano|jalapeno|tomatillo|eggplant|tomato|onion|garlic|shallot|scallion|leek|radish|daikon|cabbage|bok choy|broccoli|cauliflower|kale|spinach|chard|arugula|collard|watercress|lettuce|endive|chicory|potato|carrot|beet|parsnip|celeriac|turnip|squash|pumpkin|zucchini|cucumber|celery|asparagus|artichoke|okra|fennel|bamboo shoot|mushroom|wakame|kombu|nori|seaweed|olive)s?\b/.test(n),
     },
     {
         category: "protein",
         test: (n): boolean =>
-            /\b(tofu|tempeh|seitan|chickpea|lentil|dal|edamame|bean|chicken|turkey|duck|beef|veal|pork|lamb|mutton|venison|sausage|bacon|pancetta|guanciale|chorizo|prosciutto|ham|salmon|tuna|cod|halibut|flounder|sole|trout|mackerel|sardine|anchovy|shrimp|prawn|crab|lobster|scallop|clam|mussel|squid|octopus|egg)s?\b/.test(n) &&
-            !/\b(vanilla|coffee|green)\s+bean\b/.test(n),
+            /\b(quinoa protein)\b/.test(n) ||
+            (/\b(tofu|tempeh|seitan|chickpea|lentil|dal|edamame|bean|chicken|turkey|duck|beef|veal|pork|lamb|mutton|venison|sausage|bacon|pancetta|guanciale|chorizo|prosciutto|ham|salmon|tuna|cod|halibut|flounder|sole|trout|mackerel|sardine|anchovy|shrimp|prawn|crab|lobster|scallop|clam|mussel|squid|octopus|egg)s?\b/.test(n) &&
+                !/\b(vanilla|coffee)\s+bean\b/.test(n)),
     },
     {
         category: "culinary_herb",
         test: (n): boolean =>
-            /\b(basil|mint|cilantro|parsley|oregano|thyme|rosemary|sage|dill|chive|tarragon|chervil|marjoram|savory|lemongrass|shiso|epazote|pandan|curry leaf|bay leaf)\b/.test(n),
+            /\b(basil|mint|cilantro|parsley|oregano|thyme|rosemary|sage|dill|chive|tarragon|chervil|marjoram|savory|shiso|epazote|pandan)\b/.test(n),
     },
     {
         category: "spice",
         test: (n): boolean =>
-            /\b(pepper|peppercorn|chili|chile|masala|clove|cumin|coriander|cardamom|cinnamon|nutmeg|allspice|turmeric|ginger|saffron|paprika|cayenne|sumac|za atar|harissa|berbere|fenugreek|anise|fennel seed|mustard seed|caraway|vanilla)\b/.test(n),
+            /\b(pepper|peppercorn|chili|chile|masala|clove|cumin|coriander|cardamom|cinnamon|nutmeg|allspice|turmeric|ginger|saffron|paprika|cayenne|sumac|za atar|berbere|fenugreek|mustard seed|caraway|vanilla)\b/.test(n),
     },
     {
         category: "fruit",

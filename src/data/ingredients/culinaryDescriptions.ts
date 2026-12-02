@@ -73,6 +73,60 @@ export const DESCRIPTION_OVERRIDES: Readonly<Record<string, string>> = {
     "Wide, chewy rice-flour ribbons or round vermicelli (*sen yai* / *bún bò Huế* noodles) built to stand up to fiery char-wok hei in pad see ew and robust lemongrass-beef broths.",
   coffee:
     "Roasted seeds of *Coffea arabica* or *robusta* brewed or ground as a deeply aromatic culinary bittering and roasting agent—amplifying chocolate desserts, tiramisù, dry spice rubs for brisket, and red-eye pan gravies.",
+  mint_leaves:
+    "Plucked leaves of garden spearmint or peppermint used whole or chiffonaded raw for bright menthol finish in larb, spring rolls, tabbouleh, chutney, and steeped teas.",
+  fresh_peas:
+    "Raw spring garden peas shelled from crisp green pods just before cooking, prizing tender, grassy-sweet starch best blanched briefly or tossed raw into risottos and pasta.",
+  corn_on_the_cob:
+    "Whole intact sweet-corn ears roasted in husks or charred over live coals so natural cob milk steams the kernels before buttering or brushing with cotija-chili glaze.",
+  romaine_lettuce:
+    "Sturdy upright lettuce heads (*Lactuca sativa var. longifolia*) with juicy, crunchy central ribs sturdy enough for classic emulsified Caesar dressings and high-heat grilling.",
+  lettuce_leaves:
+    "Supple whole butterhead or Bibb lettuce cups used raw as crisp, mild edible wrappers for Korean ssam, minced larb, and chilled poached proteins.",
+  pearl_onions:
+    "Marble-sized immature onions with mild, concentrated sweetness that hold their spherical shape when glazed whole in wine or roasted alongside winter braises.",
+  green_onions:
+    "Young scallions harvested before bulb formation, offering dual-texture contrast—mild allium bite in crisp white bases and grassy freshness in hollow green tops.",
+  tapioca_starch:
+    "Refined pure white cassava root starch used as a crystal-clear thickening agent, gluten-free binder, and crisp dredging powder for fried chicken.",
+  crushed_peanuts:
+    "Roasted peanuts coarsely pounded in a mortar or chopped with a knife to crown Southeast Asian noodle stir-fries, som tum, and larb with airy crunch.",
+  currant_red:
+    "Ruby translucent summer berries (*Ribes rubrum*) bursting with sharp malic acidity and high natural pectin for vibrant glazes, pan sauces with duck, and tarts.",
+  currant_black:
+    "Deeply perfumed violet-black summer berries (*Ribes nigrum*) with tannic muskiness prized for syrups, cassis reductions, sorbets, and game accompaniments.",
+  steamed_rice:
+    "Fluffy freshly cooked long- or medium-grain white rice served warm as a moisture-absorbing canvas for curries, braises, and stir-fries, or dried overnight for wok fried rice.",
+  short_grain_rice:
+    "Plump, rounded *japonica* rice grains high in cohesive amylopectin starch, cooking up tender and glossy for grain bowls, congee, arancini, and rice puddings.",
+  sliced_rice_cakes:
+    "Thin oval disks sliced from steamed non-glutinous rice logs (*garaetteok* / *niangao*) with velvety chew suited to simmering soups and savory wok stir-fries.",
+  sticky_rice:
+    "Pre-soaked waxy mountain rice steamed rather than boiled in woven bamboo baskets until translucent and cohesively chewy for mango desserts and grilled skewers.",
+  bread_stuffing:
+    "Cubed day-old bread oven-dried to drink up flavorful poultry stock, softened aromatics, butter, and herbs while keeping crisp golden top edges.",
+  rustic_bread:
+    "Thick-crusted artisanal hearth loaf with open honeycomb crumb built for charring on a grill, rubbing with raw garlic, or thickening ribollita and panzanella.",
+  white_sandwich_bread:
+    "Soft, finely textured enriched pan loaf whose tender crumb pulls cleanly into velvety gazpacho/salmorejo emulsions, milk panades, or golden grilled cheese.",
+  steel_cut_oats:
+    "Whole toasted oat groats chopped cleanly with steel blades rather than flattened, taking longer to simmer into nubby, deeply nutty porridge or savory risotto-style grains.",
+  granulated_sugar:
+    "Fine even sucrose crystals calibrated for creaming airy pockets into cold butter, stabilizing whipped meringue foams, and measuring cleanly by weight or spoon.",
+  sugar_for_caramelizing:
+    "Coarse clean sucrose crystals suited to dry-pan melting or wet caramelization toward amber burnt-sugar custards, flans, and praline brittle.",
+  sliced_turkey:
+    "Roasted deli-thin or carved poultry slices ideal for toasted tartines, layered club sandwiches, and quick protein-rich salads without further roasting.",
+  whole_turkey:
+    "Intact bird combining lean fast-cooking white breast meat with collagen-rich dark thighs and wings suited to dry-brining, spatchcocking, or classic carving roasts.",
+  lamb_chops:
+    "Tender loin, rib, or sirloin cross-sections trimmed for fast, high-heat sear-roasting over garlic, rosemary, and olive oil.",
+  lamb_shoulder:
+    "Well-marbled, collagen-laced forequarter cut built to break down during long, gentle wine-and-herb braises into fork-shreddable succulence.",
+  chocolate_chips:
+    "Tempered chocolate drops formulated with slightly lower cocoa butter so morsels hold discrete pockets inside cookies, scones, and banana breads.",
+  chocolate_sauce:
+    "Pourable glossy cocoa-sugar emulsion whisked with butter or cream to warm over profiteroles, ice cream sundaes, and poached pears.",
 };
 
 /** Look up a curated replacement description by normalized key or name. */

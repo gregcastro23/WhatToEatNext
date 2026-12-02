@@ -166,6 +166,14 @@ describe("parseIngredientLine & extended culinary resolution", () => {
     ["1 cup red lentils, rinsed", "Lentils"],
     ["panko breadcrumbs for topping", "panko"],
     ["full-fat coconut milk", "coconut milk"],
+    ["4 oz feta cheese, crumbled", "feta"],
+    ["1 cup whole-milk ricotta cheese", "Ricotta"],
+    ["2 cups tomato passata", "tomato sauce"],
+    ["2 Granny Smith apples, peeled and sliced", "Apple"],
+    ["1 ½ cups semolina flour", "semolina"],
+    ["4 oz bittersweet chocolate, chopped", "dark chocolate"],
+    ["1 tbsp Chinkiang black vinegar", "Black Vinegar"],
+    ["1 ½ cups short-grain white rice", "short grain rice"],
   ])("resolves messy culinary line %s → %s", (line, expectedName) => {
     expect(resolveIngredientByName(line)?.name).toBe(expectedName);
   });

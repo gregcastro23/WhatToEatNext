@@ -20,6 +20,7 @@ import {
 import { getSlimIngredients } from "@/lib/ingredients/slimIngredients";
 import { IngredientService } from "@/services/IngredientService";
 import { UnifiedIngredientService } from "@/services/UnifiedIngredientService";
+import { inferCategory } from "@/utils/ingredientNormalization";
 
 describe("Canonical ingredient catalogue taxonomy & culinary richness", () => {
   const service = IngredientService.getInstance();
@@ -69,7 +70,11 @@ describe("Canonical ingredient catalogue taxonomy & culinary richness", () => {
     expect(byKeyOrName("Anise")?.category).toBe("spice");
     expect(byKeyOrName("Elderberry")?.category).toBe("fruit");
     expect(byKeyOrName("pork sausage")?.category).toBe("protein");
+    expect(byKeyOrName("Chickpeas (Garbanzo Beans)")?.category).toBe("protein");
     expect(byKeyOrName("dried chickpeas")?.category).toBe("protein");
+    expect(byKeyOrName("Chia Seeds")?.category).toBe("nut_seed");
+    expect(byKeyOrName("kuzu")?.category).toBe("grain");
+    expect(byKeyOrName("arrowroot powder")?.category).toBe("grain");
     expect(byKeyOrName("peanuts")?.category).toBe("nut_seed");
     expect(byKeyOrName("tahini")?.category).toBe("nut_seed");
     expect(byKeyOrName("almond butter")?.category).toBe("nut_seed");
@@ -127,6 +132,33 @@ describe("Canonical ingredient catalogue taxonomy & culinary richness", () => {
 
     const sparseCards = records.filter((r) => cardSections(r, templates).length <= 2);
     expect(sparseCards).toHaveLength(0);
+
+    // Every enriched catalog card must carry a distinct description
+    const descriptions = records
+      .map((r) => (typeof r.description === "string" ? r.description.trim() : ""))
+      .filter(Boolean);
+    expect(descriptions.length).toBe(records.length);
+    expect(new Set(descriptions).size).toBe(descriptions.length);
+  });
+
+  it("includes unified-only staples in getSlimIngredients() and keeps inferCategory parity", () => {
+    const slimNames = new Set(getSlimIngredients().map((i) => i.name.toLowerCase()));
+    expect(slimNames.size).toBeGreaterThan(940);
+    for (const staple of ["chicken egg", "black beans", "lentils", "greek yogurt", "blue cheese"]) {
+      expect(slimNames.has(staple)).toBe(true);
+    }
+
+    expect(inferCategory("Mustard Oil")).toBe("oil");
+    expect(inferCategory("Tea Seed Oil")).toBe("oil");
+    expect(inferCategory("Mustard Seeds")).toBe("spice");
+    expect(inferCategory("Fennel Seeds")).toBe("spice");
+    expect(inferCategory("Lemon Verbena")).toBe("culinary_herb");
+    expect(inferCategory("Cherry Tomatoes")).toBe("vegetable");
+    expect(inferCategory("Sweet Potato Noodles")).toBe("grain");
+    expect(inferCategory("Red Bean Paste")).toBe("sweetener");
+    expect(inferCategory("Red Wine Vinaigrette")).toBe("seasoning");
+    expect(inferCategory("Vanilla Extract")).toBe("misc");
+    expect(inferCategory("Butter")).toBe("dairy");
   });
 
   it("formats display names cleanly across snake_case, unicode escapes, and split apostrophes", () => {
