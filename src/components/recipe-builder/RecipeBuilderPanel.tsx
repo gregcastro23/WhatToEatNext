@@ -10,11 +10,11 @@
  */
 
 import { ChefHat, SlidersHorizontal, Utensils } from "lucide-react";
+import dynamic from "next/dynamic";
 import React, { Suspense } from "react";
 import { useRecipeBuilder } from "@/contexts/RecipeBuilderContext";
 import CollapsibleSection from "./CollapsibleSection";
 import IngredientSearchBar from "./IngredientSearchBar";
-import IngredientSuggestions from "./IngredientSuggestions";
 import PantryQuickSync from "./PantryQuickSync";
 import RecipeBuilderQueue from "./RecipeBuilderQueue";
 import AllergySelector from "./selectors/AllergySelector";
@@ -24,6 +24,11 @@ import DietarySelector from "./selectors/DietarySelector";
 import FlavorSelector from "./selectors/FlavorSelector";
 import MealTypeSelector from "./selectors/MealTypeSelector";
 import { IngredientPrefill } from "./useIngredientPrefill";
+
+const IngredientSuggestions = dynamic(
+  () => import("./IngredientSuggestions"),
+  { ssr: false },
+);
 
 function QuizBriefNotice(): React.JSX.Element | null {
   const { quizBrief, maxPrepTimeMinutes } = useRecipeBuilder();
