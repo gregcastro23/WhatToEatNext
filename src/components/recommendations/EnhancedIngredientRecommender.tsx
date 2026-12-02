@@ -16,24 +16,37 @@ import Link from "next/link";
 import React, { useEffect, useMemo, useState } from "react";
 import { CulinaryCardButton } from "@/components/ingredients/culinary/CulinaryCardButton";
 import { useAlchemical } from "@/contexts/AlchemicalContext/hooks";
-import {
-  calculateKalchm,
-  deriveAlchemicalFromElemental,
-  performAlchemicalAnalysis,
-} from "@/data/unified/alchemicalCalculations";
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
+import { calculateKalchm } from "@/data/unified/alchemicalCalculations";
 import type { UnifiedIngredient } from "@/data/unified/unifiedTypes";
 import { usePantry } from "@/hooks/usePantry";
 import { useUserElementalBias } from "@/hooks/useUserElementalBias";
-import { isBoilerplateCoverageIngredient } from "@/lib/ingredients/coverageQuality";
+import {
+  formatIngredientDisplayName,
+  isBoilerplateCoverageIngredient,
+} from "@/lib/ingredients/coverageQuality";
+import {
+  ingredientHref,
+  ingredientSlug,
+} from "@/lib/ingredients/ingredientSlug";
+import {
+  buildMatchRationale,
+  diversifyScoredIngredients,
+  findCategoryDefinition,
+  INGREDIENT_CATEGORIES,
+  matchesCategoryFilter,
+  normalizeSeasonList,
+  scoreIngredientForMoment,
+  type ScoreBreakdown,
+} from "@/lib/ingredients/recommendationScoring";
 import { logger as _logger } from "@/lib/logger";
 import { IngredientService } from "@/services/IngredientService";
 import type {
   AlchemicalPropertiesType,
   ElementalProperties,
 } from "@/types/alchemy";
-import type { AlchemicalProperties } from "@/types/celestial";
 import { normalizeForDisplay } from "@/utils/elemental/normalization";
-import { calculateKineticProperties } from "@/utils/kineticCalculations";
+import { classifyIngredientDiet } from "@/utils/ingredientDietaryClassification";
 import { deriveLiveSkyQuantities } from "@/utils/liveSkyQuantities";
 import { roundedCalories } from "@/utils/roundedCalories";
 import { looseIncludes } from "@/utils/searchNormalize";
@@ -43,28 +56,16 @@ import { getAssetUrl } from "@/utils/urlUtils";
 // Pagination constant - items shown before expansion
 const ITEMS_PER_PAGE = 21;
 
-/**
- * Format ingredient name for display
- * - Replaces underscores with spaces
- * - Proper title case capitalization
- */
-function formatIngredientName(name: string): string {
-  return name
-    .replace(/_/g, " ")
-    .split(" ")
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-    .join(" ");
+function isObjRecord(val: unknown): val is Record<string, unknown> {
+  return Boolean(val) && typeof val === "object" && !Array.isArray(val);
 }
 
-/**
- * Get current season based on date
- */
-function getCurrentSeason(): string {
-  const month = new Date().getMonth();
-  if (month >= 2 && month <= 4) return "spring";
-  if (month >= 5 && month <= 7) return "summer";
-  if (month >= 8 && month <= 10) return "autumn";
-  return "winter";
+function asStringList(val: unknown): string[] {
+  return Array.isArray(val) ? val.filter((v): v is string => typeof v === "string") : [];
+}
+
+function formatIngredientName(name: string): string {
+  return formatIngredientDisplayName(name);
 }
 
 interface EnhancedIngredientRecommenderProps {
@@ -82,529 +83,9 @@ interface EnhancedIngredientRecommenderProps {
   ) => void;
 }
 
-// Category definitions mapped to ingredient categories
-// Note: IDs must match the actual 'category' values in ingredient data (plural forms)
-// altIds capture non-standard category values used by individual ingredients in raw data
-const CATEGORIES = [
-  {
-    id: "spices",
-    name: "Spices",
-    icon: "🌶️",
-    altIds: ["spice"],
-  },
-  {
-    id: "herbs",
-    name: "Herbs",
-    icon: "🌿",
-    altIds: ["herb", "culinary_herb", "medicinal_herb", "medicinal herb"],
-  },
-  {
-    id: "proteins",
-    name: "Proteins",
-    icon: "🥩",
-    altIds: [
-      "protein",
-      "meats",
-      "meat",
-      "poultry",
-      "seafood",
-      "legumes",
-      "eggs",
-      "plant-based",
-    ],
-  },
-  {
-    id: "vegetables",
-    name: "Vegetables",
-    icon: "🥬",
-    altIds: [
-      "vegetable",
-      "leafy_greens",
-      "leafy greens",
-      "leafy green",
-      "root vegetable",
-      "root vegetables",
-      "nightshade",
-      "squash",
-      "allium",
-      "cruciferous",
-    ],
-  },
-  {
-    id: "grains",
-    name: "Grains",
-    icon: "🌾",
-    altIds: ["grain", "pseudo-grain"],
-  },
-  { id: "dairy", name: "Dairy", icon: "🧀", altIds: ["cheese", "milk"] },
-  { id: "fruits", name: "Fruits", icon: "🍎", altIds: ["fruit"] },
-  { id: "oils", name: "Oils", icon: "🫒", altIds: ["oil"] },
-  { id: "vinegars", name: "Vinegars", icon: "🍶", altIds: ["vinegar"] },
-  {
-    id: "seasonings",
-    name: "Seasonings",
-    icon: "🍯",
-    altIds: ["seasoning", "condiments", "condiment", "sweeteners", "sweetener"],
-  },
-  { id: "beverages", name: "Beverages", icon: "🍵", altIds: ["beverage"] },
-  {
-    id: "misc",
-    name: "Miscellaneous",
-    icon: "🧂",
-    altIds: [
-      "desserts",
-      "dessert",
-      "prepared",
-      "nuts",
-      "nut",
-      "seed",
-      "seeds",
-      "rhizome",
-    ],
-  },
-];
+const CATEGORIES = INGREDIENT_CATEGORIES;
 
-/**
- * Enhanced compatibility scoring using exponential decay function
- * Creates better differentiation between scores than linear approaches
- *
- * Perfect match (diff=0) → 1.0
- * Small diff (0.1) → ~0.82
- * Medium diff (0.5) → ~0.37
- * Large diff (1.0) → ~0.14
- */
-function exponentialCompatibility(
-  value1: number,
-  value2: number,
-  sensitivity = 2.0,
-): number {
-  const diff = Math.abs(value1 - value2);
-  return Math.exp(-sensitivity * diff);
-}
-
-/**
- * Normalize seasonality data to a string array
- * Handles multiple data formats: string, string[], object with arrays, or undefined
- */
-function normalizeSeasonality(
-  seasonality:
-    | string
-    | string[]
-    | { peak?: string[]; available?: string[]; optimal?: string[] }
-    | undefined,
-): string[] {
-  if (!seasonality) return [];
-
-  if (typeof seasonality === "string") {
-    // Handle string: "all" or "summer" or "autumn, winter"
-    return seasonality.split(",").map((s) => s.trim());
-  }
-
-  if (Array.isArray(seasonality)) {
-    // Handle array: ["winter", "summer"]
-    return seasonality.filter((s) => typeof s === "string");
-  }
-
-  if (typeof seasonality === "object") {
-    // Handle object: { peak: ["summer"], available: ["spring", "summer"], optimal: [...] }
-    const peak = seasonality.peak ?? [];
-    const available = seasonality.available ?? [];
-    const optimal = seasonality.optimal ?? [];
-    return [...peak, ...available, ...optimal].filter(
-      (s) => typeof s === "string",
-    );
-  }
-
-  return [];
-}
-
-/**
- * Check if ingredient is in season
- * Handles multiple data formats: string, string[], object with arrays, or undefined
- */
-function isIngredientInSeason(
-  seasonality:
-    | string
-    | string[]
-    | { peak?: string[]; available?: string[]; optimal?: string[] }
-    | undefined,
-  currentSeason: string,
-): boolean {
-  const seasons = normalizeSeasonality(seasonality);
-
-  if (seasons.length === 0) return false;
-
-  const normalizedCurrent = currentSeason.toLowerCase();
-  return seasons.some((s) => {
-    const normalizedSeason = s.toLowerCase();
-    return (
-      normalizedSeason === normalizedCurrent ||
-      normalizedSeason === "all" ||
-      normalizedSeason === "year-round" ||
-      (normalizedSeason === "autumn" && normalizedCurrent === "fall") ||
-      (normalizedSeason === "fall" && normalizedCurrent === "autumn")
-    );
-  });
-}
-
-/**
- * Score breakdown interface for detailed compatibility info.
- * Each dimension is 0..1 representing how well the ingredient matches the
- * current astrological / sectarian / seasonal moment.
- */
-interface ScoreBreakdown {
-  elemental: number;
-  thermodynamic: number;
-  kinetic: number;
-  seasonal: number;
-  astrological: number;
-  lunar: number;
-  diurnal: number;
-  final: number;
-}
-
-interface AstroContext {
-  zodiacSign?: string;
-  lunarPhase?: string;
-  planetaryPositions?: Record<string, unknown>;
-  isDaytime?: boolean;
-  /**
-   * The live sky's quantities, derived from the planets themselves. Undefined
-   * only when planetary positions are unavailable, which is the one case where
-   * the elemental approximation is a legitimate fallback.
-   */
-  alchemical?: AlchemicalProperties;
-}
-
-/**
- * Loosely-typed astrological profile bag. Real ingredient data carries extra
- * fields (lunarPhaseModifiers, seasonalAffinity, potencyMultiplier) beyond
- * what UnifiedIngredient['astrologicalProfile'] declares, so this local type
- * captures only what's actually read here rather than importing the
- * (narrower) domain type.
- */
 type AstroProfileLike = Record<string, unknown>;
-
-/** Kinetics-impact bag — only thermalDirection is read in this file. */
-interface KineticsImpactLike {
-  thermalDirection?: number;
-}
-
-/**
- * Score how well the ingredient's astrological profile matches the current
- * zodiac sign and active planetary positions. Combines:
- *   • favorable-zodiac match (binary 1.0 / 0.5 baseline)
- *   • ruling-planet activity (1.0 if any ruler currently has a position; else 0.5)
- *   • sub-element decan affinity bonus when present
- */
-function calculateAstrologicalScore(
-  astroProfile: AstroProfileLike | undefined,
-  ctx: AstroContext,
-): number {
-  if (!astroProfile || typeof astroProfile !== "object") return 0.5;
-
-  let zodiacScore = 0.5;
-  const { favorableZodiac } = astroProfile;
-  if (Array.isArray(favorableZodiac) && ctx.zodiacSign) {
-    const sign = String(ctx.zodiacSign).toLowerCase();
-    const favored = favorableZodiac.map((z: string) => String(z).toLowerCase());
-    if (favored.includes(sign)) zodiacScore = 1.0;
-    else zodiacScore = 0.45; // off-favor penalty
-  }
-
-  let planetScore = 0.5;
-  const { rulingPlanets } = astroProfile;
-  if (Array.isArray(rulingPlanets)) {
-    const positions = ctx.planetaryPositions ?? {};
-    const activeRulers = rulingPlanets.filter(
-      (p: string) => positions[p] !== undefined,
-    ).length;
-    if (rulingPlanets.length > 0) {
-      planetScore = 0.5 + 0.5 * (activeRulers / rulingPlanets.length);
-    }
-  }
-
-  return zodiacScore * 0.6 + planetScore * 0.4;
-}
-
-/**
- * Score how well the current lunar phase aligns with the ingredient's
- * lunarPhaseModifiers. If the current phase has a registered potencyMultiplier,
- * apply it; otherwise return a neutral baseline.
- */
-function calculateLunarScore(
-  astroProfile: AstroProfileLike | undefined,
-  lunarPhase?: string,
-): number {
-  const lunarPhaseModifiers = astroProfile?.lunarPhaseModifiers as
-    | Record<string, unknown>
-    | undefined;
-  if (!lunarPhaseModifiers || !lunarPhase) return 0.5;
-  const phase = String(lunarPhase).toLowerCase().replace(/\s+/g, "_");
-  const modifiers = lunarPhaseModifiers;
-  // Try several key shapes
-  const match =
-    modifiers[phase] ??
-    modifiers[lunarPhase] ??
-    modifiers[String(lunarPhase).toLowerCase()];
-  if (!match || typeof match !== "object") return 0.5;
-  const matchRecord = match as Record<string, unknown>;
-  const potency =
-    typeof matchRecord.potencyMultiplier === "number"
-      ? Math.min(1, Math.max(0, matchRecord.potencyMultiplier))
-      : undefined;
-  if (potency != null) return 0.5 + 0.5 * potency;
-  // If a phase entry exists at all, give a moderate bonus.
-  return 0.8;
-}
-
-/**
- * Score the ingredient against the current sectarian (diurnal/nocturnal) state.
- * Day favors warming, drying, fire-leaning ingredients; night favors cooling,
- * moistening, water-leaning ingredients. Reads:
- *   • kineticsImpact.thermalDirection (numeric, +warm / -cool)
- *   • qualities array (warming / cooling / grounding / drying / moistening)
- */
-function calculateDiurnalScore(
-  qualities: string[] | undefined,
-  kineticsImpact: KineticsImpactLike | undefined,
-  isDaytime: boolean | undefined,
-): number {
-  if (isDaytime == null) return 0.5;
-
-  let thermalScore = 0.5;
-  if (kineticsImpact && typeof kineticsImpact.thermalDirection === "number") {
-    const dir = kineticsImpact.thermalDirection;
-    // Map: dir > 0 (warming) ⇒ aligns with day; dir < 0 (cooling) ⇒ aligns with night
-    if (isDaytime) {
-      thermalScore = dir >= 0 ? 0.5 + Math.min(0.5, dir * 2) : 0.5 + dir; // dir<0 reduces score
-    } else {
-      thermalScore = dir <= 0 ? 0.5 + Math.min(0.5, -dir * 2) : 0.5 - dir;
-    }
-    thermalScore = Math.max(0, Math.min(1, thermalScore));
-  }
-
-  let qualityScore = 0.5;
-  if (Array.isArray(qualities) && qualities.length > 0) {
-    const tags = qualities.map((q) => String(q).toLowerCase());
-    const warming = tags.some((q) => /warm|hot|pungent|drying/.test(q));
-    const cooling = tags.some((q) => /cool|cold|moisten|hydrating/.test(q));
-    if (isDaytime) {
-      if (warming && !cooling) qualityScore = 1.0;
-      else if (cooling && !warming) qualityScore = 0.4;
-      else qualityScore = 0.7; // mixed or grounding ⇒ slight bonus
-    } else {
-      if (cooling && !warming) qualityScore = 1.0;
-      else if (warming && !cooling) qualityScore = 0.4;
-      else qualityScore = 0.7;
-    }
-  }
-
-  return thermalScore * 0.55 + qualityScore * 0.45;
-}
-
-/**
- * Calculate enhanced compatibility score using thermodynamic properties
- * This creates much more varied and meaningful match percentages
- */
-function calculateCompatibilityScore(
-  ingredientElementals: ElementalProperties,
-  currentElementals: ElementalProperties,
-  seasonality?:
-    | string
-    | string[]
-    | { peak?: string[]; available?: string[]; optimal?: string[] },
-  ingredientAlchemicalProps?: {
-    Spirit: number;
-    Essence: number;
-    Matter: number;
-    Substance: number;
-  } | null,
-  ingredientExtras?: {
-    astrologicalProfile?: AstroProfileLike;
-    qualities?: string[];
-    kineticsImpact?: KineticsImpactLike;
-  },
-  astroCtx?: AstroContext,
-): { score: number; breakdown: ScoreBreakdown } {
-  // Calculate elemental compatibility using exponential decay for better spread
-  const fireCompat = exponentialCompatibility(
-    ingredientElementals.Fire || 0,
-    currentElementals.Fire || 0,
-    2.5,
-  );
-  const waterCompat = exponentialCompatibility(
-    ingredientElementals.Water || 0,
-    currentElementals.Water || 0,
-    2.5,
-  );
-  const earthCompat = exponentialCompatibility(
-    ingredientElementals.Earth || 0,
-    currentElementals.Earth || 0,
-    2.5,
-  );
-  const airCompat = exponentialCompatibility(
-    ingredientElementals.Air || 0,
-    currentElementals.Air || 0,
-    2.5,
-  );
-
-  const elementalScore =
-    (fireCompat + waterCompat + earthCompat + airCompat) / 4;
-
-  // An ingredient is not a chart — it has no planets — so its quantities come
-  // from its own data, and an elemental derivation is a legitimate fallback.
-  const ingredientAlchemical = ingredientAlchemicalProps?.Spirit
-    ? ingredientAlchemicalProps
-    : deriveAlchemicalFromElemental(ingredientElementals);
-  // The current moment DOES have planets, so its quantities are derived from
-  // them (once per render, in astroCtx). The elemental derivation is only
-  // reached when positions are unavailable, the single case it exists for.
-  const currentAlchemical =
-    astroCtx?.alchemical ?? deriveAlchemicalFromElemental(currentElementals);
-
-  const ingredientThermo = performAlchemicalAnalysis(
-    ingredientAlchemical,
-    ingredientElementals,
-  );
-  const currentThermo = performAlchemicalAnalysis(
-    currentAlchemical,
-    currentElementals,
-  );
-
-  // Thermodynamic compatibility (heat, entropy, reactivity)
-  const heatCompat = exponentialCompatibility(
-    ingredientThermo.heat,
-    currentThermo.heat,
-    3.0,
-  );
-  const entropyCompat = exponentialCompatibility(
-    ingredientThermo.entropy,
-    currentThermo.entropy,
-    2.5,
-  );
-  const reactivityCompat = exponentialCompatibility(
-    ingredientThermo.reactivity,
-    currentThermo.reactivity,
-    2.0,
-  );
-
-  // Kalchm ratio compatibility (logarithmic scale for better handling of large differences)
-  const kalchmMin = Math.min(ingredientThermo.kalchm, currentThermo.kalchm);
-  const kalchmMax = Math.max(ingredientThermo.kalchm, currentThermo.kalchm);
-  const kalchmRatio = kalchmMax > 0 ? kalchmMin / kalchmMax : 0.5;
-
-  // Monica compatibility
-  const monicaCompat = exponentialCompatibility(
-    ingredientThermo.monica,
-    currentThermo.monica,
-    1.5,
-  );
-
-  // Calculate kinetic properties for deeper differentiation
-  const ingredientKinetics = calculateKineticProperties(
-    ingredientAlchemical,
-    ingredientElementals,
-    ingredientThermo,
-  );
-  const currentKinetics = calculateKineticProperties(
-    currentAlchemical,
-    currentElementals,
-    currentThermo,
-  );
-
-  // Kinetic compatibility (power matching)
-  const powerCompat = exponentialCompatibility(
-    ingredientKinetics.power,
-    currentKinetics.power,
-    2.0,
-  );
-  const forceCompat = exponentialCompatibility(
-    ingredientKinetics.forceMagnitude,
-    currentKinetics.forceMagnitude,
-    1.0,
-  );
-
-  // Weighted composite score
-  const thermoScore =
-    heatCompat * 0.25 +
-    entropyCompat * 0.2 +
-    reactivityCompat * 0.2 +
-    kalchmRatio * 0.15 +
-    monicaCompat * 0.2;
-
-  const kineticScore = powerCompat * 0.6 + forceCompat * 0.4;
-
-  // Astrological / lunar / sectarian dimensions — leverage all of the
-  // ingredient's metadata against the current astrological moment.
-  const astrologicalScore = calculateAstrologicalScore(
-    ingredientExtras?.astrologicalProfile,
-    astroCtx ?? {},
-  );
-  const lunarScore = calculateLunarScore(
-    ingredientExtras?.astrologicalProfile,
-    astroCtx?.lunarPhase,
-  );
-  const diurnalScore = calculateDiurnalScore(
-    ingredientExtras?.qualities,
-    ingredientExtras?.kineticsImpact,
-    astroCtx?.isDaytime,
-  );
-
-  // Final score: blend the alchemical/thermodynamic core with astrological
-  // alignment. Geometric mean penalizes imbalance; weighted mean rewards
-  // partial matches. We blend the two for a stable distribution.
-  const geometricMean = Math.pow(
-    Math.max(elementalScore, 0.05) *
-      Math.max(thermoScore, 0.05) *
-      Math.max(kineticScore, 0.05),
-    1 / 3,
-  );
-
-  const weightedScore =
-    elementalScore * 0.22 +
-    thermoScore * 0.22 +
-    kineticScore * 0.13 +
-    astrologicalScore * 0.18 +
-    lunarScore * 0.1 +
-    diurnalScore * 0.15;
-
-  let finalScore = geometricMean * 0.4 + weightedScore * 0.6;
-
-  // Seasonal boost — ingredients currently in season get a multiplicative bump.
-  const currentSeason = getCurrentSeason();
-  const inSeason = isIngredientInSeason(seasonality, currentSeason);
-  const seasonalScore = inSeason ? 1.0 : 0.5;
-  if (inSeason) {
-    finalScore = Math.min(1.0, finalScore * 1.05);
-  }
-
-  // Power function expands range for more visible differentiation.
-  const adjustedScore = Math.pow(finalScore, 0.85);
-
-  return {
-    score: adjustedScore,
-    breakdown: {
-      elemental: elementalScore,
-      thermodynamic: thermoScore,
-      kinetic: kineticScore,
-      seasonal: seasonalScore,
-      astrological: astrologicalScore,
-      lunar: lunarScore,
-      diurnal: diurnalScore,
-      final: adjustedScore,
-    },
-  };
-}
-
-// Helper: Get dominant element
-function getDominantElement(elementals: ElementalProperties): string {
-  const entries = Object.entries(elementals) as Array<
-    [keyof ElementalProperties, number]
-  >;
-  const sorted = entries.sort((a, b) => b[1] - a[1]);
-  return (sorted[0]?.[0] as string) || "Unknown";
-}
 
 // Taste profile display configuration
 const TASTE_CONFIG: Record<string, { emoji: string; color: string }> = {
@@ -752,6 +233,11 @@ interface SensoryProfileLike {
 }
 
 interface CulinaryProfileLike {
+  flavorProfile?: {
+    primary?: string[];
+    secondary?: string[];
+    notes?: string;
+  };
   cookingMethods?: string[];
   cuisineAffinity?: string[];
   preparationTips?: string[];
@@ -833,6 +319,9 @@ export const EnhancedIngredientRecommender: React.FC<
     initialSelectedIngredient ?? null,
   );
   const [searchQuery, setSearchQuery] = useState("");
+  const [dietFilter, setDietFilter] = useState<"all" | "vegan" | "vegetarian">("all");
+  const [peakOnly, setPeakOnly] = useState(false);
+  const [pantryOnly, setPantryOnly] = useState(false);
   const [ingredients, setIngredients] = useState<UnifiedIngredient[]>([]);
   const [loading, setLoading] = useState(true);
   // Track which categories are expanded to show all items
@@ -879,7 +368,8 @@ export const EnhancedIngredientRecommender: React.FC<
       // nutrition) exist for recipe mapping only — keep them off this browse grid.
       const allIngredients = ingredientService
         .getAllIngredientsFlat()
-        .filter((ing) => !isBoilerplateCoverageIngredient(ing));
+        .filter((ing) => !isBoilerplateCoverageIngredient(ing))
+        .map((ing) => enrichIngredientCulinaryProfile(ing.name, ing));
       setIngredients(allIngredients);
     } catch (error) {
       _logger.error("Error loading ingredients:", error).catch(() => {});
@@ -913,15 +403,10 @@ export const EnhancedIngredientRecommender: React.FC<
   const scoredIngredients = useMemo(() => {
     let filtered = ingredients;
 
-    // Filter by category (case-insensitive to handle data inconsistencies)
+    // Filter by canonical category
     if (selectedCategory) {
-      const category = CATEGORIES.find((c) => c.id === selectedCategory);
-      const allowedCategories = category
-        ? [category.id, ...category.altIds].map((c) => c.toLowerCase())
-        : [selectedCategory.toLowerCase()];
-
       filtered = filtered.filter((ing) =>
-        allowedCategories.includes((ing.category || "").toLowerCase()),
+        matchesCategoryFilter(ing.category, selectedCategory),
       );
     }
 
@@ -941,9 +426,12 @@ export const EnhancedIngredientRecommender: React.FC<
       filtered = filtered.filter((ing) => {
         const root = ing as Record<string, unknown>;
         if (matches(ing.name)) return true;
+        if (matches(formatIngredientDisplayName(ing.name))) return true;
+        if (ing.subcategory && matches(ing.subcategory)) return true;
         if (ing.description && matches(ing.description)) return true;
         if (anyMatches(ing.qualities)) return true;
         if (anyMatches(ing.origin)) return true;
+        if (anyMatches(root.substitutions)) return true;
 
         const apps = root.culinaryApplications as
           | Record<string, unknown>
@@ -956,6 +444,11 @@ export const EnhancedIngredientRecommender: React.FC<
         if (anyMatches(profile?.cookingMethods)) return true;
         if (anyMatches(profile?.cuisineAffinity)) return true;
         if (anyMatches(profile?.preparationTips)) return true;
+        const fpObj = isObjRecord(profile?.flavorProfile)
+          ? profile.flavorProfile
+          : undefined;
+        if (anyMatches(fpObj?.primary) || anyMatches(fpObj?.secondary)) return true;
+        if (typeof fpObj?.notes === "string" && matches(fpObj.notes)) return true;
 
         if (anyMatches(root.cookingMethods)) return true;
 
@@ -983,60 +476,76 @@ export const EnhancedIngredientRecommender: React.FC<
       });
     }
 
-    // Build the astrological context once per render — every ingredient is
-    // scored against the same current moment, so the sky's quantities (which
-    // require an aspect pass) are derived here rather than per ingredient.
+    if (dietFilter !== "all") {
+      filtered = filtered.filter((ing) => {
+        const diet = classifyIngredientDiet(ing);
+        if (dietFilter === "vegan") return diet.isVegan === "compliant";
+        return diet.isVegetarian === "compliant" || diet.isVegan === "compliant";
+      });
+    }
+
+    if (pantryOnly) {
+      filtered = filtered.filter((ing) => pantry.hasItem(ing.name));
+    }
+
     const liveAlch = deriveLiveSkyQuantities(
       alchemicalContext.planetaryPositions,
       alchemicalContext.isDaytime,
     );
-    const astroCtx: AstroContext = {
-      zodiacSign: alchemicalContext.zodiacSign,
-      lunarPhase: alchemicalContext.lunarPhase,
+
+    const scoringCtx = {
+      currentElementals,
+      ...(alchemicalContext.zodiacSign ? { zodiacSign: alchemicalContext.zodiacSign } : {}),
+      ...(alchemicalContext.lunarPhase ? { lunarPhase: alchemicalContext.lunarPhase } : {}),
       planetaryPositions: alchemicalContext.planetaryPositions,
       isDaytime: alchemicalContext.isDaytime,
+      ...(alchemicalContext.planetaryHour ? { hourRuler: alchemicalContext.planetaryHour } : {}),
       ...(liveAlch ? { alchemical: liveAlch } : {}),
     };
 
-    // Calculate scores and sort
-    return filtered
+    let scored = filtered
       .map((ing) => {
-        // Use seasonality or fall back to season field (some data uses one or the other)
-        const seasonData = ing.seasonality ?? ing.season;
-
-        const result = calculateCompatibilityScore(
-          ing.elementalProperties,
-          currentElementals,
-          seasonData,
-          ing.alchemicalProperties,
-          {
-            ...(ing.astrologicalProfile !== undefined ? { astrologicalProfile: ing.astrologicalProfile } : {}),
-            ...(ing.qualities !== undefined ? { qualities: ing.qualities } : {}),
-            ...(ing.kineticsImpact !== undefined
-              ? { kineticsImpact: ing.kineticsImpact as KineticsImpactLike }
-              : {}),
-          },
-          astroCtx,
-        );
+        const result = scoreIngredientForMoment(ing, scoringCtx);
+        const rationale = buildMatchRationale(result, scoringCtx);
 
         return {
           ...ing,
           compatibilityScore: result.score,
           scoreBreakdown: result.breakdown,
-          dominantElement: getDominantElement(ing.elementalProperties),
-          isInSeason: isIngredientInSeason(seasonData, getCurrentSeason()),
+          dominantElement: result.dominantElement,
+          isInSeason: result.isInSeason,
+          rationale,
         };
       })
       .sort((a, b) => b.compatibilityScore - a.compatibilityScore);
+
+    if (peakOnly) {
+      scored = scored.filter((ing) => ing.isInSeason);
+    }
+
+    if (searchQuery) {
+      return scored;
+    }
+
+    return diversifyScoredIngredients(scored, {
+      selectedCategory,
+      topWindow: Math.max(maxItems ?? ITEMS_PER_PAGE, 28),
+    });
   }, [
     ingredients,
     selectedCategory,
     searchQuery,
+    dietFilter,
+    pantryOnly,
+    peakOnly,
+    pantry,
     currentElementals,
+    maxItems,
     alchemicalContext.zodiacSign,
     alchemicalContext.lunarPhase,
     alchemicalContext.planetaryPositions,
     alchemicalContext.isDaytime,
+    alchemicalContext.planetaryHour,
   ]);
 
   // Handlers
@@ -1061,6 +570,9 @@ export const EnhancedIngredientRecommender: React.FC<
     setSelectedCategory(null);
     setSelectedIngredient(null);
     setSearchQuery("");
+    setDietFilter("all");
+    setPeakOnly(false);
+    setPantryOnly(false);
   };
 
   const handleIngredientSelect = (ingredientName: string): void => {
@@ -1332,6 +844,7 @@ export const EnhancedIngredientRecommender: React.FC<
   const renderIngredientCard = (ingredient: (typeof scoredIngredients)[0]): React.ReactElement => {
     const isSelected = selectedIngredient === ingredient.name;
     const displayName = formatIngredientName(ingredient.name);
+    const dossierHref = ingredientHref(ingredientSlug(ingredient.name));
     const imageUrl = getIngredientImageUrl(ingredient);
     const description =
       typeof ingredient.description === "string"
@@ -1344,7 +857,6 @@ export const EnhancedIngredientRecommender: React.FC<
     return (
       <motion.div
         key={ingredient.name}
-        layout
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -4 }}
@@ -1400,7 +912,13 @@ export const EnhancedIngredientRecommender: React.FC<
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <h4 className="text-lg font-semibold leading-tight text-white">
-                  {displayName}
+                  <Link
+                    href={dossierHref}
+                    onClick={(e) => e.stopPropagation()}
+                    className="transition-colors hover:text-amber-200"
+                  >
+                    {displayName}
+                  </Link>
                 </h4>
                 {ingredient.isInSeason && (
                   <span className="rounded-full border border-emerald-300/25 bg-emerald-500/15 px-2 py-0.5 text-xs font-medium text-emerald-100">
@@ -1408,6 +926,11 @@ export const EnhancedIngredientRecommender: React.FC<
                   </span>
                 )}
               </div>
+              {ingredient.rationale && (
+                <p className="mt-0.5 truncate text-[11px] font-medium text-amber-200/80">
+                  {ingredient.rationale}
+                </p>
+              )}
               <div className="mt-1 flex flex-wrap items-center gap-x-1.5 gap-y-0.5">
                 <span className="text-xs capitalize text-slate-400">
                   {formatIngredientName(ingredient.category)}
@@ -1810,6 +1333,21 @@ export const EnhancedIngredientRecommender: React.FC<
             return null;
           })()}
 
+          {/* ── SUBSTITUTES ───────────────────────────────────── */}
+          {((): React.ReactElement | null => {
+            const subsRaw = "substitutions" in ingredient ? ingredient.substitutions : undefined;
+            const subs = asStringList(subsRaw);
+            if (subs.length === 0) return null;
+            return (
+              <div className="mb-2 text-xs text-gray-600 dark:text-slate-300">
+                <span className="font-medium text-gray-500 dark:text-slate-400">
+                  🔄 Swaps:{" "}
+                </span>
+                {subs.slice(0, 3).join(", ")}
+              </div>
+            );
+          })()}
+
           {/* ── STORAGE ───────────────────────────────────────── */}
           {((): React.ReactElement | null => {
             const s = ingredient.storage as StorageLike | undefined;
@@ -1840,7 +1378,7 @@ export const EnhancedIngredientRecommender: React.FC<
             )}
             {((): React.ReactElement | null => {
               const seasonData = ingredient.seasonality ?? ingredient.season;
-              const normalizedSeasons = normalizeSeasonality(seasonData);
+              const normalizedSeasons = normalizeSeasonList(seasonData);
               if (normalizedSeasons.length === 0) return null;
               return (
                 <span className="capitalize">
@@ -1848,6 +1386,14 @@ export const EnhancedIngredientRecommender: React.FC<
                 </span>
               );
             })()}
+          </div>
+
+          <div className="mt-3">
+            <CulinaryCardButton
+              name={ingredient.name}
+              title={displayName}
+              className={COMPACT_CARD_BUTTON}
+            />
           </div>
 
           {/* ── HERB / SPICE TIMING TIP ───────────────────────── */}
@@ -2663,6 +2209,8 @@ export const EnhancedIngredientRecommender: React.FC<
     ingredient: (typeof scoredIngredients)[0],
   ): React.ReactElement => {
     const displayName = formatIngredientName(ingredient.name);
+    const dossierHref = ingredientHref(ingredientSlug(ingredient.name));
+    const categoryLabel = findCategoryDefinition(ingredient.category).name;
     const imageUrl = getIngredientImageUrl(ingredient);
     const description =
       typeof ingredient.description === "string"
@@ -2671,6 +2219,29 @@ export const EnhancedIngredientRecommender: React.FC<
     const tone =
       ELEMENT_CARD_TONES[ingredient.dominantElement] ?? UNKNOWN_CARD_TONE;
 
+    const cpRaw = "culinaryProfile" in ingredient ? ingredient.culinaryProfile : undefined;
+    const cpObj = isObjRecord(cpRaw) ? cpRaw : undefined;
+    const fpObj = cpObj && isObjRecord(cpObj.flavorProfile) ? cpObj.flavorProfile : undefined;
+    const flavorTags = [
+      ...asStringList(fpObj?.primary),
+      ...asStringList(fpObj?.secondary),
+    ].slice(0, 3);
+    const rootCookingMethods =
+      "cookingMethods" in ingredient ? ingredient.cookingMethods : undefined;
+    const methods = (
+      cpObj && asStringList(cpObj.cookingMethods).length > 0
+        ? asStringList(cpObj.cookingMethods)
+        : asStringList(rootCookingMethods)
+    ).slice(0, 3);
+    const pr: unknown = ingredient.pairingRecommendations;
+    const pairings = Array.isArray(pr)
+      ? asStringList(pr).slice(0, 3)
+      : isObjRecord(pr) && asStringList(pr.complementary).length > 0
+        ? asStringList(pr.complementary).slice(0, 3)
+        : Array.isArray(ingredient.affinities)
+          ? ingredient.affinities.slice(0, 3)
+          : [];
+
     return (
       <motion.article
         key={ingredient.name}
@@ -2678,7 +2249,7 @@ export const EnhancedIngredientRecommender: React.FC<
         animate={{ opacity: 1, y: 0 }}
         whileHover={{ y: -3 }}
         transition={{ type: "spring", stiffness: 260, damping: 24 }}
-        className="group overflow-hidden rounded-xl border border-white/10 bg-[#101018]/95 shadow-lg shadow-black/20 transition-colors hover:border-amber-300/35"
+        className="group flex flex-col overflow-hidden rounded-xl border border-white/10 bg-[#101018]/95 shadow-lg shadow-black/20 transition-colors hover:border-amber-300/35"
       >
         <div className="relative h-28 overflow-hidden bg-slate-950">
           {imageUrl ? (
@@ -2703,15 +2274,25 @@ export const EnhancedIngredientRecommender: React.FC<
           </span>
         </div>
 
-        <div className="p-4">
+        <div className="flex flex-1 flex-col p-4">
           <div className="flex items-start justify-between gap-3">
             <div className="min-w-0">
               <h3 className="truncate text-base font-semibold text-white">
-                {displayName}
+                <Link
+                  href={dossierHref}
+                  className="transition-colors hover:text-amber-200"
+                >
+                  {displayName}
+                </Link>
               </h3>
-              <p className="mt-1 text-xs capitalize text-slate-400">
-                {formatIngredientName(ingredient.category)}
-                {ingredient.isInSeason ? " · In season" : ""}
+              <p className="mt-0.5 truncate text-[11px] font-medium text-amber-200/80">
+                {ingredient.rationale}
+              </p>
+              <p className="mt-1 text-xs text-slate-400">
+                {categoryLabel}
+                {ingredient.isInSeason ? (
+                  <span className="text-emerald-300"> · Peak season</span>
+                ) : null}
               </p>
             </div>
             <span
@@ -2722,35 +2303,67 @@ export const EnhancedIngredientRecommender: React.FC<
           </div>
 
           {description && (
-            <p className="mt-3 line-clamp-2 text-xs leading-5 text-slate-300">
+            <p className="mt-2.5 line-clamp-2 text-xs leading-5 text-slate-300">
               {description}
             </p>
           )}
 
-          <button
-            type="button"
-            onClick={(event) =>
-              handleAddToPantry(ingredient.name, ingredient.category, event)
-            }
-            className={`mt-4 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
-              pantry.hasItem(ingredient.name)
-                ? "border-emerald-300/30 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"
-                : "border-amber-300/30 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25"
-            }`}
-          >
-            {pantry.hasItem(ingredient.name) ? (
-              <>
-                <Check className="h-3.5 w-3.5" aria-hidden="true" />
-                In pantry
-              </>
-            ) : (
-              <>
-                <Plus className="h-3.5 w-3.5" aria-hidden="true" />
-                Add to pantry
-              </>
-            )}
-          </button>
-          <CulinaryCardButton name={ingredient.name} title={displayName} className={COMPACT_CARD_BUTTON} />
+          {flavorTags.length > 0 && (
+            <div className="mt-2.5 flex flex-wrap gap-1">
+              {flavorTags.map((tag, idx) => (
+                <span
+                  key={idx}
+                  className="rounded-md border border-amber-300/20 bg-amber-500/10 px-2 py-0.5 text-[11px] capitalize text-amber-100"
+                >
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+
+          {(methods.length > 0 || pairings.length > 0) && (
+            <div className="mt-2.5 space-y-1 border-t border-white/5 pt-2 text-[11px] text-slate-300">
+              {methods.length > 0 && (
+                <div className="truncate">
+                  <span className="text-slate-500">🍳 Cook: </span>
+                  <span>{methods.join(" · ")}</span>
+                </div>
+              )}
+              {pairings.length > 0 && (
+                <div className="truncate">
+                  <span className="text-slate-500">🤝 Pairs: </span>
+                  <span>{pairings.join(", ")}</span>
+                </div>
+              )}
+            </div>
+          )}
+
+          <div className="mt-auto pt-3">
+            <button
+              type="button"
+              onClick={(event) =>
+                handleAddToPantry(ingredient.name, ingredient.category, event)
+              }
+              className={`inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border px-3 py-2 text-xs font-semibold transition-colors ${
+                pantry.hasItem(ingredient.name)
+                  ? "border-emerald-300/30 bg-emerald-500/15 text-emerald-100 hover:bg-emerald-500/25"
+                  : "border-amber-300/30 bg-amber-500/15 text-amber-100 hover:bg-amber-500/25"
+              }`}
+            >
+              {pantry.hasItem(ingredient.name) ? (
+                <>
+                  <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                  In pantry
+                </>
+              ) : (
+                <>
+                  <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+                  Add to pantry
+                </>
+              )}
+            </button>
+            <CulinaryCardButton name={ingredient.name} title={displayName} className={COMPACT_CARD_BUTTON} />
+          </div>
         </div>
       </motion.article>
     );
@@ -2786,6 +2399,73 @@ export const EnhancedIngredientRecommender: React.FC<
       {compact && renderSearchBar()}
       {compact && renderCompactCategorySelector()}
 
+      {/* Quick dietary / seasonal / pantry toggles */}
+      <div className="mb-4 flex flex-wrap items-center gap-2">
+        <button
+          type="button"
+          aria-pressed={peakOnly}
+          onClick={() => setPeakOnly((prev) => !prev)}
+          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            peakOnly
+              ? "border-emerald-300/45 bg-emerald-500/20 text-emerald-100"
+              : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25"
+          }`}
+        >
+          🌱 Peak Season
+        </button>
+        <button
+          type="button"
+          aria-pressed={dietFilter === "vegan"}
+          onClick={() =>
+            setDietFilter((prev) => (prev === "vegan" ? "all" : "vegan"))
+          }
+          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            dietFilter === "vegan"
+              ? "border-emerald-300/45 bg-emerald-500/20 text-emerald-100"
+              : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25"
+          }`}
+        >
+          🌿 Vegan
+        </button>
+        <button
+          type="button"
+          aria-pressed={dietFilter === "vegetarian"}
+          onClick={() =>
+            setDietFilter((prev) =>
+              prev === "vegetarian" ? "all" : "vegetarian",
+            )
+          }
+          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            dietFilter === "vegetarian"
+              ? "border-emerald-300/45 bg-emerald-500/20 text-emerald-100"
+              : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25"
+          }`}
+        >
+          🥬 Vegetarian
+        </button>
+        <button
+          type="button"
+          aria-pressed={pantryOnly}
+          onClick={() => setPantryOnly((prev) => !prev)}
+          className={`rounded-full border px-3 py-1 text-xs font-semibold transition-colors ${
+            pantryOnly
+              ? "border-amber-300/45 bg-amber-500/20 text-amber-100"
+              : "border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25"
+          }`}
+        >
+          🧺 In Pantry
+        </button>
+        {(peakOnly || pantryOnly || dietFilter !== "all" || selectedCategory !== null || searchQuery.length > 0) && (
+          <button
+            type="button"
+            onClick={handleClearFilters}
+            className="text-xs font-medium text-amber-200 hover:text-amber-100 ml-1"
+          >
+            Reset
+          </button>
+        )}
+      </div>
+
       {/* Selected category indicator */}
       {!compact && selectedCategory && (
         <div className="mb-4 flex items-center gap-2">
@@ -2794,6 +2474,7 @@ export const EnhancedIngredientRecommender: React.FC<
             {CATEGORIES.find((c) => c.id === selectedCategory)?.name}
           </span>
           <button
+            type="button"
             onClick={handleClearFilters}
             className="text-sm font-medium text-amber-200 hover:text-amber-100"
           >
@@ -2801,6 +2482,13 @@ export const EnhancedIngredientRecommender: React.FC<
           </button>
         </div>
       )}
+
+      {/* Single accessible live status announcement */}
+      <p role="status" className="sr-only">
+        {compact
+          ? `${compactResultLabel}, ${displayedIngredients.length} items shown.`
+          : `Showing ${displayedIngredients.length} of ${scoredIngredients.length} ingredients.`}
+      </p>
 
       {/* Results count */}
       <div className="mb-4 text-sm text-slate-300">

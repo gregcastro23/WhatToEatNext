@@ -28,6 +28,7 @@ import {
 } from "../ingredients/proteins";
 import { seasonings } from "../ingredients/seasonings";
 import { spices } from "../ingredients/spices";
+import { curateIngredientTaxonomy } from "../ingredients/taxonomyCuration";
 import { vegetables } from "../ingredients/vegetables";
 import { vinegars } from "../ingredients/vinegars";
 import {
@@ -387,7 +388,8 @@ function createUnifiedCollection(
 ): Record<string, UnifiedIngredient> {
   return Object.entries(sourceCollection).reduce(
     (result, [key, ingredient]) => {
-      result[key] = enhanceIngredient(ingredient, category);
+      const enhanced = enhanceIngredient(ingredient, category);
+      result[key] = curateIngredientTaxonomy(key, enhanced);
       return result;
     },
     {} as Record<string, UnifiedIngredient>,

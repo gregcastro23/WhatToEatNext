@@ -18,6 +18,7 @@ import { seafood as seafoodData } from "./proteins/seafood";
 import { seasonings } from "./seasonings";
 import { spices } from "./spices";
 import { warmSpices } from "./spices/warmSpices";
+import { curateIngredientTaxonomy } from "./taxonomyCuration";
 import { _enhancedVegetables } from "./vegetables";
 import { _allVinegars } from "./vinegars/vinegars";
 
@@ -484,7 +485,10 @@ export const allIngredients: Record<string, Ingredient> = ((): Record<
       }
       canonicalKey = shortestVariant.key;
     }
-    finalResult[canonicalKey] = merged;
+    finalResult[canonicalKey] = curateIngredientTaxonomy(
+      canonicalKey,
+      merged,
+    );
   }
   return finalResult;
 })();

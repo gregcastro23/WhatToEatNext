@@ -2,8 +2,9 @@
 
 import { unifiedIngredients } from "@/data/unified/ingredients";
 import {
-  resolveIngredientByName,
   normName,
+  parseIngredientLine,
+  resolveIngredientByName,
 } from "@/utils/ingredientResolution";
 
 describe("ingredientResolution.normName", () => {
@@ -129,5 +130,77 @@ describe("the first option stands alone when there is no shared food", () => {
     // alone would token-match an arbitrary row (agave syrup, dried soba noodles).
     expect(resolveIngredientByName("light or dark corn syrup")?.name).toBeUndefined();
     expect(resolveIngredientByName("fresh or dried egg noodles")?.name).toBeUndefined();
+  });
+});
+
+describe("parseIngredientLine & extended culinary resolution", () => {
+  it("parses Unicode fractions, parenthetical sizes, units, prep notes, and alternatives", () => {
+    const parsed = parseIngredientLine("1 ½ (14-oz) cans crushed tomatoes, drained and rinsed");
+    expect(parsed).toMatchObject({
+      quantity: "1 1/2",
+      unit: "cans",
+      item: "crushed tomatoes",
+      parentheticals: ["14-oz"],
+      prepNotes: ["drained and rinsed"],
+    });
+
+    const alt = parseIngredientLine("2-3 tbsp lemon or lime juice");
+    expect(alt.unit).toBe("tbsp");
+    expect(alt.alternatives).toEqual(["lemon", "lime juice"]);
+  });
+
+  it.each([
+    ["fresh lemon juice", "Lemon"],
+    ["juice of 2 limes", "Lime"],
+    ["1 tbsp finely grated orange zest", "Orange"],
+    ["pinch saffron threads", "Saffron"],
+    ["2 ribs celery, finely diced", "celery"],
+    ["1/2 tsp ground cloves", "cloves"],
+    ["1 whole vanilla bean, split", "vanilla"],
+    ["2 tbsp dijon mustard", "mustard"],
+    ["1 ½ cups unbleached all-purpose flour, sifted", "All-Purpose Flour"],
+    ["chicken breast, boneless and skinless", "Chicken"],
+    ["8 oz pork loin, sliced", "Pork"],
+    ["1 lb ground beef", "Beef"],
+    ["6 dried shiitake mushrooms", "mushrooms"],
+    ["1 cup red lentils, rinsed", "Lentils"],
+    ["panko breadcrumbs for topping", "panko"],
+    ["full-fat coconut milk", "coconut milk"],
+  ])("resolves messy culinary line %s → %s", (line, expectedName) => {
+    expect(resolveIngredientByName(line)?.name).toBe(expectedName);
+  });
+
+  it("keeps nutrition-safe default resolution conservative for fatty cross-cuts, while allowCutFallback resolves them for pantry/search", () => {
+    // Nutrition aggregation must NOT silently weigh 600g of pork belly/shoulder or
+    // 1.5kg of beef brisket as lean pork loin / 90%-lean ground beef.
+    expect(resolveIngredientByName("pork shoulder or belly")).toBeUndefined();
+    expect(resolveIngredientByName("1.5 kg beef brisket")).toBeUndefined();
+
+    // Culinary lookup / pantry matching opts into cut-to-protein fallback explicitly.
+    expect(
+      resolveIngredientByName("1 lb boneless, skinless chicken thighs", {
+        allowCutFallback: true,
+      })?.name,
+    ).toBe("Chicken");
+    expect(
+      resolveIngredientByName("8 oz pork belly, sliced", {
+        allowCutFallback: true,
+      })?.name,
+    ).toBe("Pork");
+    expect(
+      resolveIngredientByName("pork shoulder or belly", {
+        allowCutFallback: true,
+      })?.name,
+    ).toBe("Pork");
+    expect(
+      resolveIngredientByName("1.5 kg beef brisket", {
+        allowCutFallback: true,
+      })?.name,
+    ).toBe("Beef");
+  });
+
+  it("resolves uncarded first stock alternative to the explicit stock card rather than raw meat or mushrooms", () => {
+    expect(resolveIngredientByName("pork or chicken stock")?.name).toBe("chicken stock");
+    expect(resolveIngredientByName("mushroom or vegetable stock")?.name).toBe("vegetable stock");
   });
 });

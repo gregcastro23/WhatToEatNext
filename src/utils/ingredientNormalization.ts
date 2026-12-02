@@ -40,17 +40,33 @@ export const MATCH_STOPWORDS = new Set([
     "powder",
 ]);
 
+const UNICODE_FRACTION_MAP: Readonly<Record<string, string>> = {
+    "½": " 1/2 ",
+    "⅓": " 1/3 ",
+    "⅔": " 2/3 ",
+    "¼": " 1/4 ",
+    "¾": " 3/4 ",
+    "⅛": " 1/8 ",
+    "⅜": " 3/8 ",
+    "⅝": " 5/8 ",
+    "⅞": " 7/8 ",
+};
+
 export function stripQuotes(text: string): string {
     return text.replace(/^["'`]|["'`]$/g, "");
 }
 
 export function normalize(text: string): string {
-    return text
+    let expanded = text;
+    for (const [glyph, ascii] of Object.entries(UNICODE_FRACTION_MAP)) {
+        if (expanded.includes(glyph)) expanded = expanded.split(glyph).join(ascii);
+    }
+    return expanded
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^\w\s]/g, " ")
+        .normalize("NFKD")
+        .replace(/\p{M}/gu, "")
         .replace(/_/g, " ")
+        .replace(/[^\w\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
 }
@@ -58,9 +74,16 @@ export function normalize(text: string): string {
 export function singularize(token: string): string {
     if (token === "chilies" || token === "chiles") return "chili";
     if (token === "leaves") return "leaf";
+    if (token === "loaves") return "loaf";
+    if (token === "halves") return "half";
+    if (token === "potatoes") return "potato";
+    if (token === "tomatoes") return "tomato";
+    if (token === "anchovies") return "anchovy";
+    if (token === "radishes") return "radish";
     if (token.endsWith("ies") && token.length > 4) return `${token.slice(0, -3)}y`;
     if (token.endsWith("oes") && token.length > 4) return token.slice(0, -2);
-    if (token.endsWith("s") && token.length > 2 && !token.endsWith("ss")) return token.slice(0, -1);
+    if (/(ches|shes|xes|sses)$/.test(token) && token.length > 4) return token.slice(0, -2);
+    if (token.endsWith("s") && token.length > 3 && !/(ss|us|is)$/.test(token)) return token.slice(0, -1);
     return token;
 }
 
@@ -110,7 +133,7 @@ export function normalizedVariants(input: string, skipStopwordOnly = true): Set<
         .replace(/\s+/g, " ")
         .trim();
 
-    const addVariant = (v: string) => {
+    const addVariant = (v: string): void => {
         const trimmed = v.trim();
         if (!trimmed) return;
         // If skipStopwordOnly is true, don't emit a variant that is strictly a stopword
@@ -254,56 +277,47 @@ export function normalizedVariants(input: string, skipStopwordOnly = true): Set<
     return new Set([...out].filter(Boolean));
 }
 
+const COVERAGE_NAME_FIXES: ReadonlyArray<readonly [RegExp, string]> = [
+    [/\bgruye? ?re\b/g, "gruyere"],
+    [/\bcr me p tissi re\b|\bcre me pa tissie re\b/g, "creme patissiere"],
+    [/\bjalapen ?o\b|\bjalape o\b/g, "jalapeno"],
+    [/\bjalapen ?os\b|\bjalape os\b/g, "jalapenos"],
+    [/\bb nh\b/g, "banh"],
+    [/\bm p\b/g, "mi p"],
+    [/\bch o\b/g, "chao"],
+    [/\bth t\b/g, "thit"],
+    [/\bl u\b/g, "lau"],
+    [/\bpa te\b/g, "pate"],
+    [/\b(?:nu o c|n c)\b/g, "nuoc"],
+    [/\bma m\b/g, "mam"],
+    [/\bch m\b/g, "cham"],
+    [/\bm u\b/g, "mau"],
+    [/\bqu[a ]?y\b/g, "quay"],
+    [/\bcaf au lait\b/g, "cafe au lait"],
+    [/\bcha lu a\b/g, "cha lua"],
+    [/\bba nh mi o p la\b/g, "banh mi op la"],
+    [/\bthi t kho ta u\b/g, "thit kho tau"],
+    [/\bla u tha i\b/g, "lau thai"],
+    [/\bche ba ma u\b/g, "che ba mau"],
+];
+
 export function canonicalizeCoverageName(input: string): string {
     let name = input.toLowerCase().replace(/\s+/g, " ").trim();
-    const replacements: Array<[RegExp, string]> = [
-        [/\bgruy re\b/g, "gruyere"],
-        [/\bgruye re\b/g, "gruyere"],
-        [/\bcr me p tissi re\b/g, "creme patissiere"],
-        [/\bcre me pa tissie re\b/g, "creme patissiere"],
-        [/\bjalape o\b/g, "jalapeno"],
-        [/\bjalape os\b/g, "jalapenos"],
-        [/\bjalapen o\b/g, "jalapeno"],
-        [/\bjalapen os\b/g, "jalapenos"],
-        [/\bb nh\b/g, "banh"],
-        [/\bm p\b/g, "mi p"],
-        [/\bch o\b/g, "chao"],
-        [/\bth t\b/g, "thit"],
-        [/\bl u\b/g, "lau"],
-        [/\bpa te\b/g, "pate"],
-        [/\bnu o c\b/g, "nuoc"],
-        [/\bn c\b/g, "nuoc"],
-        [/\bma m\b/g, "mam"],
-        [/\bch m\b/g, "cham"],
-        [/\bm u\b/g, "mau"],
-        [/\bqu y\b/g, "quay"],
-        [/\bqua y\b/g, "quay"],
-        [/\bcaf au lait\b/g, "cafe au lait"],
-        [/\bcha lu a\b/g, "cha lua"],
-        [/\bba nh mi o p la\b/g, "banh mi op la"],
-        [/\bthi t kho ta u\b/g, "thit kho tau"],
-        [/\bla u tha i\b/g, "lau thai"],
-        [/\bche ba ma u\b/g, "che ba mau"],
-    ];
-    for (const [re, next] of replacements) {
+    for (const [re, next] of COVERAGE_NAME_FIXES) {
         name = name.replace(re, next);
     }
-
     name = name
         .replace(/^foundation of\s+/, "")
         .replace(/^warm\s+/, "")
         .replace(/^caramel sauce\s+/, "")
         .replace(/\s+/g, " ")
         .trim();
-
     const splitOr = name.split(/\s+or\s+/).map((s) => s.trim()).filter(Boolean);
     const [firstOption] = splitOr;
     if (splitOr.length > 1 && firstOption !== undefined) {
         name = firstOption;
     }
-
-    name = name.replace(/\s+/g, " ").trim();
-    return name;
+    return name.replace(/\s+/g, " ").trim();
 }
 
 export function toSlug(name: string): string {
@@ -316,16 +330,94 @@ export function toSlug(name: string): string {
         .replace(/__+/g, "_");
 }
 
-export function inferCategory(name: string): "culinary_herb" | "spice" | "vegetable" | "fruit" | "protein" | "grain" | "dairy" | "oil" | "vinegar" | "seasoning" | "misc" {
-    const n = name.toLowerCase();
-    if (/(oil|ghee|butter)/.test(n)) return "oil";
-    if (/(vinegar)/.test(n)) return "vinegar";
-    if (/(tofu|beans|bean|lentil|pea|egg|chicken|beef|pork|fish|shrimp|sausage|seafood)/.test(n)) return "protein";
-    if (/(rice|flour|bread|noodle|tortilla|yeast|cornstarch|starch|grain|oats|spaghetti)/.test(n)) return "grain";
-    if (/(milk|cream|cheese|yogurt|labneh|quark|ricotta)/.test(n)) return "dairy";
-    if (/(basil|mint|cilantro|parsley|oregano|thyme|dill|herb|leaf|leaves)/.test(n)) return "culinary_herb";
-    if (/(pepper|chili|chile|masala|clove|cumin|cardamom|spice|harissa|curry|paprika)/.test(n)) return "spice";
-    if (/(tomato|onion|garlic|radish|pepper|cabbage|potato|carrot|bamboo|corn|kale)/.test(n)) return "vegetable";
-    if (/(lime|lemon|orange|berry|raisin|fruit)/.test(n)) return "fruit";
-    return "misc";
+type InferredCategory =
+    | "culinary_herb" | "spice" | "vegetable" | "fruit" | "protein" | "grain" | "dairy"
+    | "nut_seed" | "oil" | "vinegar" | "seasoning" | "sweetener" | "beverage" | "misc";
+
+interface CategoryRule {
+    readonly category: InferredCategory;
+    readonly test: (n: string) => boolean;
+}
+
+const INFER_CATEGORY_RULES: readonly CategoryRule[] = [
+    { category: "vinegar", test: (n): boolean => /\b(vinegar|verjus)\b/.test(n) },
+    {
+        category: "nut_seed",
+        test: (n): boolean =>
+            /\b(peanut|almond|cashew|sunflower|sesame|walnut|pistachio|hazelnut)\s+(butter|paste)\b/.test(n) ||
+            /\btahini\b/.test(n),
+    },
+    {
+        category: "beverage",
+        test: (n): boolean => /\b(oat|almond|cashew|soy|coconut|rice|hemp)\s+milk\b/.test(n) || /\bsoymilk\b/.test(n),
+    },
+    {
+        category: "beverage",
+        test: (n): boolean =>
+            /\b(wine|sherry|brandy|cognac|rum|vodka|sake|liqueur|espresso|coffee|tea|matcha|kvas)\b/.test(n) &&
+            !/\bvinegar\b/.test(n),
+    },
+    {
+        category: "seasoning",
+        test: (n): boolean =>
+            /\b(stock|broth|dashi|sauce|miso|paste|vinaigrette|mustard|ketchup|mayonnaise|sriracha|tamari|shoyu|kimchi|sauerkraut|salt)\b/.test(n) &&
+            !/\b(red bean|almond|cashew|sesame|nut)\s+paste\b/.test(n) &&
+            !/\b(chocolate\s+sauce|applesauce)\b/.test(n),
+    },
+    { category: "sweetener", test: (n): boolean => /\b(sugar|honey|syrup|molasses|agave|chocolate|cocoa|cacao|carob|marshmallow)\b/.test(n) },
+    {
+        category: "oil",
+        test: (n): boolean =>
+            /\b(oil|ghee|lard|tallow|shortening)\b/.test(n) ||
+            /\b(clarified|brown|unsalted|salted|cultured)\s+butter\b/.test(n) ||
+            n === "butter",
+    },
+    {
+        category: "nut_seed",
+        test: (n): boolean =>
+            /\b(pecan|walnut|almond|pistachio|cashew|peanut|hazelnut|chestnut|macadamia|pine nut|sesame seed|poppy seed|flax seed|chia seed|hemp heart|pumpkin seed|sunflower seed)s?\b/.test(n),
+    },
+    {
+        category: "grain",
+        test: (n): boolean =>
+            /\b(noodle|pasta|spaghetti|macaroni|udon|soba|ramen|vermicelli|flour|starch|cornmeal|polenta|semolina|couscous|bulgur|quinoa|barley|farro|oats|millet|buckwheat|bread|baguette|tortilla|pita|phyllo|pastry|croissant|rice)\b/.test(n),
+    },
+    {
+        category: "dairy",
+        test: (n): boolean =>
+            /\b(milk|cream|cheese|yogurt|kefir|labneh|quark|ricotta|paneer|feta|mozzarella|cheddar|parmesan|gruyere|pecorino|mascarpone|burrata|halloumi|tvorog|khoya)\b/.test(n) &&
+            !/\bcoconut\b/.test(n) &&
+            !/\bcream of tartar\b/.test(n),
+    },
+    {
+        category: "vegetable",
+        test: (n): boolean =>
+            /\b(bell pepper|poblano|jalapeno|tomatillo|water chestnut|eggplant|tomato|onion|garlic|shallot|scallion|leek|radish|daikon|cabbage|bok choy|broccoli|cauliflower|kale|spinach|chard|arugula|collard|watercress|lettuce|endive|chicory|potato|carrot|beet|parsnip|celeriac|turnip|squash|pumpkin|zucchini|cucumber|celery|asparagus|artichoke|okra|fennel|bamboo shoot|mushroom|wakame|kombu|nori|seaweed|olive)s?\b/.test(n),
+    },
+    {
+        category: "protein",
+        test: (n): boolean =>
+            /\b(tofu|tempeh|seitan|chickpea|lentil|dal|edamame|bean|chicken|turkey|duck|beef|veal|pork|lamb|mutton|venison|sausage|bacon|pancetta|guanciale|chorizo|prosciutto|ham|salmon|tuna|cod|halibut|flounder|sole|trout|mackerel|sardine|anchovy|shrimp|prawn|crab|lobster|scallop|clam|mussel|squid|octopus|egg)s?\b/.test(n) &&
+            !/\b(vanilla|coffee|green)\s+bean\b/.test(n),
+    },
+    {
+        category: "culinary_herb",
+        test: (n): boolean =>
+            /\b(basil|mint|cilantro|parsley|oregano|thyme|rosemary|sage|dill|chive|tarragon|chervil|marjoram|savory|lemongrass|shiso|epazote|pandan|curry leaf|bay leaf)\b/.test(n),
+    },
+    {
+        category: "spice",
+        test: (n): boolean =>
+            /\b(pepper|peppercorn|chili|chile|masala|clove|cumin|coriander|cardamom|cinnamon|nutmeg|allspice|turmeric|ginger|saffron|paprika|cayenne|sumac|za atar|harissa|berbere|fenugreek|anise|fennel seed|mustard seed|caraway|vanilla)\b/.test(n),
+    },
+    {
+        category: "fruit",
+        test: (n): boolean =>
+            /\b(lemon|lime|orange|grapefruit|yuzu|berry|strawberry|blueberry|raspberry|blackberry|cranberry|elderberry|apple|pear|peach|plum|apricot|cherry|mango|pineapple|papaya|banana|plantain|avocado|melon|watermelon|fig|date|pomegranate|grape|raisin|tamarind|coconut)s?\b/.test(n),
+    },
+];
+
+export function inferCategory(name: string): InferredCategory {
+    const n = normalize(name);
+    return INFER_CATEGORY_RULES.find((rule) => rule.test(n))?.category ?? "misc";
 }

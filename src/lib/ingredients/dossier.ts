@@ -8,6 +8,7 @@
  * to search. "Used in" comes from the live reverse index, the same list and
  * count the search hero shows.
  */
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import { getSearchIndex } from "@/lib/search/loader";
 import { containingRows, DEFAULT_CONTAINING } from "@/lib/search/omnibar";
 import { toDossierCard, type DossierCard } from "./dossierView";
@@ -70,7 +71,10 @@ export async function getIngredientDossier(entry: CatalogIngredient): Promise<In
       derived,
     }),
   );
-  const card = toDossierCard(catalogRecord(entry), entry.name);
+  const card = toDossierCard(
+    enrichIngredientCulinaryProfile(entry.key, catalogRecord(entry)),
+    entry.name,
+  );
   return {
     slug: entry.slug,
     key: entry.key,
