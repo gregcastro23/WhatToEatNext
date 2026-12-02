@@ -5,7 +5,10 @@
  * 1. settleStaleClaims — pending esms_onchain_claims older than 30min: if the
  *    contract says claimed(claimId), mark minted; otherwise, if the claim's
  *    debit is in the ledger, re-send the mint (the contract's claimId
- *    uniqueness makes retries idempotent). A claim without one is closed.
+ *    uniqueness makes retries idempotent). A claim without a debit is closed,
+ *    and so is one whose refund is already in the ledger: it is never minted.
+ *    The mint goes to the user's current linked wallet, as in the route; a user
+ *    with none leaves the claim waiting.
  * 2. healBurnedPurchases — one-time shop items burn against a DETERMINISTIC
  *    orderId (keccak of shop:<user>:<slug>:), so "burned on-chain but never
  *    granted" is directly discoverable: recompute ids for wallet-linked users'
@@ -20,7 +23,7 @@
  * Everything is capped per run and returns a summary the cron reports.
  */
 
-import { keccak256, toHex, formatUnits } from "viem";
+import { keccak256, toHex, formatUnits, isAddress } from "viem";
 import { executeQuery } from "@/lib/database";
 import { formatStoredLedgerEsms } from "@/lib/economy/esmsQuantization";
 import {
@@ -37,6 +40,7 @@ import { _logger } from "@/lib/logger";
 import { recipeNftEnabled } from "@/lib/recipe-nft/contract";
 import { defaultRecipient, mintRecipeOnChain } from "@/lib/recipe-nft/minter";
 import { holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
+import { closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
 import { esmsOnchainClaimService, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
 import {
   walletInvariantsSql,
@@ -50,8 +54,9 @@ const HEX32 = /^0x[0-9a-fA-F]{64}$/;
 
 export interface ClaimSettlerSummary {
   scanned: number;
-  reconciled: number; // claimed() was already true (marked minted), or never debited (closed)
+  reconciled: number; // claimed() was already true (marked minted), or never debited or already refunded (closed)
   retried: number; // mint re-sent
+  held: number; // waiting for the user to link a wallet: nothing an operator can fix, so not a failure
   failures: number;
 }
 
@@ -88,9 +93,95 @@ async function mayMint(claim: EsmsOnchainClaim, summary: ClaimSettlerSummary): P
   return false;
 }
 
+/**
+ * A claim that is minted on-chain, or whose refund is in the ledger, is settled without a
+ * send. True when the claim was settled or has to wait (counted in the summary). A claim that is
+ * minted AND refunded (`double`), or whose row could not be closed, counts as a failure, which is
+ * what raises the "ESMS claim settler" alert: nothing else samples every wallet.
+ */
+async function settledWithoutSending(
+  claim: EsmsOnchainClaim,
+  mintedOnchain: boolean,
+  summary: ClaimSettlerSummary,
+): Promise<boolean> {
+  const refund = await closeClaimRefundedInLedger(claim, mintedOnchain);
+  if (refund === "unreadable" || refund === "unclosed") {
+    await esmsOnchainClaimService.recordError(
+      claim.id,
+      refund === "unreadable" ? "The claim's refund could not be read" : "The claim's refund is in the ledger but the claim could not be closed",
+    );
+    summary.failures++;
+    return true;
+  }
+  if (refund === "double") {
+    summary.failures++;
+    return true;
+  }
+  if (refund === "closed") {
+    summary.reconciled++;
+    return true;
+  }
+  if (!mintedOnchain) return false;
+  const recorded = await recordClaimMinted(claim);
+  summary[recorded === "closed" || recorded === "already" ? "reconciled" : "failures"]++;
+  return true;
+}
+
+/**
+ * The wallet a re-sent claim is minted to: the user's CURRENT linked wallet, exactly as the route
+ * resolves it (the claim id carries no recipient commitment). Null when they have none. Both senders
+ * must agree, since the first transaction to mine decides where the soulbound coins land, and the
+ * route sends nothing for a user with no wallet: the coins are not minted to a wallet the user has
+ * unlinked, which they may no longer hold and the wallet check no longer audits.
+ */
+async function recipientOf(claim: EsmsOnchainClaim): Promise<Address | null> {
+  const current = await executeQuery<{ wallet_address: string | null }>(
+    "SELECT wallet_address FROM users WHERE id = $1",
+    [claim.userId],
+  );
+  const wallet = current.rows[0]?.wallet_address;
+  return wallet && isAddress(wallet, { strict: false }) ? wallet : null;
+}
+
+/** Settle one stale claim: record what the chain and the ledger already say, or re-send its mint. */
+async function settleStaleClaim(claim: EsmsOnchainClaim, summary: ClaimSettlerSummary): Promise<void> {
+  const mintedOnchain = await readEsmsClaimed(claim.claimId);
+  if (!mintedOnchain && !(await mayMint(claim, summary))) return;
+  if (await settledWithoutSending(claim, mintedOnchain, summary)) return;
+  // The mint is still owed. Closing a claim needs neither the minter nor the user's wallet; sending does.
+  if (!minterConfigured()) {
+    summary.failures++;
+    return;
+  }
+  const recipient = await recipientOf(claim);
+  if (!recipient) {
+    // Not a failure: no operator can link the user's wallet. The claim waits, as it does for the route,
+    // and is counted so the heartbeat shows how many do.
+    await esmsOnchainClaimService.recordError(claim.id, "The user has no linked wallet; the claim waits until one is linked");
+    summary.held++;
+    return;
+  }
+  // Another sender may be settling this claim right now; it sends only with the slot.
+  if (!(await esmsOnchainClaimService.acquireSendSlot(claim.id))) return;
+  // Not on-chain → re-send with the SAME claimId (contract-idempotent).
+  // Confirmation is next run's job: claimed() flips once it mines.
+  const txHash = await mintEsmsClaim({
+    to: recipient,
+    claimId: claim.claimId,
+    amounts: {
+      spirit: formatStoredLedgerEsms(claim.amounts.spirit),
+      essence: formatStoredLedgerEsms(claim.amounts.essence),
+      matter: formatStoredLedgerEsms(claim.amounts.matter),
+      substance: formatStoredLedgerEsms(claim.amounts.substance),
+    },
+  });
+  await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
+  summary.retried++;
+}
+
 /** 1. Settle in-flight ESMS claims the request path lost track of on a specific rail. */
 export async function settleStaleClaims(rail: string, limit = 25): Promise<ClaimSettlerSummary> {
-  const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, failures: 0 };
+  const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 };
   if (rail.startsWith("eip155:") && !esmsOnchainConfigured()) return summary;
   if (rail.startsWith("solana:")) {
     // Solana settlement is handled by ASOL worker; WTEN does not hold Solana signing keys.
@@ -101,30 +192,7 @@ export async function settleStaleClaims(rail: string, limit = 25): Promise<Claim
   for (const claim of stale) {
     summary.scanned++;
     try {
-      if (await readEsmsClaimed(claim.claimId)) {
-        await esmsOnchainClaimService.markMinted(claim.id);
-        summary.reconciled++;
-        continue;
-      }
-      if (!minterConfigured() || !EVM_ADDRESS.test(claim.walletAddress)) {
-        summary.failures++;
-        continue;
-      }
-      if (!(await mayMint(claim, summary))) continue;
-      // Not on-chain → re-send with the SAME claimId (contract-idempotent).
-      // Confirmation is next run's job: claimed() flips once it mines.
-      const txHash = await mintEsmsClaim({
-        to: claim.walletAddress as Address,
-        claimId: claim.claimId,
-        amounts: {
-          spirit: formatStoredLedgerEsms(claim.amounts.spirit),
-          essence: formatStoredLedgerEsms(claim.amounts.essence),
-          matter: formatStoredLedgerEsms(claim.amounts.matter),
-          substance: formatStoredLedgerEsms(claim.amounts.substance),
-        },
-      });
-      await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
-      summary.retried++;
+      await settleStaleClaim(claim, summary);
     } catch (err) {
       summary.failures++;
       await esmsOnchainClaimService.recordError(

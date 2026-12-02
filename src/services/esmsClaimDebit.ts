@@ -37,22 +37,33 @@ export async function readClaimDebit({ id, userId }: Pick<EsmsOnchainClaim, "id"
   }
 }
 
+function holdNote(debit: Exclude<ClaimDebit, "recorded">, pastGrace: boolean): string {
+  if (debit === "unreadable") return "The claim's debit could not be read";
+  return pastGrace ? "The claim has no debit and could not be closed; checking again" : "Waiting for the claim's debit";
+}
+
 /**
  * A claim whose debit is not in the ledger: closed, with nothing minted or
  * credited, once no request can still be debiting it; otherwise left pending to
- * be checked again.
+ * be checked again. It is "closed" only when the row is: a close that did not
+ * happen is still waiting.
  */
 export async function holdUndebitedClaim(
   claim: EsmsOnchainClaim,
   debit: Exclude<ClaimDebit, "recorded">,
 ): Promise<"closed" | "waiting"> {
-  if (debit === "missing" && Date.now() - new Date(claim.createdAt).getTime() > UNDEBITED_GRACE_MS) {
-    await esmsOnchainClaimService.markRefunded(claim.id, "No debit was recorded; closed without minting or credit");
-    return "closed";
+  const pastGrace = debit === "missing" && Date.now() - new Date(claim.createdAt).getTime() > UNDEBITED_GRACE_MS;
+  if (pastGrace) {
+    const closed = await esmsOnchainClaimService.markRefunded(claim.id, "No debit was recorded; closed without minting or credit");
+    if (closed === "closed" || closed === "already") return "closed";
+    if (closed === "conflict") {
+      // Minted with no debit: nobody paid for these coins.
+      _logger.error("[esmsClaimDebit] a claim with no recorded debit is minted: the coins were never paid for; needs an operator", {
+        claimRowId: claim.id,
+        userId: claim.userId,
+      });
+    }
   }
-  await esmsOnchainClaimService.recordError(
-    claim.id,
-    debit === "missing" ? "Waiting for the claim's debit" : "The claim's debit could not be read",
-  );
+  await esmsOnchainClaimService.recordError(claim.id, holdNote(debit, pastGrace));
   return "waiting";
 }

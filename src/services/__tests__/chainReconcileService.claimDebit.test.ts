@@ -7,8 +7,12 @@ import { settleStaleClaims } from "@/services/chainReconcileService";
 import { esmsOnchainClaimService, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
 
 const mockExecuteQuery = jest.fn();
+const mockLogError = jest.fn();
 jest.mock("@/lib/database", () => ({
   executeQuery: (...args: unknown[]) => mockExecuteQuery(...args),
+}));
+jest.mock("@/lib/logger", () => ({
+  _logger: { error: (...args: unknown[]) => mockLogError(...args), warn: jest.fn(), info: jest.fn(), debug: jest.fn() },
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => true,
@@ -45,7 +49,7 @@ describe("settleStaleClaims", () => {
     mockMintEsmsClaim.mockResolvedValue("0xtx");
     jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
     jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
-    closed = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue();
+    closed = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue("closed");
     noted = jest.spyOn(esmsOnchainClaimService, "recordError").mockResolvedValue();
   });
 
@@ -61,6 +65,38 @@ describe("settleStaleClaims", () => {
     expect(summary).toMatchObject({ scanned: 1, reconciled: 1, retried: 0, failures: 0 });
   });
 
+  it("counts a never-debited claim as a failure, not as closed, when its row could not be closed", async () => {
+    mockExecuteQuery.mockResolvedValue({ rows: [] });
+    closed.mockResolvedValue("failed");
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(noted).toHaveBeenCalledWith("claim-row-9", expect.any(String));
+    expect(summary).toMatchObject({ reconciled: 0, failures: 1 });
+  });
+
+  it("counts a never-debited claim whose row is already closed as closed", async () => {
+    mockExecuteQuery.mockResolvedValue({ rows: [] });
+    closed.mockResolvedValue("already");
+
+    await expect(settleStaleClaims("eip155:84532")).resolves.toMatchObject({ reconciled: 1, failures: 0 });
+  });
+
+  // A claim minted with no debit is a free mint: an operator has to look at it.
+  it("raises an error, and counts a failure, for a never-debited claim whose row says minted", async () => {
+    mockExecuteQuery.mockResolvedValue({ rows: [] });
+    closed.mockResolvedValue("conflict");
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(summary).toMatchObject({ reconciled: 0, failures: 1 });
+    expect(mockLogError).toHaveBeenCalledWith(
+      expect.stringContaining("no recorded debit"),
+      expect.objectContaining({ claimRowId: "claim-row-9" }),
+    );
+  });
+
   it("holds a claim whose debit cannot be read", async () => {
     mockExecuteQuery.mockRejectedValue(new Error("ledger down"));
 
@@ -73,13 +109,18 @@ describe("settleStaleClaims", () => {
   });
 
   it("mints a claim whose debit is recorded, asking only for that claim's debit rows", async () => {
-    mockExecuteQuery.mockResolvedValue({ rows: [{}] });
+    // The claim's debit is in the ledger, its refund is not, and the user's linked wallet is the claim's.
+    mockExecuteQuery.mockImplementation(async (sql: string) => {
+      if (sql.includes("FROM users")) return { rows: [{ wallet_address: CLAIM.walletAddress }] };
+      return { rows: sql.includes("amount < 0") ? [{}] : [] };
+    });
+    jest.spyOn(esmsOnchainClaimService, "acquireSendSlot").mockResolvedValue(true);
 
     const summary = await settleStaleClaims("eip155:84532");
 
     expect(mockMintEsmsClaim).toHaveBeenCalledTimes(1);
     expect(summary).toMatchObject({ retried: 1, failures: 0 });
-    expect(mockExecuteQuery.mock.calls[0]?.[1]).toEqual([
+    expect(mockExecuteQuery.mock.calls.find(([sql]) => String(sql).includes("amount < 0"))?.[1]).toEqual([
       "user-9",
       ["Spirit", "Essence", "Matter", "Substance"].map((axis) => `onchain_claim:claim-row-9:${axis}`),
     ]);

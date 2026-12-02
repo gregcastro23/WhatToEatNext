@@ -12,6 +12,7 @@ const mockMintEsmsClaim = jest.fn();
 const mockGetBalances = jest.fn();
 const mockDebitAllTokens = jest.fn();
 const mockCreditMultipleTokens = jest.fn();
+const mockCreditMultipleTokensDetailed = jest.fn();
 const mockFindPending = jest.fn();
 const mockCreatePending = jest.fn();
 const mockAttachDebit = jest.fn();
@@ -19,6 +20,7 @@ const mockRecordTxHash = jest.fn();
 const mockMarkMinted = jest.fn();
 const mockRecordError = jest.fn();
 const mockMarkRefunded = jest.fn();
+const mockAcquireSendSlot = jest.fn();
 
 jest.mock("@/lib/auth/validateRequest", () => ({
   getDatabaseUserFromRequest: (...args: unknown[]) => mockGetDatabaseUserFromRequest(...args),
@@ -47,6 +49,7 @@ jest.mock("@/services/TokenEconomyService", () => ({
     getBalances: (...args: unknown[]) => mockGetBalances(...args),
     debitAllTokens: (...args: unknown[]) => mockDebitAllTokens(...args),
     creditMultipleTokens: (...args: unknown[]) => mockCreditMultipleTokens(...args),
+    creditMultipleTokensDetailed: (...args: unknown[]) => mockCreditMultipleTokensDetailed(...args),
   },
 }));
 jest.mock("@/services/esmsOnchainClaimService", () => ({
@@ -59,6 +62,7 @@ jest.mock("@/services/esmsOnchainClaimService", () => ({
     markMinted: (...args: unknown[]) => mockMarkMinted(...args),
     recordError: (...args: unknown[]) => mockRecordError(...args),
     markRefunded: (...args: unknown[]) => mockMarkRefunded(...args),
+    acquireSendSlot: (...args: unknown[]) => mockAcquireSendSlot(...args),
   },
 }));
 jest.mock("@/utils/logger", () => ({
@@ -81,7 +85,7 @@ describe("POST /api/economy/claim-onchain quantization", () => {
     mockEsmsOnchainConfigured.mockReturnValue(true);
     mockMinterConfigured.mockReturnValue(true);
     mockFindPending.mockResolvedValue(null);
-    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success" });
+    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success", transactionHash: "0xtxhash", blockNumber: 1n });
     mockReadEsmsBalances.mockResolvedValue({ spirit: 0n, essence: 0n, matter: 0n, substance: 0n });
     mockMintEsmsClaim.mockResolvedValue("0xtxhash");
   });
@@ -159,8 +163,9 @@ describe("POST /api/economy/claim-onchain quantization", () => {
       createdAt: "2026-11-24T00:00:00Z",
     });
     mockReadEsmsClaimed.mockResolvedValue(false);
-    // The claim's debit is in the ledger.
-    mockExecuteQuery.mockResolvedValue({ rows: [{}] });
+    // The claim's debit is in the ledger, and its refund is not.
+    mockExecuteQuery.mockImplementation(async (sql: string) => ({ rows: sql.includes("amount < 0") ? [{}] : [] }));
+    mockAcquireSendSlot.mockResolvedValue(true);
 
     const res = await POST(postReq());
     expect(res.status).toBe(200);
@@ -201,9 +206,11 @@ describe("POST /api/economy/claim-onchain needs a recorded debit", () => {
     mockEsmsOnchainConfigured.mockReturnValue(true);
     mockMinterConfigured.mockReturnValue(true);
     mockReadEsmsClaimed.mockResolvedValue(false);
-    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success" });
+    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success", transactionHash: "0xtxhash", blockNumber: 1n });
     mockReadEsmsBalances.mockResolvedValue({ spirit: 0n, essence: 0n, matter: 0n, substance: 0n });
     mockMintEsmsClaim.mockResolvedValue("0xtxhash");
+    // The row is closed; "closed" is said only on this answer.
+    mockMarkRefunded.mockResolvedValue("closed");
   });
 
   it("closes an old undebited claim with nothing minted or credited", async () => {
@@ -215,6 +222,8 @@ describe("POST /api/economy/claim-onchain needs a recorded debit", () => {
     expect(res.status).toBe(409);
     expect(await res.json()).toMatchObject({ success: false, code: "claim_closed" });
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    // The claim route credits through the detailed method; the old one is checked too, so neither can come back.
+    expect(mockCreditMultipleTokensDetailed).not.toHaveBeenCalled();
     expect(mockCreditMultipleTokens).not.toHaveBeenCalled();
     expect(mockMarkRefunded).toHaveBeenCalledWith("claim-row-3", expect.any(String));
   });

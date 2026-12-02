@@ -230,12 +230,20 @@ export async function readEsmsBalancesMany(addresses: readonly Address[]): Promi
   })
 }
 
-export async function readEsmsClaimed(claimId: `0x${string}`): Promise<boolean> {
+/**
+ * Whether a claim id has been minted. With `atBlock`, the state as of the end of that block.
+ *
+ * Read at the block that reverted a mint before refunding it: a node that lags behind that
+ * block cannot answer, so the read fails and the claim stays open, where a read at the chain
+ * head could answer `false` for a claim an earlier transaction already minted.
+ */
+export async function readEsmsClaimed(claimId: `0x${string}`, atBlock?: bigint): Promise<boolean> {
   return esmsPublicClient().readContract({
     address: esmsContractAddress(),
     abi: ESMS_ABI,
     functionName: 'claimed',
     args: [claimId],
+    ...(atBlock !== undefined ? { blockNumber: atBlock } : {}),
   })
 }
 
