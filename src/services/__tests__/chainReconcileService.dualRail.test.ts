@@ -271,6 +271,8 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
         },
       ]);
       mockReadEsmsClaimed.mockResolvedValueOnce(false);
+      // The claim's debit is in the ledger.
+      mockExecuteQuery.mockResolvedValueOnce({ rows: [{}] });
       mockMintEsmsClaim.mockResolvedValueOnce("0xretrytx");
       const txSpy = jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValueOnce();
 

@@ -3,8 +3,9 @@
  * the Base (Sepolia) contracts. Four independent jobs, each safe to re-run:
  *
  * 1. settleStaleClaims — pending esms_onchain_claims older than 30min: if the
- *    contract says claimed(claimId), mark minted; otherwise re-send the mint
- *    (the contract's claimId uniqueness makes retries idempotent).
+ *    contract says claimed(claimId), mark minted; otherwise, if the claim's
+ *    debit is in the ledger, re-send the mint (the contract's claimId
+ *    uniqueness makes retries idempotent). A claim without one is closed.
  * 2. healBurnedPurchases — one-time shop items burn against a DETERMINISTIC
  *    orderId (keccak of shop:<user>:<slug>:), so "burned on-chain but never
  *    granted" is directly discoverable: recompute ids for wallet-linked users'
@@ -35,7 +36,8 @@ import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
 import { _logger } from "@/lib/logger";
 import { recipeNftEnabled } from "@/lib/recipe-nft/contract";
 import { defaultRecipient, mintRecipeOnChain } from "@/lib/recipe-nft/minter";
-import { esmsOnchainClaimService } from "@/services/esmsOnchainClaimService";
+import { holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
+import { esmsOnchainClaimService, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
 import {
   walletInvariantsSql,
   walletInvariantsTotalCountSql,
@@ -48,7 +50,7 @@ const HEX32 = /^0x[0-9a-fA-F]{64}$/;
 
 export interface ClaimSettlerSummary {
   scanned: number;
-  reconciled: number; // claimed() was already true — marked minted
+  reconciled: number; // claimed() was already true (marked minted), or never debited (closed)
   retried: number; // mint re-sent
   failures: number;
 }
@@ -77,6 +79,15 @@ export interface NftBackfillSummary {
   firstError?: string;
 }
 
+/** Only a claim whose debit is in the ledger may be minted; others are closed or held. */
+async function mayMint(claim: EsmsOnchainClaim, summary: ClaimSettlerSummary): Promise<boolean> {
+  const recorded = await readClaimDebit(claim);
+  if (recorded === "recorded") return true;
+  const held = await holdUndebitedClaim(claim, recorded);
+  summary[held === "closed" ? "reconciled" : "failures"]++;
+  return false;
+}
+
 /** 1. Settle in-flight ESMS claims the request path lost track of on a specific rail. */
 export async function settleStaleClaims(rail: string, limit = 25): Promise<ClaimSettlerSummary> {
   const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, failures: 0 };
@@ -99,6 +110,7 @@ export async function settleStaleClaims(rail: string, limit = 25): Promise<Claim
         summary.failures++;
         continue;
       }
+      if (!(await mayMint(claim, summary))) continue;
       // Not on-chain → re-send with the SAME claimId (contract-idempotent).
       // Confirmation is next run's job: claimed() flips once it mines.
       const txHash = await mintEsmsClaim({

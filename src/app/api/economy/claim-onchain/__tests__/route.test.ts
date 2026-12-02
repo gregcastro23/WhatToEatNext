@@ -159,6 +159,8 @@ describe("POST /api/economy/claim-onchain quantization", () => {
       createdAt: "2026-11-24T00:00:00Z",
     });
     mockReadEsmsClaimed.mockResolvedValue(false);
+    // The claim's debit is in the ledger.
+    mockExecuteQuery.mockResolvedValue({ rows: [{}] });
 
     const res = await POST(postReq());
     expect(res.status).toBe(200);
@@ -172,5 +174,89 @@ describe("POST /api/economy/claim-onchain quantization", () => {
         substance: "0.0000",
       },
     });
+  });
+});
+
+function pendingClaim(createdAt: string) {
+  return {
+    id: "claim-row-3",
+    userId: "user-1",
+    walletAddress: WALLET,
+    claimId: "0xclaim3",
+    targetChain: "eip155:84532",
+    amounts: { spirit: 1, essence: 0, matter: 0, substance: 0 },
+    status: "pending",
+    txHash: null,
+    error: null,
+    transactionGroupId: null,
+    createdAt,
+  };
+}
+
+describe("POST /api/economy/claim-onchain needs a recorded debit", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetDatabaseUserFromRequest.mockResolvedValue({ id: "user-1", walletAddress: WALLET });
+    mockRateLimit.mockResolvedValue({ allowed: true });
+    mockEsmsOnchainConfigured.mockReturnValue(true);
+    mockMinterConfigured.mockReturnValue(true);
+    mockReadEsmsClaimed.mockResolvedValue(false);
+    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success" });
+    mockReadEsmsBalances.mockResolvedValue({ spirit: 0n, essence: 0n, matter: 0n, substance: 0n });
+    mockMintEsmsClaim.mockResolvedValue("0xtxhash");
+  });
+
+  it("closes an old undebited claim with nothing minted or credited", async () => {
+    mockFindPending.mockResolvedValue(pendingClaim("2026-11-24T00:00:00Z"));
+    mockExecuteQuery.mockResolvedValue({ rows: [] });
+
+    const res = await POST(postReq());
+
+    expect(res.status).toBe(409);
+    expect(await res.json()).toMatchObject({ success: false, code: "claim_closed" });
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(mockCreditMultipleTokens).not.toHaveBeenCalled();
+    expect(mockMarkRefunded).toHaveBeenCalledWith("claim-row-3", expect.any(String));
+  });
+
+  it.each([
+    ["is new and undebited", () => mockExecuteQuery.mockResolvedValue({ rows: [] })],
+    ["has an unreadable debit", () => mockExecuteQuery.mockRejectedValue(new Error("ledger down"))],
+  ])("waits while the claim %s", async (_case, ledger) => {
+    mockFindPending.mockResolvedValue(pendingClaim(new Date().toISOString()));
+    ledger();
+
+    const res = await POST(postReq());
+
+    expect(res.status).toBe(202);
+    expect(await res.json()).toMatchObject({ success: false, code: "claim_pending_debit", retryable: true });
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(mockMarkRefunded).not.toHaveBeenCalled();
+  });
+
+  it("keeps a new claim whose debit outcome is unknown", async () => {
+    mockFindPending.mockResolvedValue(null);
+    mockGetBalances.mockResolvedValue({ spirit: 1, essence: 0, matter: 0, substance: 0 });
+    mockCreatePending.mockResolvedValue(pendingClaim(new Date().toISOString()));
+    mockDebitAllTokens.mockResolvedValue({ success: false, reason: "debit_failed" });
+
+    const res = await POST(postReq());
+
+    expect(res.status).toBe(503);
+    expect(mockMarkRefunded).not.toHaveBeenCalled();
+    expect(mockRecordError).toHaveBeenCalledWith("claim-row-3", expect.any(String));
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+  });
+
+  it("closes a new claim the balance cannot pay", async () => {
+    mockFindPending.mockResolvedValue(null);
+    mockGetBalances.mockResolvedValue({ spirit: 1, essence: 0, matter: 0, substance: 0 });
+    mockCreatePending.mockResolvedValue(pendingClaim(new Date().toISOString()));
+    mockDebitAllTokens.mockResolvedValue({ success: false, reason: "insufficient_funds" });
+
+    const res = await POST(postReq());
+
+    expect(res.status).toBe(409);
+    expect(mockMarkRefunded).toHaveBeenCalledWith("claim-row-3", expect.any(String));
   });
 });

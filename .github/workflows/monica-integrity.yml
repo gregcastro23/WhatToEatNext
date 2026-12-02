@@ -57,6 +57,7 @@ jobs:
     env:
       COSMIC_REFUND_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       SAVED_ADAPTATION_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
+      TOKEN_DEBIT_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
     steps:
       - uses: actions/checkout@v7
       - uses: oven-sh/setup-bun@v2
@@ -71,6 +72,11 @@ jobs:
           bun run jest --runInBand src/app/api/generate-cosmic-recipe/__tests__/refundTestDatabaseUrl.test.ts src/app/api/generate-cosmic-recipe/__tests__/refunds.postgres.test.ts
       - name: Saved adaptations preserve immutable versions under concurrent saves
         run: bun run jest --runInBand --runTestsByPath src/lib/recipes/__tests__/savedAdaptationPersistence.postgres.test.ts
+      - name: Parallel token debits cannot overspend
+        # The suite skips without its database, so an empty variable fails the step.
+        run: |
+          test -n "$TOKEN_DEBIT_TEST_DATABASE_URL"
+          bun run jest --runInBand --runTestsByPath src/services/__tests__/tokenDebitConcurrency.postgres.test.ts
 
   # The deployed backend, executed. The Python steps in fabricated-fallback-scan read the source or run extracted handlers
   # against stand-ins; none imports the app or runs a migration, so a bad import, a package requirements.txt does not install,

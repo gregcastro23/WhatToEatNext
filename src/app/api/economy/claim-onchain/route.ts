@@ -32,6 +32,7 @@ import {
 } from "@/lib/esms-chain/contract";
 import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
 import { rateLimit } from "@/lib/rateLimit";
+import { claimDebitKey, holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
 import {
   esmsOnchainClaimService,
   type EsmsClaimAmounts,
@@ -173,6 +174,31 @@ async function confirmMint(claim: EsmsOnchainClaim, txHash: Hex): Promise<"minte
   }
 }
 
+/** The answer for a pending claim whose debit is not (yet) in the ledger. */
+function undebitedClaimResponse(claim: EsmsOnchainClaim, held: "closed" | "waiting"): NextResponse {
+  if (held === "closed") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Your earlier claim was never debited, so it was closed. Nothing was taken; claim again.",
+        code: "claim_closed",
+        retryable: true,
+      },
+      { status: 409 },
+    );
+  }
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Your pending claim is still being checked. Try again in a few minutes.",
+      code: "claim_pending_debit",
+      retryable: true,
+      claim: claimToResponse(claim),
+    },
+    { status: 202 },
+  );
+}
+
 export async function POST(request: NextRequest) {
   const user = await getDatabaseUserFromRequest(request);
   if (!user) {
@@ -235,6 +261,10 @@ export async function POST(request: NextRequest) {
         claim: claimToResponse({ ...pending, status: "minted" }),
       });
     }
+
+    // Only a claim whose debit is in the ledger may be minted or refunded.
+    const recorded = await readClaimDebit(pending);
+    if (recorded !== "recorded") return undebitedClaimResponse(pending, await holdUndebitedClaim(pending, recorded));
 
     // Not on-chain yet → retry the SAME claim id (contract-safe). Mint to the
     // user's current wallet — the claim id carries no recipient commitment.
@@ -359,15 +389,20 @@ export async function POST(request: NextRequest) {
   const debit = await tokenEconomy.debitAllTokens(user.id, amounts, "onchain_claim", {
     sourceId: claim.id,
     description: `Claimed to wallet ${wallet}`,
-    idempotencyKey: `onchain_claim:${claim.id}`,
+    idempotencyKey: claimDebitKey(claim.id),
   });
   if (!debit.success) {
-    // Nothing was debited (single-statement CTE) — close the claim row.
-    await esmsOnchainClaimService.markRefunded(claim.id, `debit failed: ${debit.reason}`);
-    const status = debit.reason === "insufficient_funds" ? 409 : 503;
+    // A short balance wrote nothing, so the claim closes. Any other failure may
+    // have written the debit (a lost answer): the claim stays pending and the
+    // ledger decides on the next attempt.
+    const short = debit.reason === "insufficient_funds";
+    const note = `debit failed: ${debit.reason}`;
+    await (short
+      ? esmsOnchainClaimService.markRefunded(claim.id, note)
+      : esmsOnchainClaimService.recordError(claim.id, note));
     return NextResponse.json(
       { success: false, error: "Could not reserve your off-chain balance.", code: debit.reason },
-      { status },
+      { status: short ? 409 : 503 },
     );
   }
   await esmsOnchainClaimService.attachDebit(claim.id, debit.transactionGroupId);

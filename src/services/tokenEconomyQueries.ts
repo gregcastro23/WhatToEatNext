@@ -177,11 +177,11 @@ export function getBalancesSql(userId: string): BuiltQuery {
 /**
  * Read the four axes AND hold the balance row until the transaction ends.
  *
- * Only meaningful inside a transaction. The Swapping Bridge plans its swap
- * legs from these numbers and then writes them; without the lock, a concurrent
- * spend landing between the read and the writes would leave the plan priced
- * against balances that no longer exist. With it, the plan and the writes see
- * the same row.
+ * Only meaningful inside a transaction, and every balance decrease starts with
+ * it (or an equivalent FOR UPDATE), in a statement of its own, so that what is
+ * decided next reads the balance as it is under the lock. The Swapping Bridge
+ * also plans its swap legs from these numbers; with the lock, the plan and the
+ * writes see the same row. See `lockedTokenDebit.ts`.
  *
  * Deliberately NOT an upsert like `getBalancesSql`: a user with no balance row
  * has nothing to swap, and this must read zero rows for them — the same
@@ -319,6 +319,11 @@ export function creditTokensSql(opts: {
 // The asymmetry is the point. A credit for a missing row SHOULD create it; a debit
 // for a missing row should refuse.
 //
+// `check_balance` is NOT a concurrency guard: it reads the statement's snapshot,
+// which is fixed before any wait for the row. Run this only after
+// `lockBalancesForUpdateSql` in an earlier statement of the same transaction.
+// The same holds for the multi-axis debit and the transmutation below.
+//
 // This is no longer guarded only by this comment: `checkEconomyStatementBehaviour`
 // asserts, for EVERY debit-side builder, that a debit against a user with no
 // balance row writes nothing and conjures no row. That catches a regression by
@@ -414,6 +419,13 @@ export type DebitAllIntent =
  * There used to be. It could not be seen by any other sub-statement — one
  * snapshot per statement — so it never protected anything, and it is
  * `balance_check` that makes this fail closed for a user with no row.
+ *
+ * ── Why it needs the row locked first ───────────────────────────────────────
+ *
+ * `balance_check` reads the statement's snapshot, which is fixed before any
+ * wait for the row, so it decides sufficiency correctly only while the row is
+ * already held. Run it only after `lockBalancesForUpdateSql` in an earlier
+ * statement of the same transaction.
  */
 export function debitAllTokensSql(opts: {
   userId: string;
@@ -567,6 +579,11 @@ ${projection}`;
  *
  * Null disables the guard, which preserves the previous behaviour for any
  * caller that has not opted in.
+ *
+ * ── Why it needs the row locked first ───────────────────────────────────────
+ *
+ * `check_balance` reads the statement's snapshot, which is fixed before any
+ * wait for the row. Run it only while the transaction already holds that row.
  *
  * ── Why the token-type parameters are cast to text in BOTH references ───────
  *

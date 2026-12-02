@@ -1,0 +1,87 @@
+/**
+ * @jest-environment node
+ *
+ * The claim sweep mints only for claims whose debit is in the ledger.
+ */
+import { settleStaleClaims } from "@/services/chainReconcileService";
+import { esmsOnchainClaimService, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
+
+const mockExecuteQuery = jest.fn();
+jest.mock("@/lib/database", () => ({
+  executeQuery: (...args: unknown[]) => mockExecuteQuery(...args),
+}));
+jest.mock("@/lib/esms-chain/contract", () => ({
+  esmsOnchainConfigured: () => true,
+  readEsmsClaimed: () => Promise.resolve(false),
+}));
+const mockMintEsmsClaim = jest.fn();
+jest.mock("@/lib/esms-chain/minter", () => ({
+  mintEsmsClaim: (opts: unknown) => mockMintEsmsClaim(opts),
+  minterConfigured: () => true,
+}));
+jest.mock("@/lib/recipe-nft/contract", () => ({ recipeNftEnabled: () => false }));
+jest.mock("@/lib/recipe-nft/minter", () => ({ defaultRecipient: () => "", mintRecipeOnChain: jest.fn() }));
+
+const CLAIM: EsmsOnchainClaim = {
+  id: "claim-row-9",
+  userId: "user-9",
+  walletAddress: "0x1111111111111111111111111111111111111111",
+  claimId: "0xclaim9",
+  targetChain: "eip155:84532",
+  amounts: { spirit: 1, essence: 0, matter: 0, substance: 0 },
+  status: "pending",
+  txHash: null,
+  error: null,
+  transactionGroupId: null,
+  createdAt: "2026-11-24T00:00:00Z",
+};
+
+describe("settleStaleClaims", () => {
+  let closed: jest.SpyInstance;
+  let noted: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockMintEsmsClaim.mockResolvedValue("0xtx");
+    jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
+    jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
+    closed = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue();
+    noted = jest.spyOn(esmsOnchainClaimService, "recordError").mockResolvedValue();
+  });
+
+  afterEach(() => jest.restoreAllMocks());
+
+  it("closes an undebited claim without minting", async () => {
+    mockExecuteQuery.mockResolvedValue({ rows: [] });
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(closed).toHaveBeenCalledWith("claim-row-9", expect.any(String));
+    expect(summary).toMatchObject({ scanned: 1, reconciled: 1, retried: 0, failures: 0 });
+  });
+
+  it("holds a claim whose debit cannot be read", async () => {
+    mockExecuteQuery.mockRejectedValue(new Error("ledger down"));
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(closed).not.toHaveBeenCalled();
+    expect(noted).toHaveBeenCalledWith("claim-row-9", expect.any(String));
+    expect(summary).toMatchObject({ retried: 0, failures: 1 });
+  });
+
+  it("mints a claim whose debit is recorded, asking only for that claim's debit rows", async () => {
+    mockExecuteQuery.mockResolvedValue({ rows: [{}] });
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(mockMintEsmsClaim).toHaveBeenCalledTimes(1);
+    expect(summary).toMatchObject({ retried: 1, failures: 0 });
+    expect(mockExecuteQuery.mock.calls[0]?.[1]).toEqual([
+      "user-9",
+      ["Spirit", "Essence", "Matter", "Substance"].map((axis) => `onchain_claim:claim-row-9:${axis}`),
+    ]);
+  });
+});
