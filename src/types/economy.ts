@@ -105,11 +105,15 @@ export type TransactionSourceType =
    */
   | "cosmic_recipe_refund"
   /**
-   * Re-credit of a `recipe-nft-mint` debit when the off-chain mint could not be
-   * recorded — e.g. a concurrent mint of the same recipe content won the
-   * content_hash race, or the ledger write failed after the ESMS was debited.
-   * Makes the off-chain spend exactly-once per content hash. Idempotency key
-   * shape: `mint_refund:<contentHash>`. See src/app/api/recipes/mint/route.ts.
+   * Re-credit of a `recipe-nft-mint` debit when the mint could not be finished —
+   * e.g. a concurrent mint of the same recipe content won the content_hash race,
+   * the ledger write failed after the ESMS was debited, or the chain refused the
+   * mint. Makes the off-chain spend exactly-once per debit. Idempotency key
+   * shape: `mint_refund:<transactionGroupId>:<Coin>`, the group id of the debit
+   * being reversed (the credit service adds the coin). The reconcile job finds
+   * a refund by exactly this shape (`mintRefundKey`, recipeNftMintService.ts), so
+   * changing it would make the job mint rows that were refunded. See
+   * src/app/api/recipes/mint/route.ts.
    */
   | "mint_refund"
   /**

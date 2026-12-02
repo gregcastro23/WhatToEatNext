@@ -24,10 +24,10 @@ let queryQueue: Array<{ rows: unknown[] }>;
 let executedSql: string[];
 let creditCalls: Array<{ userId: string; source: string }>;
 let claimStamps: Array<{ userId: string; site: string }>;
-/** When true, creditMultipleTokens returns null — what it does when the DB
- *  rejects a racing credit via uniq_daily_yield_per_user_day. Must be named
- *  `mock*` to be referenceable from inside a jest.mock factory. */
-let mockCreditReturnsNull = false;
+/** When true, the credit reports `already_applied` — what the service does when
+ *  the DB rejects a racing credit via uniq_daily_yield_per_user_day. Must be
+ *  named `mock*` to be referenceable from inside a jest.mock factory. */
+let mockCreditLosesRace = false;
 
 jest.mock("@/lib/database", () => ({
   executeQuery: jest.fn(async (sql: string) => {
@@ -38,11 +38,16 @@ jest.mock("@/lib/database", () => ({
 
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
-    creditMultipleTokens: jest.fn(
+    creditMultipleTokensDetailed: jest.fn(
       async (userId: string, _credits: unknown, source: string) => {
         creditCalls.push({ userId, source });
-        if (mockCreditReturnsNull) return null;
-        return { spirit: 1, essence: 1, matter: 1, substance: 1 };
+        if (mockCreditLosesRace) return { status: "already_applied", balances: null };
+        return {
+          status: "credited",
+          balances: { spirit: 1, essence: 1, matter: 1, substance: 1 },
+          written: 4,
+          requested: 4,
+        };
       },
     ),
     updateDailyClaimTimestamp: jest.fn(async (userId: string, site: string) => {
@@ -90,7 +95,7 @@ beforeEach(() => {
   executedSql = [];
   creditCalls = [];
   claimStamps = [];
-  mockCreditReturnsNull = false;
+  mockCreditLosesRace = false;
 });
 
 describe("sync-credit — semantic daily guard", () => {
@@ -273,9 +278,9 @@ describe("sync-credit — the secret still gates everything", () => {
 describe("sync-credit — the DB backstop when the app guard loses a race", () => {
   it("409s instead of 500ing when the unique index rejects a racing credit", async () => {
     queryQueue = [FOUND_USER, HAS_CHART, NO_ROWS, NO_ROWS];
-    // creditMultipleTokens returns null on the unique violation (it classifies
-    // 23505/uniq_daily_yield_per_user_day as "already applied", not a fault).
-    mockCreditReturnsNull = true;
+    // The service classifies 23505/uniq_daily_yield_per_user_day as
+    // "already_applied", not as a failed credit.
+    mockCreditLosesRace = true;
 
     const res = await POST(post(YIELD_BODY));
     expect(res.status).toBe(409);
@@ -287,7 +292,7 @@ describe("sync-credit — the DB backstop when the app guard loses a race", () =
     // this endpoint when it was not, turning a prevented double-credit into a
     // silently SKIPPED one — the opposite failure, and harder to notice.
     queryQueue = [FOUND_USER, HAS_CHART, NO_ROWS, NO_ROWS];
-    mockCreditReturnsNull = true;
+    mockCreditLosesRace = true;
 
     await POST(post(YIELD_BODY));
     expect(claimStamps).toHaveLength(0);

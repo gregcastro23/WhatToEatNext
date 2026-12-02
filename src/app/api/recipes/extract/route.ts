@@ -16,6 +16,7 @@
  */
 import { randomUUID } from "node:crypto";
 import { NextResponse } from "next/server";
+import { ingestPaidRecipes } from "@/app/api/recipes/extract/paidIngestion";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import {
   applyPersonalizedPricing,
@@ -23,11 +24,6 @@ import {
 } from "@/lib/economy/livePricing";
 import { OPERATION_COSTS } from "@/lib/economy/operationCosts";
 import { _logger } from "@/lib/logger";
-import { alchemizeExtractedRecipe } from "@/lib/recipes/alchemizeExtractedRecipe";
-import {
-  extractRecipesFromImages,
-  extractRecipesFromText,
-} from "@/lib/recipes/extractRecipe";
 import { RecipeExtractJsonBodySchema } from "@/lib/validation/apiSchemas";
 import { tokenEconomy } from "@/services/TokenEconomyService";
 import { getCapitalizedNatalPositions } from "@/utils/astrology/chartDataUtils";
@@ -145,72 +141,13 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const refundTelemetry = {
-      refunded: true,
-      netRefund: liveEssence,
-      refundAmounts: { spirit: 0, essence: liveEssence, matter: 0, substance: 0 },
-      perAxisRefund: { Spirit: 0, Essence: liveEssence, Matter: 0, Substance: 0 },
-      refundReference: {
-        sourceId: extractionId,
-        idempotencyKey: `recipe_extract_refund:${extractionId}`,
-      },
-    };
-
-    // Refund helper — never let a failed/empty extraction cost tokens.
-    const refund = async (reason: string): Promise<void> => {
-      try {
-        await tokenEconomy.creditTokens(
-          user.id,
-          "Essence",
-          liveEssence,
-          "recipe_ingestion",
-          {
-            sourceId: extractionId,
-            transactionGroupId: extractionId,
-            idempotencyKey: `recipe_extract_refund:${extractionId}`,
-            description: `Refund — ${reason}`,
-          },
-        );
-      } catch (e) {
-        _logger.error("[recipes/extract] refund failed:", e);
-      }
-    };
-
-    // ── Extract ───────────────────────────────────────────────────────────
-    let extracted;
-    try {
-      extracted = hasImages
-        ? await extractRecipesFromImages(imageDataUrls)
-        : await extractRecipesFromText(text);
-    } catch (err) {
-      await refund("extraction failed");
-      _logger.error("[recipes/extract] extraction error:", err);
-      return NextResponse.json(
-        {
-          success: false,
-          error: "Extraction failed. Your Essence was refunded — please try again.",
-          ...refundTelemetry,
-        },
-        { status: 502 },
-      );
-    }
-
-    if (!extracted || extracted.length === 0) {
-      await refund("no recipe detected");
-      const balances = await tokenEconomy.getBalances(user.id);
-      return NextResponse.json({
-        success: true,
-        recipes: [],
-        balances,
-        message: "No recipe detected — your Essence was refunded.",
-        ...refundTelemetry,
-      });
-    }
-
-    // ── Alchemize + return for preview (saving is a separate, free step) ──
-    const recipes = extracted.map(alchemizeExtractedRecipe);
-    const balances = await tokenEconomy.getBalances(user.id);
-    return NextResponse.json({ success: true, recipes, balances });
+    return await ingestPaidRecipes({
+      userId: user.id,
+      extractionId,
+      liveEssence,
+      text,
+      imageDataUrls,
+    });
   } catch (error) {
     _logger.error("[recipes/extract] Error:", error);
     return NextResponse.json(

@@ -30,10 +30,15 @@ jest.mock("@/lib/database", () => ({
 
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
-    creditMultipleTokens: jest.fn(
+    creditMultipleTokensDetailed: jest.fn(
       async (userId: string, credits: unknown, source: string, opts: { idempotencyKey?: unknown }) => {
         creditCalls.push({ userId, credits, source, key: opts.idempotencyKey });
-        return { spirit: 3, essence: 3, matter: 3, substance: 3 };
+        return {
+          status: "credited",
+          balances: { spirit: 3, essence: 3, matter: 3, substance: 3 },
+          written: 4,
+          requested: 4,
+        };
       },
     ),
     updateDailyClaimTimestamp: jest.fn(async () => undefined),
