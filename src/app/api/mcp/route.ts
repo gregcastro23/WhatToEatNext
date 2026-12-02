@@ -4,7 +4,7 @@
  * Streamable HTTP transport endpoint for Model Context Protocol (MCP) clients.
  * Supports Meta Muse, Muse Code CLI, Cursor, Claude Desktop, and autonomous customer agents.
  *
- * Implements the official 2026-07-28 Streamable HTTP specification:
+ * Implements the official 2025-03-26 Streamable HTTP specification:
  * - Single endpoint (POST /api/mcp) accepting JSON-RPC messages.
  * - Stateless execution mode (`sessionIdGenerator: undefined`) for horizontal scalability and serverless safety.
  * - Enforces hard 256 KB request payload cap (413 Payload Too Large).

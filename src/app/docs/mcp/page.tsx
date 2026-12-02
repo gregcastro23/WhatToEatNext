@@ -15,7 +15,7 @@ import type { JSX } from "react";
 export const metadata = {
   title: "MCP Server",
   description:
-    "Connect Claude Desktop, Cursor, or any MCP client to alchm.kitchen's three alchemical tools.",
+    "Connect Meta Muse, Claude Desktop, Cursor, Gemini, OpenAI, or any MCP client to alchm.kitchen's 14 alchemical, culinary, and thermodynamic tools.",
 };
 
 const claudeDesktopConfig = `{
@@ -42,17 +42,20 @@ const cursorConfig = `{
   }
 }`;
 
-const rawCurlExample = `curl -X POST https://alchm.kitchen/api/mcp \\
+const rawCurlExample = `# Zero-auth free read-only call (add -H "Authorization: Bearer sk_alchm_live_…" for paid ESMS tools)
+curl -X POST https://alchm.kitchen/api/mcp \\
   -H "Content-Type: application/json" \\
   -H "Accept: application/json, text/event-stream" \\
-  -H "Authorization: Bearer sk_alchm_live_…" \\
   -d '{
     "jsonrpc": "2.0",
     "id": 1,
     "method": "tools/call",
     "params": {
-      "name": "get_user_allowance",
-      "arguments": {}
+      "name": "substitute_ingredient",
+      "arguments": {
+        "ingredient": "heavy cream",
+        "dishContext": "pasta sauce"
+      }
     }
   }'`;
 
@@ -140,6 +143,12 @@ const TOOLS: ToolRow[] = [
     cost: "Free",
     blurb:
       "Safely patch persistent culinary memory (allergens, dislikes, dietary frameworks, spice tolerance, kitchen equipment).",
+  },
+  {
+    name: "simulate_hermetic_cauldron",
+    cost: "Free",
+    blurb:
+      "Simulate the IAPWS-IF97 hermetic vessel and alchemical cauldron circuit (saturation ceiling, vapour-pressure deficit, and 6-field kinetic profile).",
   },
 ];
 
@@ -236,8 +245,8 @@ export default function McpDocsPage(): JSX.Element {
           >
             Model Context Protocol
           </a>{" "}
-          server exposing thirteen alchemical tools — live planetary transits,
-          ingredient ESMS analysis, cosmic recipe discovery, dish-context substitutions,
+          server exposing fourteen alchemical, culinary, and thermodynamic tools — live planetary transits,
+          ingredient ESMS analysis, cosmic recipe discovery, hermetic cauldron simulation, dish-context substitutions,
           multi-recipe grocery consolidation, single-call meal recommendations,
           and safe culinary profile management — to Meta Muse, Claude
           Desktop, Cursor, Google Antigravity, the Claude Agent SDK, or any
@@ -356,14 +365,14 @@ export default function McpDocsPage(): JSX.Element {
           Raw HTTP Callers &amp; Content Negotiation
         </h3>
         <p>
-          Per the official MCP 2026-07-28 Streamable HTTP specification, POST requests MUST specify both MIME types in the <code>Accept</code> header:
+          Per the official MCP Streamable HTTP specification (2025-03-26), POST requests should specify both MIME types in the <code>Accept</code> header (our gateway also normalizes missing <code>Accept</code> headers gracefully for simpler clients):
         </p>
         <ul style={{ paddingLeft: 20, margin: "8px 0 12px", lineHeight: 1.6 }}>
           <li><code>Content-Type: application/json</code></li>
           <li><code>Accept: application/json, text/event-stream</code></li>
         </ul>
         <p style={{ marginBottom: 8 }}>
-          Omitting <code>text/event-stream</code> from the <code>Accept</code> header will cause strict MCP SDK transports to reject the call with <code>406 Not Acceptable</code>. Example raw curl invocation:
+          Other strict MCP SDK servers will reject requests missing <code>text/event-stream</code> with <code>406 Not Acceptable</code>. Example zero-auth curl invocation:
         </p>
         <CodeBlock>{rawCurlExample}</CodeBlock>
 

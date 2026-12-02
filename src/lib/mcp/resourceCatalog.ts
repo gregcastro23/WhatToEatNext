@@ -242,6 +242,7 @@ export const STATIC_RESOURCE_MAP: Record<string, unknown> = {
       build_consolidated_grocery_list: "Free (0 ESMS)",
       what_to_cook_now: "10 ESMS total (2.5 per axis)",
       update_culinary_profile: "Free (0 ESMS)",
+      simulate_hermetic_cauldron: "Free (0 ESMS)",
     },
   },
 };

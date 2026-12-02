@@ -29,7 +29,7 @@ const geminiAdkPythonSnippet = `from google import genai
 from mcp import ClientSession
 from mcp.client.streamable_http import streamablehttp_client
 
-# 8 read-only tools work with zero API key; pass Authorization for paid tools
+# 9 read-only tools work with zero API key; pass Authorization for paid tools
 headers = {"Authorization": "Bearer sk_alchm_live_..."}
 async with streamablehttp_client("https://alchm.kitchen/api/mcp", headers=headers) as (r, w, _):
     async with ClientSession(r, w) as session:
@@ -91,20 +91,21 @@ const response = await client.responses.create({
 });`;
 
 const museSettingsSnippet = `{
+  "schema_version": 1,
   "mcp_servers": {
     "alchm-kitchen": {
-      "url": "https://alchm.kitchen/api/mcp",
-      "headers": {
-        "Authorization": "Bearer sk_alchm_live_…"
-      }
+      "transport": "streamable_http",
+      "url": "https://alchm.kitchen/api/mcp"
     },
     "planetary-agents": {
-      "url": "https://agents.alchm.kitchen/api/mcp",
-      "headers": {
-        "Authorization": "Bearer sk_alchm_live_…"
-      }
+      "transport": "streamable_http",
+      "url": "https://agents.alchm.kitchen/api/mcp"
     }
   }
+}`;
+
+const museAuthenticatedHeaderSnippet = `"headers": {
+  "Authorization": "Bearer sk_alchm_live_…"
 }`;
 
 function SnippetBox({ code }: { code: string }): JSX.Element {
@@ -155,11 +156,12 @@ function TierOverviewBlock(): JSX.Element {
       </p>
       <ul style={{ paddingLeft: 20, margin: "8px 0 16px", lineHeight: 1.65 }}>
         <li>
-          <strong>Free Tier (0 ESMS, no API key required):</strong> All 8{" "}
+          <strong>Free Tier (0 ESMS, no API key required):</strong> All 9{" "}
           <code>readOnlyHint: true</code> tools (
           <code>get_live_sky_transits</code>, <code>alchemize_ingredients</code>
           , <code>substitute_ingredient</code>,{" "}
           <code>build_consolidated_grocery_list</code>,{" "}
+          <code>simulate_hermetic_cauldron</code>,{" "}
           <code>get_user_allowance</code>,{" "}
           <code>compute_synastry_overlay</code>,{" "}
           <code>get_transit_natal_overlay</code>,{" "}
@@ -215,7 +217,19 @@ export function MultiAgentSnippetsSection(): JSX.Element {
       </p>
 
       <SubHeading>4. Meta Muse (~/.config/muse/settings.json)</SubHeading>
+      <p style={{ marginTop: 0, marginBottom: 8 }}>
+        Zero-auth default — paste directly into{" "}
+        <code>~/.config/muse/settings.json</code> to run all 9 free read-only
+        tools, prompts, and resources immediately (or in the consumer Meta Muse
+        app, add <code>https://alchm.kitchen/api/mcp</code> under{" "}
+        <strong>Settings → Connectors → Add custom connector</strong>):
+      </p>
       <SnippetBox code={museSettingsSnippet} />
+      <p style={{ marginTop: 10, marginBottom: 8 }}>
+        Optional — add inside a server block when invoking ESMS-metered tools or{" "}
+        <code>update_culinary_profile</code>:
+      </p>
+      <SnippetBox code={museAuthenticatedHeaderSnippet} />
     </div>
   );
 }
