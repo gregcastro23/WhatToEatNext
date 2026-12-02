@@ -14,7 +14,7 @@ import {
   findCategoryDefinition,
   ingredientFamilySignature,
 } from "@/lib/ingredients/ingredientTaxonomy";
-import type { EnhancedIngredient } from "@/utils/foodRecommender";
+import type { BuilderIngredient } from "./builderIngredientCatalog";
 
 const ROLE_SETS: ReadonlyArray<{ role: PairingRole; categories: ReadonlySet<string> }> = [
   { role: "protein", categories: new Set(["protein", "proteins", "meats", "meat", "poultry", "seafood", "eggs", "plant-based proteins", "legumes"]) },
@@ -42,7 +42,7 @@ export const PLANET_ELEMENTS: Readonly<Record<string, string>> = {
 };
 
 export interface SuggestionItem {
-  ingredient: EnhancedIngredient;
+  ingredient: BuilderIngredient;
   displayName: string;
   reason: string;
   score: number;
@@ -104,7 +104,7 @@ function extractPairingTerms(ing: Record<string, unknown>): string[] {
 
 function buildSelectionContext(
   selectedIngredients: readonly SelectedIngredient[],
-  byLowerName: ReadonlyMap<string, EnhancedIngredient>,
+  byLowerName: ReadonlyMap<string, BuilderIngredient>,
 ): SelectionContext {
   const selectedNames = new Set(selectedIngredients.map((i) => i.name.toLowerCase().replace(/_/g, " ")));
   const selectedFamilies = new Set(selectedIngredients.map((i) => ingredientFamilySignature(i.name)));
@@ -157,7 +157,7 @@ function defaultRoleReason(role: PairingRole): string {
 }
 
 function scoreCandidate(
-  ing: EnhancedIngredient,
+  ing: BuilderIngredient,
   ctx: SelectionContext,
 ): (SuggestionItem & { catId: string; family: string }) | null {
   const normName = ing.name.toLowerCase().replace(/_/g, " ");
@@ -203,11 +203,11 @@ function scoreCandidate(
 /** Rank and diversify up to 8 complementary suggestions for the current recipe builder basket. */
 export function computeSuggestions(
   selectedIngredients: readonly SelectedIngredient[],
-  allIngredients: readonly EnhancedIngredient[],
+  allIngredients: readonly BuilderIngredient[],
 ): SuggestionItem[] {
   if (selectedIngredients.length === 0) return [];
   const cleanCatalog = allIngredients.filter((i) => !isBoilerplateCoverageIngredient(i));
-  const byLowerName = new Map<string, EnhancedIngredient>();
+  const byLowerName = new Map<string, BuilderIngredient>();
   for (const ing of cleanCatalog) {
     byLowerName.set(ing.name.toLowerCase(), ing);
     byLowerName.set(ing.name.toLowerCase().replace(/_/g, " "), ing);

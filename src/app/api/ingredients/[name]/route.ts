@@ -4,6 +4,7 @@ import {
   groupMatchesByCuisine,
   resolveIngredientSlug,
 } from "@/data/ingredientRecipeIndex";
+import { enrichIngredientCulinaryProfile } from "@/data/ingredients/culinaryEnrichment";
 import {
   catalogRecord,
   resolveCatalogIngredient,
@@ -57,16 +58,38 @@ function complementaryOf(card: Record<string, unknown>): string[] {
   return Array.isArray(complementary) ? complementary.filter((alt): alt is string => typeof alt === "string") : [];
 }
 
+function directSubstitutionsOf(card: Record<string, unknown>): string[] {
+  const subs = card.substitutions;
+  return Array.isArray(subs)
+    ? subs.filter((s): s is string => typeof s === "string" && s.trim().length > 0)
+    : [];
+}
+
 function buildSubstitutions(
   card: Record<string, unknown> | null,
   name: string,
 ): Array<{ name: string; rationale: string; type: "complementary" | "direct" }> {
   if (!card) return [];
-  return complementaryOf(card).slice(0, 5).map((alt) => ({
-    name: alt,
-    rationale: `Shares flavor affinity with ${name} — works well in similar contexts.`,
-    type: "complementary",
-  }));
+  const out: Array<{ name: string; rationale: string; type: "complementary" | "direct" }> = [];
+  const seen = new Set<string>();
+  for (const sub of directSubstitutionsOf(card)) {
+    const key = sub.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({ name: sub, rationale: `Direct culinary substitute for ${name}.`, type: "direct" });
+  }
+  for (const alt of complementaryOf(card)) {
+    if (out.length >= 5) break;
+    const key = alt.toLowerCase();
+    if (seen.has(key)) continue;
+    seen.add(key);
+    out.push({
+      name: alt,
+      rationale: `Shares flavor affinity with ${name} — works well in similar contexts.`,
+      type: "complementary",
+    });
+  }
+  return out.slice(0, 5);
 }
 
 export async function GET(
@@ -100,7 +123,9 @@ export async function GET(
     }
 
     const card = cardFor(ingredientName);
-    const ingredient = card ? catalogRecord(card) : null;
+    const ingredient = card
+      ? enrichIngredientCulinaryProfile(card.key, catalogRecord(card))
+      : null;
 
     // Resolve canonical slug for the recipe index
     const canonicalName = card?.name ?? ingredientName;

@@ -22,9 +22,9 @@ import React, {
 import { useRecipeBuilder } from "@/contexts/RecipeBuilderContext";
 import type { SelectedIngredient } from "@/contexts/RecipeBuilderContext";
 import { usePantry } from "@/hooks/usePantry";
-import { getAllIngredients } from "@/utils/foodRecommender";
 import { createLogger } from "@/utils/logger";
 import { fuzzyScore } from "@/utils/searchNormalize";
+import { getBuilderIngredients } from "./builderIngredientCatalog";
 import { FOCUS_RING } from "./focusRing";
 
 const logger = createLogger("IngredientSearchBar");
@@ -250,9 +250,7 @@ export default function IngredientSearchBar({
   // Load all ingredients once
   const allIngredients = useMemo(() => {
     try {
-      const ingredients = getAllIngredients();
-      logger.info(`Loaded ${ingredients.length} ingredients for search`);
-      return ingredients;
+      return getBuilderIngredients();
     } catch (error) {
       logger.error("Failed to load ingredients:", error);
       return [];
@@ -281,16 +279,11 @@ export default function IngredientSearchBar({
     if (query.trim().length >= 1) {
       const scored = filtered
         .map((ing) => {
-          const i = ing as typeof ing & {
-            id?: string;
-            aliases?: string[];
-            subCategory?: string;
-          };
           const candidates: string[] = [
-            i.name,
-            i.id ?? "",
-            i.subCategory ?? "",
-            ...(Array.isArray(i.aliases) ? i.aliases : []),
+            ing.name,
+            ing.id ?? "",
+            ing.subCategory ?? "",
+            ...(Array.isArray(ing.aliases) ? ing.aliases : []),
           ];
           return { ing, score: fuzzyScore(query, candidates) };
         })

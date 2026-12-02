@@ -76,6 +76,17 @@ export const CULINARY_ALIASES: Readonly<Record<string, string>> = {
   "makrut lime leaves": "Lime", "kaffir lime leaves": "Lime",
   "yellow pepper": "bell pepper", "red pepper": "bell pepper",
   "full fat coconut milk": "coconut milk", "light coconut milk": "coconut milk", "sweetened condensed milk": "Evaporated Milk",
+  // Top recipe-corpus resolutions
+  "feta cheese": "feta", "ricotta cheese": "ricotta", "whole milk ricotta cheese": "ricotta",
+  "whole milk ricotta": "ricotta", "part skim ricotta": "ricotta", "part skim ricotta cheese": "ricotta",
+  "full fat yogurt": "Yogurt", "plain greek yogurt": "Greek Yogurt", "rich almond milk": "almond milk",
+  "tomato passata": "tomato sauce", "vine ripened tomatoes": "tomato", "vine ripened tomato": "tomato",
+  "granny smith apples": "apple", "granny smith apple": "apple", "iceberg lettuce": "lettuce",
+  "short grain white rice": "short_grain_rice", "short grain brown rice": "brown rice", "long grain brown rice": "brown rice",
+  "semolina flour": "semolina", "brown rice flour": "rice flour", "tapioca starch flour": "tapioca flour", "tapioca starch": "tapioca flour",
+  "bittersweet chocolate": "dark chocolate", "semisweet chocolate": "dark chocolate",
+  "pork loin chops": "Pork", "baharat spice blend": "baharat",
+  "kashmiri red chili powder": "chili powder", "chinkiang black vinegar": "black vinegar",
 };
 
 /**

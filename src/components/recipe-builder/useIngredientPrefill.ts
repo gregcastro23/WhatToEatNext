@@ -12,8 +12,8 @@ import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useRecipeBuilder, type SelectedIngredient } from "@/contexts/RecipeBuilderContext";
 import { PREFILL_PARAM } from "@/lib/recipe-builder/prefillLink";
-import { getAllIngredients } from "@/utils/foodRecommender";
 import { createLogger } from "@/utils/logger";
+import { getBuilderIngredients } from "./builderIngredientCatalog";
 
 const logger = createLogger("IngredientPrefill");
 
@@ -64,7 +64,7 @@ export function useIngredientPrefill(): void {
   useEffect(() => {
     if (!isReady || requested === "") return;
     try {
-      prefillIngredients(requested.split(SEPARATOR), getAllIngredients()).forEach(addIngredient);
+      prefillIngredients(requested.split(SEPARATOR), getBuilderIngredients()).forEach(addIngredient);
     } catch (error) {
       logger.error("Failed to queue linked ingredients:", error);
     }

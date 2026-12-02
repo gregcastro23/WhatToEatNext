@@ -48,6 +48,7 @@ import {
 } from "@/data/amazon";
 import { useAlchemical } from "@/hooks/useAlchemical";
 import { usePantry } from "@/hooks/usePantry";
+import { useUserElementalBias } from "@/hooks/useUserElementalBias";
 import { preflightAndSubmitAmazonCart } from "@/lib/amazonCartHandoff";
 import { getAmazonLink } from "@/lib/amazonUrl";
 import {
@@ -350,6 +351,7 @@ export function IngredientsExplorer({
   const urlHydratedRef = useRef(false);
 
   const { hasItem, addItem, removeItem, items } = usePantry();
+  const { bias: userBias } = useUserElementalBias();
 
   // Hydrate filters & sort from URL query params once on mount (static-prerender safe)
   useEffect(() => {
@@ -474,14 +476,9 @@ export function IngredientsExplorer({
     setSortBy("best");
   }, []);
 
-  // Compute live alchemical resonance from planetary positions
+  // Compute live alchemical resonance from planetary positions (+ 70/30 visitor bias when present)
   const resonance = useMemo<Record<ElementKey, number>>(() => {
-    const weights: Record<ElementKey, number> = {
-      Fire: 0,
-      Water: 0,
-      Earth: 0,
-      Air: 0,
-    };
+    const weights: Record<ElementKey, number> = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
     for (const [planet, pos] of Object.entries(planetaryPositions)) {
       const planetEl = PLANET_ELEMENT[planet];
       if (planetEl !== undefined) weights[planetEl] += 0.4;
@@ -491,13 +488,24 @@ export function IngredientsExplorer({
         if (signEl !== undefined) weights[signEl] += 0.6;
       }
     }
-    const sum = Object.values(weights).reduce((a, b) => a + b, 0);
-    if (sum <= 0) return { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
-    (Object.keys(weights) as ElementKey[]).forEach((k) => {
-      weights[k] = weights[k] / sum;
+    const sum = weights.Fire + weights.Water + weights.Earth + weights.Air;
+    const base =
+      sum > 0
+        ? {
+            Fire: weights.Fire / sum,
+            Water: weights.Water / sum,
+            Earth: weights.Earth / sum,
+            Air: weights.Air / sum,
+          }
+        : { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
+    if (!userBias) return base;
+    return normalizeForDisplay({
+      Fire: base.Fire * 0.7 + userBias.Fire * 0.3,
+      Water: base.Water * 0.7 + userBias.Water * 0.3,
+      Earth: base.Earth * 0.7 + userBias.Earth * 0.3,
+      Air: base.Air * 0.7 + userBias.Air * 0.3,
     });
-    return weights;
-  }, [planetaryPositions]);
+  }, [planetaryPositions, userBias]);
 
   const dominantTransitElement = useMemo<ElementKey>(
     () =>

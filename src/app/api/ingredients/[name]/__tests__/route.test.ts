@@ -15,7 +15,13 @@ import { GET } from "../route";
 interface Body {
   success: boolean;
   slug: string | null;
-  ingredient: { name: string; category?: string } | null;
+  ingredient: {
+    name: string;
+    category?: string;
+    description?: string;
+    culinaryProfile?: Record<string, unknown>;
+  } | null;
+  substitutions?: Array<{ name: string; rationale: string; type: "complementary" | "direct" }>;
 }
 
 async function get(param: string): Promise<{ status: number; body: Body }> {
@@ -54,5 +60,16 @@ describe("GET /api/ingredients/[name]", () => {
     const { status, body } = await get("xqzv");
     expect(status).toBe(200);
     expect(body).toMatchObject({ success: true, slug: null, ingredient: null });
+  });
+
+  it("enriches culinary descriptions/profiles and returns direct substitutions first", async () => {
+    const { status, body } = await get("oat-milk");
+    expect(status).toBe(200);
+    expect(body.ingredient?.category).toBe("beverage");
+    expect(body.ingredient?.description).toBeTruthy();
+    expect(body.ingredient?.description).not.toMatch(/lactating dairy cattle/i);
+    expect(body.ingredient?.culinaryProfile).toBeDefined();
+    expect(body.substitutions?.length).toBeGreaterThan(0);
+    expect(body.substitutions?.[0]?.type).toBe("direct");
   });
 });
