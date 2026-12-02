@@ -25,6 +25,8 @@ export interface MintResult {
   weightedToCoin?: string | null;
   contentHash?: string;
   error?: string;
+  /** False when a failed mint could not confirm that it refunded the debit. */
+  refunded?: boolean;
   httpStatus: number;
 }
 
@@ -68,6 +70,7 @@ export async function mintRecipe(recipe: unknown): Promise<MintResult> {
       ...(data.weightedToCoin !== undefined ? { weightedToCoin: data.weightedToCoin } : {}),
       ...(data.contentHash !== undefined ? { contentHash: data.contentHash } : {}),
       ...(data.error !== undefined ? { error: data.error } : {}),
+      ...(typeof data.refunded === "boolean" ? { refunded: data.refunded } : {}),
     };
   } catch {
     return { ok: false, httpStatus: 0, error: "network_error" };
@@ -81,6 +84,9 @@ export function mintResultMessage(r: MintResult): string {
     if (r.status === "minted") return "Minted on-chain! 🎉";
     return "Mint recorded.";
   }
+  if (r.refunded === false) {
+    return "Couldn't mint, and we couldn't confirm your ESMS were returned. Please contact support.";
+  }
   switch (r.httpStatus) {
     case 0: return "Network hiccup — check your connection and try again.";
     case 400:
@@ -89,7 +95,7 @@ export function mintResultMessage(r: MintResult): string {
     case 402: return r.cost ? `Not enough ESMS — minting costs ${coinSum(r.cost).toFixed(2)} across all four coins.` : "Not enough ESMS to mint.";
     case 409: return "This exact recipe has already been minted.";
     case 503: return "Minting isn't available right now. Please try again shortly.";
-    // 500s here always refund the debit, so the user's ESMS are untouched.
+    // An unconfirmed refund is handled above.
     default: return "Couldn't mint right now — your ESMS weren't spent. Please try again shortly.";
   }
 }

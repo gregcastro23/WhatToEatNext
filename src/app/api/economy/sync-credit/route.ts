@@ -248,7 +248,11 @@ async function handlePost(req: NextRequest) {
     // 5. Apply credits. `resolvedSource` (not a third copy of the `source ||
     // "agents_yield"` fallback) — the value that was GUARDED above must be the
     // value that is WRITTEN, or a future edit to one can silently desync them.
-    const result = await tokenEconomy.creditMultipleTokens(
+    //
+    // The *Detailed* variant: `creditMultipleTokens` answers null both for a
+    // lost once-per-day race and for a failed transaction, and a producer may
+    // take "already_applied" to mean the credit was delivered.
+    const outcome = await tokenEconomy.creditMultipleTokensDetailed(
       userId,
       credits,
       resolvedSource,
@@ -258,13 +262,31 @@ async function handlePost(req: NextRequest) {
       }
     );
 
-    if (!result) {
-      // This might happen if idempotency was hit inside the service (race condition)
+    if (outcome.status === "failed") {
+      // The service has logged the cause. Sending the same key again is safe:
+      // §3 refuses it if the credit turns out to be in the ledger.
+      return NextResponse.json(
+        {
+          ok: false,
+          reason: "credit_failed",
+          retryable: true,
+          message: "The credit could not be confirmed. Retry with the same idempotencyKey.",
+        },
+        { status: 503 }
+      );
+    }
+
+    if (outcome.status === "already_applied") {
+      // The once-per-day index caught a concurrent daily-yield credit.
       return NextResponse.json(
         { ok: false, reason: "already_applied" },
         { status: 409 }
       );
     }
+
+    // "credited" or "replayed". The balances are null only if reading them
+    // after a replay failed.
+    const balances = outcome.balances ?? (await tokenEconomy.getBalances(userId));
 
     // 5a. Stamp the daily-claim timestamp, so the guard works in BOTH
     // directions. §3b stops this endpoint double-paying after the cron; this
@@ -321,10 +343,10 @@ async function handlePost(req: NextRequest) {
     return NextResponse.json({
       ok: true,
       balances: {
-        spirit: result.spirit,
-        essence: result.essence,
-        matter: result.matter,
-        substance: result.substance,
+        spirit: balances.spirit,
+        essence: balances.essence,
+        matter: balances.matter,
+        substance: balances.substance,
       },
     });
 

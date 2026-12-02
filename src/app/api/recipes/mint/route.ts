@@ -27,7 +27,8 @@ export const runtime = "nodejs";
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
 interface MintRefundResult {
-  refunded: true;
+  /** False when the refund credit could not be confirmed. */
+  refunded: boolean;
   netRefund: number;
   refundAmounts: {
     spirit: number;
@@ -53,7 +54,8 @@ async function executeMintRefund(
   refund: { spirit: number; essence: number; matter: number; substance: number },
   description: string,
 ): Promise<MintRefundResult> {
-  await tokenEconomy.creditMultipleTokens(
+  const idempotencyKey = `mint_refund:${transactionGroupId}`;
+  const balances = await tokenEconomy.creditMultipleTokens(
     userId,
     [
       { tokenType: "Spirit", amount: refund.spirit },
@@ -62,32 +64,36 @@ async function executeMintRefund(
       { tokenType: "Substance", amount: refund.substance },
     ],
     "mint_refund",
-    {
-      sourceId: transactionGroupId,
-      description,
-      idempotencyKey: `mint_refund:${transactionGroupId}`,
-    },
+    { sourceId: transactionGroupId, description, idempotencyKey },
   );
 
+  // Not a daily-yield source, so null means the credit failed. Rarely it is in
+  // the ledger anyway (the reply to COMMIT was lost).
+  const refunded = balances !== null;
+  if (!refunded) {
+    _logger.error(
+      "recipe-nft mint: refund not confirmed — before granting by hand, look for mint_refund rows whose source_id is this transactionGroupId",
+      { userId, transactionGroupId, owed: refund },
+    );
+  }
+  const returned = refunded ? refund : { spirit: 0, essence: 0, matter: 0, substance: 0 };
+
   return {
-    refunded: true,
-    netRefund: refund.spirit + refund.essence + refund.matter + refund.substance,
+    refunded,
+    netRefund: returned.spirit + returned.essence + returned.matter + returned.substance,
     refundAmounts: {
-      spirit: refund.spirit,
-      essence: refund.essence,
-      matter: refund.matter,
-      substance: refund.substance,
+      spirit: returned.spirit,
+      essence: returned.essence,
+      matter: returned.matter,
+      substance: returned.substance,
     },
     perAxisRefund: {
-      Spirit: refund.spirit,
-      Essence: refund.essence,
-      Matter: refund.matter,
-      Substance: refund.substance,
+      Spirit: returned.spirit,
+      Essence: returned.essence,
+      Matter: returned.matter,
+      Substance: returned.substance,
     },
-    refundReference: {
-      debitTransactionGroupId: transactionGroupId,
-      idempotencyKey: `mint_refund:${transactionGroupId}`,
-    },
+    refundReference: { debitTransactionGroupId: transactionGroupId, idempotencyKey },
   };
 }
 
