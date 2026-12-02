@@ -13,8 +13,9 @@
  *    the sum of ledger-minted claims (burns only decrease it). A violation
  *    means tokens were minted outside the ledger → loud alert, no auto-fix.
  * 4. backfillPendingNfts — recipe_nft_mints stuck in pending_chain (created
- *    before the registry deployed, or whose mint send died): re-attempt the
- *    sponsored mint from the stored commitments.
+ *    before the registry deployed, or whose request died after the debit) or
+ *    minting (a transaction was sent and never confirmed): settle each from the
+ *    registry, and mint it from the stored commitments only when it holds none.
  *
  * Everything is capped per run and returns a summary the cron reports.
  */
@@ -34,8 +35,9 @@ import {
 import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
 import { _logger } from "@/lib/logger";
 import { recipeNftEnabled } from "@/lib/recipe-nft/contract";
-import { defaultRecipient, mintRecipeOnChain } from "@/lib/recipe-nft/minter";
+import { defaultRecipient, mintRecipeOnChain, type MintOnChainResult } from "@/lib/recipe-nft/minter";
 import { esmsOnchainClaimService } from "@/services/esmsOnchainClaimService";
+import { recipeNftMintService } from "@/services/recipeNftMintService";
 import {
   walletInvariantsSql,
   walletInvariantsTotalCountSql,
@@ -278,29 +280,106 @@ export async function checkWalletInvariants(rail: string, maxWallets = 20): Prom
   return summary;
 }
 
-/** 4. Mint recipe NFTs recorded before the registry was live (or whose send died). */
+/**
+ * A recipe mint is left alone this long after it was recorded. A request can run for the mint
+ * route's `maxDuration` (60 s), and a row it is still working on must not be minted by the job
+ * as well; `chainReconcileService.nftBackfill.test.ts` pins this above that limit.
+ */
+export const PENDING_MINT_MIN_AGE_MINUTES = 5;
+
+/**
+ * How long the job waits for one mint's receipt. The cron route's `maxDuration` is 60 s and the job
+ * takes up to 3 rows, each with its reads and its send: 12 s apiece fits, and a mint not confirmed
+ * by then is `minting`, settled from the registry on the next run.
+ */
+export const BACKFILL_RECEIPT_WAIT_MS = 12_000;
+
+/**
+ * A mint still unconfirmed this long after a run last sent it has failed to settle on two runs of
+ * an hourly job: it is counted as a failure, which raises the "Recipe NFT backfill" alert.
+ */
+export const UNCONFIRMED_MINT_ALERT_MINUTES = 60;
+
+interface PendingMintRow {
+  id: string;
+  user_id: string;
+  status: string;
+  content_hash: string;
+  computation_hash: string;
+  ingredient_catalog_root: string;
+  engine_version: number;
+  metadata_uri: string | null;
+  transaction_group_id: string | null;
+  tx_hash: string | null;
+  /** Unconfirmed for longer than UNCONFIRMED_MINT_ALERT_MINUTES. */
+  stuck: boolean;
+}
+
+/**
+ * A mint whose refund is already in the ledger is never minted, whatever its row still says: the
+ * refund credit commits before the row is removed, and a request can end between the two. True
+ * when the row is settled or has to wait (counted in the summary).
+ */
+async function settledByRefund(row: PendingMintRow, summary: NftBackfillSummary): Promise<boolean> {
+  if (!row.transaction_group_id) return false;
+  const refund = await recipeNftMintService.readRefund(row.user_id, row.transaction_group_id);
+  if (refund === "missing") return false;
+  if (refund === "unreadable") {
+    summary.failures++;
+    return true;
+  }
+  // Refunded. A row with no transaction is removed; one with a transaction may have minted AND been
+  // refunded, which only an operator can untangle.
+  if (row.tx_hash === null && (await recipeNftMintService.discardUnsent(row.id))) return true;
+  _logger.error("[chainReconcile] a recipe mint has its refund in the ledger but its row remains; needs an operator", {
+    mintId: row.id,
+    userId: row.user_id,
+    transactionGroupId: row.transaction_group_id,
+    hasTransaction: row.tx_hash !== null,
+  });
+  summary.failures++;
+  return true;
+}
+
+/** Write what the chain said about a row onto it, and into the summary. */
+async function recordMintOutcome(row: PendingMintRow, result: MintOnChainResult, summary: NftBackfillSummary): Promise<void> {
+  if (result.status === "minted") {
+    // A token the registry already holds has no hash here: an earlier send confirmed late.
+    const recorded = await recipeNftMintService.markMinted(row.id, {
+      chain: result.chain,
+      tokenId: result.tokenId,
+      txHash: result.txHash,
+    });
+    if (recorded) summary.minted++;
+    else summary.failures++;
+  } else if (result.status === "minting") {
+    // Sent and not yet confirmed: not a failure, until it has stayed so for a full cycle.
+    await recipeNftMintService.markMinting(row.id, { chain: result.chain, txHash: result.txHash });
+    if (row.status === "minting" && row.stuck) summary.failures++;
+  } else {
+    summary.failures++;
+  }
+}
+
+/** 4. Mint recipe NFTs recorded before the registry was live (or whose request died or send went unconfirmed). */
 export async function backfillPendingNfts(limit = 3): Promise<NftBackfillSummary> {
   const summary: NftBackfillSummary = { scanned: 0, minted: 0, failures: 0 };
   if (!recipeNftEnabled()) return summary;
 
-  let rows: Array<{
-    id: string;
-    user_id: string;
-    content_hash: string;
-    computation_hash: string;
-    ingredient_catalog_root: string;
-    engine_version: number;
-    metadata_uri: string | null;
-  }> = [];
+  let rows: PendingMintRow[];
   try {
-    const res = await executeQuery<(typeof rows)[number]>(
-      `SELECT id, user_id, content_hash, computation_hash, ingredient_catalog_root,
-              engine_version, metadata_uri
+    // The hourly hash shuffle rotates which rows a run takes, so rows that keep failing cannot hold
+    // the first slots every hour and starve the rest.
+    const res = await executeQuery<PendingMintRow>(
+      `SELECT id, user_id, status, content_hash, computation_hash, ingredient_catalog_root,
+              engine_version, metadata_uri, transaction_group_id, tx_hash,
+              created_at < now() - make_interval(mins => $3) AS stuck
        FROM recipe_nft_mints
-       WHERE status = 'pending_chain'
-       ORDER BY created_at ASC
+       WHERE status IN ('pending_chain', 'minting')
+         AND created_at < now() - make_interval(mins => $2)
+       ORDER BY md5(id::text || to_char(now(), 'YYYY-MM-DD-HH24'))
        LIMIT $1`,
-      [Math.min(Math.max(limit, 1), 10)],
+      [Math.min(Math.max(limit, 1), 10), PENDING_MINT_MIN_AGE_MINUTES, UNCONFIRMED_MINT_ALERT_MINUTES],
     );
     ({ rows } = res);
   } catch (err) {
@@ -321,6 +400,8 @@ export async function backfillPendingNfts(limit = 3): Promise<NftBackfillSummary
       continue;
     }
     try {
+      if (await settledByRefund(row, summary)) continue;
+
       // Recipient wasn't stored at record time — resolve the user's CURRENT
       // wallet, falling back to rights-holder custody (the claim-mint model).
       let recipient: Address = defaultRecipient();
@@ -331,7 +412,7 @@ export async function backfillPendingNfts(limit = 3): Promise<NftBackfillSummary
       const wallet = walletRes.rows[0]?.wallet_address;
       if (wallet && EVM_ADDRESS.test(wallet)) recipient = wallet as Address;
 
-      const result = await mintRecipeOnChain({
+      const mintInput = {
         recipient,
         commitments: {
           contentHash: row.content_hash as Hex,
@@ -341,19 +422,13 @@ export async function backfillPendingNfts(limit = 3): Promise<NftBackfillSummary
         engineVersion: row.engine_version,
         contentURI: `${base}/api/recipes/nft/content/${row.content_hash}`,
         metadataURI: row.metadata_uri ?? `${base}/api/recipes/nft/metadata/${row.content_hash}`,
+      };
+      // This job finishes mints of its own: a token the registry already holds is such a mint.
+      const result = await mintRecipeOnChain(mintInput, {
+        adoptRegistered: true,
+        receiptWaitMs: BACKFILL_RECEIPT_WAIT_MS,
       });
-
-      if (result.status === "minted" && result.txHash) {
-        await executeQuery(
-          `UPDATE recipe_nft_mints
-           SET status = 'minted', chain = $2, token_id = $3, tx_hash = $4, minted_at = now()
-           WHERE id = $1 AND status = 'pending_chain'`,
-          [row.id, result.chain ?? null, result.tokenId ?? null, result.txHash],
-        );
-        summary.minted++;
-      } else {
-        summary.failures++;
-      }
+      await recordMintOutcome(row, result, summary);
     } catch (err) {
       summary.failures++;
       const errMessage = err instanceof Error ? err.message : String(err);

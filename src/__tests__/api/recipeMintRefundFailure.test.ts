@@ -20,6 +20,7 @@ const mockFindByContentHash = jest.fn();
 const mockIsPublicBase = jest.fn();
 const mockLogError = jest.fn();
 
+jest.mock("@/lib/hooks/runAfterResponse", () => ({ runAfterResponse: jest.fn() }));
 jest.mock("@/lib/auth/demoAccess", () => ({
   gateDemoOrAuth: jest.fn(async () => ({ mode: "auth", userId: "user-1" })),
 }));
@@ -51,9 +52,14 @@ jest.mock("@/utils/urlUtils", () => ({
   isPublicCommitmentBase: mockIsPublicBase,
 }));
 jest.mock("@/services/recipeNftMintService", () => ({
+  mintRefundKey: (transactionGroupId: string) => `mint_refund:${transactionGroupId}`,
   recipeNftMintService: {
     findByContentHash: mockFindByContentHash,
+    findByDebit: jest.fn(async () => ({ found: "none" })),
     recordMint: mockRecordMint,
+    discardUnsent: jest.fn(async () => true),
+    markMinted: jest.fn(async () => true),
+    markMinting: jest.fn(async () => true),
   },
 }));
 jest.mock("@/services/userDatabaseService", () => ({
@@ -82,14 +88,12 @@ const mint = (): Promise<Response> =>
     }),
   );
 
-/** Each way the route can debit and then have nothing to show for it. */
+/**
+ * Each way the route can debit and then have nothing to show for it, and nothing queued for the
+ * reconcile job: no row exists. (A failed chain call leaves a row, which the job settles from the
+ * ledger: see recipeMintRecordFirst.test.ts.)
+ */
 const FAILURES: Array<[string, number, () => void]> = [
-  ["the site has no public URL", 503, () => mockIsPublicBase.mockReturnValue(false)],
-  [
-    "the on-chain mint fails",
-    500,
-    () => mockMintOnChain.mockResolvedValue({ status: "failed", reason: "reverted" }),
-  ],
   ["the mint cannot be recorded", 500, () => mockRecordMint.mockResolvedValue(null)],
   [
     "another mint of the same recipe wins the race",
@@ -172,6 +176,68 @@ describe("recipe mint message", () => {
 
     expect(message).toMatch(/couldn't confirm your ESMS were returned/);
     expect(message).not.toMatch(/weren't spent/);
+  });
+
+  // A request the platform ends after the debit leaves a queued mint, and the browser sees only a 502 or 504.
+  it.each([502, 504])("does not say the ESMS were not spent when the platform ended the request (%i)", (httpStatus) => {
+    const message = mintResultMessage({ ok: false, httpStatus });
+
+    expect(message).not.toMatch(/weren't spent/);
+    expect(message).toMatch(/couldn't confirm/);
+  });
+
+  it("says a recipe registered to someone else cannot be minted, rather than inviting a retry", () => {
+    const message = mintResultMessage({ ok: false, httpStatus: 500, refunded: true, reason: "already-registered" });
+
+    expect(message).toMatch(/already registered/);
+    expect(message).toMatch(/returned/);
+    expect(message).not.toMatch(/try again/i);
+  });
+
+  it("does not say the ESMS were returned for that recipe when the refund is not confirmed", () => {
+    const message = mintResultMessage({ ok: false, httpStatus: 500, refunded: false, reason: "already-registered" });
+
+    expect(message).toMatch(/couldn't confirm your ESMS were returned/);
+  });
+
+  it("reads the reason from the response", async () => {
+    globalThis.fetch = jest.fn(
+      async () =>
+        new Response(JSON.stringify({ error: "mint_failed", reason: "already-registered", refunded: true }), { status: 500 }),
+    );
+
+    await expect(mintRecipe({})).resolves.toMatchObject({ ok: false, refunded: true, reason: "already-registered" });
+  });
+
+  it("tells a user whose recipe is queued that it can take up to an hour", () => {
+    expect(mintResultMessage({ ok: false, httpStatus: 409, status: "minting" })).toMatch(/up to an hour/);
+  });
+
+  // The 409 answers for a row of ANY status. A mint that is queued or on its way is not "already minted".
+  it("says a recipe whose mint is minted has been minted", () => {
+    expect(mintResultMessage({ ok: false, httpStatus: 409, status: "minted" })).toMatch(/already been minted/);
+  });
+
+  it.each(["pending_chain", "minting"] as const)("does not say a recipe has been minted when its mint is %s", (status) => {
+    const message = mintResultMessage({ ok: false, httpStatus: 409, status });
+
+    expect(message).not.toMatch(/already been minted/);
+    expect(message).toMatch(/already in progress/);
+  });
+
+  it("does not call a mint that did not finish in progress, or minted", () => {
+    const message = mintResultMessage({ ok: false, httpStatus: 409, status: "failed" });
+
+    expect(message).not.toMatch(/already been minted|already in progress/);
+    expect(message).toMatch(/contact support/i);
+  });
+
+  it("keeps the usual 409 message when the answer carries no status", () => {
+    expect(mintResultMessage({ ok: false, httpStatus: 409 })).toMatch(/already been minted/);
+  });
+
+  it("says a sent mint is on its way, not that it was merely recorded", () => {
+    expect(mintResultMessage({ ok: true, httpStatus: 200, status: "minting" })).toMatch(/on its way/);
   });
 
   it("keeps the usual message when the refund landed", () => {

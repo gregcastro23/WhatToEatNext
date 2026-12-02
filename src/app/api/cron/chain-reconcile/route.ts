@@ -90,7 +90,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         current: "DEGRADED",
         severity: "warn",
         title: `${nfts.failures} pending recipe NFT(s) failed to mint`,
-        message: `Scanned ${nfts.scanned} pending_chain rows; minted ${nfts.minted}; ${nfts.failures} failed (they stay pending and retry next run).`,
+        message: `Scanned ${nfts.scanned} pending or unconfirmed mint rows; minted ${nfts.minted}; ${nfts.failures} failed or stuck unconfirmed (they stay queued and retry next run). Rows: recipe_nft_mints status pending_chain or minting.`,
       });
       alerts.push("chain-nft");
     }

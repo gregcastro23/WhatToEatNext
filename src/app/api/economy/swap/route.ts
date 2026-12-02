@@ -146,7 +146,14 @@ async function handlePost(request: NextRequest) {
         });
       }
       return NextResponse.json(
-        { success: false, message: "Swap failed — your coins were returned. Try again.", refunded: !!refunded },
+        {
+          success: false,
+          // Only a confirmed refund may say the coins are back.
+          message: refunded
+            ? "Swap failed — your coins were returned. Try again."
+            : "Swap failed, and we couldn't confirm your coins were returned. Please contact support.",
+          refunded: !!refunded,
+        },
         { status: 500 },
       );
     }
