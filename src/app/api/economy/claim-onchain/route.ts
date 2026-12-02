@@ -13,7 +13,12 @@
  * The debit commits before the mint; a mint that may have broadcast is never
  * refunded — the claim stays pending and the next POST reconciles it against
  * claimed(claim_id). Refunds only happen after the chain confirms the claim
- * was never minted (reverted receipt + claimed() false).
+ * was never minted (reverted receipt + claimed() false as of the reverting
+ * block), and a claim is closed as refunded only once the refund credit is
+ * confirmed (esmsClaimRevert.ts). A claim whose refund is already in the
+ * ledger is closed, never minted (esmsClaimRefund.ts), and an existing claim
+ * is re-sent only by the one caller that holds its send slot, so one sender's
+ * refund is never decided while another's transaction is in flight.
  */
 
 import { NextResponse } from "next/server";
@@ -32,6 +37,10 @@ import {
 } from "@/lib/esms-chain/contract";
 import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
 import { rateLimit } from "@/lib/rateLimit";
+import { claimDebitKey, holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
+import { claimRefundKey, closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
+import { settleRevertedClaim, type RevertedClaim } from "@/services/esmsClaimRevert";
+import { CLAIM_SEND_LEASE_SECONDS } from "@/services/esmsOnchainClaimClosing";
 import {
   esmsOnchainClaimService,
   type EsmsClaimAmounts,
@@ -141,36 +150,226 @@ function claimToResponse(claim: EsmsOnchainClaim): EsmsClaimResponse {
   };
 }
 
+type MintConfirmation =
+  /** `txHash` is the transaction that minted the claim when it was this request's own, else null. */
+  | { status: "minted"; txHash: Hex | null }
+  | { status: "pending" }
+  /** `blockNumber` is the block that reverted: the chain is read as of it before any refund. */
+  | { status: "reverted"; blockNumber: bigint };
+
 /**
  * Confirm a sent claim mint: wait for the receipt, fall back to claimed() when
  * the receipt times out. Marks the row and returns the final status.
  */
-async function confirmMint(claim: EsmsOnchainClaim, txHash: Hex): Promise<"minted" | "pending" | "reverted"> {
+async function confirmMint(claim: EsmsOnchainClaim, txHash: Hex): Promise<MintConfirmation> {
   await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
+  // Set once a receipt for ANOTHER transaction arrived: this one never mined, whatever is read after.
+  let replaced = false;
   try {
     const receipt = await esmsPublicClient().waitForTransactionReceipt({
       hash: txHash,
       timeout: 45_000,
     });
-    if (receipt.status === "success") {
-      await esmsOnchainClaimService.markMinted(claim.id, txHash);
-      return "minted";
+    // viem answers with the REPLACEMENT transaction's receipt when this one's nonce was reused. That
+    // receipt, reverted or not, is about another transaction: this one never ran. A revert is this
+    // claim's only when it is this transaction's; a success is when it is, or claimed() says minted as of it.
+    const ours = receipt.transactionHash.toLowerCase() === txHash.toLowerCase();
+    replaced = !ours;
+    if (ours && receipt.status === "reverted") return { status: "reverted", blockNumber: receipt.blockNumber };
+    if (receipt.status === "success" && (ours || (await readEsmsClaimed(claim.claimId, receipt.blockNumber)))) {
+      // A replaced transaction never mined, so its hash is not the mint's: it is not recorded as it.
+      const mintedBy = ours ? txHash : null;
+      await recordClaimMinted(claim, mintedBy);
+      return { status: "minted", txHash: mintedBy };
     }
-    return "reverted";
+    await esmsOnchainClaimService.recordError(claim.id, "a receipt arrived for another transaction — reconciling on next request");
+    return { status: "pending" };
   } catch {
     // Timeout / RPC error — the tx may still mine. claimed() is the tiebreaker;
     // if it is not yet visible the claim stays pending and reconciles later.
     try {
       if (await readEsmsClaimed(claim.claimId)) {
-        await esmsOnchainClaimService.markMinted(claim.id, txHash);
-        return "minted";
+        // Minted, but by this transaction only if no other one's receipt arrived in its place.
+        const mintedBy = replaced ? null : txHash;
+        await recordClaimMinted(claim, mintedBy);
+        return { status: "minted", txHash: mintedBy };
       }
     } catch {
       // chain unreadable — stay pending
     }
     await esmsOnchainClaimService.recordError(claim.id, "receipt timeout — reconciling on next request");
-    return "pending";
+    return { status: "pending" };
   }
+}
+
+/** The answer for a pending claim whose debit is not (yet) in the ledger. */
+function undebitedClaimResponse(claim: EsmsOnchainClaim, held: "closed" | "waiting"): NextResponse {
+  if (held === "closed") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "Your earlier claim was never debited, so it was closed. Nothing was taken; claim again.",
+        code: "claim_closed",
+        retryable: true,
+      },
+      { status: 409 },
+    );
+  }
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Your pending claim is still being checked. Try again in a few minutes.",
+      code: "claim_pending_debit",
+      retryable: true,
+      claim: claimToResponse(claim),
+    },
+    { status: 202 },
+  );
+}
+
+/** 202: the claim is open and something else is settling it; asking again is the right move. */
+function mintPendingResponse(claim: EsmsOnchainClaim): NextResponse {
+  return NextResponse.json(
+    { success: false, code: "mint_pending", retryable: true, retryAfterSeconds: CLAIM_SEND_LEASE_SECONDS, claim: claimToResponse(claim) },
+    { status: 202 },
+  );
+}
+
+/** The refund is confirmed in the ledger: the only answer that says the coins were returned. */
+function refundedResponse(claim: EsmsOnchainClaim): NextResponse {
+  const { spirit, essence, matter, substance } = claim.amounts;
+  return NextResponse.json(
+    {
+      success: false,
+      error: "The on-chain claim reverted; your tokens were returned.",
+      code: "mint_reverted",
+      refunded: true,
+      netRefund: spirit + essence + matter + substance,
+      refundAmounts: { spirit, essence, matter, substance },
+      perAxisRefund: { Spirit: spirit, Essence: essence, Matter: matter, Substance: substance },
+      refundReference: { claimId: claim.id, sourceId: claim.id, idempotencyKey: claimRefundKey(claim.id) },
+    },
+    { status: 502 },
+  );
+}
+
+/** The mint reverted and the refund is not confirmed: the claim stays open and nothing says "returned". */
+function refundPendingResponse(claim: EsmsOnchainClaim): NextResponse {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "The on-chain claim failed and your tokens could not be returned yet. Your claim is still open; try again in a few minutes.",
+      code: "refund_pending",
+      retryable: true,
+      claim: claimToResponse(claim),
+    },
+    { status: 503 },
+  );
+}
+
+function ledgerUnavailableResponse(): NextResponse {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Your claim could not be checked right now. Try again in a few minutes.",
+      code: "ledger_unavailable",
+      retryable: true,
+    },
+    { status: 503 },
+  );
+}
+
+/** The claim is minted on-chain, whoever sent the transaction that did it. */
+function mintedResponse(claim: EsmsOnchainClaim): NextResponse {
+  return NextResponse.json({ success: true, reconciled: true, claim: claimToResponse({ ...claim, status: "minted" }) });
+}
+
+/** The user-facing answer for a reverted mint, from what {@link settleRevertedClaim} concluded. */
+function revertedClaimResponse(settled: RevertedClaim, claim: EsmsOnchainClaim): NextResponse {
+  switch (settled) {
+    case "minted":
+      return mintedResponse(claim);
+    case "pending":
+      return mintPendingResponse(claim);
+    case "refunded":
+      return refundedResponse(claim);
+    case "refund_unconfirmed":
+      return refundPendingResponse(claim);
+  }
+}
+
+/**
+ * What can be said about a pending claim without sending anything: its debit is missing, its
+ * refund is already in the ledger, or it is minted. Null when the mint is still owed.
+ */
+async function settleWithoutSending(pending: EsmsOnchainClaim, alreadyClaimed: boolean): Promise<NextResponse | null> {
+  // Only a claim whose debit is in the ledger may be minted or refunded.
+  if (!alreadyClaimed) {
+    const recorded = await readClaimDebit(pending);
+    if (recorded !== "recorded") return undebitedClaimResponse(pending, await holdUndebitedClaim(pending, recorded));
+  }
+
+  // A refund already in the ledger settles the claim, whatever its row still says. `double`: the user
+  // also holds the coins on-chain (logged for an operator); `unclosed`: the coins are back and the
+  // next request closes the row.
+  const refund = await closeClaimRefundedInLedger(pending, alreadyClaimed);
+  if (refund === "unreadable") return ledgerUnavailableResponse();
+  if (refund === "double") return mintedResponse(pending);
+  if (refund === "closed" || refund === "unclosed") return refundedResponse(pending);
+
+  if (!alreadyClaimed) return null;
+  await recordClaimMinted(pending);
+  return mintedResponse(pending);
+}
+
+/** Not on-chain yet → retry the SAME claim id (contract-safe), if no other request is sending it. */
+async function resendPendingClaim(pending: EsmsOnchainClaim, wallet: Address): Promise<NextResponse> {
+  if (!(await esmsOnchainClaimService.acquireSendSlot(pending.id))) return mintPendingResponse(pending);
+
+  // Mint to the user's current wallet — the claim id carries no recipient commitment.
+  try {
+    const txHash = await mintEsmsClaim({
+      to: wallet,
+      claimId: pending.claimId,
+      amounts: {
+        spirit: formatStoredLedgerEsms(pending.amounts.spirit),
+        essence: formatStoredLedgerEsms(pending.amounts.essence),
+        matter: formatStoredLedgerEsms(pending.amounts.matter),
+        substance: formatStoredLedgerEsms(pending.amounts.substance),
+      },
+    });
+    const confirmed = await confirmMint(pending, txHash);
+    if (confirmed.status === "minted") {
+      return NextResponse.json({
+        success: true,
+        retried: true,
+        claim: claimToResponse({ ...pending, status: "minted", txHash: confirmed.txHash }),
+      });
+    }
+    if (confirmed.status === "pending") return mintPendingResponse({ ...pending, txHash });
+    return revertedClaimResponse(await settleRevertedClaim(pending, confirmed.blockNumber), pending);
+  } catch (err) {
+    // The tx may or may not have broadcast — never refund here. Stay pending.
+    await esmsOnchainClaimService.recordError(pending.id, err instanceof Error ? err.message : String(err));
+    return NextResponse.json(
+      { success: false, error: "Claim mint could not be sent — try again.", code: "mint_failed", retryable: true },
+      { status: 502 },
+    );
+  }
+}
+
+/** Reconcile, and when it is still owed, re-send, the user's in-flight claim. */
+async function resumePendingClaim(pending: EsmsOnchainClaim, wallet: Address): Promise<NextResponse> {
+  let alreadyClaimed: boolean;
+  try {
+    alreadyClaimed = await readEsmsClaimed(pending.claimId);
+  } catch {
+    return NextResponse.json(
+      { success: false, error: "Could not reach the chain to reconcile your pending claim.", code: "chain_unavailable" },
+      { status: 502 },
+    );
+  }
+  return (await settleWithoutSending(pending, alreadyClaimed)) ?? resendPendingClaim(pending, wallet);
 }
 
 export async function POST(request: NextRequest) {
@@ -216,111 +415,7 @@ export async function POST(request: NextRequest) {
 
   // ── Reconcile any in-flight claim before opening a new one ────────────────
   const pending = await esmsOnchainClaimService.findPending(user.id, rail);
-  if (pending) {
-    let alreadyClaimed: boolean;
-    try {
-      alreadyClaimed = await readEsmsClaimed(pending.claimId);
-    } catch {
-      return NextResponse.json(
-        { success: false, error: "Could not reach the chain to reconcile your pending claim.", code: "chain_unavailable" },
-        { status: 502 },
-      );
-    }
-
-    if (alreadyClaimed) {
-      await esmsOnchainClaimService.markMinted(pending.id);
-      return NextResponse.json({
-        success: true,
-        reconciled: true,
-        claim: claimToResponse({ ...pending, status: "minted" }),
-      });
-    }
-
-    // Not on-chain yet → retry the SAME claim id (contract-safe). Mint to the
-    // user's current wallet — the claim id carries no recipient commitment.
-    try {
-      const txHash = await mintEsmsClaim({
-        to: wallet,
-        claimId: pending.claimId,
-        amounts: {
-          spirit: formatStoredLedgerEsms(pending.amounts.spirit),
-          essence: formatStoredLedgerEsms(pending.amounts.essence),
-          matter: formatStoredLedgerEsms(pending.amounts.matter),
-          substance: formatStoredLedgerEsms(pending.amounts.substance),
-        },
-      });
-      const status = await confirmMint(pending, txHash);
-      if (status === "minted") {
-        return NextResponse.json({
-          success: true,
-          retried: true,
-          claim: claimToResponse({ ...pending, status: "minted", txHash }),
-        });
-      }
-      if (status === "pending") {
-        return NextResponse.json(
-          { success: false, code: "mint_pending", retryable: true, claim: claimToResponse({ ...pending, txHash }) },
-          { status: 202 },
-        );
-      }
-      // Reverted with claimed() false → the debit never produced on-chain value.
-      await tokenEconomy.creditMultipleTokens(
-        user.id,
-        [
-          { tokenType: "Spirit", amount: pending.amounts.spirit },
-          { tokenType: "Essence", amount: pending.amounts.essence },
-          { tokenType: "Matter", amount: pending.amounts.matter },
-          { tokenType: "Substance", amount: pending.amounts.substance },
-        ],
-        "onchain_claim_refund",
-        {
-          sourceId: pending.id,
-          description: "Refund — on-chain ESMS claim reverted",
-          idempotencyKey: `onchain_claim_refund:${pending.id}`,
-        },
-      );
-      await esmsOnchainClaimService.markRefunded(pending.id, "claimMint reverted");
-      const netRefundPending =
-        pending.amounts.spirit +
-        pending.amounts.essence +
-        pending.amounts.matter +
-        pending.amounts.substance;
-      return NextResponse.json(
-        {
-          success: false,
-          error: "The on-chain claim reverted; your tokens were returned.",
-          code: "mint_reverted",
-          refunded: true,
-          netRefund: netRefundPending,
-          refundAmounts: {
-            spirit: pending.amounts.spirit,
-            essence: pending.amounts.essence,
-            matter: pending.amounts.matter,
-            substance: pending.amounts.substance,
-          },
-          perAxisRefund: {
-            Spirit: pending.amounts.spirit,
-            Essence: pending.amounts.essence,
-            Matter: pending.amounts.matter,
-            Substance: pending.amounts.substance,
-          },
-          refundReference: {
-            claimId: pending.id,
-            sourceId: pending.id,
-            idempotencyKey: `onchain_claim_refund:${pending.id}`,
-          },
-        },
-        { status: 502 },
-      );
-    } catch (err) {
-      // The tx may or may not have broadcast — never refund here. Stay pending.
-      await esmsOnchainClaimService.recordError(pending.id, err instanceof Error ? err.message : String(err));
-      return NextResponse.json(
-        { success: false, error: "Claim mint could not be sent — try again.", code: "mint_failed", retryable: true },
-        { status: 502 },
-      );
-    }
-  }
+  if (pending) return resumePendingClaim(pending, wallet);
 
   // ── Open a new claim for the full off-chain balance ───────────────────────
   const balances = await tokenEconomy.getBalances(user.id);
@@ -359,15 +454,20 @@ export async function POST(request: NextRequest) {
   const debit = await tokenEconomy.debitAllTokens(user.id, amounts, "onchain_claim", {
     sourceId: claim.id,
     description: `Claimed to wallet ${wallet}`,
-    idempotencyKey: `onchain_claim:${claim.id}`,
+    idempotencyKey: claimDebitKey(claim.id),
   });
   if (!debit.success) {
-    // Nothing was debited (single-statement CTE) — close the claim row.
-    await esmsOnchainClaimService.markRefunded(claim.id, `debit failed: ${debit.reason}`);
-    const status = debit.reason === "insufficient_funds" ? 409 : 503;
+    // A short balance wrote nothing, so the claim closes. Any other failure may
+    // have written the debit (a lost answer): the claim stays pending and the
+    // ledger decides on the next attempt.
+    const short = debit.reason === "insufficient_funds";
+    const note = `debit failed: ${debit.reason}`;
+    await (short
+      ? esmsOnchainClaimService.markRefunded(claim.id, note)
+      : esmsOnchainClaimService.recordError(claim.id, note));
     return NextResponse.json(
       { success: false, error: "Could not reserve your off-chain balance.", code: debit.reason },
-      { status },
+      { status: short ? 409 : 503 },
     );
   }
   await esmsOnchainClaimService.attachDebit(claim.id, debit.transactionGroupId);
@@ -378,12 +478,12 @@ export async function POST(request: NextRequest) {
       claimId: claim.claimId,
       amounts: quantized.decimalStrings,
     });
-    const status = await confirmMint(claim, txHash);
-    if (status === "minted") {
+    const confirmed = await confirmMint(claim, txHash);
+    if (confirmed.status === "minted") {
       const onchain = await readOnchainOrNull(wallet);
       return NextResponse.json({
         success: true,
-        claim: claimToResponse({ ...claim, status: "minted", txHash }),
+        claim: claimToResponse({ ...claim, status: "minted", txHash: confirmed.txHash }),
         offchain: {
           spirit: debit.balances.spirit,
           essence: debit.balances.essence,
@@ -393,68 +493,9 @@ export async function POST(request: NextRequest) {
         onchain,
       });
     }
-    if (status === "pending") {
-      return NextResponse.json(
-        { success: false, code: "mint_pending", retryable: true, claim: claimToResponse({ ...claim, txHash }) },
-        { status: 202 },
-      );
-    }
-    // Reverted — verify never-claimed, then refund the debit.
-    let claimedOnchain = false;
-    try {
-      claimedOnchain = await readEsmsClaimed(claim.claimId);
-    } catch {
-      // unreadable — keep pending, reconcile later
-    }
-    if (!claimedOnchain) {
-      await tokenEconomy.creditMultipleTokens(
-        user.id,
-        [
-          { tokenType: "Spirit", amount: amounts.spirit },
-          { tokenType: "Essence", amount: amounts.essence },
-          { tokenType: "Matter", amount: amounts.matter },
-          { tokenType: "Substance", amount: amounts.substance },
-        ],
-        "onchain_claim_refund",
-        {
-          sourceId: claim.id,
-          description: "Refund — on-chain ESMS claim reverted",
-          idempotencyKey: `onchain_claim_refund:${claim.id}`,
-        },
-      );
-      await esmsOnchainClaimService.markRefunded(claim.id, "claimMint reverted");
-      const netRefundClaim =
-        amounts.spirit + amounts.essence + amounts.matter + amounts.substance;
-      return NextResponse.json(
-        {
-          success: false,
-          error: "The on-chain claim reverted; your tokens were returned.",
-          code: "mint_reverted",
-          refunded: true,
-          netRefund: netRefundClaim,
-          refundAmounts: {
-            spirit: amounts.spirit,
-            essence: amounts.essence,
-            matter: amounts.matter,
-            substance: amounts.substance,
-          },
-          perAxisRefund: {
-            Spirit: amounts.spirit,
-            Essence: amounts.essence,
-            Matter: amounts.matter,
-            Substance: amounts.substance,
-          },
-          refundReference: {
-            claimId: claim.id,
-            sourceId: claim.id,
-            idempotencyKey: `onchain_claim_refund:${claim.id}`,
-          },
-        },
-        { status: 502 },
-      );
-    }
-    await esmsOnchainClaimService.markMinted(claim.id, txHash);
-    return NextResponse.json({ success: true, claim: claimToResponse({ ...claim, status: "minted", txHash }) });
+    if (confirmed.status === "pending") return mintPendingResponse({ ...claim, txHash });
+    // Reverted: the chain, read as of the reverting block, decides whether the debit is refunded.
+    return revertedClaimResponse(await settleRevertedClaim(claim, confirmed.blockNumber), claim);
   } catch (err) {
     // Send failed — the tx may or may not have broadcast. Never refund blind:
     // the claim stays pending and the next POST reconciles against claimed().

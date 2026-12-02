@@ -34,10 +34,12 @@ jest.mock("@/lib/economy/livePricing", () => ({
 
 const mockGetShopItem = jest.fn();
 const mockPurchaseShopItem = jest.fn();
+const mockGetBalances = jest.fn();
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
     getShopItem: (...args: unknown[]) => mockGetShopItem(...args),
     purchaseShopItem: (...args: unknown[]) => mockPurchaseShopItem(...args),
+    getBalances: (...args: unknown[]) => mockGetBalances(...args),
   },
 }));
 
@@ -145,5 +147,50 @@ describe("POST /api/economy/purchase", () => {
         overrideCosts: { spirit: 10, essence: 0, matter: 0, substance: 0 },
       }),
     );
+  });
+
+  /** An authenticated purchase of an active item whose debit settles as `result`. */
+  async function purchaseSettlingAs(result: Record<string, unknown>) {
+    auth.mockResolvedValue({ user: { id: "u-123", email: "test@example.com" } });
+    userDb.getUserById.mockResolvedValue({ id: "u-123", email: "test@example.com", profile: {} });
+    mockGetShopItem.mockResolvedValue({
+      slug: "recipe-card-theme",
+      title: "Recipe Card Theme",
+      isActive: true,
+      costSpirit: 10,
+      costEssence: 0,
+      costMatter: 0,
+      costSubstance: 0,
+    });
+    mockPurchaseShopItem.mockResolvedValue(result);
+    mockGetBalances.mockResolvedValue({ spirit: 0, essence: 0, matter: 0, substance: 0 });
+    const res = await POST(
+      makeRequest("http://localhost/api/economy/purchase", { shopItemSlug: "recipe-card-theme" }),
+    );
+    return { status: res.status, body: await res.json() };
+  }
+
+  it("503s a purchase the database could not settle, never as insufficient tokens", async () => {
+    const { status, body } = await purchaseSettlingAs({ success: false, reason: "purchase_failed" });
+
+    expect(status).toBe(503);
+    expect(body).toEqual({
+      success: false,
+      reason: "purchase_failed",
+      message: "Could not complete the purchase. Please try again.",
+    });
+    expect(mockGetBalances).not.toHaveBeenCalled();
+  });
+
+  it("402s a purchase the balance cannot cover, with the balances and cost", async () => {
+    const { status, body } = await purchaseSettlingAs({ success: false, reason: "insufficient_funds" });
+
+    expect(status).toBe(402);
+    expect(body).toMatchObject({
+      success: false,
+      reason: "insufficient_funds",
+      message: "Insufficient tokens to purchase this item",
+      cost: { spirit: 10, essence: 0, matter: 0, substance: 0 },
+    });
   });
 });

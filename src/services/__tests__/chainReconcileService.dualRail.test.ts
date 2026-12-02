@@ -215,7 +215,7 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
     it("returns empty summary immediately for solana:* rail", async () => {
       const listSpy = jest.spyOn(esmsOnchainClaimService, "listStalePending");
       const res = await settleStaleClaims("solana:mainnet-beta", 25);
-      expect(res).toEqual({ scanned: 0, reconciled: 0, retried: 0, failures: 0 });
+      expect(res).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 });
       expect(listSpy).not.toHaveBeenCalled();
     });
 
@@ -241,15 +241,17 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
         ]);
       const markSpy = jest
         .spyOn(esmsOnchainClaimService, "markMinted")
-        .mockResolvedValueOnce(undefined as never);
+        .mockResolvedValueOnce("closed");
       mockReadEsmsClaimed.mockResolvedValueOnce(true);
+      // No refund for this claim is in the ledger.
+      mockExecuteQuery.mockResolvedValueOnce({ rows: [] });
 
       const res = await settleStaleClaims("eip155:84532", 25);
 
       expect(listSpy).toHaveBeenCalledWith(30, 25, "eip155:84532");
       expect(mockReadEsmsClaimed).toHaveBeenCalledWith("0xclaim1");
       expect(markSpy).toHaveBeenCalledWith("claim-1");
-      expect(res).toEqual({ scanned: 1, reconciled: 1, retried: 0, failures: 0 });
+      expect(res).toEqual({ scanned: 1, reconciled: 1, retried: 0, held: 0, failures: 0 });
     });
 
     it("retries unclaimed pending mints with exact 4-dp decimal strings via formatStoredLedgerEsms", async () => {
@@ -271,6 +273,13 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
         },
       ]);
       mockReadEsmsClaimed.mockResolvedValueOnce(false);
+      // In the order the sweep asks: the claim's debit is in the ledger, its refund is not, and the
+      // user's linked wallet is the one the claim was opened with.
+      mockExecuteQuery
+        .mockResolvedValueOnce({ rows: [{}] })
+        .mockResolvedValueOnce({ rows: [] })
+        .mockResolvedValueOnce({ rows: [{ wallet_address: "0x1111111111111111111111111111111111111111" }] });
+      jest.spyOn(esmsOnchainClaimService, "acquireSendSlot").mockResolvedValueOnce(true);
       mockMintEsmsClaim.mockResolvedValueOnce("0xretrytx");
       const txSpy = jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValueOnce();
 
@@ -287,7 +296,7 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
         },
       });
       expect(txSpy).toHaveBeenCalledWith("claim-retry-1", "0xretrytx");
-      expect(res).toEqual({ scanned: 1, reconciled: 0, retried: 1, failures: 0 });
+      expect(res).toEqual({ scanned: 1, reconciled: 0, retried: 1, held: 0, failures: 0 });
     });
   });
 

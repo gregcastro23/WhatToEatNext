@@ -175,6 +175,14 @@ export async function POST(request: NextRequest) {
         );
       }
 
+      // The database could not settle the purchase: not a balance refusal.
+      if (result.reason === "purchase_failed") {
+        return NextResponse.json(
+          { success: false, reason: "purchase_failed", message: "Could not complete the purchase. Please try again." },
+          { status: 503 },
+        );
+      }
+
       // Get current balances to show the user what they're short
       const currentBalances = await tokenEconomy.getBalances(user.id);
       return NextResponse.json(

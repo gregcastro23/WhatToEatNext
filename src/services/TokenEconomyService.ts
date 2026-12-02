@@ -15,6 +15,11 @@ import type {
 } from "@/lib/economy/swappingBridge";
 import { _logger } from "@/lib/logger";
 import {
+  debitUnderLock,
+  openDebitGate,
+  type DebitGateRequest,
+} from "@/services/lockedTokenDebit";
+import {
   columnFor,
   creditTokensSql,
   SIGNUP_GRANT_PER_TOKEN,
@@ -24,8 +29,6 @@ import {
   debitTokensSql,
   getBalancesSql,
   hasActivePurchaseSql,
-  idempotencyProbeSql,
-  lockBalancesForUpdateSql,
   shopItemDetailSql,
   shopItemForPurchaseSql,
   shopItemsSql,
@@ -359,40 +362,44 @@ type AutoSwapPayment =
       transactionGroupId: string;
       execution: AutoSwapExecution | null;
     }
-  | { kind: "refused"; refusal: AutoSwapRefusal };
+  | { kind: "refused"; refusal: AutoSwapRefusal }
+  /** Settled by another request while this one waited for the balance row. */
+  | { kind: "blocked"; reason: "already_applied" | "already_owned" };
 
 /**
  * Pay `costs` after swapping surplus coins into the short axes — ONE
  * transaction, ONE transaction group.
  *
- * Runs inside `withTransaction`: it locks the balance row, plans from the
- * locked numbers (so no concurrent spend can land between plan and write),
- * writes every swap leg, then writes the payment debit under the same group.
- * Any failure after the first write THROWS, and the caller's transaction rolls
- * the swaps back with it — a payer is never left converted but unpaid. A
- * refusal returns before anything is written.
+ * Runs inside `withTransaction`: it locks the balance row, re-checks the
+ * idempotency key and one-time ownership under that lock, plans from the locked
+ * numbers (so no concurrent spend can land between plan and write), writes
+ * every swap leg, then writes the payment debit under the same group. Any
+ * failure after the first write THROWS, and the caller's transaction rolls the
+ * swaps back with it — a payer is never left converted but unpaid. A refusal
+ * returns before anything is written.
  */
 async function payWithAutoSwapInTransaction(
   client: LedgerClient,
   bridge: typeof import("@/lib/economy/swappingBridge"),
-  args: {
-    userId: string;
+  args: DebitGateRequest & {
     costs: AxisAmounts;
     quote: OracleQuote;
     description: string;
-    idempotencyKey: string | null;
     intent: DebitAllIntent;
   },
 ): Promise<AutoSwapPayment> {
-  const lock = lockBalancesForUpdateSql(args.userId);
-  const locked = await client.query(lock.sql, lock.values);
-  const [held] = locked.rows;
-  if (!held) {
+  const gate = await openDebitGate(
+    (statement) => client.query(statement.sql, statement.values),
+    args,
+  );
+  if (gate.kind === "no_balance") {
     return {
       kind: "refused",
       refusal: { reason: "no_balance", shortfallValue: null, deficits: null },
     };
   }
+  if (gate.kind !== "open") return { kind: "blocked", reason: gate.kind };
+  const { held } = gate;
 
   const plan = bridge.planAutoSwap({
     costs: args.costs,
@@ -598,7 +605,9 @@ class TokenEconomyService {
   }
 
   /**
-   * Debit tokens from a user. Returns null if insufficient balance.
+   * Debit tokens from a user, holding the balance row while deciding.
+   * Returns null if the balance is insufficient, and also if the database
+   * could not settle the debit: this result cannot tell the two apart.
    */
   async debitTokens(
     userId: string,
@@ -626,13 +635,13 @@ class TokenEconomyService {
           transactionGroupId: opts?.transactionGroupId ?? null,
           description: opts?.description ?? null,
         });
-        const result = await db.executeQuery<TokenBalanceRow>(query.sql, query.values);
-
-        const [debitRow] = result.rows;
-        if (debitRow) {
-          return rowToBalances(debitRow);
-        }
-        return null; // Insufficient balance
+        const outcome = await debitUnderLock<TokenBalanceRow>(
+          db,
+          { userId, idempotencyKey: null, oneTimeSlug: null },
+          query,
+        );
+        // Otherwise the locked balance is insufficient.
+        return outcome.kind === "paid" ? rowToBalances(outcome.row) : null;
       } catch (error) {
         _logger.error("[TokenEconomy] debitTokens failed:", error);
         return null;
@@ -651,11 +660,13 @@ class TokenEconomyService {
 
   /**
    * Atomically debit all four coins at once (e.g. moving a balance snapshot
-   * on-chain via an ESMS claim). Same one-statement CTE shape as
-   * purchaseShopItem — balance check, per-axis ledger rows, and the balance
-   * update either all commit or none do — but with no shop item involved.
-   * Per-axis idempotency keys (`<key>:<TokenType>`) make a retry after a
-   * network error a clean `already_applied` instead of a double debit.
+   * on-chain via an ESMS claim). Same statement shape as purchaseShopItem —
+   * balance check, per-axis ledger rows, and the balance update either all
+   * commit or none do — but with no shop item involved. It runs after the
+   * balance row is locked, so a parallel debit cannot spend the same coins.
+   * Per-axis idempotency keys (`<key>:<TokenType>`), probed under the lock,
+   * make a retry after a network error a clean `already_applied` instead of a
+   * double debit.
    */
   async debitAllTokens(
     userId: string,
@@ -675,14 +686,6 @@ class TokenEconomyService {
 
     if (db) {
       try {
-        if (idemKey) {
-          const probe = idempotencyProbeSql(idemKey);
-          const dup = await db.executeQuery(probe.sql, probe.values);
-          if (dup.rows.length > 0) {
-            return { success: false, reason: "already_applied" };
-          }
-        }
-
         const query = debitAllTokensSql({
           userId,
           amounts,
@@ -694,16 +697,21 @@ class TokenEconomyService {
             sourceId: opts?.sourceId ?? null,
           },
         });
-        const result = await db.executeQuery<TokenBalanceRow & { txn_group_id: string }>(query.sql, query.values);
-
-        const [debitAllRow] = result.rows;
-        if (!debitAllRow) {
-          return { success: false, reason: "insufficient_funds" };
+        const outcome = await debitUnderLock<TokenBalanceRow & { txn_group_id: string }>(
+          db,
+          { userId, idempotencyKey: idemKey, oneTimeSlug: null },
+          query,
+        );
+        if (outcome.kind !== "paid") {
+          return {
+            success: false,
+            reason: outcome.kind === "short" ? "insufficient_funds" : "already_applied",
+          };
         }
         return {
           success: true,
-          balances: rowToBalances(debitAllRow),
-          transactionGroupId: debitAllRow.txn_group_id,
+          balances: rowToBalances(outcome.row),
+          transactionGroupId: outcome.row.txn_group_id,
         };
       } catch (error) {
         if (isPgError(error) && error.code === "23505") {
@@ -1088,6 +1096,10 @@ class TokenEconomyService {
    * Purchase a shop item by slug. Atomically checks affordability,
    * debits all required token types, and records the purchase.
    *
+   * Every attempt first locks the payer's balance row, then re-checks the
+   * idempotency key and one-time ownership, then debits, all in one
+   * transaction (see lockedTokenDebit.ts).
+   *
    * When the basket is short on some axis and `autoSwap` is on (the default),
    * the Swapping Bridge converts the payer's surplus coins into the short ones
    * at live EEI parity and pays — the swap legs and the payment debit commit in
@@ -1096,6 +1108,8 @@ class TokenEconomyService {
    *
    * @returns New balances, transaction group ID and any auto-swap made; or the
    *          failure reason (with the bridge's refusal when it tried).
+   *          `purchase_failed` means the database could not settle the
+   *          purchase, never that the payer is short.
    */
   async purchaseShopItem(
     userId: string,
@@ -1134,7 +1148,8 @@ class TokenEconomyService {
           return { success: false, reason: "item_not_found" };
         }
 
-        // 2. Check if one-time item already purchased
+        // 2. Check if one-time item already purchased. Checked again under the
+        //    balance lock, where a parallel purchase cannot slip past it.
         if (item.is_one_time) {
           const owned = userOwnsItemSql({ userId, slug: shopItemSlug });
           const existing = await db.executeQuery(owned.sql, owned.values);
@@ -1144,16 +1159,12 @@ class TokenEconomyService {
           }
         }
 
-        // 2b. Idempotency pre-check: reject duplicate submissions (client retry after network error)
         const idemKey = opts?.idempotencyKey ?? null;
-        if (idemKey) {
-          const probe = idempotencyProbeSql(idemKey);
-          const dup = await db.executeQuery(probe.sql, probe.values);
-          if (dup.rows.length > 0) {
-            _logger.info("[TokenEconomy] Duplicate purchase blocked by idempotency key:", idemKey);
-            return { success: false, reason: "already_applied" };
-          }
-        }
+        const gate: DebitGateRequest = {
+          userId,
+          idempotencyKey: idemKey,
+          oneTimeSlug: item.is_one_time ? shopItemSlug : null,
+        };
 
         const costs = opts?.overrideCosts ?? {
           spirit: parseFloat(item.cost_spirit) || 0,
@@ -1165,7 +1176,8 @@ class TokenEconomyService {
           ? `Shop: ${item.title} (${opts.descriptionSuffix})`
           : `Shop: ${item.title}`;
 
-        // 3. Atomic: check balance + debit + record purchase in one statement.
+        // 3. Lock, probe the key, re-check ownership, then check balance +
+        //    debit + record purchase in one statement.
         const query = debitAllTokensSql({
           userId,
           amounts: costs,
@@ -1173,16 +1185,19 @@ class TokenEconomyService {
           idempotencyKey: idemKey,
           intent: { kind: "purchase", shopItemId: item.id },
         });
-        const result = await db.executeQuery<TokenBalanceRow & { txn_group_id: string }>(query.sql, query.values);
+        const priced = await debitUnderLock<TokenBalanceRow & { txn_group_id: string }>(db, gate, query);
 
-        const [purchaseRow] = result.rows;
-        if (purchaseRow) {
+        if (priced.kind === "paid") {
           return {
             success: true,
-            balances: rowToBalances(purchaseRow),
-            transactionGroupId: purchaseRow.txn_group_id,
+            balances: rowToBalances(priced.row),
+            transactionGroupId: priced.row.txn_group_id,
             autoSwap: null,
           };
+        }
+        if (priced.kind !== "short") {
+          _logger.info(`[TokenEconomy] Purchase of ${shopItemSlug} refused: ${priced.kind}`);
+          return { success: false, reason: priced.kind };
         }
 
         // 4. Short on at least one axis. Without the bridge, that is final.
@@ -1193,7 +1208,7 @@ class TokenEconomyService {
 
         // 5. Swapping Bridge. Loaded here, not at module scope: the oracle
         //    pulls in the ephemeris engine, and only a short basket needs it.
-        //    Prices are read BEFORE the transaction so the row lock is never
+        //    Prices are read BETWEEN transactions so the row lock is never
         //    held across an oracle computation.
         const bridge = await import("@/lib/economy/swappingBridge");
         let quote: OracleQuote;
@@ -1213,15 +1228,18 @@ class TokenEconomyService {
 
         const swapped = await db.withTransaction(async (client: LedgerClient) =>
           payWithAutoSwapInTransaction(client, bridge, {
-            userId,
+            ...gate,
             costs,
             quote,
             description,
-            idempotencyKey: idemKey,
             intent: { kind: "purchase", shopItemId: item.id },
           }),
         );
 
+        if (swapped.kind === "blocked") {
+          _logger.info(`[TokenEconomy] Purchase of ${shopItemSlug} refused: ${swapped.reason}`);
+          return { success: false, reason: swapped.reason };
+        }
         if (swapped.kind === "refused") {
           _logger.info(
             `[TokenEconomy] Insufficient funds for ${shopItemSlug} even with auto-swap (${swapped.refusal.reason})`,

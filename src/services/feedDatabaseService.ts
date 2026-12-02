@@ -280,8 +280,12 @@ class FeedDatabaseService {
             });
 
             if (!debitRes.success) {
-              _logger.warn("[feed] agent has insufficient funds to post recipe reflection:", debitRes);
-              throw new Error(`Insufficient ESMS funds for recipe reflection: ${debitRes.reason}`);
+              // A charge that could not be settled is not a shortfall.
+              const refusal = debitRes.reason === "insufficient_funds"
+                ? "agent has insufficient funds to post recipe reflection"
+                : "recipe reflection charge failed";
+              _logger.warn(`[feed] ${refusal}:`, debitRes);
+              throw new Error(`Recipe reflection not charged: ${debitRes.reason}`);
             }
             reflectionEconomyReceipt = debitRes.receipt;
           }
