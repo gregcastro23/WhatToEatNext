@@ -13,8 +13,19 @@ import { getSlimIngredients } from "@/lib/ingredients/slimIngredients";
 import { IngredientsExplorer } from "./IngredientsExplorer";
 import type { Metadata } from "next";
 
+const DESCRIPTION =
+  "Explore 900+ curated culinary ingredients ranked by live elemental and planetary transits, with flavor profiles, cooking methods, pairings, substitutions, and Amazon Fresh sourcing.";
+
 export const metadata: Metadata = {
+  title: "Alchemical Pantry & Ingredient Explorer | Alchm",
+  description: DESCRIPTION,
   alternates: { canonical: "/ingredients" },
+  openGraph: {
+    title: "Alchemical Pantry & Ingredient Explorer",
+    description: DESCRIPTION,
+    url: "/ingredients",
+    type: "website",
+  },
 };
 
 export default function IngredientsPage() {

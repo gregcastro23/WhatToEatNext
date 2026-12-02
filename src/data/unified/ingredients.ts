@@ -9,6 +9,7 @@ import type {
 import { getAssetUrl } from "@/utils/urlUtils";
 import { createElementalProperties } from "../../utils/elemental/elementalUtils";
 import { beveragesIngredients } from "../ingredients/beverages/beverages";
+import { curateIngredientRecord } from "../ingredients/canonicalCuration";
 import { dairy } from "../ingredients/dairy";
 import { fruits } from "../ingredients/fruits";
 import { grains } from "../ingredients/grains";
@@ -387,7 +388,8 @@ function createUnifiedCollection(
 ): Record<string, UnifiedIngredient> {
   return Object.entries(sourceCollection).reduce(
     (result, [key, ingredient]) => {
-      result[key] = enhanceIngredient(ingredient, category);
+      const enhanced = enhanceIngredient(ingredient, category);
+      result[key] = curateIngredientRecord(key, enhanced);
       return result;
     },
     {} as Record<string, UnifiedIngredient>,

@@ -40,17 +40,33 @@ export const MATCH_STOPWORDS = new Set([
     "powder",
 ]);
 
+const UNICODE_FRACTION_MAP: Readonly<Record<string, string>> = {
+    "½": " 1/2 ",
+    "⅓": " 1/3 ",
+    "⅔": " 2/3 ",
+    "¼": " 1/4 ",
+    "¾": " 3/4 ",
+    "⅛": " 1/8 ",
+    "⅜": " 3/8 ",
+    "⅝": " 5/8 ",
+    "⅞": " 7/8 ",
+};
+
 export function stripQuotes(text: string): string {
     return text.replace(/^["'`]|["'`]$/g, "");
 }
 
 export function normalize(text: string): string {
-    return text
+    let expanded = text;
+    for (const [glyph, ascii] of Object.entries(UNICODE_FRACTION_MAP)) {
+        if (expanded.includes(glyph)) expanded = expanded.split(glyph).join(ascii);
+    }
+    return expanded
         .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g, "")
-        .replace(/[^\w\s]/g, " ")
+        .normalize("NFKD")
+        .replace(/\p{M}/gu, "")
         .replace(/_/g, " ")
+        .replace(/[^\w\s]/g, " ")
         .replace(/\s+/g, " ")
         .trim();
 }
@@ -58,9 +74,16 @@ export function normalize(text: string): string {
 export function singularize(token: string): string {
     if (token === "chilies" || token === "chiles") return "chili";
     if (token === "leaves") return "leaf";
+    if (token === "loaves") return "loaf";
+    if (token === "halves") return "half";
+    if (token === "potatoes") return "potato";
+    if (token === "tomatoes") return "tomato";
+    if (token === "anchovies") return "anchovy";
+    if (token === "radishes") return "radish";
     if (token.endsWith("ies") && token.length > 4) return `${token.slice(0, -3)}y`;
     if (token.endsWith("oes") && token.length > 4) return token.slice(0, -2);
-    if (token.endsWith("s") && token.length > 2 && !token.endsWith("ss")) return token.slice(0, -1);
+    if (/(ches|shes|xes|sses)$/.test(token) && token.length > 4) return token.slice(0, -2);
+    if (token.endsWith("s") && token.length > 3 && !/(ss|us|is)$/.test(token)) return token.slice(0, -1);
     return token;
 }
 
@@ -316,16 +339,57 @@ export function toSlug(name: string): string {
         .replace(/__+/g, "_");
 }
 
-export function inferCategory(name: string): "culinary_herb" | "spice" | "vegetable" | "fruit" | "protein" | "grain" | "dairy" | "oil" | "vinegar" | "seasoning" | "misc" {
-    const n = name.toLowerCase();
-    if (/(oil|ghee|butter)/.test(n)) return "oil";
-    if (/(vinegar)/.test(n)) return "vinegar";
-    if (/(tofu|beans|bean|lentil|pea|egg|chicken|beef|pork|fish|shrimp|sausage|seafood)/.test(n)) return "protein";
-    if (/(rice|flour|bread|noodle|tortilla|yeast|cornstarch|starch|grain|oats|spaghetti)/.test(n)) return "grain";
-    if (/(milk|cream|cheese|yogurt|labneh|quark|ricotta)/.test(n)) return "dairy";
-    if (/(basil|mint|cilantro|parsley|oregano|thyme|dill|herb|leaf|leaves)/.test(n)) return "culinary_herb";
-    if (/(pepper|chili|chile|masala|clove|cumin|cardamom|spice|harissa|curry|paprika)/.test(n)) return "spice";
-    if (/(tomato|onion|garlic|radish|pepper|cabbage|potato|carrot|bamboo|corn|kale)/.test(n)) return "vegetable";
-    if (/(lime|lemon|orange|berry|raisin|fruit)/.test(n)) return "fruit";
+export function inferCategory(
+    name: string,
+): "culinary_herb" | "spice" | "vegetable" | "fruit" | "protein" | "grain" | "dairy" | "nut_seed" | "oil" | "vinegar" | "seasoning" | "sweetener" | "beverage" | "misc" {
+    const n = normalize(name);
+
+    // 1. Compound & head-noun rules first (prevents "peanut butter" -> oil, "coconut milk" -> dairy, "fish sauce" -> protein)
+    if (/\b(vinegar|verjus)\b/.test(n)) return "vinegar";
+    if (/\b(peanut|almond|cashew|sunflower|sesame|walnut|pistachio|hazelnut)\s+(butter|paste)\b/.test(n) || /\btahini\b/.test(n)) {
+        return "nut_seed";
+    }
+    if (/\b(oat|almond|cashew|soy|coconut|rice|hemp)\s+milk\b/.test(n) || /\bsoymilk\b/.test(n)) {
+        return "beverage";
+    }
+    if (/\b(wine|sherry|brandy|cognac|rum|vodka|sake|liqueur|espresso|coffee|tea|matcha|kvas)\b/.test(n) && !/\bvinegar\b/.test(n)) {
+        return "beverage";
+    }
+    if (/\b(stock|broth|dashi|sauce|miso|paste|vinaigrette|mustard|ketchup|mayonnaise|sriracha|tamari|shoyu|kimchi|sauerkraut|salt)\b/.test(n) && !/\b(red bean|almond|cashew|sesame|nut)\s+paste\b/.test(n) && !/\bchocolate\s+sauce\b/.test(n) && !/\bapplesauce\b/.test(n)) {
+        return "seasoning";
+    }
+    if (/\b(sugar|honey|syrup|molasses|agave|chocolate|cocoa|cacao|carob|marshmallow)\b/.test(n)) {
+        return "sweetener";
+    }
+    if (/\b(oil|ghee|lard|tallow|shortening)\b/.test(n) || /\b(clarified|brown|unsalted|salted|cultured)\s+butter\b/.test(n) || n === "butter") {
+        return "oil";
+    }
+    if (/\b(pecan|walnut|almond|pistachio|cashew|peanut|hazelnut|chestnut|macadamia|pine nut|sesame seed|poppy seed|flax seed|chia seed|hemp heart|pumpkin seed|sunflower seed)s?\b/.test(n)) {
+        return "nut_seed";
+    }
+    if (/\b(noodle|pasta|spaghetti|macaroni|udon|soba|ramen|vermicelli|flour|starch|cornmeal|polenta|semolina|couscous|bulgur|quinoa|barley|farro|oats|millet|buckwheat|bread|baguette|tortilla|pita|phyllo|pastry|croissant|rice)\b/.test(n)) {
+        return "grain";
+    }
+    if (/\b(milk|cream|cheese|yogurt|kefir|labneh|quark|ricotta|paneer|feta|mozzarella|cheddar|parmesan|gruyere|pecorino|mascarpone|burrata|halloumi|tvorog|khoya)\b/.test(n) && !/\bcoconut\b/.test(n) && !/\bcream of tartar\b/.test(n)) {
+        return "dairy";
+    }
+    if (/\b(bell pepper|poblano|jalapeno|tomatillo|water chestnut|eggplant|tomato|onion|garlic|shallot|scallion|leek|radish|daikon|cabbage|bok choy|broccoli|cauliflower|kale|spinach|chard|arugula|collard|watercress|lettuce|endive|chicory|potato|carrot|beet|parsnip|celeriac|turnip|squash|pumpkin|zucchini|cucumber|celery|asparagus|artichoke|okra|fennel|bamboo shoot|mushroom|wakame|kombu|nori|seaweed|olive)s?\b/.test(n)) {
+        return "vegetable";
+    }
+    if (/\b(tofu|tempeh|seitan|chickpea|lentil|dal|edamame|bean|chicken|turkey|duck|beef|veal|pork|lamb|mutton|venison|sausage|bacon|pancetta|guanciale|chorizo|prosciutto|ham|salmon|tuna|cod|halibut|flounder|sole|trout|mackerel|sardine|anchovy|shrimp|prawn|crab|lobster|scallop|clam|mussel|squid|octopus|egg)s?\b/.test(n) && !/\bvanilla bean\b/.test(n) && !/\bcoffee bean\b/.test(n) && !/\bgreen bean\b/.test(n)) {
+        return "protein";
+    }
+    if (/\b(basil|mint|cilantro|parsley|oregano|thyme|rosemary|sage|dill|chive|tarragon|chervil|marjoram|savory|lemongrass|shiso|epazote|pandan|curry leaf|bay leaf)\b/.test(n)) {
+        return "culinary_herb";
+    }
+    if (/\b(pepper|peppercorn|chili|chile|masala|clove|cumin|coriander|cardamom|cinnamon|nutmeg|allspice|turmeric|ginger|saffron|paprika|cayenne|sumac|za atar|harissa|berbere|fenugreek|anise|fennel seed|mustard seed|caraway|vanilla)\b/.test(n)) {
+        return "spice";
+    }
+    if (/\b(lemon|lime|orange|grapefruit|yuzu|berry|strawberry|blueberry|raspberry|blackberry|cranberry|elderberry|apple|pear|peach|plum|apricot|cherry|mango|pineapple|papaya|banana|plantain|avocado|melon|watermelon|fig|date|pomegranate|grape|raisin|tamarind|coconut)s?\b/.test(n)) {
+        return "fruit";
+    }
+    if (/\b(yeast|baking soda|baking powder|agar|pectin|xanthan|gelatin|extract)\b/.test(n)) {
+        return "misc";
+    }
     return "misc";
 }

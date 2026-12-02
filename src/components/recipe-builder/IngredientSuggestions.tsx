@@ -3,7 +3,8 @@
 /**
  * Ingredient Suggestions
  * Shows complementary ingredient suggestions after a user selects an ingredient.
- * Uses alchemical pairing logic: protein→vegetables/spices, Fire→Water balance, etc.
+ * Combines curated culinary pairing affinities, taste/flavor harmony, elemental
+ * balance, and Maximal Marginal Relevance (MMR) category diversification.
  *
  * @file src/components/recipe-builder/IngredientSuggestions.tsx
  */
@@ -11,26 +12,42 @@
 import React, { useMemo } from "react";
 import type { SelectedIngredient } from "@/contexts/RecipeBuilderContext";
 import { useRecipeBuilder } from "@/contexts/RecipeBuilderContext";
+import {
+  formatIngredientDisplayName,
+  isBoilerplateCoverageIngredient,
+} from "@/lib/ingredients/coverageQuality";
+import {
+  findCategoryDefinition,
+  ingredientFamilySignature,
+} from "@/lib/ingredients/recommendationScoring";
 import { getAllIngredients } from "@/utils/foodRecommender";
 import type { EnhancedIngredient } from "@/utils/foodRecommender";
 import { FOCUS_RING } from "./focusRing";
 
-// Category groupings for pairing logic
 const PROTEIN_CATEGORIES = new Set([
+  "protein",
+  "proteins",
   "meats",
+  "meat",
   "poultry",
   "seafood",
   "eggs",
-  "dairy",
   "plant-based proteins",
   "legumes",
 ]);
-const VEGETABLE_CATEGORIES = new Set(["vegetables"]);
-const SPICE_HERB_CATEGORIES = new Set(["spices", "herbs", "seasonings"]);
-const GRAIN_CATEGORIES = new Set(["grains"]);
+const VEGETABLE_CATEGORIES = new Set(["vegetable", "vegetables"]);
+const SPICE_HERB_CATEGORIES = new Set([
+  "spice",
+  "spices",
+  "culinary_herb",
+  "herb",
+  "herbs",
+  "seasoning",
+  "seasonings",
+]);
+const GRAIN_CATEGORIES = new Set(["grain", "grains"]);
+const FAT_ACID_CATEGORIES = new Set(["oil", "oils", "vinegar", "vinegars", "dairy", "nut_seed"]);
 
-// Element complementary pairs (not opposing - per project rules, elements reinforce)
-// But we suggest balancing items for Monica Score optimization
 const ELEMENT_COMPLEMENTS: Record<string, string[]> = {
   Fire: ["Water", "Earth"],
   Water: ["Fire", "Air"],
@@ -38,7 +55,6 @@ const ELEMENT_COMPLEMENTS: Record<string, string[]> = {
   Air: ["Earth", "Fire"],
 };
 
-// Planetary associations for suggestion flavor text
 const PLANET_ELEMENTS: Record<string, string> = {
   Sun: "Fire",
   Moon: "Water",
@@ -51,17 +67,19 @@ const PLANET_ELEMENTS: Record<string, string> = {
 
 interface SuggestionItem {
   ingredient: EnhancedIngredient;
+  displayName: string;
   reason: string;
   score: number;
 }
 
 function getDominantElement(
   props: Record<string, number> | undefined,
-): { element: string; value: number } {
+): { element: "Fire" | "Water" | "Earth" | "Air"; value: number } {
   if (!props) return { element: "Earth", value: 0.25 };
-  let maxEl = "Earth";
+  let maxEl: "Fire" | "Water" | "Earth" | "Air" = "Earth";
   let maxVal = 0;
-  for (const [el, val] of Object.entries(props)) {
+  for (const el of ["Fire", "Water", "Earth", "Air"] as const) {
+    const val = props[el];
     if (typeof val === "number" && val > maxVal) {
       maxVal = val;
       maxEl = el;
@@ -70,16 +88,38 @@ function getDominantElement(
   return { element: maxEl, value: maxVal };
 }
 
-function getCategoryType(
-  category: string | undefined,
-): "protein" | "vegetable" | "spice" | "grain" | "other" {
+type PairingRole = "protein" | "vegetable" | "aromatic" | "grain" | "accent" | "other";
+
+function getCategoryRole(category: string | undefined): PairingRole {
   if (!category) return "other";
   const lower = category.toLowerCase();
   if (PROTEIN_CATEGORIES.has(lower)) return "protein";
   if (VEGETABLE_CATEGORIES.has(lower)) return "vegetable";
-  if (SPICE_HERB_CATEGORIES.has(lower)) return "spice";
+  if (SPICE_HERB_CATEGORIES.has(lower)) return "aromatic";
   if (GRAIN_CATEGORIES.has(lower)) return "grain";
+  if (FAT_ACID_CATEGORIES.has(lower)) return "accent";
   return "other";
+}
+
+function extractPairingTerms(ing: Record<string, unknown>): string[] {
+  const out: string[] = [];
+  const pr = ing.pairingRecommendations;
+  if (Array.isArray(pr)) {
+    for (const p of pr) if (typeof p === "string") out.push(p.toLowerCase());
+  } else if (pr && typeof pr === "object") {
+    const comp = "complementary" in pr ? pr.complementary : undefined;
+    const cont = "contrasting" in pr ? pr.contrasting : undefined;
+    if (Array.isArray(comp)) {
+      for (const p of comp) if (typeof p === "string") out.push(p.toLowerCase());
+    }
+    if (Array.isArray(cont)) {
+      for (const p of cont) if (typeof p === "string") out.push(p.toLowerCase());
+    }
+  }
+  if (Array.isArray(ing.affinities)) {
+    for (const a of ing.affinities) if (typeof a === "string") out.push(a.toLowerCase());
+  }
+  return out;
 }
 
 function computeSuggestions(
@@ -88,12 +128,25 @@ function computeSuggestions(
 ): SuggestionItem[] {
   if (selectedIngredients.length === 0) return [];
 
+  const cleanCatalog = allIngredients.filter(
+    (i) => !isBoilerplateCoverageIngredient(i),
+  );
+  const byLowerName = new Map<string, EnhancedIngredient>();
+  for (const ing of cleanCatalog) {
+    byLowerName.set(ing.name.toLowerCase(), ing);
+    byLowerName.set(ing.name.toLowerCase().replace(/_/g, " "), ing);
+  }
+
   const selectedNames = new Set(
-    selectedIngredients.map((i) => i.name.toLowerCase()),
+    selectedIngredients.map((i) => i.name.toLowerCase().replace(/_/g, " ")),
+  );
+  const selectedFamilies = new Set(
+    selectedIngredients.map((i) => ingredientFamilySignature(i.name)),
   );
 
-  // Analyze what's selected
-  const selectedCategories = new Set<string>();
+  // Collect explicit culinary pairing targets from selected ingredients' catalog cards
+  const directPairingTargets = new Set<string>();
+  const selectedRoles = new Set<PairingRole>();
   const selectedElements: Record<string, number> = {
     Fire: 0,
     Water: 0,
@@ -102,7 +155,7 @@ function computeSuggestions(
   };
 
   for (const sel of selectedIngredients) {
-    if (sel.category) selectedCategories.add(getCategoryType(sel.category));
+    selectedRoles.add(getCategoryRole(sel.category));
     if (sel.elementalProperties) {
       for (const [el, val] of Object.entries(sel.elementalProperties)) {
         if (typeof val === "number") {
@@ -110,87 +163,134 @@ function computeSuggestions(
         }
       }
     }
+    const card = byLowerName.get(sel.name.toLowerCase().replace(/_/g, " "));
+    if (card) {
+      for (const term of extractPairingTerms(card)) {
+        directPairingTargets.add(term);
+      }
+    }
   }
 
-  // Find dominant element in the selection
-  const { element: dominantEl } = getDominantElement(selectedElements);
-  const complementElements = ELEMENT_COMPLEMENTS[dominantEl] ?? ["Earth"];
+  const fireSum = selectedElements.Fire ?? 0;
+  const waterSum = selectedElements.Water ?? 0;
+  const earthSum = selectedElements.Earth ?? 0;
+  const airSum = selectedElements.Air ?? 0;
+  const totalEl = fireSum + waterSum + earthSum + airSum || 1;
+  const avgSelectedEl = {
+    Fire: fireSum / totalEl,
+    Water: waterSum / totalEl,
+    Earth: earthSum / totalEl,
+    Air: airSum / totalEl,
+  };
 
-  // Determine which categories to suggest
-  const suggestCategories: Set<string> = new Set();
-  if (selectedCategories.has("protein")) {
-    suggestCategories.add("vegetable");
-    suggestCategories.add("spice");
-    suggestCategories.add("grain");
-  }
-  if (selectedCategories.has("vegetable")) {
-    suggestCategories.add("protein");
-    suggestCategories.add("spice");
-  }
-  if (selectedCategories.has("grain")) {
-    suggestCategories.add("vegetable");
-    suggestCategories.add("spice");
-  }
-  if (selectedCategories.has("spice")) {
-    suggestCategories.add("protein");
-    suggestCategories.add("vegetable");
-  }
-  // Default: suggest everything complementary
-  if (suggestCategories.size === 0) {
-    suggestCategories.add("vegetable");
-    suggestCategories.add("spice");
-    suggestCategories.add("protein");
+  const { element: dominantEl } = getDominantElement(avgSelectedEl);
+  const complementElements = ELEMENT_COMPLEMENTS[dominantEl] ?? ["Earth", "Water"];
+
+  const neededRoles = new Set<PairingRole>();
+  if (!selectedRoles.has("protein")) neededRoles.add("protein");
+  if (!selectedRoles.has("vegetable")) neededRoles.add("vegetable");
+  if (!selectedRoles.has("aromatic")) neededRoles.add("aromatic");
+  if (!selectedRoles.has("grain")) neededRoles.add("grain");
+  neededRoles.add("accent");
+  if (neededRoles.size <= 1) {
+    neededRoles.add("vegetable");
+    neededRoles.add("aromatic");
+    neededRoles.add("protein");
   }
 
-  const suggestions: SuggestionItem[] = [];
+  const scored: Array<SuggestionItem & { catId: string; family: string }> = [];
 
-  for (const ing of allIngredients) {
-    if (selectedNames.has(ing.name.toLowerCase())) continue;
+  for (const ing of cleanCatalog) {
+    const normName = ing.name.toLowerCase().replace(/_/g, " ");
+    if (selectedNames.has(normName)) continue;
+    const fam = ingredientFamilySignature(ing.name);
+    if (selectedFamilies.has(fam)) continue;
 
-    const ingCategory = getCategoryType(ing.category);
-    if (!suggestCategories.has(ingCategory)) continue;
+    const role = getCategoryRole(ing.category);
+    if (!neededRoles.has(role) && !directPairingTargets.has(normName)) continue;
 
-    const ingDominant = getDominantElement(
-      ing.elementalProperties,
-    );
-
+    const ingDominant = getDominantElement(ing.elementalProperties);
     let score = 0;
     let reason = "";
 
-    // Category synergy bonus
-    if (suggestCategories.has(ingCategory)) {
-      score += 3;
+    // 1. Authentic culinary pairing match (bidirectional!)
+    const isDirectTarget =
+      directPairingTargets.has(normName) ||
+      [...directPairingTargets].some(
+        (t) => t.length >= 4 && (normName === t || normName.endsWith(` ${t}`)),
+      );
+    const reverseTerms = extractPairingTerms(ing);
+    const isReverseMatch = reverseTerms.some((t) => selectedNames.has(t));
+
+    if (isDirectTarget || isReverseMatch) {
+      score += 4.2;
+      reason = `Classic culinary pairing (${findCategoryDefinition(ing.category).name})`;
     }
 
-    // Elemental complement bonus (for Monica Score balancing)
+    // 2. Structural meal-role complementarity
+    if (neededRoles.has(role)) {
+      score += role === "aromatic" || role === "vegetable" ? 2.1 : 1.8;
+    }
+
+    // 3. Continuous elemental balance toward harmonic equilibrium
+    const ingEl = ing.elementalProperties ?? { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
     if (complementElements.includes(ingDominant.element)) {
-      score += 2;
-      reason = `Balances ${dominantEl} with ${ingDominant.element}`;
+      const complementStrength = Number(ingEl[ingDominant.element] ?? 0.25);
+      score += 1.4 + complementStrength * 1.2;
+      if (!reason) {
+        reason = `Balances ${dominantEl} with ${ingDominant.element}`;
+      }
+    } else if (ingDominant.element === dominantEl) {
+      score += 0.65;
+      if (!reason) {
+        reason = `Reinforces ${dominantEl} character`;
+      }
     }
 
-    // Same element reinforcement (smaller bonus)
-    if (ingDominant.element === dominantEl) {
-      score += 1;
-      reason = reason || `Reinforces ${dominantEl} energy`;
-    }
-
-    // Category-specific reasons
     if (!reason) {
-      if (ingCategory === "vegetable") reason = "Adds freshness";
-      else if (ingCategory === "spice") reason = "Adds flavor depth";
-      else if (ingCategory === "protein") reason = "Adds protein";
-      else if (ingCategory === "grain") reason = "Adds substance";
-      else reason = "Complements your selection";
+      if (role === "vegetable") reason = "Adds fresh vegetal texture";
+      else if (role === "aromatic") reason = "Builds aromatic flavor depth";
+      else if (role === "protein") reason = "Anchors savory protein structure";
+      else if (role === "grain") reason = "Provides grounding starch body";
+      else reason = "Rounds fat, acid, and finish";
     }
 
-    if (score > 0) {
-      suggestions.push({ ingredient: ing, reason, score });
+    if (score > 1.5) {
+      scored.push({
+        ingredient: ing,
+        displayName: formatIngredientDisplayName(ing.name),
+        reason,
+        score,
+        catId: findCategoryDefinition(ing.category).id,
+        family: fam,
+      });
     }
   }
 
-  // Sort by score and return top 8
-  suggestions.sort((a, b) => b.score - a.score);
-  return suggestions.slice(0, 8);
+  scored.sort((a, b) => b.score - a.score || a.displayName.localeCompare(b.displayName));
+
+  // Diversify top 8 across categories & ingredient families (max 2 per category)
+  const selectedOut: SuggestionItem[] = [];
+  const catCounts = new Map<string, number>();
+  const usedFamilies = new Set<string>();
+
+  for (const candidate of scored.slice(0, 80)) {
+    if (selectedOut.length >= 8) break;
+    if (usedFamilies.has(candidate.family)) continue;
+    const seenCat = catCounts.get(candidate.catId) ?? 0;
+    if (seenCat >= 2) continue;
+
+    usedFamilies.add(candidate.family);
+    catCounts.set(candidate.catId, seenCat + 1);
+    selectedOut.push({
+      ingredient: candidate.ingredient,
+      displayName: candidate.displayName,
+      reason: candidate.reason,
+      score: candidate.score,
+    });
+  }
+
+  return selectedOut;
 }
 
 // ===== Component =====
@@ -230,13 +330,9 @@ export default function IngredientSuggestions({
     });
   };
 
-  // Build a context message based on what's selected
   const lastSelected = selectedIngredients[selectedIngredients.length - 1];
   if (!lastSelected) return null;
-  const _lastCategory = getCategoryType(lastSelected.category);
-  const lastDominant = getDominantElement(
-    lastSelected.elementalProperties,
-  );
+  const lastDominant = getDominantElement(lastSelected.elementalProperties);
 
   const planetKey = Object.entries(PLANET_ELEMENTS).find(
     ([, el]) => el === lastDominant.element,
@@ -249,7 +345,7 @@ export default function IngredientSuggestions({
         <div className="flex items-center gap-2">
           <span className="text-sm" aria-hidden>⚡</span>
           <p className="text-xs font-semibold text-indigo-300">
-            Alchemical Synergy &bull; Harmonizing with &quot;{lastSelected.name}&quot;
+            Alchemical Synergy &bull; Harmonizing with &quot;{formatIngredientDisplayName(lastSelected.name)}&quot;
             {planetName && (
               <span className="text-indigo-400/80 font-normal">
                 {" "}
@@ -259,7 +355,7 @@ export default function IngredientSuggestions({
           </p>
         </div>
         <span className="t-mono text-[10px] text-indigo-400/50 hidden sm:inline">
-          harmonic pairings
+          culinary &amp; harmonic pairings
         </span>
       </div>
       <div className="flex flex-wrap gap-1.5">
@@ -280,7 +376,7 @@ export default function IngredientSuggestions({
               `}
               title={s.reason}
             >
-              <span>{s.ingredient.name}</span>
+              <span>{s.displayName}</span>
               {!isAlready ? (
                 <span className="text-indigo-400 font-bold">+</span>
               ) : (
@@ -291,7 +387,7 @@ export default function IngredientSuggestions({
         })}
       </div>
       <p className="t-mono text-[10px] text-indigo-300/60 mt-2">
-        Click to incorporate. Pairings dynamically balance elemental harmony and nutritional structure.
+        Click to incorporate. Pairings weave culinary flavor affinities with elemental balance across food groups.
       </p>
     </div>
   );

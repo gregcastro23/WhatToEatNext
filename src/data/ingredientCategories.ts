@@ -1,8 +1,7 @@
 import { fruits } from "./ingredients/fruits";
 import { grains } from "./ingredients/grains";
 import { herbs } from "./ingredients/herbs";
-// import { oils } from "./ingredients/oils";
-const oils = null; // Commented out non-existent export
+import { oils } from "./ingredients/oils";
 import { _proteins } from "./ingredients/proteins";
 import { seasonings } from "./ingredients/seasonings";
 import { spices } from "./ingredients/spices";

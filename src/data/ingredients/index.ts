@@ -5,6 +5,7 @@ import type { UnifiedIngredient } from "@/types/unified";
 import { standardizeIngredient } from "@/utils/dataStandardization";
 import { determineIngredientModality } from "@/utils/ingredientUtils";
 import { beveragesIngredients } from "./beverages/beverages";
+import { curateIngredientRecord } from "./canonicalCuration";
 import { dairy as dairyCollection } from "./dairy";
 import { fruits } from "./fruits";
 import { allGrains } from "./grains";
@@ -484,7 +485,10 @@ export const allIngredients: Record<string, Ingredient> = ((): Record<
       }
       canonicalKey = shortestVariant.key;
     }
-    finalResult[canonicalKey] = merged;
+    finalResult[canonicalKey] = curateIngredientRecord(
+      canonicalKey,
+      merged,
+    );
   }
   return finalResult;
 })();

@@ -16,6 +16,12 @@ import {
   unifiedVinegars,
 } from "@/data/unified/ingredients";
 import type { UnifiedIngredient } from "@/data/unified/unifiedTypes";
+import {
+  evaluateSeasonality,
+  getCurrentCulinarySeason,
+  matchesCategoryFilter,
+  rankRecommendableIngredients,
+} from "@/lib/ingredients/recommendationScoring";
 import { _logger } from "@/lib/logger";
 import type { IngredientRecommendationOptions } from "@/services/interfaces/IngredientServiceInterface";
 import type {
@@ -207,7 +213,7 @@ export class UnifiedIngredientService implements IngredientServiceInterface {
       }
     }
 
-    return resolveIngredientByName(name);
+    return resolveIngredientByName(name, { allowCutFallback: true });
   }
 
   /**
@@ -215,13 +221,15 @@ export class UnifiedIngredientService implements IngredientServiceInterface {
    */
   getIngredientsByCategory(category: string): UnifiedIngredient[] {
     const normalizedCategory = category.toLowerCase().trim();
-    for (const [cat, ingredients] of this.ingredientCache.entries()) {
-      if (cat.toLowerCase() === normalizedCategory) {
-        return [...ingredients];
-      }
+    const direct = this.ingredientCache.get(normalizedCategory);
+    if (direct && direct.length > 0) {
+      return [...direct];
     }
-
-    return [];
+    return this.getAllIngredientsFlat().filter(
+      (ing) =>
+        ing.category.toLowerCase() === normalizedCategory ||
+        matchesCategoryFilter(ing.category, normalizedCategory),
+    );
   }
 
   /**
@@ -459,70 +467,58 @@ export class UnifiedIngredientService implements IngredientServiceInterface {
   }
 
   /**
-   * Get recommended ingredients based on elemental state
+   * Get recommended ingredients based on elemental state with seasonal & category diversity
    */
   getRecommendedIngredients(
     elementalState: ElementalProperties,
     options: IngredientRecommendationOptions = {},
   ): UnifiedIngredient[] {
     const allIngredients = this.getAllIngredientsFlat();
-    // Extract options with safe property access for missing properties.
-    // These 3 fields are not declared on IngredientRecommendationOptions.
     const optionsData = options as IngredientRecommendationOptions & {
       maxResults?: number;
       optimizeForSeason?: boolean;
       includeExotic?: boolean;
     };
-    const maxResults = Number(optionsData.maxResults ?? 10);
+    const maxResults = Number(options.limit ?? optionsData.maxResults ?? 10);
     const optimizeForSeason = optionsData.optimizeForSeason ?? true;
     const includeExotic = optionsData.includeExotic ?? false;
 
-    // Filter out exotic ingredients if not requested
     let candidates = includeExotic
       ? allIngredients
       : allIngredients.filter(
           (ing) => !ing.tags?.includes("exotic"),
         );
 
-    // Apply seasonal optimization if requested
-    if (optimizeForSeason) {
-      const currentSeason = this.getCurrentSeason();
-      candidates = candidates.filter(
-        (ing) => !ing.seasonality || ing.seasonality.includes(currentSeason),
+    const requestedCategories = options.categories;
+    if (requestedCategories && requestedCategories.length > 0) {
+      candidates = candidates.filter((ing) =>
+        requestedCategories.some(
+          (cat) =>
+            ing.category.toLowerCase() === cat.toLowerCase() ||
+            matchesCategoryFilter(ing.category, cat),
+        ),
       );
     }
 
-    // Score ingredients based on elemental compatibility
-    const scoredIngredients = candidates.map((_ingredient) => {
-      // Apply Pattern PP-1: Safe service method access
-      const alchemicalEngineData = alchemicalEngine as Record<string, unknown>;
-      const compatibilityMethod =
-        alchemicalEngineData.calculateElementalCompatibility ??
-        this.fallbackElementalCompatibility;
-      const compatibility =
-        typeof compatibilityMethod === "function"
-          ? (
-              compatibilityMethod as (
-                source: ElementalProperties,
-                target: ElementalProperties,
-              ) => number
-            )(
-              elementalState,
-              _ingredient.elementalPropertiesState as ElementalProperties,
-            )
-          : 0.5; // fallback value
+    if (optimizeForSeason) {
+      const currentSeason = getCurrentCulinarySeason();
+      const seasonalCandidates = candidates.filter((ing) => {
+        const evalRes = evaluateSeasonality(
+          ing.seasonality ?? ing.season,
+          currentSeason,
+        );
+        return evalRes.isPeakInSeason || evalRes.isYearRound;
+      });
+      if (seasonalCandidates.length >= maxResults) {
+        candidates = seasonalCandidates;
+      }
+    }
 
-      return {
-        ingredient: _ingredient,
-        score: compatibility,
-      };
-    });
-
-    // Sort by score and return top results
-    return scoredIngredients
-      .sort((a, b) => b.score - a.score)
-      .slice(0, maxResults)
-      .map((item) => item.ingredient);
+    return rankRecommendableIngredients(
+      candidates,
+      { currentElementals: elementalState },
+      { limit: maxResults },
+    );
   }
 
   /**

@@ -5,6 +5,11 @@ import {
 import { calculateFlavorMatch } from "@/data/unified/flavorCompatibilityLayer";
 import { unifiedIngredients } from "@/data/unified/ingredients";
 import type { UnifiedIngredient } from "@/data/unified/unifiedTypes";
+import {
+  matchesCategoryFilter,
+  normalizeSimplex,
+  rankRecommendableIngredients,
+} from "@/lib/ingredients/recommendationScoring";
 import type {
     ElementalProperties,
     PlanetName,
@@ -14,6 +19,7 @@ import type {
 } from "@/types/alchemy";
 import type { Recipe } from "@/types/unified";
 import { calculateThermodynamicCompatibility } from "@/utils/enhancedCompatibilityScoring";
+import { resolveIngredientByName } from "@/utils/ingredientResolution";
 import { logger } from "@/utils/logger";
 import { unifiedIngredientService } from "./UnifiedIngredientService";
 import type {
@@ -95,31 +101,28 @@ export class IngredientService implements IngredientServiceInterface {
     return [...allIngredients];
   }
   /**
-   * Get ingredient by name (case-insensitive)
+   * Get ingredient by name using conservative whole-word / normalized resolution
+   * (never raw substring `.includes()`, which falsely matched "allspice" -> "ice").
    */
   getIngredientByName(name: string): UnifiedIngredient | undefined {
-    const normalizedName = name.toLowerCase().trim();
-    const normalize = (value: string): string =>
-      value
-        .toLowerCase()
-        .normalize("NFKD")
-        .replace(/[^\w\s]/g, " ")
-        .replace(/\s+/g, " ")
-        .trim();
-    const inputNorm = normalize(normalizedName);
-    const allIngredients = this.getAllIngredientsFlat();
-    return (
-      allIngredients.find((ingredient) => normalize(ingredient.name) === inputNorm) ??
-      allIngredients.find((ingredient) => normalize(ingredient.name).includes(inputNorm)) ??
-      allIngredients.find((ingredient) => inputNorm.includes(normalize(ingredient.name)))
-    );
+    if (!name || typeof name !== "string") return undefined;
+    const trimmed = name.trim();
+    if (!trimmed) return undefined;
+    const direct = unifiedIngredients[trimmed] ?? unifiedIngredients[trimmed.toLowerCase()];
+    if (direct) return direct;
+    return resolveIngredientByName(trimmed, { allowCutFallback: true });
   }
   /**
-   * Get ingredients by category
+   * Get ingredients by category (supports both singular and plural canonical IDs)
    */
   getIngredientsByCategory(category: string): UnifiedIngredient[] {
     const normalizedCategory = category.toLowerCase().trim();
-    return this.ingredientCache.get(normalizedCategory) ?? [];
+    if (!normalizedCategory) return [];
+    return this.getAllIngredientsFlat().filter(
+      (ing) =>
+        ing.category.toLowerCase() === normalizedCategory ||
+        matchesCategoryFilter(ing.category, normalizedCategory),
+    );
   }
   /**
    * Get ingredients by subcategory
@@ -316,55 +319,51 @@ export class IngredientService implements IngredientServiceInterface {
     });
   }
   /**
-   * Get recommended ingredients based on elemental state
+   * Get recommended ingredients based on elemental state with MMR category diversity
    */
   getRecommendedIngredients(
     elementalState: ElementalProperties,
     options: IngredientRecommendationOptions = {},
   ): UnifiedIngredient[] {
     let candidates = this.getAllIngredientsFlat();
-    // Filter by elemental compatibility
-    candidates = candidates.filter((ingredient) => {
-      if (!ingredient.elementalProperties) return false;
-      const compatibility = this.calculateElementalCompatibility(
-        elementalState,
-        ingredient.elementalProperties,
-      );
-      return compatibility >= 0.5; // Minimum compatibility threshold
-    });
-    // Apply options
-    if (options.categories && options.categories.length > 0) {
+
+    const requestedCategories = options.categories;
+    if (requestedCategories && requestedCategories.length > 0) {
       candidates = candidates.filter((ingredient) =>
-        options.categories!.some((cat) =>
-          ingredient.category.toLowerCase().includes(cat.toLowerCase()),
+        requestedCategories.some(
+          (cat) =>
+            ingredient.category.toLowerCase() === cat.toLowerCase() ||
+            matchesCategoryFilter(ingredient.category, cat),
         ),
       );
     }
+
     if (options.excludeIngredients && options.excludeIngredients.length > 0) {
+      const excludedSet = new Set(
+        options.excludeIngredients.map((e) => e.toLowerCase().trim()),
+      );
       candidates = candidates.filter(
-        (ingredient) =>
-          !options.excludeIngredients!.some((excluded) =>
-            ingredient.name.toLowerCase().includes(excluded.toLowerCase()),
-          ),
+        (ingredient) => !excludedSet.has(ingredient.name.toLowerCase().trim()),
       );
     }
-    // Sort by elemental compatibility
-    candidates.sort((a, b) => {
-      const compatA = this.calculateElementalCompatibility(
-        elementalState,
-        a.elementalProperties,
-      );
-      const compatB = this.calculateElementalCompatibility(
-        elementalState,
-        b.elementalProperties,
-      );
-      return compatB - compatA;
-    });
-    // Apply limit
-    if (options.limit && options.limit > 0) {
-      candidates = candidates.slice(0, options.limit);
-    }
-    return candidates;
+
+    const extraMax =
+      "maxResults" in options && typeof options.maxResults === "number"
+        ? options.maxResults
+        : undefined;
+    const rawLimit = options.limit ?? extraMax;
+    const limit = typeof rawLimit === "number" && rawLimit > 0 ? rawLimit : 12;
+
+    const singleCat =
+      options.categories?.length === 1
+        ? options.categories[0]
+        : undefined;
+
+    return rankRecommendableIngredients(
+      candidates,
+      { currentElementals: elementalState },
+      { ...(singleCat ? { selectedCategory: singleCat } : {}), limit },
+    );
   }
   /**
    * Calculate compatibility between two ingredients
@@ -660,27 +659,21 @@ export class IngredientService implements IngredientServiceInterface {
     };
   }
   /**
-   * Calculate elemental compatibility between two property sets
+   * Calculate elemental compatibility between two property sets in [0, 1]
+   * using Bhattacharyya simplex overlap (1.0 when identical distributions).
    */
   private calculateElementalCompatibility(
     props1: ElementalProperties,
     props2: ElementalProperties,
   ): number {
-    // Simple compatibility calculation based on elemental balance
-    const elements = ["Fire", "Water", "Earth", "Air"] as const;
-    let totalCompatibility = 0;
-    let elementCount = 0;
-    for (const element of elements) {
-      const val1 = props1[element] || 0;
-      const val2 = props2[element] || 0;
-      if (val1 > 0 && val2 > 0) {
-        // Same element reinforcement (like strengthens like)
-        totalCompatibility += Math.min(val1, val2);
-        elementCount++;
-      }
-    }
-    // Return average compatibility or minimum score
-    return elementCount > 0 ? totalCompatibility / elementCount : 0.5;
+    const p1 = normalizeSimplex(props1);
+    const p2 = normalizeSimplex(props2);
+    const bc =
+      Math.sqrt(p1.Fire * p2.Fire) +
+      Math.sqrt(p1.Water * p2.Water) +
+      Math.sqrt(p1.Earth * p2.Earth) +
+      Math.sqrt(p1.Air * p2.Air);
+    return Math.max(0, Math.min(1, bc * bc));
   }
   /**
    * Clear the ingredient cache
