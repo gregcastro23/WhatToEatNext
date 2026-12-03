@@ -105,8 +105,10 @@ describe("RedesignedHeader account menu", () => {
   it("still shows the account destinations alongside sign out", () => {
     render(<RedesignedHeader />);
     openMenu();
-    for (const label of [/^profile$/i, /^preferences$/i, /^esms vault$/i, /account & sessions/i]) {
+    for (const label of [/^profile$/i, /^vessel$/i, /wallet & account/i, /^preferences$/i, /account & sessions/i]) {
       expect(screen.getByRole("menuitem", { name: label })).toBeInTheDocument();
     }
+    expect(screen.getByRole("menuitem", { name: /^vessel$/i })).toHaveAttribute("href", "/vessel");
+    expect(screen.getByRole("menuitem", { name: /wallet & account/i })).toHaveAttribute("href", "/account");
   });
 });

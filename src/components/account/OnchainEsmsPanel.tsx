@@ -12,6 +12,8 @@
 import { ArrowDownToLine, ExternalLink, Loader2, RefreshCw } from "lucide-react";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { Button } from "@/components/ui/button";
+import { TOKEN_ECONOMY_EVENT } from "@/hooks/useTokenEconomy";
+import { WALLET_STATUS_EVENT } from "@/lib/privy/walletEvents";
 import {
   OnchainClaimPostResponseSchema,
   OnchainEsmsStatusSchema,
@@ -80,6 +82,19 @@ export function OnchainEsmsPanel(): JSX.Element | null {
 
   useEffect(() => {
     void refresh();
+  }, [refresh]);
+
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const onRefresh = (): void => {
+      void refresh();
+    };
+    window.addEventListener(WALLET_STATUS_EVENT, onRefresh);
+    window.addEventListener(TOKEN_ECONOMY_EVENT, onRefresh);
+    return () => {
+      window.removeEventListener(WALLET_STATUS_EVENT, onRefresh);
+      window.removeEventListener(TOKEN_ECONOMY_EVENT, onRefresh);
+    };
   }, [refresh]);
 
   const handleClaim = useCallback(async (): Promise<void> => {
@@ -186,7 +201,7 @@ export function OnchainEsmsPanel(): JSX.Element | null {
           </Button>
           {!status.walletLinked && (
             <span style={{ fontSize: 12, color: "var(--fg-mute, #718096)" }}>
-              Link your Privy identity above to unlock on-chain claims.
+              Connect your wallet to unlock on-chain claims.
             </span>
           )}
           {status.walletLinked && claimable <= 0 && !pending && (

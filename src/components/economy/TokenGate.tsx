@@ -297,7 +297,7 @@ export function TokenGate({
             {isPurchasing ? "Unlocking..." : "🔮 Unlock with Tokens"}
           </button>
           <a
-            href="/vault"
+            href="/vessel"
             style={{
               padding: "0.625rem 1.5rem",
               fontWeight: 500,

@@ -16,6 +16,7 @@ import {
 } from "@/config/navigation";
 import { Logo } from "./Logo";
 import { OmnibarShell } from "./omnibar/OmnibarShell";
+import { WalletUtilityStrip } from "./WalletUtilityStrip";
 
 const NotificationBell = dynamic(() => import("./NotificationBell"), { ssr: false });
 const MessagesBadge = dynamic(() => import("./MessagesBadge"), { ssr: false });
@@ -110,7 +111,7 @@ const MENU_GROUPS: Partial<
   ],
   celestialLab: [
     { label: "Real mechanics", paths: ["/celestial-lab/mechanics", "/celestial-lab/current-chart", "/celestial-lab/standing-chart"] },
-    { label: "Alchm model", paths: ["/celestial-lab/alchm", "/vault"] },
+    { label: "Alchm model", paths: ["/celestial-lab/alchm", "/vessel"] },
   ],
 };
 
@@ -122,11 +123,12 @@ const MENU_GROUPS: Partial<
 const ACCOUNT_LINKS: ReadonlyArray<{
   href: string;
   label: string;
-  glyph: "user" | "settings" | "diamond" | "shield";
+  glyph: "user" | "settings" | "diamond" | "shield" | "ring";
 }> = [
   { href: "/profile", label: "Profile", glyph: "user" },
+  { href: "/vessel", label: "Vessel", glyph: "diamond" },
+  { href: "/account", label: "Wallet & Account", glyph: "ring" },
   { href: "/profile/preferences", label: "Preferences", glyph: "settings" },
-  { href: "/vault", label: "ESMS Vault", glyph: "diamond" },
   { href: "/profile/security", label: "Account & sessions", glyph: "shield" },
 ];
 
@@ -420,6 +422,8 @@ export function RedesignedHeader({ active }: RedesignedHeaderProps = {}): JSX.El
           color: #fca5a5;
         }
       `}</style>
+
+      <WalletUtilityStrip />
 
       <div className="alchm-header-grid">
         {/* LEFT — logo + planetary chip */}

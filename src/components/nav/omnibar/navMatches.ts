@@ -10,7 +10,7 @@ const QUICK_ACTIONS: readonly LinkRow[] = [
   { id: "action:compose", label: "Compose tonight's menu", hint: "RECIPE BUILDER", href: "/recipe-builder" },
   { id: "action:pantry", label: "Open the pantry", hint: "PANTRY", href: "/pantry" },
   { id: "action:commensal", label: "Plan a commensal gathering", hint: "COMMENSAL", href: "/commensal" },
-  { id: "action:vault", label: "Open the ESMS vault", hint: "TOKENS", href: "/vault" },
+  { id: "action:vault", label: "Open the Alchm Vessel", hint: "TOKENS", href: "/vessel" },
   { id: "action:security", label: "Account & sessions", hint: "SECURITY", href: "/profile/security" },
 ].map((action) => ({ ...action, type: "link", kind: "page", icon: "flask", external: false }));
 

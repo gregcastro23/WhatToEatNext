@@ -80,7 +80,7 @@ const RegisteredQuickLinksGrid: React.FC = () => {
     { label: "Birth Chart", href: "/celestial-lab/standing-chart", icon: "🌌", desc: "Natal positions" },
     { label: "Current Chart", href: "/celestial-lab/current-chart", icon: "⚡", desc: "Live transits" },
     { label: "Grimoire", href: "/grimoire", icon: "📖", desc: "Practices & feats" },
-    { label: "Token Vault", href: "/vault", icon: "⚗️", desc: "ESMS balance" },
+    { label: "Alchm Vessel", href: "/vessel", icon: "⚗️", desc: "ESMS treasury" },
     { label: "Menu Planner", href: "/menu-planner", icon: "🍽️", desc: "Cosmic meals" },
     { label: "Your Agents", href: "https://agents.alchm.kitchen/me", icon: "🤖", desc: "Planetary agents" },
     { label: "Identity & Wallet", href: "/account", icon: "🔗", desc: "Privy · Base wallet" },
