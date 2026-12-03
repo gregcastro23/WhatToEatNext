@@ -193,7 +193,7 @@ export function RedesignedFooter(): JSX.Element {
             <li><Link href="/terms" className="alchm-footer-link">Terms</Link></li>
             <li><Link href="/privacy" className="alchm-footer-link">Privacy</Link></li>
             <li><Link href="/profile/security" className="alchm-footer-link">Account & sessions</Link></li>
-            <li><Link href="/vault" className="alchm-footer-link">ESMS Vault</Link></li>
+            <li><Link href="/vessel" className="alchm-footer-link">Alchm Vessel</Link></li>
           </ul>
           <div className="t-mono" style={{ marginTop: 18, fontSize: 9, color: "var(--fg-faint)", letterSpacing: "0.14em", lineHeight: 1.8 }}>
             VSOP87 · IAU 2006 · DE440<br />© {year} ALCHM KITCHEN

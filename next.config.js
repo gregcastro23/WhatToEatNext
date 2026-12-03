@@ -364,7 +364,7 @@ const nextConfig = {
       // because both had live inbound links.
       {
         source: "/premium",
-        destination: "/vault",
+        destination: "/vessel",
         permanent: true,
       },
       {
@@ -373,11 +373,16 @@ const nextConfig = {
         permanent: true,
       },
       // /upgrade only ever redirected to /premium. Kept as a redirect rather
-      // than a 404 so any bookmark lands on the vault instead of a dead end.
+      // than a 404 so any bookmark lands on the vessel instead of a dead end.
       {
         source: "/upgrade",
-        destination: "/vault",
+        destination: "/vessel",
         permanent: true,
+      },
+      {
+        source: "/vault",
+        destination: "/vessel",
+        permanent: false,
       },
       // The standalone tilt-skillet batch planner was retired 2026-11-11; its
       // circuit math now runs inside the Hermetic Vessel (SI tab here, alchm

@@ -216,3 +216,28 @@ export const AgentSyncStatusResponseSchema = z.object({
 type _AgentSyncDrift = AssertTrue<
   ServerSatisfies<AgentSyncStatusResponse, z.infer<typeof AgentSyncStatusResponseSchema>>
 >;
+
+// ─── Privy identity & wallet link status — GET/POST /api/account/privy ────
+
+export const AccountPrivyStatusSchema = z
+  .object({
+    success: z.boolean(),
+    connected: z.boolean(),
+    privyDid: z.string().nullable(),
+    walletAddress: z.string().nullable().optional(),
+    hasPendingClaim: z.boolean().optional(),
+  })
+  .passthrough();
+
+export type AccountPrivyStatusView = z.infer<typeof AccountPrivyStatusSchema>;
+
+export const AccountPrivyLinkSchema = z
+  .object({
+    success: z.boolean(),
+    privyDid: z.string().optional(),
+    walletAddress: z.string().nullable().optional(),
+    error: z.string().optional(),
+  })
+  .passthrough();
+
+export type AccountPrivyLinkView = z.infer<typeof AccountPrivyLinkSchema>;

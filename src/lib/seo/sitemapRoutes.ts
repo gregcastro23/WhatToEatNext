@@ -35,7 +35,7 @@ export const SITEMAP_STATIC_ROUTES: ReadonlyArray<{
   { path: "/sauces", changeFrequency: "weekly", priority: 0.7 },
   { path: "/ingredients", changeFrequency: "weekly", priority: 0.7 },
   { path: "/restaurants", changeFrequency: "weekly", priority: 0.65 },
-  { path: "/vault", changeFrequency: "monthly", priority: 0.6 },
+  { path: "/vessel", changeFrequency: "monthly", priority: 0.6 },
   { path: "/terms", changeFrequency: "yearly", priority: 0.2 },
   { path: "/privacy", changeFrequency: "yearly", priority: 0.2 },
 ];

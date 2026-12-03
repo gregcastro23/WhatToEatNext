@@ -18,8 +18,10 @@
 
 import { NextResponse } from "next/server";
 import { auth } from "@/lib/auth/auth";
+import { esmsCaip2 } from "@/lib/esms-chain/contract";
 import { getPrivyClient, verifyPrivyToken, getPrivyWallet, maskDid } from "@/lib/privy/server";
 import { AccountLinkPrivyRequestSchema } from "@/lib/validation/apiSchemas";
+import { esmsOnchainClaimService } from "@/services/esmsOnchainClaimService";
 import { userDatabase } from "@/services/userDatabaseService";
 
 export const dynamic = "force-dynamic";
@@ -37,7 +39,10 @@ export async function GET() {
   }
 
   try {
-    const user = await userDatabase.getUserById(userId);
+    const [user, pendingClaim] = await Promise.all([
+      userDatabase.getUserById(userId),
+      esmsOnchainClaimService.findPending(userId, esmsCaip2()).catch(() => null),
+    ]);
     if (!user) {
       return NextResponse.json(
         { success: false, error: "User profile not found" },
@@ -50,6 +55,7 @@ export async function GET() {
       connected: !!user.privyDid,
       privyDid: user.privyDid ? maskDid(user.privyDid) : null,
       walletAddress: user.walletAddress ?? null,
+      hasPendingClaim: Boolean(pendingClaim),
     });
   } catch (err) {
     return NextResponse.json(

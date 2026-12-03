@@ -16,7 +16,6 @@ import { ArrowLeft, Check, CheckCircle2, Copy, ShieldAlert, Sparkles, Wallet } f
 import Link from "next/link";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { base, baseSepolia } from "viem/chains";
-import { z } from "zod";
 import { OnchainEsmsPanel } from "@/components/account/OnchainEsmsPanel";
 import {
   AlertDialog,
@@ -31,6 +30,11 @@ import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { readJson } from "@/lib/api/json";
 import { _logger } from "@/lib/logger";
+import { dispatchWalletStatusChanged } from "@/lib/privy/walletEvents";
+import {
+  AccountPrivyLinkSchema,
+  AccountPrivyStatusSchema,
+} from "@/lib/validation/accountResponseSchemas";
 
 const PRIVY_APP_ID = process.env.NEXT_PUBLIC_PRIVY_APP_ID || "cmi9t84qs00acl80dam2j8195";
 
@@ -52,24 +56,6 @@ interface DBConnectionStatus {
   privyDid: string | null;
   walletAddress: string | null;
 }
-
-const AccountStatusSchema = z
-  .object({
-    success: z.boolean(),
-    connected: z.boolean(),
-    privyDid: z.string().nullable(),
-    walletAddress: z.string().nullable().optional(),
-  })
-  .passthrough();
-
-const AccountLinkSchema = z
-  .object({
-    success: z.boolean(),
-    privyDid: z.string().optional(),
-    walletAddress: z.string().nullable().optional(),
-    error: z.string().optional(),
-  })
-  .passthrough();
 
 function truncateAddress(address: string): string {
   return address.length > 12 ? `${address.slice(0, 6)}…${address.slice(-4)}` : address;
@@ -116,7 +102,7 @@ function AccountInner(): JSX.Element {
         return;
       }
       const json = await readJson(res, {
-        parse: (raw) => AccountStatusSchema.parse(raw),
+        parse: (raw) => AccountPrivyStatusSchema.parse(raw),
       });
       setDbStatus({
         connected: json.connected,
@@ -145,7 +131,7 @@ function AccountInner(): JSX.Element {
         body: JSON.stringify({ privyToken: token }),
       });
       const json = await readJson(res, {
-        parse: (raw) => AccountLinkSchema.parse(raw),
+        parse: (raw) => AccountPrivyLinkSchema.parse(raw),
       });
 
       if (res.status === 409) {
@@ -165,6 +151,7 @@ function AccountInner(): JSX.Element {
         privyDid: json.privyDid || null,
         walletAddress: json.walletAddress ?? null,
       });
+      dispatchWalletStatusChanged();
     } catch (err) {
       setConflictMessage(err instanceof Error ? err.message : "Failed to connect identity.");
       setConflictOpen(true);

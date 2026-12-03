@@ -21,6 +21,26 @@ jest.mock("@/services/userDatabaseService", () => ({
   },
 }));
 
+jest.mock("@/lib/esms-chain/contract", () => ({
+  esmsCaip2: jest.fn(() => "eip155:84532"),
+}));
+
+jest.mock("@/services/esmsOnchainClaimService", () => ({
+  esmsOnchainClaimService: {
+    findPending: jest.fn(),
+  },
+}));
+
+jest.mock("@/lib/esms-chain/contract", () => ({
+  esmsCaip2: jest.fn(() => "eip155:84532"),
+}));
+
+jest.mock("@/services/esmsOnchainClaimService", () => ({
+  esmsOnchainClaimService: {
+    findPending: jest.fn(),
+  },
+}));
+
 const WALLET = "0x1111111111111111111111111111111111111111";
 
 jest.mock("@privy-io/server-auth", () => {
@@ -54,6 +74,7 @@ jest.mock("@privy-io/server-auth", () => {
 
 import { GET, POST, DELETE } from "@/app/api/account/privy/route";
 import { auth } from "@/lib/auth/auth";
+import { esmsOnchainClaimService } from "@/services/esmsOnchainClaimService";
 import { userDatabase } from "@/services/userDatabaseService";
 
 const mockedAuth = auth as unknown as jest.MockedFunction<() => Promise<unknown>>;
@@ -61,6 +82,7 @@ const mockedGetUserById = userDatabase.getUserById as jest.MockedFunction<typeof
 const mockedGetUserByPrivyDid = userDatabase.getUserByPrivyDid as jest.MockedFunction<typeof userDatabase.getUserByPrivyDid>;
 const mockedLinkUserPrivyDid = userDatabase.linkUserPrivyDid as jest.MockedFunction<typeof userDatabase.linkUserPrivyDid>;
 const mockedUnlinkUserPrivyDid = userDatabase.unlinkUserPrivyDid as jest.MockedFunction<typeof userDatabase.unlinkUserPrivyDid>;
+const mockedFindPending = jest.mocked(esmsOnchainClaimService.findPending);
 
 const USER_ID = "22222222-2222-2222-2222-222222222222";
 
@@ -85,6 +107,8 @@ beforeEach(() => {
   mockedGetUserByPrivyDid.mockReset();
   mockedLinkUserPrivyDid.mockReset();
   mockedUnlinkUserPrivyDid.mockReset();
+  mockedFindPending.mockReset();
+  mockedFindPending.mockResolvedValue(null);
 
   // Set default env variables for tests
   process.env.NEXT_PUBLIC_PRIVY_APP_ID = "mock-app-id";
@@ -128,6 +152,7 @@ describe("GET /api/account/privy", () => {
     expect(body.connected).toBe(false);
     expect(body.privyDid).toBeNull();
     expect(body.walletAddress).toBeNull();
+    expect(body.hasPendingClaim).toBe(false);
   });
 
   it("returns connected: true, masked privyDid, and wallet when linked", async () => {
@@ -151,6 +176,59 @@ describe("GET /api/account/privy", () => {
     expect(body.connected).toBe(true);
     expect(body.privyDid).toBe("did:privy:••••d-1234");
     expect(body.walletAddress).toBe(WALLET);
+    expect(body.hasPendingClaim).toBe(false);
+  });
+
+  it("returns hasPendingClaim: true when a pending on-chain claim exists on the active rail", async () => {
+    mockedAuth.mockResolvedValueOnce({ user: { id: USER_ID } });
+    mockedGetUserById.mockResolvedValueOnce({
+      id: USER_ID,
+      email: "test@alchm.kitchen",
+      passwordHash: "hash",
+      roles: ["user"],
+      isActive: true,
+      createdAt: new Date(),
+      profile: { userId: USER_ID, name: "Test User", email: "test@alchm.kitchen", preferences: {} },
+    });
+    mockedFindPending.mockResolvedValueOnce({
+      id: "claim-1",
+      userId: USER_ID,
+      walletAddress: WALLET,
+      claimId: "0xabc",
+      targetChain: "eip155:84532",
+      amounts: { spirit: 1, essence: 2, matter: 3, substance: 4 },
+      status: "pending",
+      txHash: null,
+      error: null,
+      transactionGroupId: null,
+      createdAt: "2026-12-01T00:00:00.000Z",
+    });
+
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.hasPendingClaim).toBe(true);
+    expect(mockedFindPending).toHaveBeenCalledWith(USER_ID, "eip155:84532");
+  });
+
+  it("degrades gracefully to hasPendingClaim: false when findPending rejects", async () => {
+    mockedAuth.mockResolvedValueOnce({ user: { id: USER_ID } });
+    mockedGetUserById.mockResolvedValueOnce({
+      id: USER_ID,
+      email: "test@alchm.kitchen",
+      passwordHash: "hash",
+      roles: ["user"],
+      isActive: true,
+      createdAt: new Date(),
+      profile: { userId: USER_ID, name: "Test User", email: "test@alchm.kitchen", preferences: {} },
+    });
+    mockedFindPending.mockRejectedValueOnce(new Error("db offline"));
+
+    const res = await GET();
+    expect(res.status).toBe(200);
+    const body = await res.json();
+    expect(body.connected).toBe(false);
+    expect(body.hasPendingClaim).toBe(false);
   });
 });
 

@@ -161,7 +161,7 @@ export const NAV_IA: NavIA = {
       { label: "Current Transits", path: "/celestial-lab/current-chart", glyph: "wave", hint: "Live sky × your natal", system: "real" },
       { label: "Standing Chart", path: "/celestial-lab/standing-chart", glyph: "diamond", hint: "Your natal · stored encrypted", system: "real" },
       { label: "Alchm Quantities", path: "/celestial-lab/alchm", glyph: "crosshair", hint: "ESMS · Monica constants · P=IV", system: "alchm" },
-      { label: "ESMS Vault", path: "/vault", glyph: "diamond", hint: "Token balances · daily Cosmic Yield", system: "alchm" },
+      { label: "Alchm Vessel", path: "/vessel", glyph: "diamond", hint: "ESMS treasury · on-chain vault · daily Cosmic Yield", system: "alchm" },
     ],
   },
 };
@@ -216,6 +216,7 @@ export function activePrimaryFromPathname(pathname: string | null | undefined): 
     pathname.startsWith("/current-chart") ||
     pathname.startsWith("/birth-chart") ||
     pathname.startsWith("/quantities") ||
+    pathname.startsWith("/vessel") ||
     pathname.startsWith("/vault") ||
     pathname.startsWith("/alchm")
   ) {

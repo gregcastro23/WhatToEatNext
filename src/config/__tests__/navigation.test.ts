@@ -160,6 +160,7 @@ describe("activePrimaryFromPathname", () => {
     ["/celestial-lab", "celestialLab"],
     ["/celestial-lab/mechanics", "celestialLab"],
     ["/celestial-lab/standing-chart", "celestialLab"],
+    ["/vessel", "celestialLab"],
     ["/vault", "celestialLab"],
     // Legacy paths still highlight the section that now owns them.
     ["/lab", "kitchenLab"],

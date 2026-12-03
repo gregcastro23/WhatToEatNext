@@ -77,7 +77,12 @@ describe("next.config.js redirect parser", () => {
     const bySource = new Map(all.map((r) => [r.source, r]));
 
     expect(bySource.get("/meal-plan")?.destination).toBe("/menu-planner");
-    expect(bySource.get("/premium")?.destination).toBe("/vault");
+    expect(bySource.get("/premium")?.destination).toBe("/vessel");
+    expect(bySource.get("/vault")).toEqual({
+      source: "/vault",
+      destination: "/vessel",
+      permanent: false,
+    });
     expect(all.length).toBeGreaterThanOrEqual(
       5 + Object.keys(LEGACY_LAB_REDIRECTS).length,
     );
