@@ -12,7 +12,7 @@ jest.mock("next/navigation", () => ({
 
 import { fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
-import { BaseKpis, OperatorWallets } from "@/app/admin/chain/_components/BaseSections";
+import { BaseKpis, OperatorWallets, RecentClaims } from "@/app/admin/chain/_components/BaseSections";
 import { SolanaMilestones } from "@/app/admin/chain/_components/SolanaMilestones";
 import { JobsKpis } from "@/app/admin/jobs/_components/JobsSummary";
 import { JobsTable } from "@/app/admin/jobs/_components/JobsTable";
@@ -650,7 +650,7 @@ describe("Base chain status", () => {
       },
       recipeRegistry: null,
       recipeNftEnabled: false,
-      wallets: [{ role: "redeemer", address: "0x0000000000000000000000000000000000000001", eth: null, low: false, configured: true }],
+      wallets: [{ role: "redeemer", custody: "privy", address: "0x0000000000000000000000000000000000000001", eth: null, low: false, hasContractRole: null, configured: true }],
       claims: { status: "error", byStatus: {}, last30d: 0, oldestPendingHours: null, totals: null, recent: [] },
       recipeMints: { status: "error", byStatus: {}, last30d: 0 },
     };
@@ -660,6 +660,62 @@ describe("Base chain status", () => {
     expect(screen.getByText("unknown")).toBeTruthy();
     expect(screen.queryByText("funded")).toBeNull();
     expect(screen.queryByText("refill")).toBeNull();
+  });
+
+  it("highlights a configured wallet missing its EsmsToken role and renders claim error details", () => {
+    const base: BaseView = {
+      generatedAt: "2026-12-04T00:00:00Z",
+      chain: "Base Sepolia",
+      chainId: 84532,
+      explorer: "https://sepolia.basescan.org",
+      reachable: true,
+      error: null,
+      blockNumber: "12345",
+      esmsContract: "0x124ECa1bb1E106D3614A22A256f9A412FfeEAd8F",
+      contractCheck: {
+        status: "ready",
+        address: "0x124ECa1bb1E106D3614A22A256f9A412FfeEAd8F",
+        expectedChainId: 84532,
+        rpcChainId: 84532,
+        message: "ESMS redeemedOrders is readable",
+      },
+      recipeRegistry: null,
+      recipeNftEnabled: false,
+      wallets: [
+        {
+          role: "minter",
+          custody: "privy",
+          address: "0xb1d943aEb761b2833f410B22064a67B8AAec7968",
+          eth: 0,
+          low: true,
+          hasContractRole: false,
+          configured: true,
+        },
+      ],
+      claims: {
+        status: "live",
+        byStatus: { pending: 1 },
+        last30d: 1,
+        oldestPendingHours: 11.7,
+        totals: { spirit: 0, essence: 0, matter: 0, substance: 0 },
+        recent: [
+          {
+            id: "claim-1",
+            at: "2026-12-04T02:04:25Z",
+            updatedAt: "2026-12-04T13:45:48Z",
+            status: "pending",
+            txHash: null,
+            chain: "eip155:84532",
+            error: "reconcile: Active privy minter lacks MINTER_ROLE",
+          },
+        ],
+      },
+      recipeMints: { status: "live", byStatus: {}, last30d: 0 },
+    };
+    render(<><OperatorWallets base={base} /><RecentClaims base={base} /></>);
+    expect(screen.getByText("no role · refill")).toBeTruthy();
+    expect(screen.getByRole("alert")).toHaveTextContent(/Active wallet\(s\) missing EsmsToken role/);
+    expect(screen.getByText("reconcile: Active privy minter lacks MINTER_ROLE")).toBeTruthy();
   });
 });
 

@@ -128,6 +128,7 @@ export const PulseSchema = z.object({
       chain: z.string(),
       minterEth: z.number().nullable(),
       minterLow: z.boolean(),
+      minterRoleOk: z.boolean().nullable(),
       claimsPending: z.number().nullable(),
       claimsMinted: z.number().nullable(),
     })

@@ -36,7 +36,7 @@ import {
   type EsmsContractStatus,
   type OnchainEsms,
 } from "@/lib/esms-chain/contract";
-import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
+import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint } from "@/lib/esms-chain/minter";
 import { _logger } from "@/lib/logger";
 import { recipeNftEnabled } from "@/lib/recipe-nft/contract";
 import { defaultRecipient, mintRecipeOnChain, type MintOnChainResult } from "@/lib/recipe-nft/minter";
@@ -60,6 +60,7 @@ export interface ClaimSettlerSummary {
   retried: number; // mint re-sent
   held: number; // waiting for the user to link a wallet: nothing an operator can fix, so not a failure
   failures: number;
+  firstError?: string;
 }
 
 export interface BurnHealSummary {
@@ -153,6 +154,7 @@ async function settleStaleClaim(claim: EsmsOnchainClaim, summary: ClaimSettlerSu
   // The mint is still owed. Closing a claim needs neither the minter nor the user's wallet; sending does.
   if (!minterConfigured()) {
     summary.failures++;
+    summary.firstError ??= "ESMS minter not configured";
     return;
   }
   const recipient = await recipientOf(claim);
@@ -163,6 +165,23 @@ async function settleStaleClaim(claim: EsmsOnchainClaim, summary: ClaimSettlerSu
     summary.held++;
     return;
   }
+  const amounts = {
+    spirit: formatStoredLedgerEsms(claim.amounts.spirit),
+    essence: formatStoredLedgerEsms(claim.amounts.essence),
+    matter: formatStoredLedgerEsms(claim.amounts.matter),
+    substance: formatStoredLedgerEsms(claim.amounts.substance),
+  };
+  const preflight = await preflightEsmsClaimMint({
+    to: recipient,
+    claimId: claim.claimId,
+    amounts,
+  });
+  if (!preflight.ok) {
+    await esmsOnchainClaimService.recordError(claim.id, `reconcile: ${preflight.reason}`);
+    summary.failures++;
+    summary.firstError ??= preflight.reason;
+    return;
+  }
   // Another sender may be settling this claim right now; it sends only with the slot.
   if (!(await esmsOnchainClaimService.acquireSendSlot(claim.id))) return;
   // Not on-chain → re-send with the SAME claimId (contract-idempotent).
@@ -170,12 +189,7 @@ async function settleStaleClaim(claim: EsmsOnchainClaim, summary: ClaimSettlerSu
   const txHash = await mintEsmsClaim({
     to: recipient,
     claimId: claim.claimId,
-    amounts: {
-      spirit: formatStoredLedgerEsms(claim.amounts.spirit),
-      essence: formatStoredLedgerEsms(claim.amounts.essence),
-      matter: formatStoredLedgerEsms(claim.amounts.matter),
-      substance: formatStoredLedgerEsms(claim.amounts.substance),
-    },
+    amounts,
   });
   await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
   summary.retried++;
@@ -196,11 +210,10 @@ export async function settleStaleClaims(rail: string, limit = 25): Promise<Claim
     try {
       await settleStaleClaim(claim, summary);
     } catch (err) {
+      const msg = err instanceof Error ? err.message : String(err);
       summary.failures++;
-      await esmsOnchainClaimService.recordError(
-        claim.id,
-        `reconcile: ${err instanceof Error ? err.message : String(err)}`,
-      );
+      summary.firstError ??= msg;
+      await esmsOnchainClaimService.recordError(claim.id, `reconcile: ${msg}`);
     }
   }
   return summary;

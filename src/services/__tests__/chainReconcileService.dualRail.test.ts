@@ -26,6 +26,7 @@ const mockMinterConfigured = jest.fn();
 jest.mock("@/lib/esms-chain/minter", () => ({
   mintEsmsClaim: (opts: unknown) => mockMintEsmsClaim(opts),
   minterConfigured: () => mockMinterConfigured(),
+  preflightEsmsClaimMint: () => Promise.resolve({ ok: true, minterAddress: "0x1111111111111111111111111111111111111111", custody: "privy" }),
 }));
 
 jest.mock("@/lib/recipe-nft/contract", () => ({

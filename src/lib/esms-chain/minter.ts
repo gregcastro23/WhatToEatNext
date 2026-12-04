@@ -25,6 +25,9 @@ import {
   esmsContractAddress,
   esmsRpcUrl,
 } from './contract'
+import { preflightEsmsClaimMint, type MintPreflightResult } from './operatorWallet'
+
+export { preflightEsmsClaimMint, type MintPreflightResult }
 
 /** ESMS amounts as decimal strings (from the off-chain Decimal(12,4) ledger). */
 export interface EsmsAmounts { spirit: string; essence: string; matter: string; substance: string }

@@ -13,6 +13,15 @@ import { memoize } from "@/lib/cache/memoryCache";
 import { executeQuery } from "@/lib/database/connection";
 import { isMissingRelation } from "@/lib/database/pgErrors";
 import type { EsmsContractCheck } from "@/lib/esms-chain/contract";
+import {
+  ESMS_BURNER_ROLE,
+  ESMS_MINTER_ROLE,
+  parsePrivateKey,
+  readEsmsHasRole,
+  resolveActiveEsmsWallet,
+  type EsmsCustody,
+  type EsmsRoleReader,
+} from "@/lib/esms-chain/operatorWallet";
 import { _logger } from "@/lib/logger";
 import { settle } from "@/services/admin/solanaRpc";
 
@@ -23,9 +32,11 @@ type LedgerStatus = "live" | "missing-table" | "error";
 
 export interface OperatorWallet {
   role: "minter" | "redeemer" | "recipe-minter";
+  custody: EsmsCustody;
   address: string | null;
   eth: number | null;
   low: boolean;
+  hasContractRole: boolean | null;
   configured: boolean;
 }
 
@@ -35,7 +46,15 @@ export interface ClaimLedger {
   last30d: number;
   oldestPendingHours: number | null;
   totals: { spirit: number; essence: number; matter: number; substance: number } | null;
-  recent: Array<{ at: string; status: string; txHash: string | null; chain: string | null }>;
+  recent: Array<{
+    id: string;
+    at: string;
+    updatedAt: string;
+    status: string;
+    txHash: string | null;
+    chain: string | null;
+    error: string | null;
+  }>;
 }
 
 export interface BaseProgress {
@@ -55,32 +74,80 @@ export interface BaseProgress {
   recipeMints: { status: LedgerStatus; byStatus: Record<string, number>; last30d: number };
 }
 
-interface BalanceReader {
+interface WalletChainClient extends EsmsRoleReader {
   getBalance: (a: { address: `0x${string}` }) => Promise<bigint>;
 }
 
-async function readWallet(
-  client: BalanceReader,
+function emptyWallet(
   role: OperatorWallet["role"],
+  custody: EsmsCustody,
+  configured: boolean,
+): OperatorWallet {
+  return { role, custody, address: null, eth: null, low: false, hasContractRole: null, configured };
+}
+
+async function readEsmsOperatorWallet(
+  client: WalletChainClient,
+  role: "minter" | "redeemer",
+  rpcChainVerified: boolean,
+  contractReady: boolean,
+): Promise<OperatorWallet> {
+  const wallet = await resolveActiveEsmsWallet(role);
+  if (!wallet.configured || !wallet.address) {
+    return emptyWallet(role, wallet.custody, wallet.configured);
+  }
+  const roleHash = role === "minter" ? ESMS_MINTER_ROLE : ESMS_BURNER_ROLE;
+  const [wei, hasContractRole] = await Promise.all([
+    rpcChainVerified ? settle(client.getBalance({ address: wallet.address })) : Promise.resolve(null),
+    rpcChainVerified && contractReady
+      ? readEsmsHasRole(roleHash, wallet.address, client)
+      : Promise.resolve(null),
+  ]);
+  const eth = wei === null ? null : Number(wei) / 1e18;
+  return {
+    role,
+    custody: wallet.custody,
+    address: wallet.address,
+    eth,
+    low: eth !== null && eth < LOW_ETH_THRESHOLD,
+    hasContractRole,
+    configured: true,
+  };
+}
+
+async function readRecipeMinterWallet(
+  client: WalletChainClient,
   key: string | undefined,
   rpcChainVerified: boolean,
 ): Promise<OperatorWallet> {
-  if (!key) return { role, address: null, eth: null, low: false, configured: false };
+  const hex = parsePrivateKey(key);
+  if (!hex) return emptyWallet("recipe-minter", "none", Boolean(key?.trim()));
   const { privateKeyToAccount } = await import("viem/accounts");
-  const hex: `0x${string}` = key.startsWith("0x") ? `0x${key.slice(2)}` : `0x${key}`;
   const account = await settle(Promise.resolve().then(() => privateKeyToAccount(hex)));
-  if (!account) return { role, address: null, eth: null, low: false, configured: true };
+  if (!account) return emptyWallet("recipe-minter", "private-key", true);
   // A balance on the wrong chain is not this wallet's Base Sepolia gas balance.
   const wei = rpcChainVerified ? await settle(client.getBalance({ address: account.address })) : null;
   const eth = wei === null ? null : Number(wei) / 1e18;
-  return { role, address: account.address, eth, low: eth !== null && eth < LOW_ETH_THRESHOLD, configured: true };
+  return {
+    role: "recipe-minter",
+    custody: "private-key",
+    address: account.address,
+    eth,
+    low: eth !== null && eth < LOW_ETH_THRESHOLD,
+    hasContractRole: null,
+    configured: true,
+  };
 }
 
-function readWallets(client: BalanceReader, rpcChainVerified: boolean): Promise<OperatorWallet[]> {
+function readWallets(
+  client: WalletChainClient,
+  rpcChainVerified: boolean,
+  contractReady: boolean,
+): Promise<OperatorWallet[]> {
   return Promise.all([
-    readWallet(client, "minter", process.env.MINTER_PRIVATE_KEY, rpcChainVerified),
-    readWallet(client, "redeemer", process.env.REDEEMER_PRIVATE_KEY, rpcChainVerified),
-    readWallet(client, "recipe-minter", process.env.RECIPE_MINTER_PRIVATE_KEY, rpcChainVerified),
+    readEsmsOperatorWallet(client, "minter", rpcChainVerified, contractReady),
+    readEsmsOperatorWallet(client, "redeemer", rpcChainVerified, contractReady),
+    readRecipeMinterWallet(client, process.env.RECIPE_MINTER_PRIVATE_KEY, rpcChainVerified),
   ]);
 }
 
@@ -105,8 +172,19 @@ async function queryClaims(): Promise<ClaimLedger> {
               SUM(substance) FILTER (WHERE status = 'minted')::text AS substance
          FROM esms_onchain_claims`,
     ),
-    executeQuery<{ created_at: Date; status: string; tx_hash: string | null; target_chain: string | null }>(
-      `SELECT created_at, status, tx_hash, target_chain FROM esms_onchain_claims ORDER BY created_at DESC LIMIT 10`,
+    executeQuery<{
+      id: string;
+      created_at: Date;
+      updated_at: Date;
+      status: string;
+      tx_hash: string | null;
+      target_chain: string | null;
+      error: string | null;
+    }>(
+      `SELECT id, created_at, updated_at, status, tx_hash, target_chain, error
+         FROM esms_onchain_claims
+        ORDER BY created_at DESC
+        LIMIT 10`,
     ),
   ]);
   const [a] = agg.rows;
@@ -122,10 +200,13 @@ async function queryClaims(): Promise<ClaimLedger> {
       substance: Number(a?.substance ?? 0),
     },
     recent: recent.rows.map((r) => ({
+      id: r.id,
       at: new Date(r.created_at).toISOString(),
+      updatedAt: new Date(r.updated_at).toISOString(),
       status: r.status,
       txHash: r.tx_hash,
       chain: r.target_chain,
+      error: r.error,
     })),
   };
 }
@@ -169,9 +250,10 @@ async function computeBaseProgress(): Promise<BaseProgress> {
   const client = esmsPublicClient();
   const contractCheck = await probeEsmsContract(client);
   const rpcChainVerified = contractCheck.rpcChainId === chain.id;
+  const contractReady = contractCheck.status === "ready";
   const [block, wallets, claims, recipeMints] = await Promise.all([
     settle(client.getBlockNumber()),
-    readWallets(client, rpcChainVerified),
+    readWallets(client, rpcChainVerified, contractReady),
     readClaims(),
     readRecipeMints(),
   ]);

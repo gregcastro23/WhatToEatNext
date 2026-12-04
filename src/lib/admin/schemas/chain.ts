@@ -148,9 +148,11 @@ export const BaseSchema = z.object({
   wallets: z.array(
     z.object({
       role: z.enum(["minter", "redeemer", "recipe-minter"]),
+      custody: z.enum(["privy", "private-key", "none"]),
       address: z.string().nullable(),
       eth: z.number().nullable(),
       low: z.boolean(),
+      hasContractRole: z.boolean().nullable(),
       configured: z.boolean(),
     }),
   ),
@@ -163,7 +165,15 @@ export const BaseSchema = z.object({
       .object({ spirit: z.number(), essence: z.number(), matter: z.number(), substance: z.number() })
       .nullable(),
     recent: z.array(
-      z.object({ at: z.string(), status: z.string(), txHash: z.string().nullable(), chain: z.string().nullable() }),
+      z.object({
+        id: z.string(),
+        at: z.string(),
+        updatedAt: z.string(),
+        status: z.string(),
+        txHash: z.string().nullable(),
+        chain: z.string().nullable(),
+        error: z.string().nullable(),
+      }),
     ),
   }),
   recipeMints: z.object({ status: LedgerStatus, byStatus: z.record(z.string(), z.number()), last30d: z.number() }),

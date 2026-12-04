@@ -77,6 +77,7 @@ export interface BasePulse {
   chain: string;
   minterEth: number | null;
   minterLow: boolean;
+  minterRoleOk: boolean | null;
   claimsPending: number | null;
   claimsMinted: number | null;
 }
@@ -165,6 +166,7 @@ function basePulse(b: BaseProgress): BasePulse {
     chain: b.chain,
     minterEth: minter?.eth ?? null,
     minterLow: minter?.low ?? false,
+    minterRoleOk: minter?.hasContractRole ?? null,
     claimsPending: claimsLive ? (b.claims.byStatus.pending ?? 0) : null,
     claimsMinted: claimsLive ? (b.claims.byStatus.minted ?? 0) : null,
   };

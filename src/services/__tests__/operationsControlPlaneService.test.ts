@@ -419,4 +419,29 @@ describe("operationsControlPlaneService", () => {
       count: 0,
     });
   });
+
+  it("links degraded scheduled-jobs dependency priority directly to /admin/jobs", () => {
+    const input = makeInput();
+    input.systemStatus.dependencies = [
+      {
+        id: "scheduled-jobs",
+        label: "Scheduled jobs",
+        status: "DEGRADED",
+        summary: "failing: chain-reconcile",
+        checkedAt: "2026-12-04T13:05:06.601Z",
+        latencyMs: null,
+      },
+    ];
+
+    const result = buildOperationsControlPlane(input);
+    expect(result.priorities).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          id: "dependency-scheduled-jobs",
+          severity: "P1",
+          href: "/admin/jobs",
+        }),
+      ]),
+    );
+  });
 });

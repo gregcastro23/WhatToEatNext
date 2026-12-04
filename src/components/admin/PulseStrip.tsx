@@ -54,12 +54,34 @@ function CodeTiles({ c }: { c: PulseView["code"] }): React.JSX.Element {
   );
 }
 
+function baseTileProps(b: PulseView["base"]): {
+  label: string;
+  value: string | null;
+  sub: string;
+  tone: "bad" | "warn" | "neutral";
+} {
+  if (!b) {
+    return { label: "Base", value: null, sub: "Base read failed", tone: "neutral" };
+  }
+  const pending = b.claimsPending ?? 0;
+  const tone = b.minterRoleOk === false || b.minterLow ? "bad" : pending > 0 ? "warn" : "neutral";
+  const pendingText = `${b.claimsPending ?? "?"} claims pending`;
+  const sub = b.minterRoleOk === false ? `missing MINTER_ROLE · ${pendingText}` : `minter gas · ${pendingText}`;
+  return {
+    label: b.chain,
+    value: b.minterEth === null ? null : `${b.minterEth.toFixed(4)} ETH`,
+    sub,
+    tone,
+  };
+}
+
 function ChainTiles({ s, b }: { s: PulseView["solana"]; b: PulseView["base"] }): React.JSX.Element {
   const solanaSub = s ? `${s.txs7d ?? "?"} program txs 7d · mainnet ${s.mainnetProgramDeployed ? "deployed" : (s.mainnetStatus ?? "not deployed")}` : "Solana read failed";
+  const baseTile = baseTileProps(b);
   return (
     <>
       <Stat href="/admin/chain" label="Solana devnet" value={s ? (s.devnetReachable ? `last tx ${fmtAgo(s.lastTxAt)}` : "RPC down") : null} sub={solanaSub} tone={s?.deployerLow || s?.paused ? "warn" : "info"} />
-      <Stat href="/admin/chain" label={b?.chain ?? "Base"} value={b?.minterEth == null ? null : `${b.minterEth.toFixed(4)} ETH`} sub={b ? `minter gas · ${b.claimsPending ?? "?"} claims pending` : "Base read failed"} tone={b?.minterLow ? "bad" : "neutral"} />
+      <Stat href="/admin/chain" {...baseTile} />
     </>
   );
 }

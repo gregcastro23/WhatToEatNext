@@ -412,6 +412,7 @@ export function EconomyIntegrityPanel({
               ? "oldest age unknown"
               : `oldest ${formatHoursAge(onchainClaims.oldestPendingHours)}`,
           tone: (claimsStuck ? "alarm" : "warn") as IntegrityTone,
+          action: { href: "/admin/chain", label: "Inspect →" },
         };
 
   const supplyTile = !solanaSupply.live
