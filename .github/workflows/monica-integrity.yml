@@ -30,9 +30,12 @@ on:
     # to that.
     - cron: "15 7 * * *"
 
+permissions:
+  contents: read
+
 concurrency:
   group: monica-integrity-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 jobs:
   # Refund proofs own COMMITs and require session-local fixtures. They must
@@ -40,9 +43,10 @@ jobs:
   cosmic-refund-sql:
     name: Cosmic refunds (disposable PostgreSQL)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     services:
       postgres:
-        image: postgres:16
+        image: postgres:18
         env:
           POSTGRES_USER: postgres
           POSTGRES_PASSWORD: postgres
@@ -61,8 +65,12 @@ jobs:
       CLAIM_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       RECIPE_MINT_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
     steps:
-      - uses: actions/checkout@v7
-      - uses: oven-sh/setup-bun@v2
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Install dependencies
         uses: ./.github/actions/bun-install
       - name: Provision UUID extension in the disposable database
@@ -117,9 +125,11 @@ jobs:
     env:
       MIGRATION_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/migration_test
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
       - name: Install what the Docker image installs
@@ -145,11 +155,15 @@ jobs:
   fabricated-fallback-scan:
     name: No fabricated monica fallbacks
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      - uses: oven-sh/setup-bun@v2
+          persist-credentials: false
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Scan for invented monica fallbacks
         # Exits non-zero if any reader on the AGENT monica path falls back to a
         # numeric literal, or tests a monica for truthiness (falsy at a real 0,
@@ -176,7 +190,7 @@ jobs:
         run: bun scripts/checkNoStrayKalchmFormula.ts
 
       - name: Set up Python
-        uses: actions/setup-python@v7
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7
         with:
           python-version: "3.11"
 
@@ -433,17 +447,21 @@ jobs:
   pre-merge-sql:
     name: SQL a PR can break (pre-merge)
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     if: >-
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.actor != 'dependabot[bot]'
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Setup safe directory
         run: git config --global --add safe.directory $GITHUB_WORKSPACE
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Install dependencies
         uses: ./.github/actions/bun-install
 
@@ -580,14 +598,18 @@ jobs:
   agent-monica-data:
     name: Agent monica drift + integrity
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     if: github.event_name == 'schedule' || (github.event_name == 'push' && github.ref == 'refs/heads/master')
     steps:
-      - uses: actions/checkout@v7
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Setup safe directory
         run: git config --global --add safe.directory $GITHUB_WORKSPACE
-      - uses: oven-sh/setup-bun@v2
+      - uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Install dependencies
         uses: ./.github/actions/bun-install
 

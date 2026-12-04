@@ -9,9 +9,12 @@ on:
   pull_request:
     branches: ["**"]
 
+permissions:
+  contents: read
+
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
 
 env:
   NODE_ENV: test
@@ -21,44 +24,136 @@ env:
   NODE_OPTIONS: "--max-old-space-size=4096"
 
 jobs:
-  checks:
-    name: checks (${{ matrix.name }}, ${{ matrix.command }})
+  verify-core:
+    name: verify-core (bun run verify:static:core)
     runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Setup safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - name: Create env file
+        run: |
+          echo "NEXT_PUBLIC_ENABLE_ASTRO_DEBUG=false" > .env.local
+          echo "NEXT_PUBLIC_API_CACHE_TIME=3600" >> .env.local
+          echo "NODE_ENV=test" >> .env.local
+      - name: Install dependencies
+        uses: ./.github/actions/bun-install
+      - name: Run Verify Core
+        run: bun run verify:static:core
+
+  verify-lint-debt:
+    name: verify-lint-debt (bun run lint:debt)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - name: Create env file
+        run: |
+          echo "NEXT_PUBLIC_ENABLE_ASTRO_DEBUG=false" > .env.local
+          echo "NEXT_PUBLIC_API_CACHE_TIME=3600" >> .env.local
+          echo "NODE_ENV=test" >> .env.local
+      - name: Install dependencies
+        uses: ./.github/actions/bun-install
+      - name: Run Lint Debt Audit (2 workers)
+        env:
+          LINT_DEBT_WORKERS: "2"
+        run: bun run lint:debt
+
+  verify-gate:
+    name: checks (Verify, bun run verify:static)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [verify-core, verify-lint-debt]
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Require verify-core and verify-lint-debt
+        run: |
+          if [[ "${{ needs.verify-core.result }}" != "success" || "${{ needs.verify-lint-debt.result }}" != "success" ]]; then
+            echo "::error::verify-core=${{ needs.verify-core.result }} verify-lint-debt=${{ needs.verify-lint-debt.result }}"
+            exit 1
+          fi
+
+  test-shards:
+    name: test-shard (${{ matrix.shard }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
-        include:
-          # ⚠️ `verify:static`, NOT `verify`. As of 2026-09-08 `verify` ends in
-          # the full jest suite — it is the LOCAL gate, and pre-push runs it, so
-          # it must not have the blind spot it had when it ended in test:fast
-          # (19 hand-listed suites, zero route tests: a green verify sat next to
-          # a red Test leg here). But the Test leg below already runs that suite
-          # in a parallel job, so calling plain `verify` would run jest TWICE per
-          # PR and — worse — let a lint or typecheck failure mask the test
-          # result, since the chain is `&&`. Splitting keeps total coverage
-          # identical and both signals independent (fail-fast is false).
-          - name: Verify
-            command: bun run verify:static
-            fetch-depth: 0
-          - name: Build
-            command: bun run build
-            fetch-depth: 1
-            cache-build: true
-          - name: Test
-            command: bun run test --passWithNoTests
-            fetch-depth: 1
+        shard: ["1/2", "2/2"]
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          fetch-depth: ${{ matrix.fetch-depth }}
+          fetch-depth: 1
+          persist-credentials: false
       - name: Setup safe directory
-        run: git config --global --add safe.directory $GITHUB_WORKSPACE
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
+      - name: Create env file
+        run: |
+          echo "NEXT_PUBLIC_ENABLE_ASTRO_DEBUG=false" > .env.local
+          echo "NEXT_PUBLIC_API_CACHE_TIME=3600" >> .env.local
+          echo "NODE_ENV=test" >> .env.local
+      - name: Install dependencies
+        uses: ./.github/actions/bun-install
+      - name: Run Jest shard ${{ matrix.shard }}
+        run: bun run test --passWithNoTests --shard=${{ matrix.shard }}
+
+  test-gate:
+    name: checks (Test, bun run test --passWithNoTests)
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    needs: [test-shards]
+    if: ${{ !cancelled() }}
+    steps:
+      - name: Require all test shards
+        run: |
+          if [[ "${{ needs.test-shards.result }}" != "success" ]]; then
+            echo "::error::test-shards=${{ needs.test-shards.result }}"
+            exit 1
+          fi
+
+  build:
+    name: checks (Build, bun run build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          fetch-depth: 1
+          persist-credentials: false
+      - name: Setup safe directory
+        run: git config --global --add safe.directory "$GITHUB_WORKSPACE"
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Cache Next.js build
-        if: matrix.cache-build == true
-        uses: actions/cache@v6
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
         with:
           path: ${{ github.workspace }}/.next/cache
           key: ${{ runner.os }}-next-cache-${{ hashFiles('bun.lockb', 'bun.lock') }}-${{ github.sha }}
@@ -71,8 +166,8 @@ jobs:
           echo "NODE_ENV=test" >> .env.local
       - name: Install dependencies
         uses: ./.github/actions/bun-install
-      - name: Run ${{ matrix.name }}
-        run: ${{ matrix.command }}
+      - name: Run Build
+        run: bun run build
 
   # Code-health reading for /admin/code-health: what tsc and ESLint actually
   # report on each master commit (the ratchet baselines are ceilings; this is
@@ -83,13 +178,17 @@ jobs:
   code-health:
     if: github.event_name == 'push' && github.ref == 'refs/heads/master'
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
+          persist-credentials: false
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
       - name: Create env file
         run: |
           echo "NEXT_PUBLIC_ENABLE_ASTRO_DEBUG=false" > .env.local
@@ -104,45 +203,20 @@ jobs:
           NODE_OPTIONS: "--max-old-space-size=8192"
         run: bun scripts/codeHealthSnapshot.ts --post "${CODE_HEALTH_INGEST_URL:-https://alchm.kitchen/api/admin/code-health/ingest}"
 
-  # The Rust half of the physics parity proof. Until 2026-08-16 NOTHING ran
-  # cargo in CI: the 49 workspace tests (thermo-core golden vectors included)
-  # and the wasm build only ran when someone remembered to run them locally,
-  # while the TypeScript half (cookingThermoCrossRuntimeParity.test.ts, in the
-  # jest leg above) ran on every PR — so the cross-runtime parity proof looked
-  # covered but only one side of the equality was ever checked.
-  #
-  # build-thermo-wasm.sh is deliberately used instead of wasm-pack (see the
-  # script header): it pins wasm-bindgen-cli to the crate version resolved in
-  # Cargo.lock, and its final step verifies the COMPILED wasm artifact against
-  # the golden vectors — different target, different libm than the host tests.
+  # The Rust half of the physics parity proof.
   rust:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
       - name: Checkout code
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           fetch-depth: 1
-      # rust-toolchain.toml is the single source of truth for the version, and
-      # it has to be, because the compiled artifact embeds the rustc commit hash
-      # and public/wasm/ is committed. Naming a version here as well would be a
-      # second copy to drift.
-      #
-      # ⚠️ NOT dtolnay/rust-toolchain@stable, which this used to be. That action
-      # exports RUSTUP_TOOLCHAIN, and an env var BEATS a rust-toolchain.toml
-      # directory override — so the pin would appear to be in place and quietly
-      # not apply, surfacing later as an unexplained rustc line in a manifest
-      # diff. `rustup show` reads the file and installs what it names, targets
-      # included; rustup is preinstalled on the GitHub ubuntu images.
-      # `[MEASURED 2026-08-22]` build-thermo-wasm.sh ends by running
-      # scripts/verify-boundary-solver-parity.mjs under BUN, which is required
-      # because that script imports .ts sources directly (node cannot). This
-      # job had no bun, so the very first CI run of the committed artifact died
-      # with `bun: command not found` AFTER the golden vectors had already
-      # passed — the failure looked like a wasm problem and was a missing
-      # interpreter. No `bun install`: the script's whole import closure is
-      # relative/`@/` with no npm package in it.
+          persist-credentials: false
       - name: Setup Bun
-        uses: oven-sh/setup-bun@v2
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+        with:
+          bun-version-file: package.json
 
       - name: Install the pinned Rust toolchain
         run: |
@@ -151,8 +225,6 @@ jobs:
           rustc --version
 
       - name: Assert the active toolchain is the pinned one
-        # Fails loudly and immediately if the pin did not take, instead of
-        # letting it reappear downstream as a confusing manifest mismatch.
         run: |
           pinned="$(awk -F'"' '/^channel/ {print $2}' rust-toolchain.toml)"
           actual="$(rustc --version | awk '{print $2}')"
@@ -163,26 +235,10 @@ jobs:
             exit 1
           fi
       - name: Cache cargo registry and target
-        uses: Swatinem/rust-cache@v2
+        uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2
       - name: cargo test (workspace, all 3 crates)
-        # --no-fail-fast: a red run must report the FULL picture — without it,
-        # cargo stops at the first failing binary and the remaining crates'
-        # suites never run at all (observed on this job's first-ever red run).
         run: cargo test --workspace --locked --no-fail-fast
-      # ── The committed artifact ──────────────────────────────────────────
-      #
-      # public/wasm/ is COMMITTED as of 2026-08-22, because Vercel's build
-      # command is `next build` and nothing in it runs build:wasm — so the
-      # artifact reached CI and every developer machine but NO deploy, and
-      # alchm.kitchen served 404 for /wasm/thermo_wasm.js while the loader
-      # silently fell back to TypeScript. Committing it is what puts the
-      # compiled engine in front of users.
-      #
-      # ⚠️ ORDER IS LOAD-BEARING BELOW. build-thermo-wasm.sh OVERWRITES
-      # public/wasm/, manifest included. Checking freshness after it runs would
-      # compare regenerated inputs against a regenerated manifest — always
-      # equal, never able to fail. The snapshot is taken FIRST so the check
-      # reads the bytes that are actually in git.
+
       - name: Snapshot the committed artifact before anything rebuilds it
         run: |
           cp -R public/wasm "$RUNNER_TEMP/committed-wasm"
@@ -192,46 +248,28 @@ jobs:
         run: bash scripts/build-thermo-wasm.sh
 
       - name: The COMMITTED artifact must match the source it claims to come from
-        # Runs after the build only because the build installs the pinned
-        # wasm-bindgen CLI, whose version is part of the manifest. Compares
-        # against the pre-build snapshot, so it can genuinely fail.
         run: bash scripts/thermo-wasm-manifest.sh --check "$RUNNER_TEMP/committed.manifest.txt"
 
       - name: The COMMITTED bytes must compute the right physics
-        # Not implied by the step above: the manifest proves the INPUTS match,
-        # this proves the binary in git actually produces the golden vectors.
-        # A hand-edited or truncated commit passes the first and fails this.
         env:
           THERMO_WASM_DIR: ${{ runner.temp }}/committed-wasm
         run: |
           node scripts/verify-thermo-wasm-parity.mjs
           bun scripts/verify-boundary-solver-parity.mjs
 
-      # ── Probe, not a gate ───────────────────────────────────────────────
-      #
-      # Is the wasm build byte-reproducible across hosts? Locally it is (clean
-      # rebuild -> identical sha256, once RUSTFLAGS remaps the cargo/workspace
-      # paths and rust-toolchain.toml pins rustc). macOS-host vs linux-host was
-      # NOT testable on the machine this was written on — no docker, no linux
-      # box — so it is measured here instead of assumed.
-      #
-      # Deliberately non-fatal: the real freshness gate is the manifest above,
-      # which does not care about byte identity. If this reports "identical"
-      # across a few runs it can be promoted to a hard `git diff --exit-code`.
-      # If it reports differences, that is the answer to a question nobody had
-      # data for, and the manifest gate was the right design.
       - name: 'Probe: is the artifact byte-identical to a linux rebuild?'
         continue-on-error: true
         run: |
           if git diff --quiet -- public/wasm/; then
             echo "identical — macOS-committed bytes match this linux rebuild"
+            echo "### Rust WASM Reproducibility: identical" >> "$GITHUB_STEP_SUMMARY"
           else
             echo "DIFFERENT — cross-host reproducibility does NOT hold:"
             git diff --stat -- public/wasm/
+            {
+              echo "### Rust WASM Reproducibility: host differences detected"
+              echo '```'
+              git diff --stat -- public/wasm/
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
           fi
-
-  # NOTE: frontend prod deploys are handled by Vercel's native Git integration
-  # (auto-deploys on master merge — see CLAUDE.md + the "Vercel" status check).
-  # A second amondnet/vercel-action "Deploy to Vercel" job used to live here, but
-  # it duplicated that deploy and ran via npm (which tripped on the package.json
-  # tailwindcss override), so it was removed. Re-add only if native deploys stop.

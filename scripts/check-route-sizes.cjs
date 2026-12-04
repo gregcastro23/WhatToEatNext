@@ -351,6 +351,7 @@ function evaluateRouteSizes(options = {}) {
   const thresholds = options.thresholds || DEFAULT_THRESHOLDS;
   const errors = [];
   const successes = [];
+  const metrics = [];
 
   // 1. Build log checks (if logContent provided)
   const logMap = options.logContent ? parseBuildLog(options.logContent) : null;
@@ -405,6 +406,18 @@ function evaluateRouteSizes(options = {}) {
       routeOk = false;
     }
 
+    if (manifestData && manifestData.found && limits.maxTotalFirstLoadKb != null) {
+      const headroomKb = Number((limits.maxTotalFirstLoadKb - manifestData.totalKb).toFixed(1));
+      const usedPct = Number(((manifestData.totalKb / limits.maxTotalFirstLoadKb) * 100).toFixed(1));
+      metrics.push({
+        route,
+        totalKb: Number(manifestData.totalKb.toFixed(1)),
+        maxTotalFirstLoadKb: limits.maxTotalFirstLoadKb,
+        headroomKb,
+        usedPct,
+      });
+    }
+
     if (routeOk && manifestData && manifestData.found) {
       const logPart = logData
         ? `${logData.routeKb.toFixed(1)} kB route / ${logData.firstLoadKb.toFixed(1)} kB page-only (Max: ${limits.maxRouteKb} kB / ${limits.maxFirstLoadKb} kB) | `
@@ -418,7 +431,26 @@ function evaluateRouteSizes(options = {}) {
     ok: errors.length === 0,
     errors,
     successes,
+    metrics,
   };
+}
+
+function formatRouteSizeSummary(metrics, topN = 5) {
+  const closest = [...metrics]
+    .sort((a, b) => a.headroomKb - b.headroomKb)
+    .slice(0, topN);
+  const lines = [
+    `### Route Bundle Ceilings (Top ${closest.length} Tightest)`,
+    "",
+    "| Route | True First-Load | Ceiling | Headroom | Used |",
+    "| --- | ---: | ---: | ---: | ---: |",
+    ...closest.map((m) => {
+      const sign = m.headroomKb >= 0 ? "+" : "";
+      return `| \`${m.route}\` | ${m.totalKb.toFixed(1)} kB | ${m.maxTotalFirstLoadKb} kB | ${sign}${m.headroomKb.toFixed(1)} kB | ${m.usedPct.toFixed(1)}% |`;
+    }),
+    "",
+  ];
+  return lines.join("\n");
 }
 
 function runCli() {
@@ -478,6 +510,14 @@ function runCli() {
     console.error(`❌ ${error}`);
   }
 
+  if (process.env.GITHUB_STEP_SUMMARY && result.metrics.length > 0) {
+    fs.appendFileSync(
+      process.env.GITHUB_STEP_SUMMARY,
+      `${formatRouteSizeSummary(result.metrics, 5)}\n`,
+      "utf-8",
+    );
+  }
+
   if (!result.ok) {
     process.exit(1);
   } else {
@@ -498,5 +538,6 @@ module.exports = {
   calculateTrueRouteSizes,
   parseBuildLog,
   evaluateRouteSizes,
+  formatRouteSizeSummary,
   runCli,
 };

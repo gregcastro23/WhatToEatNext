@@ -1,10 +1,12 @@
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { existsSync } from "node:fs";
-import { readFile, writeFile } from "node:fs/promises";
+import { appendFile, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 import { ESLint } from "eslint";
+import { z } from "zod";
 
 import { AUDITED_RULES } from "../eslint.config.audit.mjs";
 import {
@@ -22,8 +24,49 @@ import {
   scanFileLevelDisables,
   scanLooseOptionality,
 } from "./lib/lintDebt";
+import {
+  collectLintTargetFiles,
+  formatLintDebtStepSummary,
+  lintWorkerResultSchema,
+  parseLintDebtWorkerCount,
+  splitLintShards,
+  type LintWorkerResult,
+} from "./lib/lintDebtCi";
 
 const repoRoot = fileURLToPath(new URL("..", import.meta.url));
+
+function flagValue(flag: string): string | null {
+  const idx = process.argv.indexOf(flag);
+  const val = idx !== -1 ? process.argv[idx + 1] : undefined;
+  return val && !val.startsWith("--") ? val : null;
+}
+
+if (process.argv.includes("--lint-worker")) {
+  const inPath = flagValue("--worker-in");
+  const outPath = flagValue("--worker-out");
+  if (!inPath || !outPath) {
+    console.error("--lint-worker requires --worker-in and --worker-out");
+    process.exit(1);
+  }
+  const files = z.array(z.string()).parse(JSON.parse(await readFile(inPath, "utf8")));
+  const workerEslint = new ESLint({ cwd: repoRoot, overrideConfigFile: "eslint.config.audit.mjs" });
+  const raw = files.length > 0 ? await workerEslint.lintFiles(files) : [];
+  const compact: LintWorkerResult[] = raw.map((r) => ({
+    filePath: r.filePath,
+    errorCount: r.errorCount,
+    messages: r.messages.map((m) => ({
+      ruleId: m.ruleId,
+      ...(m.line !== undefined ? { line: m.line } : {}),
+      ...(m.column !== undefined ? { column: m.column } : {}),
+      ...(m.messageId !== undefined ? { messageId: m.messageId } : {}),
+      message: m.message,
+    })),
+    suppressedMessages: (r.suppressedMessages ?? []).map((s) => ({ ruleId: s.ruleId })),
+  }));
+  await writeFile(outPath, JSON.stringify(compact), "utf8");
+  process.exit(0);
+}
+
 const baselinePath = new URL("../.lint-debt-baseline.json", import.meta.url);
 const baseline = lintDebtBaselineSchema.parse(
   JSON.parse(await readFile(baselinePath, "utf8")),
@@ -108,12 +151,71 @@ if (JSON.stringify(auditedRuleNames) !== JSON.stringify(baselineRuleNames)) {
   process.exit(1);
 }
 
-console.log("[2/6] Linting src/ against 28 audited rules (ESLint)...");
+function spawnLintWorker(inPath: string, outPath: string): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn(
+      process.execPath,
+      [path.join(repoRoot, "scripts", "checkLintDebt.ts"), "--lint-worker", "--worker-in", inPath, "--worker-out", outPath],
+      {
+        cwd: repoRoot,
+        env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=4096" },
+        stdio: ["ignore", "ignore", "pipe"],
+      },
+    );
+    let stderr = "";
+    child.stderr?.on("data", (chunk: Buffer) => {
+      stderr += chunk.toString();
+    });
+    child.on("error", reject);
+    child.on("close", (code) => {
+      if (code === 0) resolve();
+      else reject(new Error(`lint-debt worker exited ${String(code)}: ${stderr.slice(-1500)}`));
+    });
+  });
+}
+
+async function runAuditEslint(eslint: ESLint, workers: number): Promise<LintWorkerResult[]> {
+  if (workers <= 1) {
+    return await eslint.lintFiles(["src"]);
+  }
+  const files = await collectLintTargetFiles(
+    path.join(repoRoot, "src"),
+    repoRoot,
+    (relPath) => eslint.isPathIgnored(relPath),
+  );
+  const shards = splitLintShards(files, workers);
+  const tmpDir = await mkdtemp(path.join(os.tmpdir(), "lint-debt-"));
+  try {
+    const outPaths: string[] = [];
+    await Promise.all(
+      shards.map(async (shardFiles, idx) => {
+        const inPath = path.join(tmpDir, `in-${idx}.json`);
+        const outPath = path.join(tmpDir, `out-${idx}.json`);
+        outPaths.push(outPath);
+        await writeFile(inPath, JSON.stringify(shardFiles), "utf8");
+        await spawnLintWorker(inPath, outPath);
+      }),
+    );
+    const parsedShards = await Promise.all(
+      outPaths.map(async (outPath) =>
+        lintWorkerResultSchema.parse(JSON.parse(await readFile(outPath, "utf8"))),
+      ),
+    );
+    return parsedShards.flat();
+  } finally {
+    await rm(tmpDir, { recursive: true, force: true });
+  }
+}
+
+const workerCount = ruleFilter ? 1 : parseLintDebtWorkerCount(process.env.LINT_DEBT_WORKERS);
+console.log(
+  `[2/6] Linting src/ against 28 audited rules (ESLint${workerCount > 1 ? `, ${workerCount} workers` : ""})...`,
+);
 const eslint = new ESLint({
   cwd: repoRoot,
   overrideConfigFile: "eslint.config.audit.mjs",
 });
-const results = await eslint.lintFiles(["src"]);
+const results = await runAuditEslint(eslint, workerCount);
 const counts: Record<string, number> = Object.fromEntries(
   auditedRuleNames.map((rule) => [rule, 0]),
 );
@@ -167,8 +269,8 @@ for (const result of results) {
       if (!messageIdFilter || message.messageId === messageIdFilter) {
         ruleFindings.push({
           file: path.relative(repoRoot, result.filePath),
-          line: message.line,
-          column: message.column,
+          line: message.line ?? 0,
+          column: message.column ?? 0,
           messageId: message.messageId ?? "default",
           message: message.message,
         });
@@ -534,6 +636,29 @@ if (suppressionComparison.exceedsBaseline) {
   for (const reg of suppressionComparison.regressions) {
     console.error(`  ${reg.rule}: ${reg.baselineCount} -> ${reg.currentCount} (+${reg.delta})`);
   }
+}
+
+const summaryFile = process.env.GITHUB_STEP_SUMMARY;
+if (summaryFile) {
+  const md = formatLintDebtStepSummary({
+    tracked: trackedTotal,
+    trackedBaseline: baseline.trackedTotal,
+    declined: declinedTotal,
+    declinedBaseline: baselineDeclinedTotal,
+    casts: currentCasts.total,
+    castsBaseline: baselineCasts.total,
+    asAny: currentCasts.asAny,
+    assertionSites: currentSites.total,
+    assertionSitesBaseline: baselineSites.total,
+    loose: currentLoose.total,
+    looseBaseline: baselineLoose.total,
+    fileDisables: fileDisableScan.total,
+    fileDisablesCeiling: baselineFileDisables.ceiling,
+    pnc: currentPnc,
+    pncBaseline,
+    workers: workerCount,
+  });
+  await appendFile(summaryFile, `${md}\n`, "utf8");
 }
 
 if (hasError) {
