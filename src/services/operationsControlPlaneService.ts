@@ -603,7 +603,9 @@ export function buildOperationsControlPlane(
           ? "#agents"
           : dependency.id === "stripe"
             ? "#commerce"
-            : "#operations",
+            : dependency.id === "scheduled-jobs"
+              ? "/admin/jobs"
+              : "#operations",
     });
   }
 

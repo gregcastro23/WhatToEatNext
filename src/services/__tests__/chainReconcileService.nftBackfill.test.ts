@@ -33,7 +33,7 @@ jest.mock("@/lib/esms-chain/contract", () => ({
   readEsmsClaimed: jest.fn(),
   readEsmsRedeemed: jest.fn(),
 }));
-jest.mock("@/lib/esms-chain/minter", () => ({ mintEsmsClaim: jest.fn(), minterConfigured: () => false }));
+jest.mock("@/lib/esms-chain/minter", () => ({ mintEsmsClaim: jest.fn(), minterConfigured: () => false, preflightEsmsClaimMint: jest.fn() }));
 jest.mock("@/lib/recipe-nft/contract", () => ({ recipeNftEnabled: () => true }));
 jest.mock("@/lib/recipe-nft/minter", () => ({
   defaultRecipient: () => "0x0000000000000000000000000000000000000001",

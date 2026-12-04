@@ -9,6 +9,7 @@ const mockReadEsmsClaimed = jest.fn();
 const mockReadEsmsBalances = jest.fn();
 const mockWaitForTransactionReceipt = jest.fn();
 const mockMintEsmsClaim = jest.fn();
+const mockPreflightEsmsClaimMint = jest.fn();
 const mockGetBalances = jest.fn();
 const mockDebitAllTokens = jest.fn();
 const mockCreditMultipleTokens = jest.fn();
@@ -43,6 +44,7 @@ jest.mock("@/lib/esms-chain/contract", () => ({
 jest.mock("@/lib/esms-chain/minter", () => ({
   minterConfigured: () => mockMinterConfigured(),
   mintEsmsClaim: (...args: unknown[]) => mockMintEsmsClaim(...args),
+  preflightEsmsClaimMint: (...args: unknown[]) => mockPreflightEsmsClaimMint(...args),
 }));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -88,6 +90,7 @@ describe("POST /api/economy/claim-onchain quantization", () => {
     mockWaitForTransactionReceipt.mockResolvedValue({ status: "success", transactionHash: "0xtxhash", blockNumber: 1n });
     mockReadEsmsBalances.mockResolvedValue({ spirit: 0n, essence: 0n, matter: 0n, substance: 0n });
     mockMintEsmsClaim.mockResolvedValue("0xtxhash");
+    mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: WALLET, custody: "privy" });
   });
 
   it("quantizes production-scale off-chain balances with 4-dp floor and passes exact decimal strings", async () => {
@@ -209,6 +212,7 @@ describe("POST /api/economy/claim-onchain needs a recorded debit", () => {
     mockWaitForTransactionReceipt.mockResolvedValue({ status: "success", transactionHash: "0xtxhash", blockNumber: 1n });
     mockReadEsmsBalances.mockResolvedValue({ spirit: 0n, essence: 0n, matter: 0n, substance: 0n });
     mockMintEsmsClaim.mockResolvedValue("0xtxhash");
+    mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: WALLET, custody: "privy" });
     // The row is closed; "closed" is said only on this answer.
     mockMarkRefunded.mockResolvedValue("closed");
   });
@@ -267,5 +271,49 @@ describe("POST /api/economy/claim-onchain needs a recorded debit", () => {
 
     expect(res.status).toBe(409);
     expect(mockMarkRefunded).toHaveBeenCalledWith("claim-row-3", expect.any(String));
+  });
+
+  it("blocks a new claim with 503 before creating a claim row or debiting tokens when preflight fails", async () => {
+    mockFindPending.mockResolvedValue(null);
+    mockGetBalances.mockResolvedValue({ spirit: 10, essence: 0, matter: 0, substance: 0 });
+    mockPreflightEsmsClaimMint.mockResolvedValue({
+      ok: false,
+      code: "missing_minter_role",
+      reason: "Active privy minter 0xabc lacks MINTER_ROLE",
+      minterAddress: "0x0000000000000000000000000000000000000abc",
+      custody: "privy",
+    });
+
+    const res = await POST(postReq());
+    const body = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(body).toMatchObject({ success: false, code: "missing_minter_role", retryable: true });
+    expect(mockCreatePending).not.toHaveBeenCalled();
+    expect(mockDebitAllTokens).not.toHaveBeenCalled();
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+  });
+
+  it("keeps an already-debited pending claim open and records preflight failure without refunding or sending", async () => {
+    mockFindPending.mockResolvedValue(pendingClaim("2026-11-24T00:00:00Z"));
+    mockExecuteQuery.mockImplementation(async (sql: string) => ({ rows: sql.includes("amount < 0") ? [{}] : [] }));
+    mockPreflightEsmsClaimMint.mockResolvedValue({
+      ok: false,
+      code: "minter_unfunded",
+      reason: "Active privy minter 0xabc has 0 ETH",
+      minterAddress: "0x0000000000000000000000000000000000000abc",
+      custody: "privy",
+    });
+
+    const res = await POST(postReq());
+    const body = await res.json();
+
+    expect(res.status).toBe(503);
+    expect(body).toMatchObject({ success: false, code: "minter_unfunded", retryable: true });
+    expect(mockRecordError).toHaveBeenCalledWith("claim-row-3", "Active privy minter 0xabc has 0 ETH");
+    expect(mockAcquireSendSlot).not.toHaveBeenCalled();
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(mockMarkRefunded).not.toHaveBeenCalled();
+    expect(mockCreditMultipleTokensDetailed).not.toHaveBeenCalled();
   });
 });

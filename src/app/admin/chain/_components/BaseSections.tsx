@@ -47,9 +47,24 @@ export function BaseKpis({ base }: { base: BaseView }): React.JSX.Element {
   );
 }
 
+function walletStatusPill(w: BaseView["wallets"][number]): React.JSX.Element {
+  if (!w.configured) return <Pill tone="neutral">not configured</Pill>;
+  if (w.hasContractRole === false && w.low) return <Pill tone="bad">no role · refill</Pill>;
+  if (w.hasContractRole === false) return <Pill tone="bad">missing role</Pill>;
+  if (w.eth === null) return <Pill tone="neutral">unknown</Pill>;
+  return <Pill tone={w.low ? "bad" : "ok"}>{w.low ? "refill" : "funded"}</Pill>;
+}
+
+const CUSTODY_LABEL: Record<BaseView["wallets"][number]["custody"], string> = {
+  privy: "privy",
+  "private-key": "raw key",
+  none: "unset",
+};
+
 export function OperatorWallets({ base }: { base: BaseView }): React.JSX.Element {
+  const missingRoleWallets = base.wallets.filter((w) => w.configured && w.hasContractRole === false);
   return (
-    <Panel title="Operator wallets" subtitle="gas for server-signed mints and burns (addresses derived from the configured keys)">
+    <Panel title="Operator wallets" subtitle="active custody (Privy server wallet or raw key), Base ETH gas, and on-chain EsmsToken role">
       <table className="w-full text-xs">
         <thead className="text-[10px] uppercase tracking-wider text-gray-500">
           <tr><th scope="col" className="py-1 text-left">Role</th><th scope="col" className="py-1 text-left">Address</th><th scope="col" className="py-1 text-right">ETH</th><th scope="col" className="py-1 text-right">Status</th></tr>
@@ -57,12 +72,13 @@ export function OperatorWallets({ base }: { base: BaseView }): React.JSX.Element
         <tbody className="divide-y divide-gray-100">
           {base.wallets.map((w) => (
             <tr key={w.role}>
-              <td className="py-1.5 font-semibold text-gray-800">{w.role}</td>
+              <td className="py-1.5 font-semibold text-gray-800">
+                {w.role}
+                <span className="ml-1.5 font-normal text-[10px] text-gray-400">({CUSTODY_LABEL[w.custody]})</span>
+              </td>
               <td className="py-1.5 font-mono">{w.address ? <ExternalLink href={`${base.explorer}/address/${w.address}`}>{shortAddress(w.address)}</ExternalLink> : "—"}</td>
               <td className="py-1.5 text-right font-mono">{w.eth === null ? "—" : w.eth.toFixed(5)}</td>
-              <td className="py-1.5 text-right">
-                {!w.configured ? <Pill tone="neutral">not configured</Pill> : w.eth === null ? <Pill tone="neutral">unknown</Pill> : <Pill tone={w.low ? "bad" : "ok"}>{w.low ? "refill" : "funded"}</Pill>}
-              </td>
+              <td className="py-1.5 text-right">{walletStatusPill(w)}</td>
             </tr>
           ))}
         </tbody>
@@ -70,6 +86,12 @@ export function OperatorWallets({ base }: { base: BaseView }): React.JSX.Element
       <p className="mt-2 text-[10px] text-gray-500">
         ESMS contract {base.esmsContract ? <ExternalLink href={`${base.explorer}/address/${base.esmsContract}`}>{shortAddress(base.esmsContract)}</ExternalLink> : "not configured"} · chain id {base.chainId}
       </p>
+      {missingRoleWallets.length > 0 && (
+        <p className="mt-1 text-[10px] text-rose-700" role="alert">
+          Active wallet(s) missing EsmsToken role:{" "}
+          {missingRoleWallets.map((w) => `${w.role} (${w.address ?? "unresolved"})`).join(", ")}
+        </p>
+      )}
       {base.contractCheck.status !== "ready" && base.contractCheck.status !== "not-configured" && (
         <p className="mt-1 text-[10px] text-rose-700" role="alert">
           {base.contractCheck.message}
@@ -88,12 +110,17 @@ export function RecentClaims({ base }: { base: BaseView }): React.JSX.Element {
       {claims.status !== "live" && <Absent>Claims ledger unavailable ({claims.status}).</Absent>}
       {claims.status === "live" && claims.recent.length === 0 && <p className="text-xs text-gray-500">No claims yet.</p>}
       {claims.recent.length > 0 && (
-        <ul className="space-y-1 text-xs">
+        <ul className="space-y-2 text-xs">
           {claims.recent.map((c) => (
-            <li key={`${c.at}-${c.txHash ?? c.status}`} className="flex items-center justify-between gap-2">
-              <span className="text-gray-500">{fmtAgo(c.at)}</span>
-              {c.txHash ? <ExternalLink href={`${base.explorer}/tx/${c.txHash}`}><span className="font-mono">{shortAddress(c.txHash)}</span></ExternalLink> : <span className="text-gray-400">no tx</span>}
-              <Pill tone={CLAIM_TONE[c.status] ?? "neutral"}>{c.status}</Pill>
+            <li key={c.id} className="space-y-0.5">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-gray-500">{fmtAgo(c.at)}</span>
+                {c.txHash ? <ExternalLink href={`${base.explorer}/tx/${c.txHash}`}><span className="font-mono">{shortAddress(c.txHash)}</span></ExternalLink> : <span className="text-gray-400">no tx</span>}
+                <Pill tone={CLAIM_TONE[c.status] ?? "neutral"}>{c.status}</Pill>
+              </div>
+              {c.error && (
+                <p className="text-[11px] text-rose-700 break-words">{c.error}</p>
+              )}
             </li>
           ))}
         </ul>

@@ -19,6 +19,7 @@ const mockExecuteQuery = jest.fn();
 const mockReadEsmsClaimed = jest.fn();
 const mockWaitForTransactionReceipt = jest.fn();
 const mockMintEsmsClaim = jest.fn();
+const mockPreflightEsmsClaimMint = jest.fn();
 const mockGetBalances = jest.fn();
 const mockDebitAllTokens = jest.fn();
 const mockCreditDetailed = jest.fn();
@@ -60,6 +61,7 @@ jest.mock("@/lib/esms-chain/contract", () => ({
 jest.mock("@/lib/esms-chain/minter", () => ({
   minterConfigured: () => true,
   mintEsmsClaim: (...args: unknown[]) => mockMintEsmsClaim(...args),
+  preflightEsmsClaimMint: (...args: unknown[]) => mockPreflightEsmsClaimMint(...args),
 }));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -133,6 +135,7 @@ function arrange(): void {
   mockGetDatabaseUserFromRequest.mockResolvedValue({ id: "user-1", walletAddress: WALLET });
   mockRateLimit.mockResolvedValue({ allowed: true });
   mockMintEsmsClaim.mockResolvedValue("0xtxhash");
+  mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: WALLET, custody: "privy" });
   mockWaitForTransactionReceipt.mockResolvedValue({ status: "reverted", transactionHash: "0xtxhash", blockNumber: REVERTED_AT });
   mockAcquireSendSlot.mockResolvedValue(true);
   mockMarkMinted.mockResolvedValue("closed");

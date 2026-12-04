@@ -32,9 +32,11 @@ jest.mock("@/lib/esms-chain/contract", () => ({
   readEsmsClaimed: () => Promise.resolve(claimedOnchain),
 }));
 const mockMintEsmsClaim = jest.fn();
+const mockPreflightEsmsClaimMint = jest.fn();
 jest.mock("@/lib/esms-chain/minter", () => ({
   mintEsmsClaim: (opts: unknown) => mockMintEsmsClaim(opts),
   minterConfigured: () => minterReady,
+  preflightEsmsClaimMint: (opts: unknown) => mockPreflightEsmsClaimMint(opts),
 }));
 jest.mock("@/lib/recipe-nft/contract", () => ({ recipeNftEnabled: () => false }));
 jest.mock("@/lib/recipe-nft/minter", () => ({ defaultRecipient: () => "", mintRecipeOnChain: jest.fn() }));
@@ -74,6 +76,7 @@ describe("settleStaleClaims and refunds", () => {
     currentWallet = CLAIM.walletAddress;
     mockDispatchAlert.mockResolvedValue({});
     mockMintEsmsClaim.mockResolvedValue("0xtx");
+    mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: "0x1111111111111111111111111111111111111111", custody: "privy" });
     mockExecuteQuery.mockImplementation(async (sql: string) => {
       if (sql.includes("amount < 0")) return rowsFor(ledger.debit);
       if (sql.includes("amount > 0")) return rowsFor(ledger.refund);
@@ -258,6 +261,7 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
     currentWallet = null;
     mockDispatchAlert.mockResolvedValue({});
     mockMintEsmsClaim.mockResolvedValue("0xtx");
+    mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: "0x1111111111111111111111111111111111111111", custody: "privy" });
     mockExecuteQuery.mockImplementation(async (sql: string) => {
       if (sql.includes("amount < 0")) return rowsFor(ledger.debit);
       if (sql.includes("amount > 0")) return rowsFor(ledger.refund);
@@ -327,5 +331,27 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
 
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
     expect(summary).toMatchObject({ retried: 0, failures: 1 });
+  });
+
+  it("records preflight failure and firstError without acquiring send slot or minting", async () => {
+    currentWallet = "0x2222222222222222222222222222222222222222";
+    mockPreflightEsmsClaimMint.mockResolvedValue({
+      ok: false,
+      code: "missing_minter_role",
+      reason: "Active privy minter 0xabc lacks MINTER_ROLE on 0x124E",
+      minterAddress: "0x0000000000000000000000000000000000000abc",
+      custody: "privy",
+    });
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(noted).toHaveBeenCalledWith("claim-row-9", "reconcile: Active privy minter 0xabc lacks MINTER_ROLE on 0x124E");
+    expect(summary).toMatchObject({
+      scanned: 1,
+      retried: 0,
+      failures: 1,
+      firstError: "Active privy minter 0xabc lacks MINTER_ROLE on 0x124E",
+    });
   });
 });

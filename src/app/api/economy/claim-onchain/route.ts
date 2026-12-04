@@ -35,7 +35,7 @@ import {
   readEsmsBalances,
   readEsmsClaimed,
 } from "@/lib/esms-chain/contract";
-import { mintEsmsClaim, minterConfigured } from "@/lib/esms-chain/minter";
+import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint, type MintPreflightResult } from "@/lib/esms-chain/minter";
 import { rateLimit } from "@/lib/rateLimit";
 import { claimDebitKey, holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
 import { claimRefundKey, closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
@@ -322,8 +322,61 @@ async function settleWithoutSending(pending: EsmsOnchainClaim, alreadyClaimed: b
   return mintedResponse(pending);
 }
 
+function preflightFailureResponse(preflight: Extract<MintPreflightResult, { ok: false }>): NextResponse {
+  return NextResponse.json(
+    {
+      success: false,
+      error: "On-chain ESMS claiming is temporarily unavailable — your off-chain balance was not touched. Please try again later.",
+      code: preflight.code,
+      retryable: true,
+    },
+    { status: 503 },
+  );
+}
+
+async function preflightPendingClaim(
+  pending: EsmsOnchainClaim,
+  wallet: Address,
+  amounts: { spirit: string; essence: string; matter: string; substance: string },
+): Promise<NextResponse | null> {
+  const preflight = await preflightEsmsClaimMint({
+    to: wallet,
+    claimId: pending.claimId,
+    amounts,
+  });
+  if (preflight.ok) return null;
+  logger.error("[economy/claim-onchain] preflight blocked pending claim retry:", {
+    claimId: pending.id,
+    userId: pending.userId,
+    code: preflight.code,
+    custody: preflight.custody,
+    minterAddress: preflight.minterAddress,
+    reason: preflight.reason,
+  });
+  await esmsOnchainClaimService.recordError(pending.id, preflight.reason);
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Claim mint cannot be submitted right now — your balance remains reserved and will settle automatically once minting recovers.",
+      code: preflight.code,
+      retryable: true,
+      claim: claimToResponse(pending),
+    },
+    { status: 503 },
+  );
+}
+
 /** Not on-chain yet → retry the SAME claim id (contract-safe), if no other request is sending it. */
 async function resendPendingClaim(pending: EsmsOnchainClaim, wallet: Address): Promise<NextResponse> {
+  const amounts = {
+    spirit: formatStoredLedgerEsms(pending.amounts.spirit),
+    essence: formatStoredLedgerEsms(pending.amounts.essence),
+    matter: formatStoredLedgerEsms(pending.amounts.matter),
+    substance: formatStoredLedgerEsms(pending.amounts.substance),
+  };
+  const blocked = await preflightPendingClaim(pending, wallet, amounts);
+  if (blocked) return blocked;
+
   if (!(await esmsOnchainClaimService.acquireSendSlot(pending.id))) return mintPendingResponse(pending);
 
   // Mint to the user's current wallet — the claim id carries no recipient commitment.
@@ -331,12 +384,7 @@ async function resendPendingClaim(pending: EsmsOnchainClaim, wallet: Address): P
     const txHash = await mintEsmsClaim({
       to: wallet,
       claimId: pending.claimId,
-      amounts: {
-        spirit: formatStoredLedgerEsms(pending.amounts.spirit),
-        essence: formatStoredLedgerEsms(pending.amounts.essence),
-        matter: formatStoredLedgerEsms(pending.amounts.matter),
-        substance: formatStoredLedgerEsms(pending.amounts.substance),
-      },
+      amounts,
     });
     const confirmed = await confirmMint(pending, txHash);
     if (confirmed.status === "minted") {
@@ -435,6 +483,22 @@ export async function POST(request: NextRequest) {
       { status: 400 },
     );
   }
+
+  const preflight = await preflightEsmsClaimMint({
+    to: wallet,
+    amounts: quantized.decimalStrings,
+  });
+  if (!preflight.ok) {
+    logger.error("[economy/claim-onchain] preflight blocked claim before debit:", {
+      userId: user.id,
+      code: preflight.code,
+      custody: preflight.custody,
+      minterAddress: preflight.minterAddress,
+      reason: preflight.reason,
+    });
+    return preflightFailureResponse(preflight);
+  }
+
   const amounts: EsmsClaimAmounts = quantized.numericAmounts;
 
   const claim = await esmsOnchainClaimService.createPending({

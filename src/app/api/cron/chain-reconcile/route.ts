@@ -47,6 +47,9 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     const alerts: string[] = [];
 
     if (claims.failures > 0) {
+      const reasonSuffix = claims.firstError
+        ? ` Cause: ${claims.firstError.slice(0, 300)}`
+        : " See esms_onchain_claims.error for details.";
       await dispatchAlert({
         component: "chain-claims",
         componentLabel: "ESMS claim settler",
@@ -54,7 +57,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         current: "DEGRADED",
         severity: "warn",
         title: `${claims.failures} stuck ESMS claim(s) on ${rail} failed to settle`,
-        message: `Scanned ${claims.scanned} stale claims on ${rail}: ${claims.reconciled} reconciled, ${claims.retried} re-sent, ${claims.failures} failed. See esms_onchain_claims.error for details.`,
+        message: `Scanned ${claims.scanned} stale claims on ${rail}: ${claims.reconciled} reconciled, ${claims.retried} re-sent, ${claims.failures} failed.${reasonSuffix}`,
       });
       alerts.push("chain-claims");
     }
@@ -101,7 +104,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
     await recordCronRun("chain-reconcile", {
       status: auditFailed ? "failure" : "success",
       startedAt,
-      ...(auditFailed ? { error: shop.firstError ?? invariants.firstError ?? nfts.firstError ?? "Chain audit had failed reads or writes" } : {}),
+      ...(auditFailed ? { error: claims.firstError ?? shop.firstError ?? invariants.firstError ?? nfts.firstError ?? "Chain audit had failed reads or writes" } : {}),
       details: {
         claims,
         shop,
