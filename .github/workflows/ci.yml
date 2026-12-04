@@ -76,11 +76,12 @@ jobs:
       - name: Run Lint Debt Audit
         # One process, on purpose. LINT_DEBT_WORKERS=2 shards the audit over two
         # Bun processes, but typed ESLint builds the whole TypeScript program in
-        # each of them (about 6 GB apiece), so a sharded run needs twice the
-        # memory and was slower when measured (202 s vs 114 s for one process on
-        # a 10-core Mac). It buys nothing here either: verify-core is this
-        # workflow's long pole and one lint:debt process finishes well inside it.
-        # With 2 workers the first run of PR #1099 lost this job (run 47367154168).
+        # each of them, so sharding duplicates work: on a 10-core Mac it took
+        # 202 s against 114 s for one process, and one worker alone peaked at
+        # 6.9 GB (5.9 GB for the single process). It cannot shorten this
+        # workflow either: verify-core is the long pole (5m47s against 4m49s
+        # for this step on the runner, run 47424504367). With 2 workers the
+        # first run of PR #1099 lost this job (run 47367154168).
         run: bun run lint:debt
 
   verify-gate:
