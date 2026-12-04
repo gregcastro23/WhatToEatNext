@@ -20,6 +20,13 @@ import {
   scanFileLevelDisables,
   scanLooseOptionality,
 } from "../lintDebt";
+import {
+  describeLintWorkerExit,
+  formatLintDebtStepSummary,
+  parseLintDebtWorkerCount,
+  runLintShards,
+  splitLintShards,
+} from "../lintDebtCi";
 
 describe("compareLintDebt", () => {
   it("allows the tracked total to stay equal to its baseline", () => {
@@ -662,5 +669,99 @@ describe("isDuplicateArtifactPath", () => {
     expect(isDuplicateArtifactPath("components/Panel2.tsx")).toBe(false);
     expect(isDuplicateArtifactPath("app/api/v2/route.ts")).toBe(false);
     expect(isDuplicateArtifactPath("__tests__/phase7BatchEComponents.test.tsx")).toBe(false);
+  });
+});
+
+describe("lintDebtCi", () => {
+  it("parses LINT_DEBT_WORKERS safely and clamps to 1..4", () => {
+    expect(parseLintDebtWorkerCount(undefined)).toBe(1);
+    expect(parseLintDebtWorkerCount("0")).toBe(1);
+    expect(parseLintDebtWorkerCount("invalid")).toBe(1);
+    expect(parseLintDebtWorkerCount("2")).toBe(2);
+    expect(parseLintDebtWorkerCount("16")).toBe(4);
+  });
+
+  it("splits file lists across shards in deterministic round-robin order", () => {
+    expect(splitLintShards(["a.ts", "b.ts", "c.ts", "d.ts", "e.ts"], 2)).toEqual([
+      ["a.ts", "c.ts", "e.ts"],
+      ["b.ts", "d.ts"],
+    ]);
+  });
+
+  it("formats a markdown step summary table with deltas", () => {
+    const md = formatLintDebtStepSummary({
+      tracked: 768,
+      trackedBaseline: 770,
+      declined: 4510,
+      declinedBaseline: 4510,
+      casts: 84,
+      castsBaseline: 87,
+      asAny: 0,
+      assertionSites: 2412,
+      assertionSitesBaseline: 2436,
+      loose: 133,
+      looseBaseline: 139,
+      fileDisables: 5,
+      fileDisablesCeiling: 5,
+      pnc: 266,
+      pncBaseline: 266,
+      workers: 2,
+    });
+    expect(md).toContain("Lint Debt Audit (2 workers)");
+    expect(md).toContain("| Tracked rules | 768 | 770 | -2 |");
+    expect(md).toContain("| Declined rules | 4510 | 4510 | 0 |");
+  });
+
+  describe("runLintShards", () => {
+    // A worker that is still running: it never settles on its own.
+    const stillRunning = (): Promise<void> => new Promise<void>(() => undefined);
+
+    it("kills every sibling shard and rethrows when one shard fails", async () => {
+      const killed: string[] = [];
+      await expect(
+        runLintShards(["a", "b", "c"], (shard) => ({
+          done: shard === "b" ? Promise.reject(new Error("worker b died")) : stillRunning(),
+          kill: () => {
+            killed.push(shard);
+          },
+        })),
+      ).rejects.toThrow("worker b died");
+      expect(killed).toEqual(expect.arrayContaining(["a", "c"]));
+    });
+
+    it("kills the shards it already started when a later one cannot start", async () => {
+      const killed: string[] = [];
+      await expect(
+        runLintShards(["a", "b"], (shard) => {
+          if (shard === "b") throw new Error("spawn failed");
+          return {
+            done: stillRunning(),
+            kill: () => {
+              killed.push(shard);
+            },
+          };
+        }),
+      ).rejects.toThrow("spawn failed");
+      expect(killed).toEqual(["a"]);
+    });
+
+    it("leaves every shard alone when they all succeed", async () => {
+      const killed: string[] = [];
+      await runLintShards(["a", "b"], (shard) => ({
+        done: Promise.resolve(),
+        kill: () => {
+          killed.push(shard);
+        },
+      }));
+      expect(killed).toEqual([]);
+    });
+  });
+
+  it("says which signal ended a worker, and which code", () => {
+    expect(describeLintWorkerExit(null, "SIGKILL", "")).toBe(
+      "lint-debt worker was killed by SIGKILL - usually the OS out-of-memory killer",
+    );
+    expect(describeLintWorkerExit(null, null, "")).toContain("killed by a signal");
+    expect(describeLintWorkerExit(1, null, "boom")).toBe("lint-debt worker exited with code 1: boom");
   });
 });

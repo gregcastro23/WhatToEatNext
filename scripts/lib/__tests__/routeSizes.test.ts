@@ -2,6 +2,7 @@ import {
   DEFAULT_THRESHOLDS,
   calculateTrueRouteSizes,
   evaluateRouteSizes,
+  formatRouteSizeSummary,
   getLayoutKeysForPage,
   pageKeyToRoute,
   parseBuildLog,
@@ -318,6 +319,25 @@ describe("routeSizes gate", () => {
         expect(threshold.maxRouteKb).toBeGreaterThan(0);
         expect(threshold.maxFirstLoadKb).toBeGreaterThan(0);
       }
+    });
+  });
+
+  describe("formatRouteSizeSummary", () => {
+    it("sorts routes by lowest headroom first and formats markdown table", () => {
+      const md = formatRouteSizeSummary(
+        [
+          { route: "/a", totalKb: 600, maxTotalFirstLoadKb: 700, headroomKb: 100, usedPct: 85.7 },
+          { route: "/b", totalKb: 708.8, maxTotalFirstLoadKb: 710, headroomKb: 1.2, usedPct: 99.8 },
+          { route: "/c", totalKb: 730, maxTotalFirstLoadKb: 720, headroomKb: -10, usedPct: 101.4 },
+        ],
+        2,
+      );
+      expect(md).toContain("Top 2 Tightest");
+      const idxC = md.indexOf("`/c`");
+      const idxB = md.indexOf("`/b`");
+      expect(idxC).toBeGreaterThan(-1);
+      expect(idxB).toBeGreaterThan(idxC);
+      expect(md).not.toContain("`/a`");
     });
   });
 });
