@@ -26,10 +26,13 @@ import {
 } from "./lib/lintDebt";
 import {
   collectLintTargetFiles,
+  describeLintWorkerExit,
   formatLintDebtStepSummary,
   lintWorkerResultSchema,
   parseLintDebtWorkerCount,
+  runLintShards,
   splitLintShards,
+  type LintShardHandle,
   type LintWorkerResult,
 } from "./lib/lintDebtCi";
 
@@ -151,27 +154,33 @@ if (JSON.stringify(auditedRuleNames) !== JSON.stringify(baselineRuleNames)) {
   process.exit(1);
 }
 
-function spawnLintWorker(inPath: string, outPath: string): Promise<void> {
-  return new Promise((resolve, reject) => {
-    const child = spawn(
-      process.execPath,
-      [path.join(repoRoot, "scripts", "checkLintDebt.ts"), "--lint-worker", "--worker-in", inPath, "--worker-out", outPath],
-      {
-        cwd: repoRoot,
-        env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=4096" },
-        stdio: ["ignore", "ignore", "pipe"],
-      },
-    );
-    let stderr = "";
-    child.stderr?.on("data", (chunk: Buffer) => {
-      stderr += chunk.toString();
-    });
+function startLintWorker(inPath: string, outPath: string): LintShardHandle {
+  const child = spawn(
+    process.execPath,
+    [path.join(repoRoot, "scripts", "checkLintDebt.ts"), "--lint-worker", "--worker-in", inPath, "--worker-out", outPath],
+    {
+      cwd: repoRoot,
+      env: { ...process.env, NODE_OPTIONS: "--max-old-space-size=4096" },
+      stdio: ["ignore", "ignore", "pipe"],
+    },
+  );
+  let stderr = "";
+  child.stderr?.on("data", (chunk: Buffer) => {
+    stderr += chunk.toString();
+  });
+  const done = new Promise<void>((resolve, reject) => {
     child.on("error", reject);
-    child.on("close", (code) => {
+    child.on("close", (code, signal) => {
       if (code === 0) resolve();
-      else reject(new Error(`lint-debt worker exited ${String(code)}: ${stderr.slice(-1500)}`));
+      else reject(new Error(describeLintWorkerExit(code, signal, stderr.slice(-1500))));
     });
   });
+  return {
+    done,
+    kill: () => {
+      child.kill("SIGKILL");
+    },
+  };
 }
 
 async function runAuditEslint(eslint: ESLint, workers: number): Promise<LintWorkerResult[]> {
@@ -186,19 +195,19 @@ async function runAuditEslint(eslint: ESLint, workers: number): Promise<LintWork
   const shards = splitLintShards(files, workers);
   const tmpDir = await mkdtemp(path.join(os.tmpdir(), "lint-debt-"));
   try {
-    const outPaths: string[] = [];
+    const jobs = shards.map((shardFiles, idx) => ({
+      shardFiles,
+      inPath: path.join(tmpDir, `in-${idx}.json`),
+      outPath: path.join(tmpDir, `out-${idx}.json`),
+    }));
     await Promise.all(
-      shards.map(async (shardFiles, idx) => {
-        const inPath = path.join(tmpDir, `in-${idx}.json`);
-        const outPath = path.join(tmpDir, `out-${idx}.json`);
-        outPaths.push(outPath);
-        await writeFile(inPath, JSON.stringify(shardFiles), "utf8");
-        await spawnLintWorker(inPath, outPath);
-      }),
+      jobs.map((job) => writeFile(job.inPath, JSON.stringify(job.shardFiles), "utf8")),
     );
+    // One failed worker kills the rest (runLintShards); never leave an orphan.
+    await runLintShards(jobs, (job) => startLintWorker(job.inPath, job.outPath));
     const parsedShards = await Promise.all(
-      outPaths.map(async (outPath) =>
-        lintWorkerResultSchema.parse(JSON.parse(await readFile(outPath, "utf8"))),
+      jobs.map(async (job) =>
+        lintWorkerResultSchema.parse(JSON.parse(await readFile(job.outPath, "utf8"))),
       ),
     );
     return parsedShards.flat();

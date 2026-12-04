@@ -56,6 +56,54 @@ export function splitLintShards(files: readonly string[], workerCount: number): 
   return shards;
 }
 
+/** One running shard: `done` settles when its worker exits, `kill` stops it. */
+export interface LintShardHandle {
+  readonly done: Promise<void>;
+  readonly kill: () => void;
+}
+
+/**
+ * Starts every shard and waits for all of them. When any shard fails, the
+ * others are killed before the error is rethrown. A typed-ESLint worker holds
+ * several GB, and a sibling left running after the parent has failed is
+ * reparented to PID 1 and keeps that memory while the CI runner is trying to
+ * clean up the job.
+ */
+export async function runLintShards<T>(
+  shards: readonly T[],
+  start: (shard: T, index: number) => LintShardHandle,
+): Promise<void> {
+  const started: LintShardHandle[] = [];
+  try {
+    shards.forEach((shard, index) => {
+      started.push(start(shard, index));
+    });
+    await Promise.all(started.map((handle) => handle.done));
+  } catch (error) {
+    for (const handle of started) handle.kill();
+    throw error;
+  }
+}
+
+/** Why a lint worker ended, in words an operator can act on. */
+export function describeLintWorkerExit(
+  code: number | null,
+  signal: string | null | undefined,
+  stderrTail: string,
+): string {
+  const killedBy = signal ?? null;
+  let how = `exited with code ${String(code)}`;
+  if (killedBy !== null) {
+    how = `was killed by ${killedBy}`;
+  } else if (code === null) {
+    how = "was killed by a signal (no exit code reported)";
+  }
+  const hint = killedBy === "SIGKILL" || code === null ? " - usually the OS out-of-memory killer" : "";
+  return stderrTail.length > 0
+    ? `lint-debt worker ${how}${hint}: ${stderrTail}`
+    : `lint-debt worker ${how}${hint}`;
+}
+
 export async function collectLintTargetFiles(
   srcDir: string,
   repoRoot: string,

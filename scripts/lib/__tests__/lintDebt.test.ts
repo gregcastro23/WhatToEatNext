@@ -21,8 +21,10 @@ import {
   scanLooseOptionality,
 } from "../lintDebt";
 import {
+  describeLintWorkerExit,
   formatLintDebtStepSummary,
   parseLintDebtWorkerCount,
+  runLintShards,
   splitLintShards,
 } from "../lintDebtCi";
 
@@ -708,5 +710,58 @@ describe("lintDebtCi", () => {
     expect(md).toContain("Lint Debt Audit (2 workers)");
     expect(md).toContain("| Tracked rules | 768 | 770 | -2 |");
     expect(md).toContain("| Declined rules | 4510 | 4510 | 0 |");
+  });
+
+  describe("runLintShards", () => {
+    // A worker that is still running: it never settles on its own.
+    const stillRunning = (): Promise<void> => new Promise<void>(() => undefined);
+
+    it("kills every sibling shard and rethrows when one shard fails", async () => {
+      const killed: string[] = [];
+      await expect(
+        runLintShards(["a", "b", "c"], (shard) => ({
+          done: shard === "b" ? Promise.reject(new Error("worker b died")) : stillRunning(),
+          kill: () => {
+            killed.push(shard);
+          },
+        })),
+      ).rejects.toThrow("worker b died");
+      expect(killed).toEqual(expect.arrayContaining(["a", "c"]));
+    });
+
+    it("kills the shards it already started when a later one cannot start", async () => {
+      const killed: string[] = [];
+      await expect(
+        runLintShards(["a", "b"], (shard) => {
+          if (shard === "b") throw new Error("spawn failed");
+          return {
+            done: stillRunning(),
+            kill: () => {
+              killed.push(shard);
+            },
+          };
+        }),
+      ).rejects.toThrow("spawn failed");
+      expect(killed).toEqual(["a"]);
+    });
+
+    it("leaves every shard alone when they all succeed", async () => {
+      const killed: string[] = [];
+      await runLintShards(["a", "b"], (shard) => ({
+        done: Promise.resolve(),
+        kill: () => {
+          killed.push(shard);
+        },
+      }));
+      expect(killed).toEqual([]);
+    });
+  });
+
+  it("says which signal ended a worker, and which code", () => {
+    expect(describeLintWorkerExit(null, "SIGKILL", "")).toBe(
+      "lint-debt worker was killed by SIGKILL - usually the OS out-of-memory killer",
+    );
+    expect(describeLintWorkerExit(null, null, "")).toContain("killed by a signal");
+    expect(describeLintWorkerExit(1, null, "boom")).toBe("lint-debt worker exited with code 1: boom");
   });
 });
