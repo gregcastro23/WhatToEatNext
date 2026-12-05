@@ -71,7 +71,7 @@ function computeTargetProfile(current: Record<Element, number>): Record<Element,
 
 export async function POST(request: Request) {
   try {
-    const rawBody = await request.json().catch(() => ({}));
+    const rawBody: unknown = await request.json().catch(() => ({}));
     const parsed = BalanceBodySchema.safeParse(rawBody);
     if (!parsed.success) {
       return NextResponse.json(

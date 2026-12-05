@@ -19,6 +19,7 @@
 
 import { z } from "zod";
 import { readJson, parseEach } from "@/lib/api/json";
+import { readInstacartFailureDetail } from "@/lib/api/parsers/instacartFailureWireParser";
 import {
   InstacartLinkResponseSchema,
   InstacartRetailerSchema,
@@ -118,14 +119,14 @@ class InstacartService {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const detail = (errorData as Record<string, string>).details || (errorData as Record<string, string>).error || `HTTP ${response.status}`;
+      const errorData: unknown = await response.json().catch(() => ({}));
+      const detail = readInstacartFailureDetail(errorData, response.status);
       this.trackEvent("instacart_handoff_error", {
         endpoint: "shopping-list",
         status: response.status,
         detail,
       });
-      throw new Error(`Instacart shopping list creation failed: ${detail}`);
+      throw new Error(`Instacart shopping list creation failed: ${String(detail)}`);
     }
 
     const data = await readJson(response, {
@@ -225,15 +226,15 @@ class InstacartService {
     });
 
     if (!response.ok) {
-      const errorData = await response.json().catch(() => ({}));
-      const detail = (errorData as Record<string, string>).details || (errorData as Record<string, string>).error || `HTTP ${response.status}`;
+      const errorData: unknown = await response.json().catch(() => ({}));
+      const detail = readInstacartFailureDetail(errorData, response.status);
       this.trackEvent("instacart_handoff_error", {
         endpoint: "recipe",
         recipeId: recipe.id,
         status: response.status,
         detail,
       });
-      throw new Error(`Instacart recipe page creation failed: ${detail}`);
+      throw new Error(`Instacart recipe page creation failed: ${String(detail)}`);
     }
 
     const data = await readJson(response, {

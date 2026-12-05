@@ -49,7 +49,7 @@ export async function POST(req: Request) {
   const rl = await rateLimit(req, GUEST_RECS_LIMIT);
   if (!rl.allowed) return rl.response!;
   try {
-    const raw = await req.json().catch(() => null);
+    const raw: unknown = await req.json().catch(() => null);
     const parsed = bodySchema.safeParse(raw);
     if (!parsed.success) {
       const [first] = parsed.error.issues;

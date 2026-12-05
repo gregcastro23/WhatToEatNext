@@ -1,11 +1,14 @@
 /**
- * Shared localStorage store for generated recipes.
- * Used by both the Recipe Builder (to save) and the Generated Recipe page (to read).
+ * Shared localStorage store for generated recipes: the write side.
+ * Used by the Recipe Builder and the Cosmic generator (to save). The Generated
+ * Recipe page reads through `generatedRecipeStoreReader.ts`, which is kept apart
+ * so that saving does not pull the recipe parser into the builder's bundle.
  *
  * @file src/utils/generatedRecipeStore.ts
  */
 
 import type { MonicaOptimizedRecipe } from "@/data/unified/recipeBuilding";
+import { isJsonRecord } from "@/lib/api/json";
 
 export const RECIPE_STORE_KEY = "whatToEatNext_generatedRecipes";
 
@@ -14,9 +17,10 @@ export function saveRecipeToStore(recipe: MonicaOptimizedRecipe): void {
   if (typeof window === "undefined") return;
   try {
     const raw = localStorage.getItem(RECIPE_STORE_KEY);
-    const store: Record<string, MonicaOptimizedRecipe> = raw
-      ? JSON.parse(raw)
-      : {};
+    const store: unknown = raw ? JSON.parse(raw) : {};
+    // Only an object can hold recipes by ID; anything else is left as it is.
+    if (!isJsonRecord(store)) return;
+    // Other entries are written back untouched, so they are not validated here.
     store[recipe.id] = recipe;
     // Keep store bounded: retain the 50 most-recent entries
     const keys = Object.keys(store);
@@ -26,20 +30,5 @@ export function saveRecipeToStore(recipe: MonicaOptimizedRecipe): void {
     localStorage.setItem(RECIPE_STORE_KEY, JSON.stringify(store));
   } catch {
     // localStorage may be unavailable in some environments
-  }
-}
-
-/** Retrieve a stored recipe by ID. Returns undefined if not found or expired. */
-export function getRecipeFromStore(
-  id: string,
-): MonicaOptimizedRecipe | undefined {
-  if (typeof window === "undefined") return undefined;
-  try {
-    const raw = localStorage.getItem(RECIPE_STORE_KEY);
-    if (!raw) return undefined;
-    const store: Record<string, MonicaOptimizedRecipe> = JSON.parse(raw);
-    return store[id];
-  } catch {
-    return undefined;
   }
 }

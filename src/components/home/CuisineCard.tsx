@@ -524,7 +524,7 @@ export function CuisineCardSkeleton() {
         <div className="h-4 bg-white/5 rounded w-full" />
         <div className="h-4 bg-white/5 rounded w-5/6" />
         <div className="space-y-1.5 pt-1">
-          {[...Array(6)].map((_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="flex items-center gap-2">
               <div className="h-2 bg-white/5 rounded w-10" />
               <div className="flex-1 h-1.5 bg-white/5 rounded" />

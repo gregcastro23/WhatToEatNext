@@ -80,7 +80,7 @@
     "verify:static": "bun run verify:static:core && bun run lint:debt",
     "verify": "bun run verify:static && bun run test --passWithNoTests",
     "verify:full": "bun run verify && bun run build",
-    "lint": "eslint --config eslint.config.mjs --cache --cache-location .eslintcache --cache-strategy content src --max-warnings=0",
+    "lint": "NODE_OPTIONS=--max-old-space-size=8192 eslint --config eslint.config.mjs --cache --cache-location .eslintcache --cache-strategy content src --max-warnings=0",
     "lint:debt": "NODE_OPTIONS=--max-old-space-size=8192 bun scripts/checkLintDebt.ts",
     "health:snapshot": "NODE_OPTIONS=--max-old-space-size=8192 bun scripts/codeHealthSnapshot.ts",
     "lint:debt:ratchet": "NODE_OPTIONS=--max-old-space-size=8192 bun scripts/checkLintDebt.ts --ratchet",

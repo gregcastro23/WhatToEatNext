@@ -89,7 +89,7 @@ export async function POST(request: NextRequest) {
         imageDataUrls.push(`data:${file.type};base64,${buffer.toString("base64")}`);
       }
     } else {
-      const rawJson = await request.json().catch(() => ({}));
+      const rawJson: unknown = await request.json().catch(() => ({}));
       const parsedJson = RecipeExtractJsonBodySchema.safeParse(rawJson);
       if (parsedJson.success && typeof parsedJson.data.text === "string") {
         ({ text } = parsedJson.data);

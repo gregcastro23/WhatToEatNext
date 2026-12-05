@@ -19,7 +19,7 @@ import React, { useEffect, useState, useCallback } from "react";
 import { readJson, safeReadJson } from "@/lib/api/json";
 import { elementalSignature } from "@/utils/elemental/signature";
 import { parseCustomRecipeResponse, parseLikeCustomRecipeResponse, type GeneratedRecipeView } from "@/utils/generatedRecipeParser";
-import { getRecipeFromStore } from "@/utils/generatedRecipeStore";
+import { getRecipeFromStore } from "@/utils/generatedRecipeStoreReader";
 import { createLogger } from "@/utils/logger";
 import { roundedCalories } from "@/utils/roundedCalories";
 

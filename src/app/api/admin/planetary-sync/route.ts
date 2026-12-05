@@ -1,4 +1,5 @@
 import { NextResponse } from "next/server";
+import { parsePlanetarySyncRefusal } from "@/lib/api/parsers/planetarySyncWireParser";
 import { validateAdminRequest } from "@/lib/auth/validateRequest";
 import { getServiceUrl } from "@/lib/serviceUrls";
 import { AdminPlanetarySyncRequestSchema } from "@/lib/validation/apiSchemas";
@@ -188,22 +189,15 @@ export async function POST(request: NextRequest) {
           headers,
           body: JSON.stringify(paPayload),
         });
+        // Read even on success: a body that dies mid-stream is a failed sync.
         const responseText = await response.text();
-        let responseData: { detail?: string; message?: string; success?: boolean } = {};
-
-        try {
-          responseData = responseText ? JSON.parse(responseText) : {};
-        } catch {
-          responseData = { message: responseText };
-        }
 
         if (!response.ok) {
           failures.push({
             agent: target.email,
             statusCode: response.status,
             message:
-              responseData.detail ??
-              responseData.message ??
+              parsePlanetarySyncRefusal(responseText) ??
               `PA Backend responded with error code ${response.status}.`,
           });
           continue;

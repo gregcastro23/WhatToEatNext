@@ -49,7 +49,7 @@ const PLANET_CANDIDATES = ["Sun", "Moon", "Mars", "Venus", "Mercury", "Jupiter",
 
 export async function POST(request: Request): Promise<NextResponse> {
   try {
-    const rawBody = await request.json().catch(() => ({}));
+    const rawBody: unknown = await request.json().catch(() => ({}));
     const parsed = RitualCookingInstructionRequestSchema.safeParse(rawBody);
     const recipeId = parsed.success ? parsed.data.recipe_id ?? null : null;
     const now = new Date();

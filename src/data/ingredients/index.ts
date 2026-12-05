@@ -215,6 +215,18 @@ const processIngredient = (ingredient: unknown, name: string): Ingredient => {
   });
   return standardized;
 };
+// Source fields `Ingredient` does not declare, copied as read; `null` becomes `undefined`.
+const SOURCE_FIELDS = [
+  "astrologicalCorrespondence",
+  "pairingRecommendations",
+  "celestialBoost",
+  "planetaryInfluence",
+];
+const copySourceFields = (target: object, source: object): void => {
+  for (const field of SOURCE_FIELDS) {
+    Reflect.set(target, field, Reflect.get(source, field) ?? undefined);
+  }
+};
 // Process a collection of ingredients with the new properties
 const processIngredientCollection = (
   collection: Record<string, unknown>,
@@ -250,17 +262,8 @@ const processIngredientCollection = (
           modality,
           elementalSignature:
             elementalSignature.length > 0 ? elementalSignature : undefined,
-          astrologicalCorrespondence:
-            Reflect.get(processedIngredient, "astrologicalCorrespondence") ??
-            undefined,
-          pairingRecommendations:
-            Reflect.get(processedIngredient, "pairingRecommendations") ??
-            undefined,
-          celestialBoost:
-            Reflect.get(processedIngredient, "celestialBoost") ?? undefined,
-          planetaryInfluence:
-            Reflect.get(processedIngredient, "planetaryInfluence") ?? undefined,
         } as Ingredient;
+        copySourceFields(acc[key], processedIngredient);
       } catch (error) {
         _logger.warn(`Skipping invalid ingredient ${key}:`, error);
       }
@@ -385,7 +388,7 @@ function mergeIngredientVariants(variants: Ingredient[]): Ingredient {
     const other = sorted[i];
     if (!other) continue;
     for (const [key, val] of Object.entries(other)) {
-      const current = Reflect.get(base, key);
+      const current: unknown = Reflect.get(base, key);
       if (isEmpty(current) && !isEmpty(val)) {
         Reflect.set(base, key, val);
       }

@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { DIETARY_PERSONAS } from "@/data/adaptations/personas";
+import { isPlainObject } from "@/lib/api/parsers/wirePrimitives";
 import { validateDietaryCompliance } from "@/lib/cooking/recipeGateDiet";
 import type { Recipe } from "@/types/recipe";
 import {
@@ -58,8 +59,13 @@ function savePreferredMode(mode: DietaryMode): void {
   if (typeof window === "undefined") return;
   try {
     const raw = window.localStorage.getItem(PREFERENCES_KEY);
-    const parsed: StoredPrefs & Record<string, unknown> = raw ? JSON.parse(raw) : {};
-    const existing = Array.isArray(parsed.dietaryRestrictions) ? parsed.dietaryRestrictions : [];
+    const parsed: unknown = raw ? JSON.parse(raw) : {};
+    // A stored value this cannot edit goes to the catch below, leaving storage untouched.
+    if (!isPlainObject(parsed)) throw new TypeError("Stored preferences are not an object");
+    const existing: unknown[] = Array.isArray(parsed.dietaryRestrictions) ? parsed.dietaryRestrictions : [];
+    if (!existing.every((r): r is string => typeof r === "string")) {
+      throw new TypeError("Stored dietary restrictions are not all strings");
+    }
     // Drop any existing entries that map to a dietary mode (one active mode at a time)
     const withoutModes = existing.filter((r) => matchPreferenceToMode(r) === null);
     parsed.dietaryRestrictions = [...withoutModes, mode];

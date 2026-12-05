@@ -128,7 +128,7 @@ export default function BoardSlot({
       try {
         const raw = e.dataTransfer.getData("application/json");
         if (!raw) return;
-        const data = JSON.parse(raw);
+        const data: unknown = JSON.parse(raw);
         if (isMealSlotPayload(data)) {
           if (data.slotId !== slot.id) onDropSlot(data.slotId);
         } else if (isQueueRecipePayload(data)) {

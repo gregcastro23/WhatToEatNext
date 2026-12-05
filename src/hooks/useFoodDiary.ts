@@ -167,7 +167,7 @@ export function useFoodDiary(): UseFoodDiaryReturn {
         { credentials: "include" },
       );
       if (res.ok) {
-        const raw = await res.json();
+        const raw: unknown = await res.json();
         const parsed = FoodDiaryListResponseSchema.safeParse(raw);
         let entries: FoodDiaryEntry[] | undefined;
         if (parsed.success) {
@@ -285,7 +285,7 @@ export function useFoodDiary(): UseFoodDiaryReturn {
             body: JSON.stringify(parsedInput.data),
           });
           if (!res.ok) throw new Error(`Server error (${res.status})`);
-          const raw = await res.json();
+          const raw: unknown = await res.json();
           const parsed = FoodDiaryMutationResponseSchema.safeParse(raw);
           if (parsed.success && parsed.data.entry) {
             const { entry: createdEntry } = parsed.data;

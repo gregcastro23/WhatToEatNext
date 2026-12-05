@@ -22,6 +22,8 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/components/ui/select'
+import { readJson } from '@/lib/api/json'
+import { parseCouncilChatResponse } from '@/lib/api/parsers/councilChatWireParser'
 import { _logger } from "@/lib/logger";
 
 // Types
@@ -518,19 +520,12 @@ async function generateMultiAgentResponses(
       }),
     })
     if (res.ok) {
-      const data: {
-        responses?: Array<{
-          agentId: string
-          agentName: string
-          content: string
-          consensusWeight: number
-          element?: string
-        }>
-        summary?: string
-        sessionId?: string
-      } = await res.json()
+      const data = await readJson(res, parseCouncilChatResponse)
+      if (data.dropped > 0) {
+        _logger.error(`[council-chat] ${data.dropped} turn(s) could not be rendered`)
+      }
       const finalSession = data.sessionId ?? sessionId;
-      if (Array.isArray(data.responses) && data.responses.length > 0) {
+      if (data.responses.length > 0) {
         return {
           responses: data.responses,
           ...(data.summary ? { summary: data.summary } : {}),

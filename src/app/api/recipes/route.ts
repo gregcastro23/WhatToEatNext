@@ -30,7 +30,7 @@ async function handleGet(request: Request) {
       try {
         const honoResponse = await fetch(`${HONO_API_URL}/api/recipes${url.search}`);
         if (honoResponse.ok) {
-          const data = await honoResponse.json();
+          const data: unknown = await honoResponse.json();
           return NextResponse.json(data);
         }
       } catch (err) {
@@ -89,7 +89,7 @@ async function handlePost(request: Request) {
           body: JSON.stringify(parsed.data),
         });
         if (honoResponse.ok) {
-          const data = await honoResponse.json();
+          const data: unknown = await honoResponse.json();
           return NextResponse.json(data);
         }
       } catch (err) {

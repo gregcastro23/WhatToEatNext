@@ -1,27 +1,27 @@
 {
-  "trackedTotal": 770,
+  "trackedTotal": 725,
   "casts": {
-    "total": 87,
+    "total": 84,
     "asAny": 0,
-    "asUnknownAs": 87,
-    "production": 67,
+    "asUnknownAs": 84,
+    "production": 64,
     "test": 20
   },
   "assertionSites": {
-    "total": 2436,
+    "total": 2408,
     "asAny": 0,
-    "chained": 87,
-    "single": 2349,
-    "production": 1863,
-    "test": 573,
+    "chained": 84,
+    "single": 2324,
+    "production": 1836,
+    "test": 572,
     "asConst": 618,
-    "nonNull": 547
+    "nonNull": 545
   },
   "looseOptionality": {
-    "total": 139,
+    "total": 133,
     "domain": 71,
-    "wire": 68,
-    "production": 139,
+    "wire": 62,
+    "production": 133,
     "test": 0,
     "wireAllowlist": [
       "src/types/yelp.ts",
@@ -41,7 +41,7 @@
   },
   "subBaselines": {
     "preferNullishCoalescing": {
-      "total": 266,
+      "total": 262,
       "verifiedSafe": 0,
       "semantic": 290,
       "unclassified": 5,
@@ -49,10 +49,10 @@
     }
   },
   "declined": {
-    "total": 4510,
+    "total": 4509,
     "rules": {
       "@typescript-eslint/explicit-function-return-type": 1204,
-      "@typescript-eslint/explicit-module-boundary-types": 544,
+      "@typescript-eslint/explicit-module-boundary-types": 542,
       "complexity": 299,
       "max-depth": 73,
       "max-lines": 490,
@@ -87,7 +87,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-assignment": {
-      "count": 45,
+      "count": 0,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-call": {
@@ -103,7 +103,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 266,
+      "count": 262,
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-optional-chain": {

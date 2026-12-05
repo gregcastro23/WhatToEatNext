@@ -6,6 +6,10 @@
 
 import { z } from "zod";
 import { readJson } from "@/lib/api/json";
+import {
+  parseNominatimSearchBody,
+  parseNominatimSearchRow,
+} from "@/lib/api/parsers/nominatimWireParser";
 import type { ParsedPostalCode, PostalFormat } from "@/lib/location/postalCode";
 import { _logger } from "@/lib/logger";
 import { resolveBirthZone } from "@/utils/astrology/birthTimezone";
@@ -14,8 +18,10 @@ export interface GeocodingResult {
   displayName: string;
   latitude: number;
   longitude: number;
-  type: string; // city, town, village, etc.
-  country: string;
+  /** City, town, village, etc. Absent when Nominatim sends none. */
+  type?: string;
+  /** From `address.country`; absent when Nominatim sends none. */
+  country?: string;
   /**
    * IANA zone name for these coordinates, e.g. "America/New_York", or null when
    * the pin resolves to no zone. Basis: DERIVED — tz boundary data at lat/lon.
@@ -26,20 +32,6 @@ export interface GeocodingResult {
    * rather than silently receive an IANA name where it wanted an offset.
    */
   timezone: string | null;
-}
-
-interface NominatimResult {
-  display_name: string;
-  lat: string;
-  lon: string;
-  type: string;
-  address: {
-    city?: string;
-    town?: string;
-    village?: string;
-    country: string;
-    [key: string]: string | undefined;
-  };
 }
 
 const NOMINATIM_API_URL = "https://nominatim.openstreetmap.org/search";
@@ -73,15 +65,16 @@ export async function geocodeLocation(
       throw new Error(`Geocoding API returned ${response.status}`);
     }
 
-    const data: NominatimResult[] = await response.json();
+    const rows = await readJson(response, parseNominatimSearchBody);
 
     const uniqueResults: GeocodingResult[] = [];
     const seen = new Set<string>();
 
-    for (const result of data) {
+    for (const raw of rows) {
+      const result = parseNominatimSearchRow(raw);
       const { primary, secondary } = (() => {
         // Simple distinct location key creation based on displayName primary/secondary
-        const parts = result.display_name.split(",").map((p) => p.trim());
+        const parts = result.displayName.split(",").map((p) => p.trim());
         if (parts.length <= 2) {
           return { primary: parts[0], secondary: parts.slice(1).join(", ") };
         }
@@ -94,15 +87,10 @@ export async function geocodeLocation(
       if (!seen.has(dedupKey)) {
         seen.add(dedupKey);
         
-        const lat = parseFloat(result.lat);
-        const lon = parseFloat(result.lon);
+        const { latitude: lat, longitude: lon } = result;
 
         uniqueResults.push({
-          displayName: result.display_name,
-          latitude: lat,
-          longitude: lon,
-          type: result.type,
-          country: result.address.country,
+          ...result,
           // Resolved from the tz boundary data, NOT from `Math.round(lon / 15)`.
           // The longitude estimate this replaces was DST-blind and never emitted
           // an IANA name at all, so it could not be used to date a birth chart —
@@ -159,11 +147,9 @@ export interface PostalCodeResolution {
 /**
  * The postal response as it actually arrives.
  *
- * Deliberately NOT `NominatimResult`: that interface declares `address` as
- * always present with a required `country`, which does not hold for sparse
- * postal entries (the `96950` case documented above carries no locality keys at
- * all). Reusing it would let this function index a possibly-absent object under
- * a type that promises it is there.
+ * `address` is optional here because sparse postal entries (the `96950` case
+ * documented above) carry no locality keys at all, so this function must never
+ * index a possibly-absent object under a type that promises it is there.
  */
 const NominatimPostalResultSchema = z
   .object({
