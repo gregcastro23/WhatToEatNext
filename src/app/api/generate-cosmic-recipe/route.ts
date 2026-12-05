@@ -177,7 +177,7 @@ async function handlePost(request: NextRequest) {
   // request costing a daily-limit query, a shop lookup and a pricing
   // computation. Safe: nothing in the auth/debit block below reads the body,
   // and `gateDemoOrAuth` above never touches the request stream.
-  const rawBody = await request.json().catch(() => null);
+  const rawBody: unknown = await request.json().catch(() => null);
   if (!rawBody || typeof rawBody !== "object") {
     return new Response(
       JSON.stringify({ error: "invalid_request", message: "Request body must be JSON." }),

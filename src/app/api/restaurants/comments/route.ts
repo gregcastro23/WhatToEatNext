@@ -104,7 +104,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const raw = await request.json().catch(() => null);
+    const raw: unknown = await request.json().catch(() => null);
     if (!raw) {
       return NextResponse.json(
         { success: false, error: "Invalid JSON body" },

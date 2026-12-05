@@ -4,6 +4,7 @@ import { useSession } from "next-auth/react";
 import { useEffect, useRef } from "react";
 import { useToast } from "@/components/ToastProvider";
 import { useNotifications } from "@/hooks/useNotifications";
+import { readStringArray } from "@/lib/api/parsers/wirePrimitives";
 
 const STORAGE_KEY = "alchm.masterQuestBroadcastsSeen";
 const MAX_SEEN_IDS = 200;
@@ -14,8 +15,8 @@ function loadSeenIds(): Set<string> {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return new Set();
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? new Set(parsed.filter((x) => typeof x === "string")) : new Set();
+    const parsed: unknown = JSON.parse(raw);
+    return new Set(readStringArray(parsed));
   } catch {
     return new Set();
   }

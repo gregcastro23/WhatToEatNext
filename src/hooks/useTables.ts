@@ -53,7 +53,7 @@ export function useMyTables(
       if (!res.ok) {
         throw new Error(`Failed to load tables (${res.status})`);
       }
-      const raw = await res.json();
+      const raw: unknown = await res.json();
       const parsed = TablesApiResponseSchema.safeParse(raw);
       if (!parsed.success) {
         _logger.warn("Malformed 2xx response from /api/tables; retaining prior state", parsed.error);
@@ -118,7 +118,7 @@ export function useTable(
         setTable(null);
         return;
       }
-      const raw = await res.json();
+      const raw: unknown = await res.json();
       const parsed = TableDetailApiResponseSchema.safeParse(raw);
       if (!parsed.success) {
         _logger.warn(

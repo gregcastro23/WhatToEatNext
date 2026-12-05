@@ -44,7 +44,7 @@ async function handleGet(request: Request, props: { params: Promise<{ recipeId: 
       try {
         const honoResponse = await fetch(`${HONO_API_URL}/api/recipes/${recipeId}`);
         if (honoResponse.ok) {
-          const data = await honoResponse.json();
+          const data: unknown = await honoResponse.json();
           return NextResponse.json(data);
         }
       } catch (err) {

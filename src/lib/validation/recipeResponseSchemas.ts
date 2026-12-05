@@ -260,7 +260,9 @@ export const RecipeIngredientSchema = z
     substitutes: z.array(z.string()).optional(),
     elementalProperties: ElementalPropertiesSchema.optional(),
     seasonality: z.union([SeasonEnum, z.array(SeasonEnum)]).optional(),
-    zodiacInfluences: z.array(z.any()).optional(),
+    // Any array is accepted; only its strings are kept (see the mapping below),
+    // matching `RecipeIngredient.zodiacInfluences?: string[]` (src/types/recipe.ts:33).
+    zodiacInfluences: z.array(z.unknown()).optional(),
     planetaryInfluences: z.array(z.string()).optional(),
     lunarPhaseInfluences: z.array(LunarPhaseEnum).optional(),
   })
@@ -285,7 +287,9 @@ export function toDomainRecipeIngredient(wire: RecipeIngredientWire): RecipeIngr
   if (wire.substitutes !== undefined) result.substitutes = wire.substitutes;
   if (wire.elementalProperties !== undefined) result.elementalProperties = wire.elementalProperties;
   if (wire.seasonality !== undefined) result.seasonality = wire.seasonality;
-  if (wire.zodiacInfluences !== undefined) result.zodiacInfluences = wire.zodiacInfluences;
+  if (wire.zodiacInfluences !== undefined) {
+    result.zodiacInfluences = wire.zodiacInfluences.filter((sign): sign is string => typeof sign === "string");
+  }
   if (wire.planetaryInfluences !== undefined) result.planetaryInfluences = wire.planetaryInfluences;
   if (wire.lunarPhaseInfluences !== undefined) result.lunarPhaseInfluences = wire.lunarPhaseInfluences;
   return result;

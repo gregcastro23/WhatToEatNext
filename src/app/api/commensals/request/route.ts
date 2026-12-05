@@ -28,7 +28,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    let rawBody;
+    let rawBody: unknown;
     try {
       rawBody = await request.json();
     } catch {

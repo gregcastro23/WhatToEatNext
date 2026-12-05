@@ -192,7 +192,7 @@ const SPARK_LEN = 96;
 function downsample(series: number[], target: number): number[] {
   if (series.length <= target) return [...series];
   const step = series.length / target;
-  const out: number[] = new Array(target);
+  const out = new Array<number>(target);
   for (let i = 0; i < target; i++) {
     const start = Math.floor(i * step);
     const end = Math.max(start + 1, Math.floor((i + 1) * step));

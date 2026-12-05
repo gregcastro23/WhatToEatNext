@@ -213,7 +213,7 @@ export default function AlchmQuantitiesStatistics() {
       <div className="space-y-4">
         <div className="h-6 w-48 bg-white/5 animate-pulse rounded" />
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3">
-          {[...Array(6)].map((_, i) => (
+          {Array.from({ length: 6 }, (_, i) => (
             <div key={i} className="h-44 bg-white/5 animate-pulse rounded-2xl" />
           ))}
         </div>

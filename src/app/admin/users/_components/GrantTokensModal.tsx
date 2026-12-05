@@ -13,6 +13,11 @@
  */
 
 import { useState } from "react";
+import { readJson } from "@/lib/api/json";
+import {
+  parseAdminGrantResponse,
+  type AdminGrantResponse,
+} from "@/lib/api/parsers/adminGrantWireParser";
 import { TOKEN_TYPES, type TokenType } from "@/types/economy";
 
 export interface GrantTarget {
@@ -20,31 +25,8 @@ export interface GrantTarget {
   email: string;
 }
 
-interface GrantResultBalances {
-  spirit: number;
-  essence: number;
-  matter: number;
-  substance: number;
-}
-
-interface GrantResponse {
-  success: boolean;
-  /**
-   * What the write actually did. `replayed` means this idempotency key was
-   * already applied; `failed` means the transaction rolled back and nothing
-   * was credited. The route used to report the latter as the former.
-   */
-  result?: "credited" | "replayed" | "failed";
-  /** Null when the balance could not be read — render an absence, not zeros. */
-  balances?: GrantResultBalances | null;
-  /** Credits that wrote a row, of those attempted. Present on `credited`. */
-  written?: number;
-  requested?: number;
-  message?: string;
-}
-
 /** What to tell the operator a successful response actually did. */
-function successHeadline(result: GrantResponse): string {
+function successHeadline(result: AdminGrantResponse): string {
   if (result.result === "replayed") {
     return "Already granted with that key — nothing was credited again.";
   }
@@ -72,7 +54,7 @@ export default function GrantTokensModal({
   }));
   const [description, setDescription] = useState("");
   const [loading, setLoading] = useState(false);
-  const [result, setResult] = useState<GrantResponse | null>(null);
+  const [result, setResult] = useState<AdminGrantResponse | null>(null);
   // One key per modal-open: repeat submits reuse it, so they cannot double-credit.
   const [idempotencyKey] = useState(
     () => `admin-ui-grant-${target.userId}-${crypto.randomUUID()}`,
@@ -100,7 +82,7 @@ export default function GrantTokensModal({
           description: description.trim() || undefined,
         }),
       });
-      const data: GrantResponse = await res.json();
+      const data = await readJson(res, parseAdminGrantResponse);
       setResult(data);
       if (data.success) {
         // Surface fresh stats in the panel underneath.

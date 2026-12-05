@@ -106,7 +106,7 @@ export async function GET(
       try {
         const honoResponse = await fetch(`${HONO_API_URL}/api/ingredients/${name}`);
         if (honoResponse.ok) {
-          const data = await honoResponse.json();
+          const data: unknown = await honoResponse.json();
           return NextResponse.json(data);
         }
       } catch (err) {

@@ -23,7 +23,7 @@ declare global {
 }
 
 const cache: Map<string, CacheEntry<unknown>> =
-  globalThis._amazonResultCache ?? new Map();
+  globalThis._amazonResultCache ?? new Map<string, CacheEntry<unknown>>();
 globalThis._amazonResultCache = cache;
 
 export function getCachedAmazonResult<T>(key: string): T | null {

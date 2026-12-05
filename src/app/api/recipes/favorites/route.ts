@@ -130,7 +130,7 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
-    const raw = await request.json().catch(() => null);
+    const raw: unknown = await request.json().catch(() => null);
     if (!raw) {
       return NextResponse.json(
         { success: false, error: "Invalid JSON body" },
@@ -271,7 +271,7 @@ export async function DELETE(request: NextRequest) {
     if (queryId) {
       recipeId = queryId;
     } else {
-      const raw = await request.json().catch(() => null);
+      const raw: unknown = await request.json().catch(() => null);
       if (raw) {
         const parsed = DeleteFavoriteRecipeSchema.safeParse(raw);
         if (parsed.success) {

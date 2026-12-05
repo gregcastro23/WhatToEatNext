@@ -6,6 +6,11 @@ import { useSession } from "next-auth/react";
 import React, { Suspense, useState, useEffect } from "react";
 import { LocationSearch } from "@/components/onboarding/LocationSearch";
 import { RecipeCard } from "@/components/RecipeCard";
+import { readJson } from "@/lib/api/json";
+import {
+  parseIgniteResponse,
+  type AlchemicalConstitution,
+} from "@/lib/api/parsers/igniteWireParser";
 import { _logger } from "@/lib/logger";
 import type { BirthData, NatalChart } from "@/types/natalChart";
 import type { Recipe } from "@/types/recipe";
@@ -16,26 +21,6 @@ interface LocationData {
   latitude: number;
   longitude: number;
   timezone?: string;
-}
-
-interface AlchemicalConstitution {
-  userId: string;
-  spiritBalance: number;
-  essenceBalance: number;
-  matterBalance: number;
-  substanceBalance: number;
-  baseArchetype: string;
-  lastTransitSync: string;
-}
-
-interface OnboardingResponse {
-  success: boolean;
-  alchemical_constitution: AlchemicalConstitution;
-  cosmicRecipe?: Recipe | null;
-  birthData?: BirthData;
-  natalChart?: NatalChart;
-  error?: string;
-  message?: string;
 }
 
 function formatBirthPlacement(sign: string | undefined, position: number | undefined): string {
@@ -204,8 +189,8 @@ function OnboardingContent() {
         throw new Error(errorMessage);
       }
 
-      const data: OnboardingResponse = await response.json();
-      if (!data.success) {
+      const data = await readJson(response, parseIgniteResponse);
+      if (!data.success || !data.alchemical_constitution) {
         throw new Error(data.message || "Celestial ignition failed.");
       }
 

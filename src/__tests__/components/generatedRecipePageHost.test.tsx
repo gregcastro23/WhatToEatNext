@@ -30,7 +30,7 @@ jest.mock("next/link", () => ({
   default: ({ href, children }: { href: string; children?: React.ReactNode }): React.ReactElement =>
     React.createElement("a", { href }, children),
 }));
-jest.mock("@/utils/generatedRecipeStore", () => ({ getRecipeFromStore: (): undefined => undefined }));
+jest.mock("@/utils/generatedRecipeStoreReader", () => ({ getRecipeFromStore: (): undefined => undefined }));
 jest.mock("@/lib/database/connection", () => ({
   executeQuery: async (): Promise<{ rows: unknown[] }> => {
     if (mockDbFails) throw new Error("connection refused");
