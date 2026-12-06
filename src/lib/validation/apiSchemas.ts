@@ -995,7 +995,6 @@ export const UserMealPlanPostSchema = z.object({
 export type ParsedUserMealPlanPost = z.infer<typeof UserMealPlanPostSchema>;
 
 export const FoodDiaryRatingSchema = z.object({
-  userId: z.string().min(1, "userId is required"),
   rating: z.number().min(0).max(5).refine((r) => (r * 2) % 1 === 0, {
     message: "rating must be in 0.5 increments",
   }),

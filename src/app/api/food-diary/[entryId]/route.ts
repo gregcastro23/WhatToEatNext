@@ -46,13 +46,21 @@ interface RouteParams {
 
 /**
  * GET /api/food-diary/[entryId]
- * Get a specific food diary entry
+ * Get one of the signed-in user's food diary entries
  */
 export async function GET(request: NextRequest, { params }: RouteParams) {
   try {
+    const userId = await getUserIdFromRequest(request);
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
     const { entryId } = await params;
 
-    const entry = await foodDiaryService.getEntry(entryId);
+    const entry = await foodDiaryService.getEntry(userId, entryId);
 
     if (!entry) {
       return NextResponse.json(

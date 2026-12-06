@@ -7,6 +7,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { runAfterResponse } from "@/lib/hooks/runAfterResponse";
 import { FoodDiaryRatingSchema } from "@/lib/validation/apiSchemas";
 import { foodDiaryService } from "@/services/FoodDiaryService";
@@ -26,16 +27,23 @@ interface RouteParams {
 
 /**
  * POST /api/food-diary/[entryId]/rate
- * Rate a food diary entry and add mood tags
+ * Rate one of the signed-in user's food diary entries and add mood tags
  *
- * Body:
- * - userId: string (required)
+ * Body (identity is taken from the session; a `userId` field is ignored):
  * - rating: number (required, 0-5 in 0.5 increments)
  * - moodTags: string[] (optional)
  * - wouldEatAgain: boolean (optional)
  */
 export async function POST(request: NextRequest, { params }: RouteParams) {
   try {
+    const userId = await getUserIdFromRequest(request);
+    if (!userId) {
+      return NextResponse.json(
+        { success: false, message: "Authentication required" },
+        { status: 401 },
+      );
+    }
+
     const { entryId } = await params;
     let rawBody: unknown;
     try {
@@ -49,13 +57,6 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
 
     const parsed = FoodDiaryRatingSchema.safeParse(rawBody);
     if (!parsed.success) {
-      const isMissingUserId = parsed.error.issues.some((i) => i.path[0] === "userId");
-      if (isMissingUserId) {
-        return NextResponse.json(
-          { success: false, message: "userId is required" },
-          { status: 400 },
-        );
-      }
       const ratingIssue = parsed.error.issues.find((i) => i.path[0] === "rating");
       if (ratingIssue) {
         return NextResponse.json(
@@ -73,7 +74,7 @@ export async function POST(request: NextRequest, { params }: RouteParams) {
       );
     }
 
-    const { userId, rating, moodTags, wouldEatAgain } = parsed.data;
+    const { rating, moodTags, wouldEatAgain } = parsed.data;
 
     const entry = await foodDiaryService.rateEntry(
       userId,
