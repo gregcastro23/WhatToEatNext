@@ -16,7 +16,8 @@
 //      potassium and saturated fat it carried; a value it lacked reads back
 //      absent, not 0.
 //   2. An update writes potassium and saturated fat.
-//   3. A delete removes the owner's row and nobody else's.
+//   3. A delete removes the owner's row and nobody else's, and a read by id
+//      returns it to the owner and nobody else.
 //   4. Every value in FOOD_SOURCES is storable: inserted, where the live enum has
 //      it, and otherwise added by migration 89 (applied inside the rolled-back
 //      transaction; PostgreSQL forbids using an enum value added in the same
@@ -34,6 +35,7 @@ import pg from "pg";
 import {
   DELETE_ENTRY_SQL,
   INSERT_ENTRY_SQL,
+  SELECT_OWNED_ENTRY_SQL,
   UPDATE_ENTRY_SQL,
   insertEntryParams,
   newEntryId,
@@ -65,6 +67,7 @@ const MUTANTS = {
   oldId: () => `entry_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
   nullAsZero: (row) => ({ ...rowNutrition(row), sugar: Number(row.sugar ?? 0) }),
   deleteIgnoresOwner: DELETE_ENTRY_SQL.replace("AND user_id = $2", "AND $2::uuid IS NOT NULL"),
+  readIgnoresOwner: SELECT_OWNED_ENTRY_SQL.replace("AND user_id = $2", "AND $2::uuid IS NOT NULL"),
 };
 
 async function mkUser() {
@@ -151,6 +154,18 @@ async function deletes(userId, otherId, sql = DELETE_ENTRY_SQL) {
   return failures;
 }
 
+/** Check 3: only the owner can read the row by id. */
+async function reads(userId, otherId, sql = SELECT_OWNED_ENTRY_SQL) {
+  const e = entry(userId);
+  await c.query(INSERT_ENTRY_SQL, insertEntryParams(e));
+  const byOther = await c.query(sql, [e.id, otherId]);
+  const byOwner = await c.query(sql, [e.id, userId]);
+  const failures = [];
+  if (byOther.rows.length !== 0) failures.push(`another user's read returned ${byOther.rows.length} row(s)`);
+  if (byOwner.rows.length !== 1) failures.push(`the owner's read returned ${byOwner.rows.length}`);
+  return failures;
+}
+
 // From the catalog: enum_range() would "use" a value added in this transaction,
 // which PostgreSQL refuses until it is committed.
 const liveLabels = async () =>
@@ -207,6 +222,8 @@ try {
     () => updates(userId, OLD_UPDATE_SQL, oldUpdateParams));
   await check("a delete removes only the owner's row", () => deletes(userId, otherId),
     () => deletes(userId, otherId, MUTANTS.deleteIgnoresOwner));
+  await check("a read by id returns only the owner's row", () => reads(userId, otherId),
+    () => reads(userId, otherId, MUTANTS.readIgnoresOwner));
   await check("every food source is storable", () => sourcesStorable(userId),
     () => sourcesStorable(userId, [...FOOD_SOURCES, "delivery"]));
 } finally {

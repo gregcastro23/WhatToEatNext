@@ -78,6 +78,9 @@ export const UPDATE_ENTRY_SQL = `UPDATE food_diary_entries
 
 export const DELETE_ENTRY_SQL = `DELETE FROM food_diary_entries WHERE id = $1 AND user_id = $2`;
 
+/** One entry, for the account that owns it. */
+export const SELECT_OWNED_ENTRY_SQL = `SELECT * FROM food_diary_entries WHERE id = $1 AND user_id = $2`;
+
 /** The nutrition values in column order; absent binds NULL, never 0. */
 function nutritionParams(nutrition: FoodDiaryNutrition): Array<number | null> {
   return NUTRITION_COLUMNS.map(([, field]) => nutrition[field] ?? null);

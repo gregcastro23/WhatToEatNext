@@ -39,6 +39,7 @@ import { entryCoverage, scaleNutrition, storableNutrition } from "@/utils/foodDi
 import {
   DELETE_ENTRY_SQL,
   INSERT_ENTRY_SQL,
+  SELECT_OWNED_ENTRY_SQL,
   UPDATE_ENTRY_SQL,
   insertEntryParams,
   isPersistableUserId,
@@ -2757,18 +2758,18 @@ class FoodDiaryService {
   }
 
   /**
-   * Get a specific entry by ID
+   * Get one of a user's entries by id. Another user's entry reads as missing.
    */
-  async getEntry(entryId: string): Promise<FoodDiaryEntry | null> {
+  async getEntry(userId: string, entryId: string): Promise<FoodDiaryEntry | null> {
     await this.ensureInitialized();
     const db = await getDbModule();
 
-    // Try PostgreSQL first
-    if (db) {
+    // Try PostgreSQL first. A guest owns no rows ("guest" is not a user id).
+    if (db && isPersistableUserId(userId)) {
       try {
         const result = await db.executeQuery<FoodDiaryEntryRow>(
-          `SELECT * FROM food_diary_entries WHERE id = $1`,
-          [entryId],
+          SELECT_OWNED_ENTRY_SQL,
+          [entryId, userId],
         );
         const [row] = result.rows;
         if (row) {
@@ -2780,7 +2781,8 @@ class FoodDiaryService {
     }
 
     // Fallback to in-memory
-    return this.entries.get(entryId) ?? null;
+    const cached = this.entries.get(entryId);
+    return cached?.userId === userId ? cached : null;
   }
 
   /**
@@ -2843,7 +2845,7 @@ class FoodDiaryService {
     input: UpdateFoodDiaryEntryInput,
   ): Promise<FoodDiaryEntry | null> {
     // A stored entry is usually not in this server instance's memory.
-    const entry = this.entries.get(input.id) ?? (await this.getEntry(input.id));
+    const entry = this.entries.get(input.id) ?? (await this.getEntry(userId, input.id));
     if (entry?.userId !== userId) {
       return null;
     }
