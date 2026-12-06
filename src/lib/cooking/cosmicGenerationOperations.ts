@@ -118,22 +118,21 @@ async function resolveExistingOperation(
   if (!isStale && !isTerminalFailure) {
     return { outcome: "in_progress", operation: mapped };
   }
+  // Only while still reclaimable, so two requests cannot both take it over.
   const updatedRes = await executeQuery<DbOperationRow>(
     `UPDATE cosmic_generation_operations
      SET status = 'claimed', error_message = NULL, updated_at = NOW(),
          expires_at = NOW() + ($3::int * INTERVAL '1 second')
      WHERE user_id = $1 AND operation_key = $2
+       AND (status IN ('refunded', 'failed') OR (status <> 'completed' AND expires_at <= NOW()))
      RETURNING operation_key, user_id, status, request_fingerprint, recipe_id,
                debit_tx_id, refund_tx_id, error_message, response_payload,
                created_at, updated_at, expires_at`,
     [mapped.userId, mapped.operationKey, leaseSeconds],
   );
   const [reclaimed] = updatedRes.rows;
-  return {
-    outcome: "claimed",
-    operation: reclaimed ? mapDbRow(reclaimed) : mapped,
-    recoveredStaleLock: isStale,
-  };
+  if (!reclaimed) return { outcome: "in_progress", operation: mapped };
+  return { outcome: "claimed", operation: mapDbRow(reclaimed), recoveredStaleLock: isStale };
 }
 
 function buildFallbackOperationRow(
@@ -157,6 +156,20 @@ function buildFallbackOperationRow(
   };
 }
 
+async function selectOperation(userId: string, operationKey: string): Promise<DbOperationRow | null> {
+  const res = await executeQuery<DbOperationRow>(
+    `SELECT operation_key, user_id, status, request_fingerprint, recipe_id,
+            debit_tx_id, refund_tx_id, error_message, response_payload,
+            created_at, updated_at, expires_at, (expires_at <= NOW()) AS recovered_stale
+     FROM cosmic_generation_operations
+     WHERE user_id = $1 AND operation_key = $2
+     LIMIT 1`,
+    [userId, operationKey],
+  );
+  const [row] = res.rows;
+  return row && typeof row.operation_key === "string" ? row : null;
+}
+
 /** Claim `(user_id, operation_key)` durability in PostgreSQL with a 90s stale-lock lease. */
 export async function claimCosmicGenerationOperation(params: {
   userId: string;
@@ -165,17 +178,8 @@ export async function claimCosmicGenerationOperation(params: {
   staleLockSeconds?: number;
 }): Promise<ClaimOperationResult> {
   const leaseSeconds = params.staleLockSeconds ?? COSMIC_GENERATION_STALE_LOCK_SECONDS;
-  const existingRes = await executeQuery<DbOperationRow>(
-    `SELECT operation_key, user_id, status, request_fingerprint, recipe_id,
-            debit_tx_id, refund_tx_id, error_message, response_payload,
-            created_at, updated_at, expires_at, (expires_at <= NOW()) AS recovered_stale
-     FROM cosmic_generation_operations
-     WHERE user_id = $1 AND operation_key = $2
-     LIMIT 1`,
-    [params.userId, params.operationKey],
-  );
-  const [existing] = existingRes.rows;
-  if (existing && typeof existing.operation_key === "string") {
+  const existing = await selectOperation(params.userId, params.operationKey);
+  if (existing) {
     return resolveExistingOperation(existing, params.requestFingerprint, leaseSeconds);
   }
   const insertRes = await executeQuery<DbOperationRow>(
@@ -183,18 +187,20 @@ export async function claimCosmicGenerationOperation(params: {
        operation_key, user_id, status, request_fingerprint, created_at, updated_at, expires_at
      )
      VALUES ($1, $2, 'claimed', $3, NOW(), NOW(), NOW() + ($4::int * INTERVAL '1 second'))
-     ON CONFLICT (user_id, operation_key) DO UPDATE SET
-       updated_at = cosmic_generation_operations.updated_at
+     ON CONFLICT (user_id, operation_key) DO NOTHING
      RETURNING operation_key, user_id, status, request_fingerprint, recipe_id,
                debit_tx_id, refund_tx_id, error_message, response_payload,
                created_at, updated_at, expires_at`,
     [params.operationKey, params.userId, params.requestFingerprint, leaseSeconds],
   );
   const [inserted] = insertRes.rows;
-  const operation =
-    inserted && typeof inserted.operation_key === "string"
-      ? mapDbRow(inserted)
-      : buildFallbackOperationRow(params, leaseSeconds);
+  if (inserted && typeof inserted.operation_key === "string") {
+    return { outcome: "claimed", operation: mapDbRow(inserted), recoveredStaleLock: false };
+  }
+  // Nothing inserted: a simultaneous request holds the key now.
+  const winner = await selectOperation(params.userId, params.operationKey);
+  if (winner) return resolveExistingOperation(winner, params.requestFingerprint, leaseSeconds);
+  const operation = buildFallbackOperationRow(params, leaseSeconds);
   return { outcome: "claimed", operation, recoveredStaleLock: false };
 }
 
@@ -217,13 +223,13 @@ export async function recordCosmicOperationDebit(params: {
   }
 }
 
-/** Mark a durable cosmic generation operation as `'completed'`. */
+/** Mark a durable cosmic generation operation as `'completed'`; false when the write failed. */
 export async function completeCosmicGenerationOperation(params: {
   userId: string;
   operationKey: string;
   recipeId: string;
   responsePayload?: Record<string, unknown>;
-}): Promise<void> {
+}): Promise<boolean> {
   try {
     await executeQuery(
       `UPDATE cosmic_generation_operations
@@ -237,8 +243,10 @@ export async function completeCosmicGenerationOperation(params: {
         params.responsePayload ? JSON.stringify(params.responsePayload) : null,
       ],
     );
+    return true;
   } catch (err) {
     _logger.warn("[cosmic-ops] failed to mark operation completed:", err);
+    return false;
   }
 }
 
@@ -256,12 +264,36 @@ export async function failCosmicGenerationOperation(params: {
       `UPDATE cosmic_generation_operations
        SET status = $3, refund_tx_id = COALESCE($4, refund_tx_id),
            error_message = $5, updated_at = NOW()
-       WHERE user_id = $1 AND operation_key = $2`,
+       WHERE user_id = $1 AND operation_key = $2 AND status <> 'completed'`,
       [params.userId, params.operationKey, nextStatus, params.refundTxId, params.errorMessage.slice(0, 500)],
     );
   } catch (err) {
     _logger.warn("[cosmic-ops] failed to record failure state:", err);
   }
+}
+
+/**
+ * Frees a key the caller claimed, so the next try can run at once. A claim that
+ * holds an earlier debit never refunded is left open for the reconciler.
+ */
+export async function releaseCosmicClaim(
+  claim: CosmicGenerationOperationRow | null,
+  {
+    errorMessage,
+    refund,
+  }: {
+    errorMessage: string;
+    refund?: { refunded: boolean; refundReference?: { idempotencyKey: string } | null };
+  },
+): Promise<void> {
+  if (!claim || (claim.debitTxId && !claim.refundTxId)) return;
+  await failCosmicGenerationOperation({
+    userId: claim.userId,
+    operationKey: claim.operationKey,
+    refunded: refund?.refunded ?? false,
+    refundTxId: refund?.refundReference?.idempotencyKey ?? null,
+    errorMessage,
+  });
 }
 
 /** Refund Spirit (and optional companion ESMS axes) idempotently on generation failure. */

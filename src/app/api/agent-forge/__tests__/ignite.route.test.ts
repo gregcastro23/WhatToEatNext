@@ -23,6 +23,8 @@ jest.mock("next/server", () => ({
 }));
 
 jest.mock("@/lib/auth/auth", () => ({ auth: jest.fn() }));
+// The recipe step has its own tests (igniteRecipe.test.ts, revealRecipe.test.tsx).
+jest.mock("@/app/api/agent-forge/ignite/igniteRecipe", () => ({ onboardingRecipe: jest.fn() }));
 jest.mock("@/lib/database", () => ({ executeQuery: jest.fn() }));
 jest.mock("@/lib/serviceUrls", () => ({
   getServiceUrl: jest.fn(() => "https://api.agents.example"),
@@ -51,19 +53,20 @@ jest.mock("@/services/userDatabaseService", () => ({
   userDatabase: { updateUserProfile: jest.fn() },
 }));
 
+import { onboardingRecipe } from "@/app/api/agent-forge/ignite/igniteRecipe";
 import { auth } from "@/lib/auth/auth";
 import { executeQuery } from "@/lib/database";
 import { geocodeLocationSingle } from "@/services/geocodingService";
 import { calculateNatalChart } from "@/services/natalChartService";
 import { userDatabase } from "@/services/userDatabaseService";
-import { POST } from "../ignite/route";
-import { installFetchMock } from "@/__tests__/helpers/fetchMock";
+import { maxDuration, POST } from "../ignite/route";
 
 const mockAuth = jest.mocked(auth);
 const mockGeocode = jest.mocked(geocodeLocationSingle);
 const mockCalcChart = jest.mocked(calculateNatalChart);
 const mockExecuteQuery = jest.mocked(executeQuery);
 const mockUpdateProfile = jest.mocked(userDatabase.updateUserProfile);
+const mockRecipe = jest.mocked(onboardingRecipe);
 
 // The recipe-gen fetch wraps its request in AbortSignal.timeout(); guard it so
 // the test is robust across the jsdom/Node global surface.
@@ -130,14 +133,7 @@ describe("POST /api/agent-forge/ignite", () => {
     mockExecuteQuery.mockResolvedValue({ rows: [] });
     mockUpdateProfile.mockResolvedValue({ id: "user-123" });
 
-    // Recipe generation succeeds → happy path, never reaches the PA fallback.
-    installFetchMock(
-      jest.fn().mockResolvedValue({
-        ok: true,
-        json: async () => ({ recipe: { title: "Onboarding Meal" } }),
-        text: async () => "",
-      }),
-    );
+    mockRecipe.mockResolvedValue({ status: "ready", recipe: { title: "Onboarding Meal" } });
   });
 
   afterEach(() => {
@@ -183,6 +179,45 @@ describe("POST /api/agent-forge/ignite", () => {
     const [, params] = constitutionWrite as [string, unknown[]];
     expect(params.slice(1, 5)).toEqual(EXPECTED_RESERVES);
     expect(params.slice(1, 5)).not.toEqual(ELEMENTAL_RESERVES);
+  });
+
+  it("answers inside its 60 s limit and says what became of the recipe", async () => {
+    mockAuth.mockResolvedValue({ user: { id: "user-123", email: "test@example.com" } });
+    mockRecipe.mockResolvedValue({ status: "complimentary_used", recipe: null, message: "Used today." });
+    const before = Date.now();
+
+    const res = await POST(makeRequest(VALID_BODY));
+
+    await expect(res.json()).resolves.toMatchObject({
+      success: true,
+      cosmicRecipe: null,
+      recipeStatus: "complimentary_used",
+      recipeMessage: "Used today.",
+    });
+    expect(maxDuration).toBe(60);
+    const [input] = mockRecipe.mock.calls[0] ?? [];
+    expect(input?.userId).toBe("user-123");
+    expect((input?.deadline ?? 0) - before).toBeGreaterThan(50_000);
+    expect((input?.deadline ?? Infinity) - before).toBeLessThan(maxDuration * 1000);
+  });
+
+  it("measures the deadline from the request's start, with a bounded chart request", async () => {
+    // A clock the chart request moves, without fake timers.
+    let now = Date.parse("2026-11-28T15:00:00.000Z");
+    const started = now;
+    jest.spyOn(Date, "now").mockImplementation(() => now);
+    const timeouts = jest.spyOn(AbortSignal, "timeout");
+    mockAuth.mockResolvedValue({ user: { id: "user-123", email: "test@example.com" } });
+    mockCalcChart.mockImplementation(async () => {
+      now += 14_000;
+      return MOCK_CHART;
+    });
+
+    await POST(makeRequest(VALID_BODY));
+
+    const [input] = mockRecipe.mock.calls[0] ?? [];
+    expect(input?.deadline).toBe(started + 55_000);
+    expect(timeouts).toHaveBeenCalledWith(15_000);
   });
 
   it("returns 401 and never writes the profile when the session has no user id", async () => {
@@ -262,14 +297,18 @@ describe("POST /api/agent-forge/ignite", () => {
 
     expect(res.status).toBe(200);
     expect(mockGeocode).not.toHaveBeenCalled();
-    expect(mockCalcChart).toHaveBeenCalledWith({
-      dateTime: "1990-05-15T10:30:00.000Z",
-      utcInstant: "1990-05-15T14:30:00.000Z",
-      latitude: 40.7128,
-      longitude: -74.006,
-      timezone: "America/New_York",
-      timezoneBasis: "DERIVED_FROM_COORDINATES",
-    });
+    expect(mockCalcChart).toHaveBeenCalledWith(
+      {
+        dateTime: "1990-05-15T10:30:00.000Z",
+        utcInstant: "1990-05-15T14:30:00.000Z",
+        latitude: 40.7128,
+        longitude: -74.006,
+        timezone: "America/New_York",
+        timezoneBasis: "DERIVED_FROM_COORDINATES",
+      },
+      // Its own request is bounded inside the route's time limit.
+      { signal: expect.any(AbortSignal) },
+    );
     expect(json).toMatchObject({
       success: true,
       birthData: {

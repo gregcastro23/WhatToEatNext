@@ -53,6 +53,7 @@ beforeAll(async () => {
     success: true,
     alchemical_constitution: constitution,
     cosmicRecipe: null,
+    recipeStatus: "retry",
     birthData,
     natalChart,
   };
@@ -89,6 +90,22 @@ describe("parseIgniteResponse", () => {
     ["a bare title", { title: "Broth" }],
   ])("reads %s as no recipe", (_label, cosmicRecipe) => {
     expect(parseIgniteResponse(received({ cosmicRecipe })).cosmicRecipe).toBeUndefined();
+  });
+
+  it.each([
+    ["a recipe", { cosmicRecipe: VALID_RECIPE, recipeStatus: "ready" }, "ready"],
+    ["a pending recipe", { recipeStatus: "pending" }, "pending"],
+    ["a used complimentary recipe", { recipeStatus: "complimentary_used" }, "complimentary_used"],
+    ["an unavailable recipe", { recipeStatus: "unavailable" }, "unavailable"],
+    ["an unchecked recipe", { recipeStatus: "unchecked" }, "unchecked"],
+    ["a status it does not know", { recipeStatus: "soon" }, "retry"],
+    ["a ready recipe it cannot show", { cosmicRecipe: { title: "Broth" }, recipeStatus: "ready" }, "retry"],
+  ])("reports %s", (_label, edit, status) => {
+    expect(parseIgniteResponse(received(edit)).recipeStatus).toBe(status);
+  });
+
+  it("keeps the server's recipe message", () => {
+    expect(parseIgniteResponse(received({ recipeMessage: "Used today." })).recipeMessage).toBe("Used today.");
   });
 
   it("passes a renderable recipe through with every key", () => {

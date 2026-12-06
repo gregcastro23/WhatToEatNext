@@ -3,13 +3,15 @@
 import { motion, AnimatePresence } from "framer-motion";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useSession } from "next-auth/react";
-import React, { Suspense, useState, useEffect } from "react";
+import React, { Suspense, useState, useEffect, useRef } from "react";
+import { RecipeReveal } from "@/app/onboarding/RecipeReveal";
 import { LocationSearch } from "@/components/onboarding/LocationSearch";
-import { RecipeCard } from "@/components/RecipeCard";
 import { readJson } from "@/lib/api/json";
 import {
   parseIgniteResponse,
   type AlchemicalConstitution,
+  type IgniteRecipeStatus,
+  type IgniteResponse,
 } from "@/lib/api/parsers/igniteWireParser";
 import { _logger } from "@/lib/logger";
 import type { BirthData, NatalChart } from "@/types/natalChart";
@@ -53,6 +55,48 @@ function sanitizeReturn(raw: string | null | undefined): string | null {
   return raw;
 }
 
+/** POSTs the ignition; throws with the server's own message when it fails. */
+async function requestIgnition(
+  body: string,
+): Promise<{ data: IgniteResponse; constitution: AlchemicalConstitution }> {
+  const response = await fetch("/api/agent-forge/ignite", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body,
+  });
+
+  if (!response.ok) {
+    const text = await response.text();
+    let errorMessage = `Ignition failed with status ${response.status}`;
+    if (text) {
+      try {
+        const errJson: unknown = JSON.parse(text);
+        if (
+          typeof errJson === "object" &&
+          errJson !== null &&
+          "message" in errJson &&
+          typeof errJson.message === "string" &&
+          errJson.message
+        ) {
+          errorMessage = errJson.message;
+        } else {
+          errorMessage = text;
+        }
+      } catch {
+        errorMessage = text;
+      }
+    }
+    throw new Error(errorMessage);
+  }
+
+  const data = await readJson(response, parseIgniteResponse);
+  const { alchemical_constitution: constitution } = data;
+  if (!data.success || !constitution) {
+    throw new Error(data.message || "Celestial ignition failed.");
+  }
+  return { data, constitution };
+}
+
 function OnboardingContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -76,6 +120,18 @@ function OnboardingContent() {
   const [savedBirthData, setSavedBirthData] = useState<BirthData | null>(null);
   const [computedChart, setComputedChart] = useState<NatalChart | null>(null);
   const [isFinishing, setIsFinishing] = useState(false);
+  const [recipeStatus, setRecipeStatus] = useState<IgniteRecipeStatus>("retry");
+  const [recipeMessage, setRecipeMessage] = useState<string | undefined>(undefined);
+  const [isAskingAgain, setIsAskingAgain] = useState(false);
+  // One ignition at a time: a double click must not start a second generation.
+  const igniting = useRef(false);
+  const lastIgnition = useRef<string | null>(null);
+
+  const showRecipe = (data: IgniteResponse): void => {
+    setCosmicRecipe(data.cosmicRecipe ?? null);
+    setRecipeStatus(data.recipeStatus ?? "retry");
+    setRecipeMessage(data.recipeMessage);
+  };
 
   const loadingTexts = [
     "Geolocating coordinates under the celestial vault...",
@@ -149,50 +205,21 @@ function OnboardingContent() {
       return;
     }
 
+    if (igniting.current) return;
+    igniting.current = true;
     setViewState("projecting");
     setLoadingStep(0);
 
     try {
-      const response = await fetch("/api/agent-forge/ignite", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          dob: normalizedDob,
-          city: birthLocation.displayName,
-          latitude: birthLocation.latitude,
-          longitude: birthLocation.longitude,
-          ...(birthLocation.timezone ? { timezone: birthLocation.timezone } : {}),
-        }),
+      const body = JSON.stringify({
+        dob: normalizedDob,
+        city: birthLocation.displayName,
+        latitude: birthLocation.latitude,
+        longitude: birthLocation.longitude,
+        ...(birthLocation.timezone ? { timezone: birthLocation.timezone } : {}),
       });
-
-      if (!response.ok) {
-        const text = await response.text();
-        let errorMessage = `Ignition failed with status ${response.status}`;
-        if (text) {
-          try {
-            const errJson: unknown = JSON.parse(text);
-            if (
-              typeof errJson === "object" &&
-              errJson !== null &&
-              "message" in errJson &&
-              typeof errJson.message === "string" &&
-              errJson.message
-            ) {
-              errorMessage = errJson.message;
-            } else {
-              errorMessage = text;
-            }
-          } catch {
-            errorMessage = text;
-          }
-        }
-        throw new Error(errorMessage);
-      }
-
-      const data = await readJson(response, parseIgniteResponse);
-      if (!data.success || !data.alchemical_constitution) {
-        throw new Error(data.message || "Celestial ignition failed.");
-      }
+      lastIgnition.current = body;
+      const { data, constitution: ignited } = await requestIgnition(body);
 
       const resolvedBirthData: BirthData = data.birthData ?? {
         dateTime: normalizedDob,
@@ -205,18 +232,18 @@ function OnboardingContent() {
       localStorage.setItem(
         "userProfile",
         JSON.stringify({
-          userId: data.alchemical_constitution.userId,
+          userId: ignited.userId,
           email: session?.user?.email ?? "",
           name: session?.user?.name ?? "",
           birthData: resolvedBirthData,
           ...(data.natalChart ? { natalChart: data.natalChart } : {}),
-          alchemicalConstitution: data.alchemical_constitution
+          alchemicalConstitution: ignited
         })
       );
 
       // Save references in component state
-      setConstitution(data.alchemical_constitution);
-      setCosmicRecipe(data.cosmicRecipe ?? null);
+      setConstitution(ignited);
+      showRecipe(data);
       setSavedBirthData(resolvedBirthData);
       setComputedChart(data.natalChart ?? null);
 
@@ -230,6 +257,37 @@ function OnboardingContent() {
           : "An unexpected eclipse interrupted your onboarding. Please try again.",
       );
       setViewState("input");
+    } finally {
+      igniting.current = false;
+    }
+  };
+
+  /** Asks for the recipe again; the server replays today's if it was made. */
+  const askForRecipeAgain = async () => {
+    const body = lastIgnition.current;
+    if (!body || igniting.current) return;
+    igniting.current = true;
+    setIsAskingAgain(true);
+    const wasPending = recipeStatus === "pending";
+    /** A recipe still being made stays "pending", so the warning to wait stays too. */
+    const stillPending = (): void => {
+      setRecipeStatus("pending");
+      setRecipeMessage("We couldn't check just now. Your recipe may still be brewing: check again before you leave.");
+    };
+    try {
+      const { data } = await requestIgnition(body);
+      if (wasPending && data.recipeStatus === "unchecked") stillPending();
+      else showRecipe(data);
+    } catch (err: unknown) {
+      _logger.error("Agent Forge recipe retry failed:", err);
+      if (wasPending) stillPending();
+      else {
+        setRecipeStatus("retry");
+        setRecipeMessage(undefined);
+      }
+    } finally {
+      igniting.current = false;
+      setIsAskingAgain(false);
     }
   };
 
@@ -710,15 +768,13 @@ function OnboardingContent() {
 
                   {/* Render Recipe Card */}
                   <div className="flex justify-center w-full my-4">
-                    {cosmicRecipe ? (
-                      <div className="w-full max-w-sm">
-                        <RecipeCard recipe={cosmicRecipe} />
-                      </div>
-                    ) : (
-                      <div className="h-60 w-full rounded-2xl bg-white/[0.02] border border-white/5 flex items-center justify-center text-xs text-white/30 italic font-mono">
-                        Error retrieving compiled recipe details.
-                      </div>
-                    )}
+                    <RecipeReveal
+                      recipe={cosmicRecipe}
+                      status={recipeStatus}
+                      message={recipeMessage}
+                      isAsking={isAskingAgain}
+                      onAskAgain={() => { askForRecipeAgain().catch(() => {}); }}
+                    />
                   </div>
                 </div>
 

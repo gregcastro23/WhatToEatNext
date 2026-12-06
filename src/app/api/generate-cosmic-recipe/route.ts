@@ -31,6 +31,8 @@ import {
 import { isOperatorAccount } from "@/lib/auth/adminEmails";
 import { gateDemoOrAuth } from "@/lib/auth/demoAccess";
 import { equipmentHint, equipmentSchema } from "@/lib/cooking/cosmicEquipment";
+import { releaseCosmicClaim, type CosmicGenerationOperationRow } from "@/lib/cooking/cosmicGenerationOperations";
+import { recipeCallOptions } from "@/lib/cooking/recipeCallOptions";
 import { recordRecipePipelineEvent } from "@/lib/cooking/recipePipelineTelemetry";
 import {
   verifyAndRepairCosmicRecipe,
@@ -82,10 +84,11 @@ export const runtime = "nodejs";
 export const maxDuration = 60;
 
 /**
- * Upstream Planetary Agents generation deadline.
- * [MEASURED 2026-08-19] (n=4: 23.0, 24.7, 24.8, 30.8 s). 45s accommodates
- * generation variance and fits within Vercel's 60s maxDuration with headroom
- * for DB updates and response settlement.
+ * Upstream Planetary Agents generation deadline: 28 s by default, which leaves
+ * room within this route's 60 s for DB updates and response settlement.
+ * [MEASURED 2026-08-19] generations took 23.0, 24.7, 24.8 and 30.8 s, so the
+ * slowest of those would time out. Onboarding, which calls this route in
+ * process, passes its own longer budget (`recipeCallOptions`).
  */
 const PA_TIMEOUT_MS = Number(process.env.PA_TIMEOUT_MS) || 28_000;
 const MAX_UPSTREAM_BUDGET_MS = Number(process.env.PA_MAX_UPSTREAM_BUDGET_MS) || 28_000;
@@ -142,6 +145,29 @@ const AXIS_LABEL = [
 function describeBasket(costs: PaymentMetadata["costs"] & object): string {
   const parts = AXIS_LABEL.map(([key, label]) => `${costs[key].toFixed(2)} ${label}`);
   return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
+}
+
+/** The 402 for a complimentary-only request after today's free recipe. */
+async function refuseSecondComplimentary(claim: CosmicGenerationOperationRow | null): Promise<Response> {
+  const message = "Today's complimentary recipe has already been used.";
+  // Nothing was charged: free the key so it is not held as running.
+  await releaseCosmicClaim(claim, { errorMessage: message });
+  return new Response(JSON.stringify({ error: "complimentary_used", message }), {
+    status: 402,
+    headers: { "Content-Type": "application/json" },
+  });
+}
+
+/**
+ * Onboarding never goes on when the ledger or the user cannot be read: it could
+ * not replay or protect the day's recipe. Nothing is charged, so the key is freed.
+ */
+async function onboardingUnavailable(claim: CosmicGenerationOperationRow | null): Promise<Response> {
+  await releaseCosmicClaim(claim, { errorMessage: "Recipe ledger or user lookup unavailable" });
+  return new Response(
+    JSON.stringify({ error: "ledger_unavailable", message: "Recipe generation is temporarily unavailable." }),
+    { status: 503, headers: { "Content-Type": "application/json" } },
+  );
 }
 
 /** The 402 copy, honest about whether the bridge tried and why it could not help. */
@@ -225,6 +251,10 @@ async function handlePost(request: NextRequest) {
     request.headers.get("x-request-id") ??
     undefined;
 
+  const callOptions = recipeCallOptions(request);
+  // The operation this request holds, if it claimed one: only that may be released.
+  let ownClaim: CosmicGenerationOperationRow | null = null;
+
   // Auth'd path: token economy is the throttle. Every user gets 1 free daily generation,
   // and subsequent recipe generations spend personalized live ESMS tokens.
   if (access.mode === "auth") {
@@ -271,8 +301,10 @@ async function handlePost(request: NextRequest) {
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
+        if (claim.outcome === "claimed") ownClaim = claim.operation;
       } catch (err) {
         logger.warn("[generate-cosmic-recipe] Failed to claim durable operation:", err);
+        if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
       }
     }
     let isFirstGeneration = true;
@@ -290,16 +322,29 @@ async function handlePost(request: NextRequest) {
         isFirstGeneration = count === 0;
       } catch (err) {
         logger.warn("[generate-cosmic-recipe] Failed to verify daily limit:", err);
+        // An unread count would pass for today's first recipe.
+        if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
       }
 
       // The stored user decides the exemption and, below, prices the charge.
       // Operators generate without paying; the retired subscription tier
       // exempts no one (owner ruling 2026-09-28).
       const { userDatabase } = await import("@/services/userDatabaseService");
-      const dbUser = isFirstGeneration ? null : await userDatabase.getUserById(userId);
+      let dbUser: Awaited<ReturnType<typeof userDatabase.getUserById>> = null;
+      if (!isFirstGeneration) {
+        try {
+          dbUser = await userDatabase.getUserById(userId);
+        } catch (err) {
+          if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
+          // Nothing is charged yet: free the key before failing as before.
+          await releaseCosmicClaim(ownClaim, { errorMessage: "User lookup failed" });
+          throw err;
+        }
+      }
 
       // If they already generated their free daily recipe, charge them using their ESMS token balances
       if (!isFirstGeneration && !isOperatorAccount(dbUser)) {
+        if (callOptions?.complimentaryOnly) return await refuseSecondComplimentary(ownClaim);
         const item = await tokenEconomy.getShopItem("unlock-cosmic-recipe");
         if (!item?.isActive) {
           return new Response(JSON.stringify({
@@ -442,6 +487,8 @@ async function handlePost(request: NextRequest) {
   let delivered = false;
   let attemptsCount = 0;
   const allEncounteredFindings: string[] = [];
+  const upstreamBudgetMs = callOptions?.upstreamBudgetMs ?? MAX_UPSTREAM_BUDGET_MS;
+  const attemptCapMs = callOptions?.upstreamBudgetMs ?? PA_TIMEOUT_MS;
   try {
 
     // Beyond this point, both auth and demo paths build the same prompt and call
@@ -653,14 +700,14 @@ async function handlePost(request: NextRequest) {
 
     for (let attempt = 1; attempt <= MAX_RECIPE_ATTEMPTS; attempt++) {
       attemptsCount = attempt;
-      const budgetLeft = MAX_UPSTREAM_BUDGET_MS - (Date.now() - requestStartTime);
+      const budgetLeft = upstreamBudgetMs - (Date.now() - requestStartTime);
       if (budgetLeft < MIN_RETRY_TIMEOUT_MS) {
         logger.warn(
           `[generate-cosmic-recipe] Insufficient budget remaining (${budgetLeft}ms < ${MIN_RETRY_TIMEOUT_MS}ms) for attempt ${attempt}`,
         );
         break;
       }
-      const attemptTimeoutMs = Math.min(PA_TIMEOUT_MS, budgetLeft);
+      const attemptTimeoutMs = Math.min(attemptCapMs, budgetLeft);
 
       try {
         const agentResponse = await fetch(`${agentBaseUrl}/api/generate-recipe`, {
@@ -702,7 +749,7 @@ async function handlePost(request: NextRequest) {
             message: upstreamDetail ?? "Failed to generate recipe via agents network",
             timedOut: false,
           };
-          const remainingAfterErr = MAX_UPSTREAM_BUDGET_MS - (Date.now() - requestStartTime);
+          const remainingAfterErr = upstreamBudgetMs - (Date.now() - requestStartTime);
           if (attempt < MAX_RECIPE_ATTEMPTS && remainingAfterErr >= MIN_RETRY_TIMEOUT_MS) {
             logger.warn(
               `[generate-cosmic-recipe] Upstream error on attempt ${attempt} (${agentResponse.status}), retrying with ${remainingAfterErr}ms budget...`,
@@ -727,7 +774,7 @@ async function handlePost(request: NextRequest) {
               .slice(0, 5)
               .map((i) => ({ path: i.path.join("."), message: i.message })),
           };
-          const remainingAfterDrift = MAX_UPSTREAM_BUDGET_MS - (Date.now() - requestStartTime);
+          const remainingAfterDrift = upstreamBudgetMs - (Date.now() - requestStartTime);
           if (attempt < MAX_RECIPE_ATTEMPTS && remainingAfterDrift >= MIN_RETRY_TIMEOUT_MS) {
             continue;
           }
@@ -750,7 +797,7 @@ async function handlePost(request: NextRequest) {
           break; // Verified successfully!
         }
 
-        const remainingAfterGate = MAX_UPSTREAM_BUDGET_MS - (Date.now() - requestStartTime);
+        const remainingAfterGate = upstreamBudgetMs - (Date.now() - requestStartTime);
         if (attempt < MAX_RECIPE_ATTEMPTS && remainingAfterGate >= MIN_RETRY_TIMEOUT_MS) {
           logger.warn(
             `[generate-cosmic-recipe] Attempt ${attempt} failed verification gate with ${outcome.blockingFindings.length} blocking finding(s), retrying with ${remainingAfterGate}ms budget:`,
@@ -791,7 +838,7 @@ async function handlePost(request: NextRequest) {
             : "Internal server error contacting agents network",
           timedOut,
         };
-        const remainingAfterCatch = MAX_UPSTREAM_BUDGET_MS - (Date.now() - requestStartTime);
+        const remainingAfterCatch = upstreamBudgetMs - (Date.now() - requestStartTime);
         if (!timedOut && attempt < MAX_RECIPE_ATTEMPTS && remainingAfterCatch >= MIN_RETRY_TIMEOUT_MS) {
           logger.warn(
             `[generate-cosmic-recipe] Attempt ${attempt} failed with error, retrying with ${remainingAfterCatch}ms budget...`,
@@ -840,7 +887,7 @@ async function handlePost(request: NextRequest) {
         JSON.stringify({
           error: err.message,
           upstreamStatus: err.status,
-          ...(err.timedOut ? { upstreamTimeoutMs: PA_TIMEOUT_MS } : {}),
+          ...(err.timedOut ? { upstreamTimeoutMs: attemptCapMs } : {}),
           ...(err.issues ? { issues: err.issues } : {}),
           attempts: attemptsCount,
           refunded: refundOutcome?.refunded ?? false,
@@ -937,6 +984,11 @@ async function handlePost(request: NextRequest) {
   } catch (error) {
     logger.error("[generate-cosmic-recipe] generation failed after access/payment", error);
     refundOutcome ??= await settleCosmicRecipeRefund(spend);
+    // Release the claim when nothing stays charged, so a retry can run at once.
+    // An unrefunded charge stays open for the reconciler.
+    if (!spend || refundOutcome.refunded) {
+      await releaseCosmicClaim(ownClaim, { errorMessage: "Recipe generation failed", refund: refundOutcome });
+    }
     recordRecipePipelineEvent({
       attempts: attemptsCount,
       repaired: false,

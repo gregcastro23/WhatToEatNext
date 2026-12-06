@@ -49,7 +49,7 @@
     }
   },
   "declined": {
-    "total": 4509,
+    "total": 4508,
     "rules": {
       "@typescript-eslint/explicit-function-return-type": 1204,
       "@typescript-eslint/explicit-module-boundary-types": 542,
