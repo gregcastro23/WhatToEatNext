@@ -1,22 +1,24 @@
 /**
  * Wire parser for a 2xx POST /api/agent-forge/ignite, read by `/onboarding`.
  *
- * Producer: `src/app/api/agent-forge/ignite/route.ts:371-386`.
+ * Producer: `src/app/api/agent-forge/ignite/route.ts` (the response payload).
  *   - `alchemical_constitution` is built literally there, every field present;
- *   - `birthData` is `enrichBirthDataWithInstant(...)` (:162) and `natalChart` is
- *     `calculateNatalChart(birthData)` (:170), both checked with the shared guards;
- *   - `cosmicRecipe` is `null` or whatever the generator answered (:279, :347), so
- *     it is not guaranteed to be a `Recipe`; see `isRenderableRecipe`.
+ *   - `birthData` is `enrichBirthDataWithInstant(...)` and `natalChart` is
+ *     `calculateNatalChart(birthData)`, both checked with the shared guards;
+ *   - `cosmicRecipe` is `null`, the generator route's answer, or a checked direct
+ *     fallback recipe, in the generator's own shape; see `readCardRecipe`.
  *
- * Objects that pass are returned as sent: unmodeled keys survive into the
+ * Other objects that pass are returned as sent: unmodeled keys survive into the
  * `userProfile` localStorage entry. Never throws: the ignition already persisted.
  *
  * @file src/lib/api/parsers/igniteWireParser.ts
  */
 
 import { isBirthData, isNatalChart } from "@/types/apiResponses";
+import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
 import type { BirthData, NatalChart } from "@/types/natalChart";
 import type { Recipe } from "@/types/recipe";
+import { mapCosmicToStoreRecipe } from "@/utils/cosmicRecipeMapper";
 import { isPlainObject, readFiniteNumber, readString } from "./wirePrimitives";
 
 export interface AlchemicalConstitution {
@@ -51,15 +53,22 @@ function isAlchemicalConstitution(value: unknown): value is AlchemicalConstituti
   );
 }
 
-/**
- * What `RecipeCard` reads unguarded: `elementalProperties` (it renders
- * `elements.Fire` and friends). Everything else it guards, so the rest of the
- * object is passed on as sent, as before. The generator's own shape
- * (`cosmicRecipeSchema`: `title`, `elementalBalance`) has no
- * `elementalProperties`; rendering it used to throw, so it now reads as no recipe.
- */
+/** What `RecipeCard` reads unguarded: `elementalProperties` (`elements.Fire` etc). */
 function isRenderableRecipe(value: unknown): value is Recipe {
   return isPlainObject(value) && isPlainObject(value.elementalProperties);
+}
+
+/**
+ * The recipe for the card. Both producers, `/api/generate-cosmic-recipe` and the
+ * planetary agents' `/api/generate-recipe`, answer in `cosmicRecipeSchema`
+ * (`title`, `elementalBalance`), which is mapped to the card's `Recipe` the same
+ * way the recipe generator page maps it. A recipe already in the card's shape is
+ * passed on as sent; anything else reads as no recipe.
+ */
+function readCardRecipe(value: unknown): Recipe | undefined {
+  const cosmic = cosmicRecipeSchema.safeParse(value);
+  if (cosmic.success) return mapCosmicToStoreRecipe(cosmic.data);
+  return isRenderableRecipe(value) ? value : undefined;
 }
 
 export function parseIgniteResponse(raw: unknown): IgniteResponse {
@@ -70,7 +79,8 @@ export function parseIgniteResponse(raw: unknown): IgniteResponse {
   if (isAlchemicalConstitution(raw.alchemical_constitution)) {
     out.alchemical_constitution = raw.alchemical_constitution;
   }
-  if (isRenderableRecipe(raw.cosmicRecipe)) out.cosmicRecipe = raw.cosmicRecipe;
+  const cosmicRecipe = readCardRecipe(raw.cosmicRecipe);
+  if (cosmicRecipe) out.cosmicRecipe = cosmicRecipe;
   if (isBirthData(raw.birthData)) out.birthData = raw.birthData;
   if (isNatalChart(raw.natalChart)) out.natalChart = raw.natalChart;
   return out;

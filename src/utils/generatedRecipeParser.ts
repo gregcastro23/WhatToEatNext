@@ -8,7 +8,7 @@
  * parsing. `payload` is the JSONB column of `user_custom_recipes`, written by
  * several producers (`users/me/recipes/custom/route.ts`, `internal/agent-recipes/route.ts`,
  * `lib/recipes/savedAdaptationPersistence.ts`, scanned recipes). Only the
- * generator (`CosmicRecipeGenerator.tsx` `mapCosmicToStoreRecipe`, and the recipe
+ * generator (`cosmicRecipeMapper.ts` `mapCosmicToStoreRecipe`, and the recipe
  * builder's suggestions) writes the whole `MonicaOptimizedRecipe` shape.
  *
  * Validated: exactly what the page reads. The page reads `monicaOptimization`,

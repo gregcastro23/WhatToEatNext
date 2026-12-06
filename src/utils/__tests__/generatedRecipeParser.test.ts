@@ -7,10 +7,9 @@
  * `res.json()` and handed to the parser, exactly as `readJson` does in the page.
  *
  * The stored payloads are hand-built COPIES of what the generator writes
- * (CosmicRecipeGenerator.tsx `mapCosmicToStoreRecipe`, lines 54-145, and a
- * builder-style recipe with ingredient ids, element maps and a full
- * `alchemicalProperties`); the mapper is private to a client component, so it is
- * not run itself.
+ * (`mapCosmicToStoreRecipe` in cosmicRecipeMapper.ts, and a builder-style recipe
+ * with ingredient ids, element maps and a full `alchemicalProperties`); neither
+ * writer is run here.
  *
  * The headline assertion is LOSSLESS FORWARDING: the page's Like handler POSTs the
  * whole recipe (`payload: recipe`), so what the parser returns must serialise to
@@ -59,7 +58,7 @@ const MONICA_BASE: Record<string, unknown> = {
   planetaryTimingRecommendations: ["Venus is strong tonight."],
 };
 
-/** Copy of mapCosmicToStoreRecipe's output shape (CosmicRecipeGenerator.tsx:54-145). */
+/** Copy of mapCosmicToStoreRecipe's output shape (cosmicRecipeMapper.ts). */
 function cosmicPayload(): Record<string, unknown> {
   return {
     id: "cosmic-1731576000000-a1b2c",

@@ -75,9 +75,20 @@ describe("parseIgniteResponse", () => {
   });
 
   // The generator's shape has no elementalProperties, which RecipeCard reads
-  // unguarded: before this parser, rendering it threw.
-  it("reads the generator's own recipe shape as no recipe", () => {
-    expect(parseIgniteResponse(received({ cosmicRecipe: VALID_RECIPE })).cosmicRecipe).toBeUndefined();
+  // unguarded: it must be mapped, never passed through.
+  it("maps the generator's own recipe shape to the card's", () => {
+    expect(parseIgniteResponse(received({ cosmicRecipe: VALID_RECIPE })).cosmicRecipe).toMatchObject({
+      name: "Test",
+      elementalProperties: { Fire: 0.25, Water: 0.15, Earth: 0.4, Air: 0.2 },
+    });
+  });
+
+  it.each([
+    ["an accepted background job", { success: true, status: "accepted", jobId: "job-1" }],
+    ["a generator recipe missing its steps", { ...VALID_RECIPE, steps: undefined }],
+    ["a bare title", { title: "Broth" }],
+  ])("reads %s as no recipe", (_label, cosmicRecipe) => {
+    expect(parseIgniteResponse(received({ cosmicRecipe })).cosmicRecipe).toBeUndefined();
   });
 
   it("passes a renderable recipe through with every key", () => {
