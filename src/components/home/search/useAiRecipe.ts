@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { readJson, safeReadJson } from "@/lib/api/json";
+import { isSpentRecipeKey } from "@/lib/api/recipeKey";
 import { requestSignature, type PantryRecipeRequest } from "@/lib/recipe-builder/pantryRecipeRequest";
 import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
 
@@ -30,8 +31,8 @@ const ErrorSchema = z.object({ message: z.string().optional(), error: z.string()
 export interface AiFailure {
   message: string;
   signIn: boolean;
-  /** The charge came back, so the next attempt is a new purchase under a new key. */
-  refunded?: boolean;
+  /** The server is finished with this key, so the next attempt is a new request under a new one. */
+  keySpent?: boolean;
 }
 
 export function failureFor(status: number, body: z.infer<typeof ErrorSchema> | null): AiFailure {
@@ -53,7 +54,7 @@ async function post(request: PantryRecipeRequest, idempotencyKey: string): Promi
   });
   if (response.ok) return readJson(response, (value) => ResultSchema.parse(value));
   const body = await safeReadJson(response, null, ErrorSchema.parse);
-  return { ...failureFor(response.status, body), refunded: body?.refunded === true };
+  return { ...failureFor(response.status, body), keySpent: isSpentRecipeKey(body) };
 }
 
 function isFailure(value: AiRecipe | AiFailure): value is AiFailure {
@@ -104,7 +105,7 @@ export function useAiRecipe(): AiRecipeState {
     post(request, key.current.value)
       .then((result) => {
         if (isFailure(result)) {
-          if (result.refunded === true) key.current = null;
+          if (result.keySpent === true) key.current = null;
           setFailure(result);
         } else {
           key.current = null;

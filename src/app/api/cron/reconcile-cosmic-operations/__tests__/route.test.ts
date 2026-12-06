@@ -64,6 +64,7 @@ describe("/api/cron/reconcile-cosmic-operations", () => {
           },
         ],
       }) // claimStrandedRows
+      .mockResolvedValueOnce({ rows: [] }) // no refund in the ledger yet
       .mockResolvedValueOnce({
         rows: [{ token_type: "Spirit", amount: 5 }],
       }) // readDebitLegs
@@ -98,6 +99,8 @@ describe("/api/cron/reconcile-cosmic-operations", () => {
       pendingCount: 0,
     });
 
+    expect(mockCreditMultipleTokensDetailed).toHaveBeenCalledTimes(1);
+
     // Verify getCosmicOperationsSummary surfaces the recorded automated run
     mockExecuteQuery
       .mockResolvedValueOnce({
@@ -123,5 +126,32 @@ describe("/api/cron/reconcile-cosmic-operations", () => {
       pendingCount: 0,
     });
   });
-});
 
+  it("fails the run when a refund cannot be made, so the job alerts", async () => {
+    const userId = "11111111-1111-4111-8111-111111111111";
+    const debitTx = "22222222-2222-4222-8222-222222222222";
+    mockExecuteQuery
+      .mockResolvedValueOnce({
+        rows: [
+          { user_id: userId, operation_key: "cron-unpaid", previous_status: "generating", debit_tx_id: debitTx, refund_tx_id: null },
+        ],
+      }) // claimStrandedRows
+      .mockResolvedValueOnce({ rows: [] }) // no refund in the ledger yet
+      .mockResolvedValueOnce({ rows: [{ token_type: "Spirit", amount: 5 }] }) // readDebitLegs
+      .mockResolvedValue({ rows: [] }); // alert and heartbeat writes
+    mockCreditMultipleTokensDetailed.mockResolvedValueOnce({ status: "failed", code: "23514", constraint: null, message: "x" });
+
+    const res = await POST(
+      new NextRequest("http://localhost:3000/api/cron/reconcile-cosmic-operations", {
+        method: "POST",
+        headers: { Authorization: "Bearer test-cron-secret", "Content-Type": "application/json" },
+        body: "{}",
+      }),
+    );
+    await expect(res.json()).resolves.toMatchObject({ success: false, unsettledCount: 1, pendingCount: 1 });
+    const heartbeat = mockExecuteQuery.mock.calls.find(([sql, params]) =>
+      String(sql).includes("synthetic_probe_results") && JSON.stringify(params).includes("cron:reconcile-cosmic-operations"),
+    );
+    expect(JSON.stringify(heartbeat?.[1])).toContain('"failure"');
+  });
+});

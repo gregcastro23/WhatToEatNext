@@ -132,9 +132,12 @@ describe("/api/admin/cosmic-operations", () => {
           },
         ],
       }) // claimStrandedRows
+      .mockResolvedValueOnce({ rows: [] }) // no refund in the ledger yet
       .mockResolvedValueOnce({
         rows: [{ token_type: "Spirit", amount: 5 }],
       }) // readDebitLegs
+      .mockResolvedValueOnce({ rows: [] }) // failCosmicGenerationOperation
+      .mockResolvedValueOnce({ rows: [] }) // no debit in the ledger for the second row
       .mockResolvedValueOnce({ rows: [] }); // failCosmicGenerationOperation
 
     mockCreditMultipleTokensDetailed.mockResolvedValueOnce({
@@ -157,6 +160,7 @@ describe("/api/admin/cosmic-operations", () => {
       success: true,
       dryRun: false,
       scanned: 2,
+      unsettled: 0,
       outcomes: [
         {
           userId: userIdA,
@@ -195,6 +199,7 @@ describe("/api/admin/cosmic-operations", () => {
           },
         ],
       }) // claimStrandedRows
+      .mockResolvedValueOnce({ rows: [] }) // no refund in the ledger yet
       .mockResolvedValueOnce({ rows: [] }); // readDebitLegs returns empty
 
     const res = await POST(

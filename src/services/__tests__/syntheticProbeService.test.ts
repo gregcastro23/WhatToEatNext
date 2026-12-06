@@ -9,6 +9,7 @@ jest.mock("@/lib/database/connection", () => ({
   executeQuery: jest.fn().mockResolvedValue({ rows: [] }),
 }));
 
+import { isSignedProbe, PROBE_SIGNATURE_HEADER } from "@/lib/hooks/probeSignature";
 import * as invocationLog from "@/lib/mcp/invocationLog";
 import * as mcpTools from "@/lib/mcp/tools";
 import {
@@ -236,6 +237,28 @@ describe("runCosmicRecipeProbe", () => {
 
     expect(result.status).toBe("timeout");
     expect(result.errorMessage).toBe("Probe timed out after 25000ms");
+  });
+
+  it.each([
+    ["signs each run with the cron secret", "test-cron-secret", true],
+    ["sends no signature without a cron secret", undefined, false],
+  ])("%s", async (_label, secret, signed) => {
+    const original = process.env.CRON_SECRET;
+    if (secret) process.env.CRON_SECRET = secret;
+    else delete process.env.CRON_SECRET;
+    const fetchSpy = jest
+      .spyOn(globalThis, "fetch")
+      .mockResolvedValue(new Response(JSON.stringify({ success: true }), { status: 200 }));
+
+    await runCosmicRecipeProbe({ baseUrl: "http://localhost:3000", bearerToken: "test-token" });
+    if (original === undefined) delete process.env.CRON_SECRET;
+    else process.env.CRON_SECRET = original;
+
+    const headers = new Headers(fetchSpy.mock.calls[0]?.[1]?.headers);
+    const signature = headers.get(PROBE_SIGNATURE_HEADER);
+    expect(isSignedProbe(signature, secret, Date.now())).toBe(signed);
+    expect(headers.get("authorization")).toBe("Bearer test-token");
+    expect([...headers.values()].join(" ")).not.toContain("test-cron-secret");
   });
 });
 

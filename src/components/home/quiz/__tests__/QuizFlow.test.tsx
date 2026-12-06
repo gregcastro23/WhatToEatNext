@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import React, { type ReactNode } from "react";
+import { installFetchMock } from "@/__tests__/helpers/fetchMock";
 import type { Recipe } from "@/types/recipe";
 import { QuizBar } from "../QuizBar";
 import { QuizProvider } from "../QuizProvider";
@@ -96,4 +97,34 @@ it("reveals early, offers five more, and goes back to setup from the first quest
   await waitFor(() => expect(within(stage).getByText("Question 3 of 7")).toBeTruthy());
   for (let step = 0; step < 3; step += 1) fireEvent.keyDown(stage, { key: "Backspace" });
   expect(within(stage).getByRole("heading", { name: /Tell me what you're hungry for/ })).toBeTruthy();
+});
+
+it.each([
+  ["a new key once the server is done with the old one", "already_processed", 2],
+  ["the same key while the request is still running", "operation_in_progress", 1],
+])("asks for the AI variation under %s", async (_label, error, distinctKeys) => {
+  const fetchMock = installFetchMock(
+    jest.fn(async () => new Response(JSON.stringify({ error, message: "Not yet." }), { status: 409 })),
+  );
+  const stage = openQuiz();
+  fireEvent.click(within(stage).getByRole("button", { name: /Speed round/ }));
+  fireEvent.click(within(stage).getByRole("button", { name: "Start · 5 questions ✦" }));
+  for (let step = 0; step < 5; step += 1) {
+    await waitFor(() => expect(within(stage).getByText(`Question ${step + 1} of 5`)).toBeTruthy());
+    await answerCurrent(stage);
+  }
+  const create = await within(stage).findByRole("button", { name: /Make it mine/ });
+  for (const round of [1, 2]) {
+    await act(async () => {
+      fireEvent.click(create);
+      await Promise.resolve();
+    });
+    await within(stage).findByText("Not yet.");
+    await waitFor(() => expect(create).toBeEnabled());
+    expect(fetchMock).toHaveBeenCalledTimes(round);
+  }
+  const keys = fetchMock.mock.calls.map(([, init]) =>
+    String(Reflect.get(Object(JSON.parse(String(Reflect.get(Object(init), "body")))), "idempotencyKey")),
+  );
+  expect(new Set(keys).size).toBe(distinctKeys);
 });

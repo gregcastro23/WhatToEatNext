@@ -23,38 +23,31 @@
 import { z } from "zod";
 import {
   claimCosmicGenerationOperation,
-  completeCosmicGenerationOperation,
   computeCosmicRequestFingerprint,
-  failCosmicGenerationOperation,
-  recordCosmicOperationDebit,
 } from "@/app/actions/generateCosmicRecipe";
 import { isOperatorAccount } from "@/lib/auth/adminEmails";
 import { gateDemoOrAuth } from "@/lib/auth/demoAccess";
+import { deliverRecipe } from "@/lib/cooking/cosmicDelivery";
 import { equipmentHint, equipmentSchema } from "@/lib/cooking/cosmicEquipment";
-import { releaseCosmicClaim, type CosmicGenerationOperationRow } from "@/lib/cooking/cosmicGenerationOperations";
+import {
+  closeUndeliveredClaim,
+  holdsUnreturnedCharge,
+  releaseCosmicClaim,
+  type CosmicGenerationOperationRow,
+} from "@/lib/cooking/cosmicGenerationOperations";
 import { recipeCallOptions } from "@/lib/cooking/recipeCallOptions";
 import { recordRecipePipelineEvent } from "@/lib/cooking/recipePipelineTelemetry";
 import {
   verifyAndRepairCosmicRecipe,
   type RecipeVerificationOutcome,
 } from "@/lib/cooking/recipeVerificationGate";
-import {
-  applyPersonalizedPricing,
-  getPersonalizedPricingContext,
-} from "@/lib/economy/livePricing";
-import {
-  refundBasketAfterSwap,
-  type AutoSwapExecution,
-  type AutoSwapRefusal,
-} from "@/lib/economy/swappingBridge";
+import { isSignedProbe, PROBE_SIGNATURE_HEADER } from "@/lib/hooks/probeSignature";
 import { withObservability } from "@/lib/observability/withObservability";
 import { getServiceUrl } from "@/lib/serviceUrls";
 import { foodDiaryService } from "@/services/FoodDiaryService";
 import { reportQuestEventBestEffort } from "@/services/questEventReporter";
 import { alchemize } from "@/services/RealAlchemizeService";
-import { tokenEconomy } from "@/services/TokenEconomyService";
 import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
-import { getCapitalizedNatalPositions } from "@/utils/astrology/chartDataUtils";
 import {
   getAccuratePlanetaryPositions,
   isCurrentSkyDiurnal,
@@ -70,6 +63,7 @@ import {
 import { findTopIngredientsForElement } from "@/utils/ingredient/ingredientIndex";
 import { createLogger } from "@/utils/logger";
 import { calculateAlchemicalFromPlanets } from "@/utils/planetaryAlchemyMapping";
+import { chargeForRecipe, ledgerUnavailable, type PaymentMetadata } from "./chargeForRecipe";
 import {
   settleCosmicRecipeRefund,
   type SpendRecord,
@@ -124,29 +118,6 @@ const cosmicRecipeBodySchema = z.object({
   autoSwap: z.boolean().optional(),
 });
 
-/** What the response tells the client about how the generation was paid. */
-interface PaymentMetadata {
-  charged: boolean;
-  /** The live, personalized ESMS basket debited. */
-  costs?: { spirit: number; essence: number; matter: number; substance: number };
-  transactionGroupId?: string;
-  /** Surplus coins the Swapping Bridge converted to fund this charge, if any. */
-  autoSwap: AutoSwapExecution | null;
-}
-
-const AXIS_LABEL = [
-  ["spirit", "Spirit"],
-  ["essence", "Essence"],
-  ["matter", "Matter"],
-  ["substance", "Substance"],
-] as const;
-
-/** "2.50 Spirit, 2.50 Essence, 2.50 Matter and 2.50 Substance" — every axis, not two. */
-function describeBasket(costs: PaymentMetadata["costs"] & object): string {
-  const parts = AXIS_LABEL.map(([key, label]) => `${costs[key].toFixed(2)} ${label}`);
-  return `${parts.slice(0, -1).join(", ")} and ${parts[parts.length - 1]}`;
-}
-
 /** The 402 for a complimentary-only request after today's free recipe. */
 async function refuseSecondComplimentary(claim: CosmicGenerationOperationRow | null): Promise<Response> {
   const message = "Today's complimentary recipe has already been used.";
@@ -164,25 +135,19 @@ async function refuseSecondComplimentary(claim: CosmicGenerationOperationRow | n
  */
 async function onboardingUnavailable(claim: CosmicGenerationOperationRow | null): Promise<Response> {
   await releaseCosmicClaim(claim, { errorMessage: "Recipe ledger or user lookup unavailable" });
-  return new Response(
-    JSON.stringify({ error: "ledger_unavailable", message: "Recipe generation is temporarily unavailable." }),
-    { status: 503, headers: { "Content-Type": "application/json" } },
-  );
+  return ledgerUnavailable();
 }
 
-/** The 402 copy, honest about whether the bridge tried and why it could not help. */
-function insufficientTokensMessage(
-  costs: PaymentMetadata["costs"] & object,
-  refusal: AutoSwapRefusal | undefined,
-): string {
-  const base = `You have generated your free recipe for today. Generating another costs ${describeBasket(costs)}.`;
-  const why =
-    refusal?.reason === "rates_unavailable"
-      ? " Live exchange rates are unavailable right now, so your surplus coins could not be swapped to cover it."
-      : refusal
-        ? " Your combined balance cannot cover that, even after swapping surplus coins at live rates."
-        : "";
-  return `${base}${why} Earn more via the daily Cosmic Yield or complete quests.`;
+/** A header's value; a blank one is no operation key. */
+function sentHeader(request: NextRequest, name: string): string | undefined {
+  const value = request.headers.get(name);
+  return value?.trim() ? value : undefined;
+}
+
+/** Probe mode is for the scheduled probe job alone, which signs each run. */
+function isScheduledProbe(request: NextRequest, bodyFlag: boolean | undefined): boolean {
+  const asked = bodyFlag === true || request.headers.get("x-synthetic-probe") === "true";
+  return asked && isSignedProbe(request.headers.get(PROBE_SIGNATURE_HEADER), process.env.CRON_SECRET, Date.now());
 }
 
 async function handlePost(request: NextRequest) {
@@ -234,6 +199,17 @@ async function handlePost(request: NextRequest) {
     preferredCuisine,
   } = parsed.data;
 
+  // Asynchronous generation does not exist: refuse before anything is charged.
+  if (parsed.data.async) {
+    return new Response(
+      JSON.stringify({
+        error: "async_unsupported",
+        message: "Asynchronous recipe generation is not supported.",
+      }),
+      { status: 400, headers: { "Content-Type": "application/json" } },
+    );
+  }
+  const isProbe = isScheduledProbe(request, parsed.data.isSyntheticProbe);
 
   // The ESMS debit below happens BEFORE the upstream generation, so every exit
   // after it that does not deliver a recipe owes the user a refund. Recording
@@ -247,27 +223,28 @@ async function handlePost(request: NextRequest) {
   const clientOperationKey =
     parsed.data.idempotencyKey ??
     parsed.data.requestId ??
-    request.headers.get("idempotency-key") ??
-    request.headers.get("x-request-id") ??
-    undefined;
+    sentHeader(request, "idempotency-key") ??
+    sentHeader(request, "x-request-id");
 
   const callOptions = recipeCallOptions(request);
-  // The operation this request holds, if it claimed one: only that may be released.
+  // The operation this request holds, if it claimed one: only that is written to.
   let ownClaim: CosmicGenerationOperationRow | null = null;
+  // The caller's key belongs to a finished operation that stored no replay.
+  let keyCompleted = false;
 
   // Auth'd path: token economy is the throttle. Every user gets 1 free daily generation,
   // and subsequent recipe generations spend personalized live ESMS tokens.
   if (access.mode === "auth") {
     const { userId } = access;
+    const requestFingerprint = computeCosmicRequestFingerprint({
+      prompt: prompt ?? "",
+      diet: diet ?? "omnivore",
+      preferredCuisine: preferredCuisine ?? "",
+      ingredientsMain: ingredientsMain ?? [],
+      disallowedIngredients: disallowedIngredients ?? [],
+      equipment: equipment ?? [],
+    });
     if (clientOperationKey) {
-      const requestFingerprint = computeCosmicRequestFingerprint({
-        prompt: prompt ?? "",
-        diet: diet ?? "omnivore",
-        preferredCuisine: preferredCuisine ?? "",
-        ingredientsMain: ingredientsMain ?? [],
-        disallowedIngredients: disallowedIngredients ?? [],
-        equipment: equipment ?? [],
-      });
       try {
         const claim = await claimCosmicGenerationOperation({
           userId,
@@ -301,6 +278,7 @@ async function handlePost(request: NextRequest) {
             { status: 200, headers: { "Content-Type": "application/json" } },
           );
         }
+        keyCompleted = claim.outcome === "replayed";
         if (claim.outcome === "claimed") ownClaim = claim.operation;
       } catch (err) {
         logger.warn("[generate-cosmic-recipe] Failed to claim durable operation:", err);
@@ -343,130 +321,22 @@ async function handlePost(request: NextRequest) {
       }
 
       // If they already generated their free daily recipe, charge them using their ESMS token balances
-      if (!isFirstGeneration && !isOperatorAccount(dbUser)) {
+      if (!isFirstGeneration && !isOperatorAccount(dbUser) && !isProbe) {
         if (callOptions?.complimentaryOnly) return await refuseSecondComplimentary(ownClaim);
-        const item = await tokenEconomy.getShopItem("unlock-cosmic-recipe");
-        if (!item?.isActive) {
-          return new Response(JSON.stringify({
-            error: "shop_item_unavailable",
-            message: "Cosmic recipe unlock is not configured.",
-          }), {
-            status: 500,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        // Natal chart for per-user pricing. Falls back to global multiplier
-        // when the user hasn't onboarded a chart yet.
-        const natalPositions = getCapitalizedNatalPositions(dbUser?.profile?.natalChart);
-
-        const pricing = await getPersonalizedPricingContext(natalPositions);
-        const liveCost = applyPersonalizedPricing(
-          {
-            spirit: item.costSpirit,
-            essence: item.costEssence,
-            matter: item.costMatter,
-            substance: item.costSubstance,
-          },
-          pricing,
-        );
-
-        const clientKey =
-          parsed.data.idempotencyKey ??
-          parsed.data.requestId ??
-          request.headers.get("idempotency-key") ??
-          request.headers.get("x-request-id") ??
-          undefined;
-
-        const purchase = await tokenEconomy.purchaseShopItem(userId, "unlock-cosmic-recipe", {
-          overrideCosts: liveCost,
-          descriptionSuffix: pricing.personalized
-            ? `live x${pricing.multiplier.toFixed(2)} · personalized`
-            : `live x${pricing.multiplier.toFixed(2)}`,
-          ...(clientKey
-            ? { idempotencyKey: `cosmic_recipe_debit:${clientKey}` }
-            : {}),
-          // A short axis is covered from the user's surplus coins at live EEI
-          // parity, in the same transaction as the debit (Swapping Bridge).
+        const charge = await chargeForRecipe({
+          userId,
+          claim: ownClaim,
+          keyed: clientOperationKey !== undefined,
+          keyCompleted,
+          requestFingerprint,
+          natalChart: dbUser?.profile?.natalChart,
           autoSwap: parsed.data.autoSwap ?? true,
+          recipesGeneratedToday: count,
         });
-
-        if (!purchase.success && purchase.reason !== "already_owned") {
-          if (purchase.reason === "already_applied") {
-            return new Response(
-              JSON.stringify({
-                error: "already_processed",
-                message: "This recipe generation request was already processed.",
-              }),
-              {
-                status: 409,
-                headers: { "Content-Type": "application/json" },
-              },
-            );
-          }
-          // `purchase_failed` means the debit threw server-side (e.g. a DB error
-          // inside purchaseShopItem) — NOT that the user is out of tokens. Return
-          // 5xx so it surfaces as an incident on the synthetic probe / dashboards
-          // instead of masquerading as a billing 402. (Masking a server throw as
-          // "insufficient tokens" is exactly what hid the 42702 CTE bug fixed in
-          // #446.) Only genuine balance failures get the 402 + upsell copy.
-          if (purchase.reason === "purchase_failed") {
-            return new Response(JSON.stringify({
-              error: "generation_unavailable",
-              message: "Recipe generation is temporarily unavailable. Please try again shortly.",
-            }), {
-              status: 503,
-              headers: { "Content-Type": "application/json" },
-            });
-          }
-          const refusal = "autoSwap" in purchase ? purchase.autoSwap : undefined;
-          return new Response(JSON.stringify({
-            error: "Insufficient tokens",
-            message: insufficientTokensMessage(liveCost, refusal),
-            liveCost,
-            pricing,
-            recipesGeneratedToday: count,
-            // Why the Swapping Bridge could not fund it (shortfall, per-axis
-            // deficits) — absent when auto-swap was switched off.
-            ...(refusal ? { autoSwap: refusal } : {}),
-          }), {
-            status: 402,
-            headers: { "Content-Type": "application/json" },
-          });
-        }
-
-        // `if (purchase.success)` is required by TS narrowing — and that
-        // requirement is the guarantee. `transactionGroupId` only exists on the
-        // success branch, so a no-op `already_owned` result cannot produce a
-        // refund of ESMS that was never taken.
-        // The `mem_` guard covers the no-DATABASE_URL in-memory fallback, which
-        // returns `success: true` with a `mem_<ts>` group id while debiting
-        // nothing. Refunding that would credit ESMS never taken. Dev-only, but
-        // this is a money path.
-        if (purchase.success && !purchase.transactionGroupId.startsWith("mem_")) {
-          // `?? null`: a result without the field (older mocks, the in-memory
-          // path) means nothing was swapped.
-          const swapped = purchase.autoSwap ?? null;
-          spend = {
-            userId,
-            groupId: purchase.transactionGroupId,
-            costs: liveCost,
-            refund: refundBasketAfterSwap(liveCost, swapped?.legs ?? []),
-          };
-          payment = {
-            charged: true,
-            costs: liveCost,
-            transactionGroupId: purchase.transactionGroupId,
-            autoSwap: swapped,
-          };
-          if (clientOperationKey) {
-            await recordCosmicOperationDebit({
-              userId,
-              operationKey: clientOperationKey,
-              debitTxId: purchase.transactionGroupId,
-            });
-          }
-        }
+        if ("refused" in charge) return charge.refused;
+        ownClaim = charge.claim;
+        ({ spend } = charge);
+        payment = charge.payment ?? payment;
       }
 
     // Cosmic recipes count toward both the generic "Culinary Explorer" tiers
@@ -494,7 +364,6 @@ async function handlePost(request: NextRequest) {
     // Beyond this point, both auth and demo paths build the same prompt and call
     // the agents network. Demo users skip personalization that requires a userId
     // (food history note) but still see the wow grounding payload.
-    const demoMode = access.mode === "demo";
     const userId: string | null = access.mode === "auth" ? access.userId : null;
 
 
@@ -513,10 +382,6 @@ async function handlePost(request: NextRequest) {
     const cuisineName = preferredCuisine ? normalizeCuisineName(preferredCuisine) : "";
     const cuisineEntry = cuisineName ? getCuisineEntry(cuisineName) : null;
     const topIngredients = findTopIngredientsForElement(dominantElement, 8).map((i) => i.name);
-
-    const isProbe =
-      parsed.data.isSyntheticProbe === true ||
-      request.headers.get("x-synthetic-probe") === "true";
 
     // Fast deterministic path for hourly synthetic probes to test full pipeline connectivity without 45s LLM timeouts
     if (isProbe) {
@@ -608,24 +473,6 @@ async function handlePost(request: NextRequest) {
         }),
         {
           status: 200,
-          headers: { "Content-Type": "application/json" },
-        },
-      );
-    }
-
-    if (parsed.data.async) {
-      delivered = true;
-      const jobId = `recipe_job_${Date.now()}`;
-      return new Response(
-        JSON.stringify({
-          success: true,
-          status: "accepted",
-          jobId,
-          dominantElement,
-          payment,
-        }),
-        {
-          status: 202,
           headers: { "Content-Type": "application/json" },
         },
       );
@@ -873,15 +720,11 @@ async function handlePost(request: NextRequest) {
         message: "Internal server error contacting agents network",
         timedOut: false,
       };
-      if (access.mode === "auth" && clientOperationKey) {
-        await failCosmicGenerationOperation({
-          userId: access.userId,
-          operationKey: clientOperationKey,
-          refunded: refundOutcome?.refunded ?? false,
-          refundTxId: refundOutcome?.refundReference?.idempotencyKey ?? null,
-          errorMessage: err.message,
-        });
-      }
+      await closeUndeliveredClaim(ownClaim, {
+        errorMessage: err.message,
+        debitTxId: spend?.groupId ?? null,
+        refund: refundOutcome,
+      });
 
       return new Response(
         JSON.stringify({
@@ -904,27 +747,6 @@ async function handlePost(request: NextRequest) {
       );
     }
 
-    // Count every auth'd generation in user_daily_limits: this count is what
-    // makes the next one chargeable. It used to skip tier "premium", so every
-    // generation by those accounts read as the free first one and cost nothing.
-    let updatedCount = 0;
-    if (access.mode === "auth") {
-      try {
-        const { executeQuery } = await import("@/lib/database");
-        const updateResult = await executeQuery<{ recipes_generated: number }>(
-          `INSERT INTO user_daily_limits (user_id, date, recipes_generated)
-           VALUES ($1, CURRENT_DATE, 1)
-           ON CONFLICT (user_id, date)
-           DO UPDATE SET recipes_generated = user_daily_limits.recipes_generated + 1
-           RETURNING recipes_generated`,
-          [access.userId]
-        );
-        updatedCount = updateResult.rows[0]?.recipes_generated ?? 1;
-      } catch (err) {
-        logger.warn("[generate-cosmic-recipe] Failed to increment daily limits:", err);
-      }
-    }
-
     recordRecipePipelineEvent({
       attempts: attemptsCount,
       repaired: verificationOutcome.repaired,
@@ -938,10 +760,10 @@ async function handlePost(request: NextRequest) {
     // (CosmicRecipeGenerator → data.title / data.short_description / ...)
     // continues to work. The `success: true` sentinel is what the
     // synthetic-cosmic-recipe probe checks at HTTP 200.
-    let responseJson: Record<string, unknown> = {
+    const buildResponse = (recipesGeneratedToday: number): Record<string, unknown> => ({
       success: true,
       ...recipe,
-      recipesGeneratedToday: updatedCount,
+      recipesGeneratedToday,
       verification: {
         verified: verificationOutcome.verified,
         repaired: verificationOutcome.repaired,
@@ -952,15 +774,26 @@ async function handlePost(request: NextRequest) {
       // How this generation was paid, including any auto-swap legs. Absent
       // for demo users, who pay nothing.
       ...(payment ? { payment } : {}),
-    };
+      ...(access.mode === "demo" ? { demo: true, demoRemaining: access.demoRemaining } : {}),
+    });
 
-    if (demoMode) {
-      responseJson = {
-        ...responseJson,
-        demo: true,
-        demoRemaining: access.mode === "demo" ? access.demoRemaining : undefined,
-      };
-    }
+    // Every auth'd generation counts toward the day: the count is what makes
+    // the next one chargeable (it once skipped tier "premium", so those
+    // accounts never paid). It is written with the stored replay, except on an
+    // operation still holding an earlier charge: a free recipe must not settle
+    // it, so it stays open for the reconciler to refund.
+    const responseJson =
+      access.mode === "auth"
+        ? await deliverRecipe({
+            userId: access.userId,
+            operation:
+              ownClaim && !holdsUnreturnedCharge(ownClaim)
+                ? { operationKey: ownClaim.operationKey, replay: clientOperationKey !== undefined }
+                : null,
+            recipeId: recipe.id,
+            body: buildResponse,
+          })
+        : buildResponse(0);
 
     // Build the response BEFORE marking delivery. If JSON.stringify threw
     // (it will not for a Zod-validated recipe, but the flag must not depend on
@@ -970,14 +803,6 @@ async function handlePost(request: NextRequest) {
       status: 200,
       headers: { "Content-Type": "application/json" },
     });
-    if (access.mode === "auth" && clientOperationKey) {
-      await completeCosmicGenerationOperation({
-        userId: access.userId,
-        operationKey: clientOperationKey,
-        recipeId: recipe.id,
-        responsePayload: responseJson,
-      });
-    }
     delivered = true;
     return okResponse;
 
@@ -986,9 +811,11 @@ async function handlePost(request: NextRequest) {
     refundOutcome ??= await settleCosmicRecipeRefund(spend);
     // Release the claim when nothing stays charged, so a retry can run at once.
     // An unrefunded charge stays open for the reconciler.
-    if (!spend || refundOutcome.refunded) {
-      await releaseCosmicClaim(ownClaim, { errorMessage: "Recipe generation failed", refund: refundOutcome });
-    }
+    await closeUndeliveredClaim(ownClaim, {
+      errorMessage: "Recipe generation failed",
+      debitTxId: spend?.groupId ?? null,
+      refund: refundOutcome,
+    });
     recordRecipePipelineEvent({
       attempts: attemptsCount,
       repaired: false,
@@ -1014,7 +841,12 @@ async function handlePost(request: NextRequest) {
     }), { status: 500, headers: { "Content-Type": "application/json" } });
   } finally {
     if (spend && !delivered && !refundOutcome) {
-      await settleCosmicRecipeRefund(spend);
+      const refund = await settleCosmicRecipeRefund(spend);
+      await closeUndeliveredClaim(ownClaim, {
+        errorMessage: "Recipe generation was abandoned",
+        debitTxId: spend.groupId,
+        refund,
+      });
     }
   }
 

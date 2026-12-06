@@ -11,6 +11,9 @@ import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
 import { tokenEconomy } from "@/services/TokenEconomyService";
 import type { TokenType } from "@/types/economy";
+import { findCosmicDebitGroup } from "./cosmicDebit";
+import { storableJson, storableText } from "./cosmicStorable";
+import type { PoolClient } from "pg";
 
 export const COSMIC_GENERATION_STALE_LOCK_SECONDS = 90;
 
@@ -132,7 +135,32 @@ async function resolveExistingOperation(
   );
   const [reclaimed] = updatedRes.rows;
   if (!reclaimed) return { outcome: "in_progress", operation: mapped };
-  return { outcome: "claimed", operation: mapDbRow(reclaimed), recoveredStaleLock: isStale };
+  const operation = mapDbRow(reclaimed);
+  return {
+    outcome: "claimed",
+    // A refunded operation owes nothing; any other may hold a debit it never recorded.
+    operation: mapped.status === "refunded" ? operation : await withUnrecordedDebit(operation),
+    recoveredStaleLock: isStale,
+  };
+}
+
+/**
+ * A request that never finished may have debited without recording it. Looks
+ * before anything can close the row. A failed lookup fails the claim, so nothing
+ * is charged, and leaves the row open with its key free for the next try.
+ */
+async function withUnrecordedDebit(operation: CosmicGenerationOperationRow): Promise<CosmicGenerationOperationRow> {
+  if (operation.debitTxId) return operation;
+  const { userId, operationKey, createdAt } = operation;
+  const debitTxId = await findCosmicDebitGroup(userId, operationKey, createdAt).catch(async (err: unknown) => {
+    const errorMessage = "A reopened operation's debit could not be looked up.";
+    await markCosmicRefundPending({ userId, operationKey, errorMessage, recheckNow: true });
+    throw err;
+  });
+  if (!debitTxId) return operation;
+  const errorMessage = "A reopened operation had an unrecorded debit.";
+  await markCosmicRefundPending({ userId, operationKey, debitTxId, errorMessage });
+  return { ...operation, status: "refund_pending", debitTxId };
 }
 
 function buildFallbackOperationRow(
@@ -204,45 +232,60 @@ export async function claimCosmicGenerationOperation(params: {
   return { outcome: "claimed", operation, recoveredStaleLock: false };
 }
 
-/** Record the debit transaction group ID and transition status to `'generating'`. */
+/**
+ * Record the debit transaction group ID and transition status to `'generating'`.
+ * False when the debit is not recorded: the write failed, or the operation
+ * already holds a delivered recipe.
+ */
 export async function recordCosmicOperationDebit(params: {
   userId: string;
   operationKey: string;
   debitTxId: string | null;
-}): Promise<void> {
+}): Promise<boolean> {
   try {
-    await executeQuery(
+    const result = await executeQuery(
       `UPDATE cosmic_generation_operations
        SET status = 'generating', debit_tx_id = COALESCE($3, debit_tx_id),
            updated_at = NOW(), expires_at = NOW() + ($4::int * INTERVAL '1 second')
-       WHERE user_id = $1 AND operation_key = $2`,
+       WHERE user_id = $1 AND operation_key = $2 AND status <> 'completed'
+       RETURNING operation_key`,
       [params.userId, params.operationKey, params.debitTxId, COSMIC_GENERATION_STALE_LOCK_SECONDS],
     );
+    return result.rows.length > 0;
   } catch (err) {
     _logger.warn("[cosmic-ops] failed to record debit state:", err);
+    return false;
   }
 }
 
-/** Mark a durable cosmic generation operation as `'completed'`; false when the write failed. */
-export async function completeCosmicGenerationOperation(params: {
+interface CosmicCompletion {
   userId: string;
   operationKey: string;
   recipeId: string;
   responsePayload?: Record<string, unknown>;
-}): Promise<boolean> {
+}
+
+/** Stores the recipe on its operation, `'completed'`; throws when the write fails. */
+export async function storeCosmicCompletion(params: CosmicCompletion, client?: PoolClient): Promise<void> {
+  await executeQuery(
+    `UPDATE cosmic_generation_operations
+     SET status = 'completed', recipe_id = $3, response_payload = $4::jsonb,
+         error_message = NULL, updated_at = NOW()
+     WHERE user_id = $1 AND operation_key = $2`,
+    [
+      params.userId,
+      params.operationKey,
+      storableText(params.recipeId),
+      params.responsePayload ? storableJson(params.responsePayload) : null,
+    ],
+    client ? { client } : {},
+  );
+}
+
+/** Mark a durable cosmic generation operation as `'completed'`; false when the write failed. */
+export async function completeCosmicGenerationOperation(params: CosmicCompletion): Promise<boolean> {
   try {
-    await executeQuery(
-      `UPDATE cosmic_generation_operations
-       SET status = 'completed', recipe_id = $3, response_payload = $4::jsonb,
-           error_message = NULL, updated_at = NOW()
-       WHERE user_id = $1 AND operation_key = $2`,
-      [
-        params.userId,
-        params.operationKey,
-        params.recipeId,
-        params.responsePayload ? JSON.stringify(params.responsePayload) : null,
-      ],
-    );
+    await storeCosmicCompletion(params);
     return true;
   } catch (err) {
     _logger.warn("[cosmic-ops] failed to mark operation completed:", err);
@@ -250,14 +293,14 @@ export async function completeCosmicGenerationOperation(params: {
   }
 }
 
-/** Mark a durable cosmic generation operation as `'refunded'` or `'failed'`. */
+/** Mark a durable cosmic generation operation as `'refunded'` or `'failed'`; false when the write failed. */
 export async function failCosmicGenerationOperation(params: {
   userId: string;
   operationKey: string;
   refunded: boolean;
   refundTxId: string | null;
   errorMessage: string;
-}): Promise<void> {
+}): Promise<boolean> {
   const nextStatus: CosmicOperationStatus = params.refunded ? "refunded" : "failed";
   try {
     await executeQuery(
@@ -265,11 +308,56 @@ export async function failCosmicGenerationOperation(params: {
        SET status = $3, refund_tx_id = COALESCE($4, refund_tx_id),
            error_message = $5, updated_at = NOW()
        WHERE user_id = $1 AND operation_key = $2 AND status <> 'completed'`,
-      [params.userId, params.operationKey, nextStatus, params.refundTxId, params.errorMessage.slice(0, 500)],
+      [
+        params.userId,
+        params.operationKey,
+        nextStatus,
+        params.refundTxId,
+        storableText(params.errorMessage.slice(0, 500)),
+      ],
     );
+    return true;
   } catch (err) {
     _logger.warn("[cosmic-ops] failed to record failure state:", err);
+    return false;
   }
+}
+
+/**
+ * Leaves an operation whose charge may not have been returned open for the
+ * reconciler to refund. `recheckNow` also frees its key at once, for a purchase
+ * whose outcome is unknown: the reconciler looks the debit up again later.
+ */
+export async function markCosmicRefundPending(params: {
+  userId: string;
+  operationKey: string;
+  errorMessage: string;
+  debitTxId?: string | null;
+  recheckNow?: boolean;
+}): Promise<void> {
+  try {
+    await executeQuery(
+      `UPDATE cosmic_generation_operations
+       SET status = 'refund_pending', error_message = $3, debit_tx_id = COALESCE($4, debit_tx_id),
+           expires_at = CASE WHEN $5::boolean THEN NOW() ELSE expires_at END, updated_at = NOW()
+       WHERE user_id = $1 AND operation_key = $2 AND status <> 'completed'`,
+      [
+        params.userId,
+        params.operationKey,
+        storableText(params.errorMessage.slice(0, 500)),
+        params.debitTxId ?? null,
+        params.recheckNow ?? false,
+      ],
+    );
+  } catch (err) {
+    // The open row still holds its lease, so the reconciler reaches it anyway.
+    _logger.warn("[cosmic-ops] failed to mark refund pending:", err);
+  }
+}
+
+/** True when the operation carried a debit with no refund as it was claimed. */
+export function holdsUnreturnedCharge(claim: CosmicGenerationOperationRow): boolean {
+  return Boolean(claim.debitTxId && !claim.refundTxId);
 }
 
 /**
@@ -286,14 +374,45 @@ export async function releaseCosmicClaim(
     refund?: { refunded: boolean; refundReference?: { idempotencyKey: string } | null };
   },
 ): Promise<void> {
-  if (!claim || (claim.debitTxId && !claim.refundTxId)) return;
+  if (!claim || holdsUnreturnedCharge(claim)) return;
   await failCosmicGenerationOperation({
     userId: claim.userId,
     operationKey: claim.operationKey,
     refunded: refund?.refunded ?? false,
-    refundTxId: refund?.refundReference?.idempotencyKey ?? null,
+    // A refund that did not happen is never recorded as one.
+    refundTxId: refund?.refunded ? (refund.refundReference?.idempotencyKey ?? null) : null,
     errorMessage,
   });
+}
+
+/**
+ * Closes the operation of a request that delivered nothing. A charge that was
+ * not returned stays open for the reconciler. Either way the request is over, so
+ * a retry with the key is answered at once.
+ */
+export async function closeUndeliveredClaim(
+  claim: CosmicGenerationOperationRow | null,
+  {
+    errorMessage,
+    debitTxId,
+    refund,
+  }: {
+    errorMessage: string;
+    /** The charge this request made, if it made one. */
+    debitTxId: string | null;
+    refund: { refunded: boolean; refundReference?: { idempotencyKey: string } | null } | null;
+  },
+): Promise<void> {
+  if (!claim) return;
+  // A charge not returned: this request's own, or one the claim already held.
+  const own = debitTxId && !refund?.refunded ? debitTxId : null;
+  const unreturned = own ?? (holdsUnreturnedCharge(claim) ? claim.debitTxId : null);
+  if (unreturned) {
+    const { userId, operationKey } = claim;
+    await markCosmicRefundPending({ userId, operationKey, errorMessage, debitTxId: unreturned, recheckNow: true });
+    return;
+  }
+  await releaseCosmicClaim(claim, { errorMessage, ...(refund ? { refund } : {}) });
 }
 
 /** Refund Spirit (and optional companion ESMS axes) idempotently on generation failure. */

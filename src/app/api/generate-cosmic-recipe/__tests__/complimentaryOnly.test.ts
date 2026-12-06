@@ -32,6 +32,7 @@ jest.mock("@/services/userDatabaseService", () => ({
 const mockLedger = recipeLedgerFake();
 jest.mock("@/lib/database", () => ({
   executeQuery: (sql: string, params?: unknown[]) => mockLedger.executeQuery(sql, params),
+  withTransaction: <T>(work: (client: object) => Promise<T>) => mockLedger.withTransaction(work),
 }));
 jest.mock("@/lib/economy/livePricing", () => ({
   getPersonalizedPricingContext: async () => ({ personalized: false, multiplier: 1 }),
@@ -203,6 +204,7 @@ describe("a failure with nothing charged", () => {
     mockEntries.mockRejectedValue(new Error("diary unavailable"));
     agents();
     await generate();
-    expect(mockLedger.operations.get(`user-1|${KEY}`)?.status).toBe("claimed");
+    // Open for the sweep, with its charge, and free for the next try.
+    expect(mockLedger.operations.get(`user-1|${KEY}`)).toMatchObject({ status: "refund_pending", debit_tx_id: "grp-old" });
   });
 });

@@ -35,6 +35,7 @@
  */
 
 import { executeQuery } from "@/lib/database/connection";
+import { PROBE_SIGNATURE_HEADER, signProbe } from "@/lib/hooks/probeSignature";
 import { _logger } from "@/lib/logger";
 import { drainMcpInvocations } from "@/lib/mcp/invocationLog";
 import { invokeTool } from "@/lib/mcp/tools";
@@ -304,6 +305,8 @@ export async function runCosmicRecipeProbe(options: {
   bearerToken: string | null;
   timeoutMs?: number;
 }): Promise<ProbeResult> {
+  // The generator honours probe mode only for a signed probe-job request.
+  const secret = process.env.CRON_SECRET;
   return runJsonPostProbe({
     probeName: "cosmic-recipe",
     path: "/api/generate-cosmic-recipe",
@@ -315,6 +318,7 @@ export async function runCosmicRecipeProbe(options: {
     },
     headers: {
       "x-synthetic-probe": "true",
+      ...(secret ? { [PROBE_SIGNATURE_HEADER]: signProbe(secret, Date.now()) } : {}),
     },
     baseUrl: options.baseUrl,
     bearerToken: options.bearerToken,
