@@ -34,6 +34,8 @@ jest.mock("@/lib/database", () => ({
   },
 }));
 jest.mock("@/lib/serviceUrls", () => ({ getServiceUrl: () => "https://api.agents.example" }));
+// Saving the recipe to the cookbook has its own tests (onboardingCookbook.test.ts).
+jest.mock("@/lib/recipes/onboardingCookbook", () => ({ saveOnboardingRecipe: async () => undefined }));
 
 const mockAfter = jest.fn();
 jest.mock("@/lib/hooks/runAfterResponse", () => ({

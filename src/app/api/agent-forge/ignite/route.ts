@@ -10,7 +10,8 @@
  * 4. Reads the four alchemical quantities (ESMS) the chart derives from the
  *    planets, and normalizes them to a 0-100 share of the chart's total.
  * 5. Persists the balances and dominant archetype to the database.
- * 6. Generates the complimentary onboarding recipe (see `./igniteRecipe`).
+ * 6. Generates the complimentary onboarding recipe and saves it to the user's
+ *    cookbook (see `./igniteRecipe`).
  *
  * @file src/app/api/agent-forge/ignite/route.ts
  */

@@ -5,7 +5,8 @@
  * this function (not over HTTP, so nothing keeps running unheard), gets the
  * time that is left, never spends tokens, and is keyed to the user and day:
  * submitting again returns the same recipe instead of making another. The direct
- * agents call is a fallback only after the generator has failed.
+ * agents call is a fallback only after the generator has failed. Whatever recipe
+ * arrives is saved to the user's cookbook, so it can be found later.
  *
  * @file src/app/api/agent-forge/ignite/igniteRecipe.ts
  */
@@ -25,6 +26,7 @@ import { attachRecipeCallOptions } from "@/lib/cooking/recipeCallOptions";
 import { verifyAndRepairCosmicRecipe } from "@/lib/cooking/recipeVerificationGate";
 import { executeQuery } from "@/lib/database";
 import { runAfterResponse } from "@/lib/hooks/runAfterResponse";
+import { saveOnboardingRecipe } from "@/lib/recipes/onboardingCookbook";
 import { getServiceUrl } from "@/lib/serviceUrls";
 import { alchemize, type PlanetaryPosition } from "@/services/RealAlchemizeService";
 import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
@@ -44,6 +46,11 @@ export const MIN_UPSTREAM_MS = 20_000;
 export const FALLBACK_MIN_MS = 25_000;
 /** Kept back from the fallback's request to store and count its recipe. */
 export const FALLBACK_RESERVE_MS = 3_000;
+/**
+ * The cookbook save, further attempts included, gives up this long after the
+ * answer is due, which is still inside the route's time limit.
+ */
+const SAVE_GIVE_UP_AFTER_DEADLINE_MS = 3_000;
 
 export interface OnboardingRecipe {
   status: IgniteRecipeStatus;
@@ -260,6 +267,15 @@ async function produceRecipe(input: OnboardingRecipeInput): Promise<OnboardingRe
   }
 }
 
+/** Saves the recipe to the user's cookbook, whenever it arrives. */
+async function keepRecipe(
+  { userId, deadline }: OnboardingRecipeInput,
+  run: Promise<OnboardingRecipe>,
+): Promise<void> {
+  const { recipe } = await run;
+  if (recipe) await saveOnboardingRecipe(userId, recipe, deadline + SAVE_GIVE_UP_AFTER_DEADLINE_MS);
+}
+
 /**
  * The onboarding recipe, or why there is none yet. Always answers by the
  * deadline and never throws: onboarding has already succeeded.
@@ -267,14 +283,16 @@ async function produceRecipe(input: OnboardingRecipeInput): Promise<OnboardingRe
 export async function onboardingRecipe(input: OnboardingRecipeInput): Promise<OnboardingRecipe> {
   if (input.deadline - Date.now() < GENERATOR_RESERVE_MS + MIN_UPSTREAM_MS) return UNCHECKED;
   const run = produceRecipe(input);
+  // Saved as soon as it arrives, without delaying this answer. `after()` keeps
+  // the function alive for that and any further attempts, and for a slow
+  // generation to finish.
+  const kept = keepRecipe(input, run);
+  runAfterResponse("onboarding recipe", () => kept);
   let timer: ReturnType<typeof setTimeout> | undefined;
   const late = new Promise<null>((resolve) => {
     timer = setTimeout(() => resolve(null), input.deadline - Date.now());
   });
   const recipe = await Promise.race([run, late]);
   clearTimeout(timer);
-  if (recipe) return recipe;
-  // Let it finish and be stored, so asking again returns it.
-  runAfterResponse("onboarding recipe", () => run);
-  return PENDING;
+  return recipe ?? PENDING;
 }
