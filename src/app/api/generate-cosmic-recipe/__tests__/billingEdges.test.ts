@@ -589,7 +589,7 @@ describe("the day's count and the stored replay", () => {
     agents();
     await generate();
     const writes = mockStatements.filter(
-      ({ sql }) => sql.includes("INSERT INTO user_daily_limits") || sql.includes("SET status = 'completed'"),
+      ({ sql }) => sql.includes("recipes_generated + 1") || sql.includes("SET status = 'completed'"),
     );
     expect(writes).toHaveLength(2);
     for (const write of writes) expect(write.client).toBe(mockTransactionClient);
@@ -597,7 +597,7 @@ describe("the day's count and the stored replay", () => {
 
   it("keeps a paid recipe replayable and charged when only the count fails", async () => {
     agents();
-    failNext("INSERT INTO user_daily_limits");
+    failNext("recipes_generated + 1");
     expect(await statusOf()).toBe(200);
     expect(mockLedger.count).toBe(1);
     expect(operation()).toMatchObject({ status: "completed", debit_tx_id: GROUP });

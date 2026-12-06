@@ -1,6 +1,7 @@
 /**
  * An in-memory stand-in for the tables a recipe generation touches:
- * `user_daily_limits` (one user, today), `cosmic_generation_operations` and the
+ * `user_daily_limits` (one user, today: the count and the free recipe's hold),
+ * `cosmic_generation_operations` and the
  * debit rows of `token_transactions`. Conflict, status, lease and lookup rules
  * come from the statement itself, as in PostgreSQL, so a test fails when a rule
  * is dropped from the SQL. Like PostgreSQL, it refuses U+0000 in text and
@@ -25,6 +26,8 @@ interface OperationRow {
 export interface RecipeLedgerFake {
   /** Recipes counted today. */
   count: number;
+  /** The request holding today's free recipe, if any. */
+  hold: { holder: string; until: Date } | null;
   operations: Map<string, OperationRow>;
   /** Ledger rows by idempotency key → transaction group. */
   debits: Map<string, string>;
@@ -141,6 +144,34 @@ function claimStranded(operations: Map<string, OperationRow>, sql: string): unkn
     });
 }
 
+/** Takes the day's hold only as the statement's own conditions allow. */
+function reserve(ledger: RecipeLedgerFake, sql: string, params: unknown[]): unknown[] {
+  const holder = String(text(params[1]));
+  const { hold } = ledger;
+  const freeDay = !sql.includes("recipes_generated = 0") || ledger.count === 0;
+  const conditions: Array<[string, boolean]> = [
+    ["free_reserved_until IS NULL", hold === null],
+    ["free_reserved_until <= NOW()", hold !== null && hold.until.getTime() <= Date.now()],
+    ["free_reserved_by = EXCLUDED.free_reserved_by", hold?.holder === holder],
+  ];
+  const stated = conditions.filter(([clause]) => sql.includes(clause));
+  const allowed = freeDay && (stated.length === 0 || stated.some(([, met]) => met));
+  if (allowed) ledger.hold = { holder, until: new Date(Date.now() + Number(params[2]) * 1000) };
+  return [{ day: "2026-11-30", recipes_generated: ledger.count, free_reserved_by: ledger.hold?.holder ?? null }];
+}
+
+/** `user_daily_limits`: the hold's reserve and release, the count and its read. */
+function dailyLimit(ledger: RecipeLedgerFake, sql: string, params: unknown[]): unknown[] {
+  if (sql.includes("free_reserved_until") && sql.includes("INSERT")) return reserve(ledger, sql, params);
+  if (sql.trimStart().startsWith("UPDATE")) {
+    const mine = !sql.includes("free_reserved_by = $3") || ledger.hold?.holder === params[2];
+    if (mine) ledger.hold = null;
+    return [];
+  }
+  if (sql.includes("INSERT")) ledger.count += 1;
+  return ledger.count === 0 ? [] : [{ recipes_generated: ledger.count }];
+}
+
 function strings(value: unknown): string[] {
   return Array.isArray(value) ? value.map(String) : [];
 }
@@ -172,17 +203,20 @@ function readTokenLedger(ledger: RecipeLedgerFake, sql: string, params: unknown[
 export function recipeLedgerFake(): RecipeLedgerFake {
   const ledger: RecipeLedgerFake = {
     count: 0,
+    hold: null,
     operations: new Map(),
     debits: new Map(),
     debitTimes: new Map(),
     debitOwners: new Map(),
     async withTransaction(work) {
       const count = ledger.count;
+      const hold = ledger.hold;
       const rows = new Map([...ledger.operations].map(([id, row]) => [id, { ...row }]));
       try {
         return await work({});
       } catch (error) {
         ledger.count = count;
+        ledger.hold = hold;
         ledger.operations.clear();
         for (const [id, row] of rows) ledger.operations.set(id, row);
         throw error;
@@ -195,6 +229,7 @@ export function recipeLedgerFake(): RecipeLedgerFake {
     },
     reset() {
       ledger.count = 0;
+      ledger.hold = null;
       ledger.operations.clear();
       ledger.debits.clear();
       ledger.debitTimes.clear();
@@ -206,10 +241,7 @@ export function recipeLedgerFake(): RecipeLedgerFake {
       if (sql.includes("ORDER BY expires_at ASC LIMIT $1")) {
         return { rows: [...ledger.operations.values()].filter((row) => stranded(row, sql)) };
       }
-      if (sql.includes("user_daily_limits")) {
-        if (sql.includes("INSERT")) ledger.count += 1;
-        return { rows: ledger.count === 0 ? [] : [{ recipes_generated: ledger.count }] };
-      }
+      if (sql.includes("user_daily_limits")) return { rows: dailyLimit(ledger, sql, params) };
       if (sql.includes("INSERT INTO cosmic_generation_operations")) {
         const [key, userId, fingerprint] = params.map(String);
         const id = `${userId}|${key}`;

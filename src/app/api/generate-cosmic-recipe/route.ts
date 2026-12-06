@@ -20,6 +20,7 @@
  * of the hourly synthetic-probe 404s). With PA's first-class endpoint
  * now in place, WTEN simplifies to a proxy.
  */
+import { randomUUID } from "node:crypto";
 import { z } from "zod";
 import {
   claimCosmicGenerationOperation,
@@ -35,6 +36,12 @@ import {
   releaseCosmicClaim,
   type CosmicGenerationOperationRow,
 } from "@/lib/cooking/cosmicGenerationOperations";
+import {
+  claimFreeRecipe,
+  releaseFreeRecipeSlot,
+  type FreeRecipeClaim,
+  type FreeRecipeSlot,
+} from "@/lib/cooking/freeRecipeSlot";
 import { recipeCallOptions } from "@/lib/cooking/recipeCallOptions";
 import { recordRecipePipelineEvent } from "@/lib/cooking/recipePipelineTelemetry";
 import {
@@ -69,6 +76,7 @@ import {
   type SpendRecord,
   type CosmicRefundOutcome,
 } from "./cosmicRefundSettlement";
+import { freeRecipeBusy } from "./freeRecipeBusy";
 import type { NextRequest } from "next/server";
 
 const logger = createLogger("generate-cosmic-recipe");
@@ -130,10 +138,10 @@ async function refuseSecondComplimentary(claim: CosmicGenerationOperationRow | n
 }
 
 /**
- * Onboarding never goes on when the ledger or the user cannot be read: it could
- * not replay or protect the day's recipe. Nothing is charged, so the key is freed.
+ * Refuses while the ledger or the user cannot be read: the day's recipe could
+ * not be protected. Nothing is charged, so the key is freed.
  */
-async function onboardingUnavailable(claim: CosmicGenerationOperationRow | null): Promise<Response> {
+async function refuseUnreadable(claim: CosmicGenerationOperationRow | null): Promise<Response> {
   await releaseCosmicClaim(claim, { errorMessage: "Recipe ledger or user lookup unavailable" });
   return ledgerUnavailable();
 }
@@ -231,6 +239,8 @@ async function handlePost(request: NextRequest) {
   let ownClaim: CosmicGenerationOperationRow | null = null;
   // The caller's key belongs to a finished operation that stored no replay.
   let keyCompleted = false;
+  // Today's free recipe, when this request holds it.
+  let freeSlot: FreeRecipeSlot | null = null;
 
   // Auth'd path: token economy is the throttle. Every user gets 1 free daily generation,
   // and subsequent recipe generations spend personalized live ESMS tokens.
@@ -282,46 +292,36 @@ async function handlePost(request: NextRequest) {
         if (claim.outcome === "claimed") ownClaim = claim.operation;
       } catch (err) {
         logger.warn("[generate-cosmic-recipe] Failed to claim durable operation:", err);
-        if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
+        if (callOptions?.complimentaryOnly) return await refuseUnreadable(ownClaim);
       }
     }
-    let isFirstGeneration = true;
-    let count = 0;
+    // Today's free recipe is held before generating, so parallel requests cannot
+    // both have it. The probe generates nothing billable and takes no hold.
+    const daily: FreeRecipeClaim = isProbe
+      ? { kind: "free", slot: null }
+      : await claimFreeRecipe(userId, ownClaim?.operationKey ?? `request:${randomUUID()}`);
 
-      // Check daily limit table to see if this is their first generation of the day
-      try {
-        const { executeQuery } = await import("@/lib/database");
-        const limitRows = await executeQuery<{ recipes_generated: number }>(
-          `SELECT recipes_generated FROM user_daily_limits
-           WHERE user_id = $1 AND date = CURRENT_DATE`,
-          [userId]
-        );
-        count = limitRows.rows[0]?.recipes_generated ?? 0;
-        isFirstGeneration = count === 0;
-      } catch (err) {
-        logger.warn("[generate-cosmic-recipe] Failed to verify daily limit:", err);
-        // An unread count would pass for today's first recipe.
-        if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
-      }
-
-      // The stored user decides the exemption and, below, prices the charge.
-      // Operators generate without paying; the retired subscription tier
-      // exempts no one (owner ruling 2026-09-28).
+    if (daily.kind === "free") {
+      freeSlot = daily.slot;
+    } else {
+      // The stored user decides the exemption and prices the charge. Operators
+      // generate without paying; the retired subscription tier exempts no one
+      // (owner ruling 2026-09-28).
       const { userDatabase } = await import("@/services/userDatabaseService");
-      let dbUser: Awaited<ReturnType<typeof userDatabase.getUserById>> = null;
-      if (!isFirstGeneration) {
-        try {
-          dbUser = await userDatabase.getUserById(userId);
-        } catch (err) {
-          if (callOptions?.complimentaryOnly) return await onboardingUnavailable(ownClaim);
-          // Nothing is charged yet: free the key before failing as before.
-          await releaseCosmicClaim(ownClaim, { errorMessage: "User lookup failed" });
-          throw err;
-        }
+      let dbUser: Awaited<ReturnType<typeof userDatabase.getUserById>>;
+      try {
+        dbUser = await userDatabase.getUserById(userId);
+      } catch (err) {
+        if (callOptions?.complimentaryOnly || daily.kind === "unreadable") return await refuseUnreadable(ownClaim);
+        // Nothing is charged yet: free the key before failing as before.
+        await releaseCosmicClaim(ownClaim, { errorMessage: "User lookup failed" });
+        throw err;
       }
 
-      // If they already generated their free daily recipe, charge them using their ESMS token balances
-      if (!isFirstGeneration && !isOperatorAccount(dbUser) && !isProbe) {
+      if (!isOperatorAccount(dbUser)) {
+        if (daily.kind === "unreadable") return await refuseUnreadable(ownClaim);
+        if (daily.kind === "busy") return await freeRecipeBusy(ownClaim);
+        // Today's free recipe is used: charge the user's ESMS balances.
         if (callOptions?.complimentaryOnly) return await refuseSecondComplimentary(ownClaim);
         const charge = await chargeForRecipe({
           userId,
@@ -331,13 +331,14 @@ async function handlePost(request: NextRequest) {
           requestFingerprint,
           natalChart: dbUser?.profile?.natalChart,
           autoSwap: parsed.data.autoSwap ?? true,
-          recipesGeneratedToday: count,
+          recipesGeneratedToday: daily.count,
         });
         if ("refused" in charge) return charge.refused;
         ownClaim = charge.claim;
         ({ spend } = charge);
         payment = charge.payment ?? payment;
       }
+    }
 
     // Cosmic recipes count toward both the generic "Culinary Explorer" tiers
     // and the one-shot "Cosmic Chef" premium quest.
@@ -791,6 +792,7 @@ async function handlePost(request: NextRequest) {
                 ? { operationKey: ownClaim.operationKey, replay: clientOperationKey !== undefined }
                 : null,
             recipeId: recipe.id,
+            freeSlot,
             body: buildResponse,
           })
         : buildResponse(0);
@@ -840,6 +842,8 @@ async function handlePost(request: NextRequest) {
       ...(refundOutcome.refundReference ? { refundReference: refundOutcome.refundReference } : {}),
     }), { status: 500, headers: { "Content-Type": "application/json" } });
   } finally {
+    // A hold that delivered nothing is freed at once.
+    if (!delivered) await releaseFreeRecipeSlot(freeSlot);
     if (spend && !delivered && !refundOutcome) {
       const refund = await settleCosmicRecipeRefund(spend);
       await closeUndeliveredClaim(ownClaim, {

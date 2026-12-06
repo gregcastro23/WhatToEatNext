@@ -494,3 +494,35 @@ def test_107_the_recorder_upserts_and_the_reader_reads_what_it_wrote(database_ur
     assert [(reason, refusals, empty, total, n) for _hour, reason, refusals, empty, total, n in window] == [("insufficient_value", 1, 1, 2.0, 1)]
     (everything,) = prepared(database_url, schema, "read_all_refusals", "timestamptz", read, [(HOUR_13,)])
     assert [reason for _hour, reason, *_rest in everything] == ["auto_swap_off", "insufficient_value", "insufficient_value"]
+
+
+# --- migration 109: the hold on today's free recipe -------------------------------------------
+
+M44 = "44-user-daily-limits.sql"
+M109 = "109-free-recipe-reservation.sql"
+# What 44 needs from 01-schema.sql, which cannot be applied whole to an empty database.
+DAILY_LIMITS_BASE = {
+    "00-daily-limits-base.sql": (
+        "CREATE TABLE users (id UUID PRIMARY KEY);\n"
+        "CREATE FUNCTION update_updated_at_column() RETURNS TRIGGER AS "
+        "$$ BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END; $$ LANGUAGE plpgsql;\n"
+    )
+}
+
+
+def test_109_adds_the_free_recipe_hold_and_is_safe_to_re_execute(database_url, schema, apply):
+    base = {**DAILY_LIMITS_BASE, **real_files(M44)}
+    code, out = apply(base)
+    assert code == 0, out
+    sql(database_url, schema, "INSERT INTO users (id) VALUES ('00000000-0000-4000-8000-000000000001')")
+    sql(database_url, schema, "INSERT INTO user_daily_limits (user_id, recipes_generated) VALUES ('00000000-0000-4000-8000-000000000001', 2)")
+
+    code, out = apply({**base, **real_files(M109)})
+    assert code == 0, out
+    assert f"applying {M109}" in out and "done. applied 1 new migration" in out, out
+    added = columns(database_url, schema, "user_daily_limits")
+    assert added["free_reserved_by"][:2] == ("text", "YES"), added
+    assert added["free_reserved_until"][:2] == ("timestamp with time zone", "YES"), added
+
+    sql(database_url, schema, (INIT / M109).read_text(encoding="utf-8"))
+    assert sql(database_url, schema, "SELECT recipes_generated, free_reserved_by FROM user_daily_limits") == [(2, None)]
