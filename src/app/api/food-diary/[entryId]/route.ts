@@ -21,7 +21,8 @@ export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
 const UpdateEntryBodySchema = z.object({
-  quantity: z.number().nonnegative().optional(),
+  // As when logging: a quantity of 0 would wipe a recipe entry's totals for good.
+  quantity: z.number().positive().optional(),
   serving: z
     .object({
       amount: z.number().nonnegative(),

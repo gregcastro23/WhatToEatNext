@@ -111,6 +111,23 @@ export const CustomRecipesListResponseSchema = z.union([
 export type CustomRecipesListResponse = z.infer<typeof CustomRecipesListResponseSchema>;
 
 /**
+ * GET /api/users/me/recipes/custom/onboarding: the signed-in user's first
+ * onboarding recipe, or null when there is none.
+ */
+export const FirstRecipeResponseSchema = z.object({
+  recipe: z
+    .object({
+      id: z.string().min(1),
+      name: z.string(),
+      cuisine: z.string().nullable(),
+      description: z.string().nullable(),
+    })
+    .nullable(),
+});
+
+export type FirstRecipe = NonNullable<z.infer<typeof FirstRecipeResponseSchema>["recipe"]>;
+
+/**
  * Custom Recipe Save Wire Response Schema
  */
 export const QuestMilestoneAwardSchema = z

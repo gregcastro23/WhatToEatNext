@@ -35,7 +35,7 @@ import type {
 import type { MealType } from "@/types/menuPlanner";
 import type { NutritionalSummary } from "@/types/nutrition";
 import { createEmptyNutritionalSummary } from "@/types/nutrition";
-import { entryCoverage, storableNutrition } from "@/utils/foodDiary/diaryNutrients";
+import { entryCoverage, scaleNutrition, storableNutrition } from "@/utils/foodDiary/diaryNutrients";
 import {
   DELETE_ENTRY_SQL,
   INSERT_ENTRY_SQL,
@@ -2651,6 +2651,10 @@ class FoodDiaryService {
       nutritionConfidence = "low";
     }
     nutrition = storableNutrition(input.foodSource, nutrition);
+    // A recipe that publishes no amounts is as unknown as a bare custom entry.
+    if (input.foodSource === "recipe" && Object.keys(nutrition).length === 0) {
+      nutritionConfidence = "low";
+    }
 
     // Get astrological context
     const astrologicalContext = await this.captureAstrologicalContext();
@@ -2860,6 +2864,9 @@ class FoodDiaryService {
             newQuantity,
           );
         }
+      } else if (entry.foodSource === "recipe" && entry.quantity > 0 && newQuantity > 0) {
+        // A recipe entry holds the total for its servings.
+        entry.nutrition = scaleNutrition(entry.nutrition, newQuantity / entry.quantity);
       }
       entry.serving = newServing;
       entry.quantity = newQuantity;

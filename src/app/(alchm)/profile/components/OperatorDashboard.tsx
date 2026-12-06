@@ -9,6 +9,7 @@ import { LiveLedgerFeed } from "@/components/economy/LiveLedgerFeed";
 import { TokenBalanceBar } from "@/components/economy/TokenBalanceBar";
 import { AlchemicalConstitutionPanel } from "@/components/profile/AlchemicalConstitutionPanel";
 import { ElementalWheel } from "@/components/profile/ElementalWheel";
+import { FirstRecipeCard } from "@/components/profile/FirstRecipeCard";
 import { ProfileHeroCard } from "@/components/profile/ProfileHeroCard";
 import { ProfileSettingsPanel } from "./ProfileSettingsPanel";
 import type { DashboardProps } from "./types";
@@ -131,6 +132,7 @@ const OperatorOverviewTab: React.FC<DashboardProps & { userName: string; email: 
       onEditProfile={onEditBirthData}
       onOpenSettings={onOpenSettings}
     />
+    <FirstRecipeCard />
     <ProfileWeekCard />
     <div className="grid md:grid-cols-2 gap-7">
       <AlchemicalConstitutionPanel natalChart={natalChart} />

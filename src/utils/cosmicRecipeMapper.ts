@@ -10,6 +10,7 @@
 import type { MonicaOptimizedRecipe } from "@/data/unified/recipeBuilding";
 import type { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
 import type { RecipeIngredient } from "@/types/recipe";
+import { recipeAmount } from "@/utils/recipeAmount";
 import type { z } from "zod";
 
 export type CosmicRecipe = z.infer<typeof cosmicRecipeSchema>;
@@ -33,16 +34,13 @@ export function mapCosmicToStoreRecipe(
     Air: normalize(elementalRaw.air),
   };
 
-  const ingredients: RecipeIngredient[] = cosmic.ingredients.map((ing) => {
-    const rawQty = ing.quantity;
-    const numeric = Number(rawQty);
-    return {
-      name: ing.name,
-      amount: Number.isFinite(numeric) ? numeric : (Number(rawQty) || 0),
-      unit: ing.unit,
-      ...(ing.household_description ? { notes: ing.household_description } : {}),
-    };
-  });
+  const ingredients: RecipeIngredient[] = cosmic.ingredients.map((ing) => ({
+    name: ing.name,
+    // Three decimals, so a third of a cup prints as 0.333.
+    amount: Math.round(recipeAmount(ing.quantity) * 1000) / 1000,
+    unit: ing.unit,
+    ...(ing.household_description ? { notes: ing.household_description } : {}),
+  }));
 
   const instructions: string[] = cosmic.steps
     .slice()
