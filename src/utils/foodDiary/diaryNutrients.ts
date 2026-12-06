@@ -32,6 +32,40 @@ export function storableNutrition(source: FoodSource, nutrition: FoodDiaryNutrit
   return kept;
 }
 
+/**
+ * What `servings` servings of a recipe add, from its per-serving `nutrition`:
+ * the diary stores each entry's total. A nutrient the recipe does not state
+ * stays absent, and nothing is returned when no amount is above zero.
+ */
+export function recipeNutritionForServings(
+  nutrition: unknown,
+  servings: number,
+): FoodDiaryNutrition | undefined {
+  if (typeof nutrition !== "object" || nutrition === null || !Number.isFinite(servings) || servings <= 0) {
+    return undefined;
+  }
+  const total: FoodDiaryNutrition = {};
+  for (const key of RECIPE_AMOUNTS) {
+    const perServing: unknown = Reflect.get(nutrition, key);
+    if (typeof perServing !== "number" || !Number.isFinite(perServing) || perServing < 0) continue;
+    // Zero calories means unknown, as the culinary verification gate reads it.
+    if (key === "calories" && perServing === 0) continue;
+    total[key] = Math.round(perServing * servings * 10) / 10;
+  }
+  return Object.values(total).some((amount) => amount > 0) ? total : undefined;
+}
+
+/** An entry's nutrition for `factor` times as much food, to one decimal. */
+export function scaleNutrition(nutrition: FoodDiaryNutrition, factor: number): FoodDiaryNutrition {
+  if (!Number.isFinite(factor) || factor <= 0) return { ...nutrition };
+  const scaled: FoodDiaryNutrition = {};
+  for (const key of RECIPE_AMOUNTS) {
+    const amount = nutrition[key];
+    if (typeof amount === "number") scaled[key] = Math.round(amount * factor * 10) / 10;
+  }
+  return scaled;
+}
+
 /** The dashboard bars that say how many entries their total covers. */
 export type CoveredNutrient = "potassium" | "saturatedFat";
 

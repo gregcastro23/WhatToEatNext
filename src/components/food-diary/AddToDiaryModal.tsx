@@ -1,12 +1,13 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useRef, useState } from "react";
 import { useFoodDiary } from "@/hooks/useFoodDiary";
 import type { Ingredient, RecipeIngredient } from "@/types";
 import type { ElementalProperties } from "@/types/alchemy";
-import type { ServingUnit } from "@/types/foodDiary";
+import type { ServingSize, ServingUnit } from "@/types/foodDiary";
 import type { MealType } from "@/types/menuPlanner";
 import type { Recipe } from "@/types/recipe";
+import { recipeNutritionForServings } from "@/utils/foodDiary/diaryNutrients";
 
 export interface RestaurantItem {
   name?: string | undefined;
@@ -27,6 +28,9 @@ export type AddToDiaryItem =
   | RestaurantItem
   | Record<string, unknown>;
 
+/** A recipe is logged by the serving; the quantity says how many. */
+const RECIPE_SERVING: ServingSize = { amount: 1, unit: "serving", grams: 100, description: "1 serving" };
+
 interface AddToDiaryModalProps {
   item: AddToDiaryItem;
   itemType: "ingredient" | "recipe" | "restaurant";
@@ -42,6 +46,10 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
   const [store, setStore] = useState("");
   const [quality, setQuality] = useState("");
   const [notes, setNotes] = useState("");
+  const [saveFailed, setSaveFailed] = useState(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // One save at a time: a double click must not log the food twice.
+  const saving = useRef(false);
 
   const rawItemName =
     "name" in item && typeof item.name === "string" ? item.name : undefined;
@@ -54,6 +62,7 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (saving.current) return;
     const now = new Date();
     const time = `${now.getHours().toString().padStart(2, "0")}:${now.getMinutes().toString().padStart(2, "0")}`;
 
@@ -75,16 +84,7 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
           ? defaultServing.unit
           : "serving";
     const validUnits: Set<string> = new Set([
-      "g",
-      "oz",
-      "cup",
-      "tbsp",
-      "tsp",
-      "piece",
-      "slice",
-      "serving",
-      "ml",
-      "fl_oz",
+      "g", "oz", "cup", "tbsp", "tsp", "piece", "slice", "serving", "ml", "fl_oz",
     ]);
     const unit: ServingUnit = validUnits.has(rawUnit)
       ? (rawUnit as ServingUnit)
@@ -104,13 +104,15 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
           : typeof defaultServing.grams === "number"
             ? defaultServing.grams
             : 100,
+      // Never the item's own description: that describes the food, not a serving.
       description:
-        typeof itemObj.description === "string"
-          ? itemObj.description
-          : typeof defaultServing.description === "string"
-            ? defaultServing.description
-            : "1 serving",
+        typeof defaultServing.description === "string" ? defaultServing.description : "1 serving",
     };
+
+    const parsedQuantity = Number(quantity);
+    const servings = Number.isFinite(parsedQuantity) && parsedQuantity > 0 ? parsedQuantity : 1;
+    const nutrition =
+      itemType === "recipe" ? recipeNutritionForServings(itemObj.nutrition, servings) : undefined;
 
     const sourceId =
       itemType === "restaurant"
@@ -126,22 +128,35 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
         ? (item.elementalProperties as ElementalProperties)
         : undefined;
 
-    await addEntry({
-      foodName: displayName,
-      foodSource,
-      ...(sourceId !== undefined ? { sourceId } : {}),
-      date: new Date(),
-      mealType,
-      time,
-      serving,
-      quantity: Number(quantity) || 1,
-      ...(price !== "" ? { price: Number(price) } : {}),
-      ...(store ? { store } : restaurantBusinessName ? { store: restaurantBusinessName } : {}),
-      ...(quality ? { quality } : {}),
-      ...(notes ? { notes } : {}),
-      ...(elementalProperties !== undefined ? { elementalProperties } : {}),
-    });
-    onClose();
+    saving.current = true;
+    setIsSaving(true);
+    setSaveFailed(false);
+    try {
+      const saved = await addEntry({
+        foodName: displayName,
+        foodSource,
+        ...(sourceId !== undefined ? { sourceId } : {}),
+        date: new Date(),
+        mealType,
+        time,
+        serving: itemType === "recipe" ? RECIPE_SERVING : serving,
+        quantity: servings,
+        ...(nutrition !== undefined ? { nutrition } : {}),
+        ...(price !== "" ? { price: Number(price) } : {}),
+        ...(store ? { store } : restaurantBusinessName ? { store: restaurantBusinessName } : {}),
+        ...(quality ? { quality } : {}),
+        ...(notes ? { notes } : {}),
+        ...(elementalProperties !== undefined ? { elementalProperties } : {}),
+      });
+      // The hook reports a failure by resolving to null: keep what was typed.
+      if (saved) onClose();
+      else setSaveFailed(true);
+    } catch {
+      setSaveFailed(true);
+    } finally {
+      saving.current = false;
+      setIsSaving(false);
+    }
   };
 
   return (
@@ -250,6 +265,12 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
             />
           </div>
 
+          {saveFailed && (
+            <p role="alert" className="text-sm text-red-600">
+              Could not save this entry. Please try again.
+            </p>
+          )}
+
           <div className="flex gap-3 pt-2">
             <button
               type="button"
@@ -260,10 +281,10 @@ export function AddToDiaryModal({ item, itemType, onClose }: AddToDiaryModalProp
             </button>
             <button
               type="submit"
-              disabled={isLoading}
+              disabled={isLoading || isSaving}
               className="flex-1 py-2 px-4 bg-amber-500 text-white rounded-lg hover:bg-amber-600 transition-colors disabled:opacity-50 font-bold text-xs uppercase"
             >
-              {isLoading ? "Logging..." : "Log to Diary"}
+              {isLoading || isSaving ? "Logging..." : "Log to Diary"}
             </button>
           </div>
         </form>
