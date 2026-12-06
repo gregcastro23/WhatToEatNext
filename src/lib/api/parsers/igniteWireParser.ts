@@ -5,8 +5,9 @@
  *   - `alchemical_constitution` is built literally there, every field present;
  *   - `birthData` is `enrichBirthDataWithInstant(...)` and `natalChart` is
  *     `calculateNatalChart(birthData)`, both checked with the shared guards;
- *   - `cosmicRecipe` is `null`, the generator route's answer, or a checked direct
+ *   - `cosmicRecipe` is `null`, the generator's answer, or a checked direct
  *     fallback recipe, in the generator's own shape; see `readCardRecipe`.
+ *     `recipeStatus` says why there is none (`./igniteRecipe`).
  *
  * Other objects that pass are returned as sent: unmodeled keys survive into the
  * `userProfile` localStorage entry. Never throws: the ignition already persisted.
@@ -31,11 +32,30 @@ export interface AlchemicalConstitution {
   lastTransitSync: string;
 }
 
+const RECIPE_STATUSES = [
+  /** The recipe is in this answer. */
+  "ready",
+  /** Still being made; asking again later returns it. */
+  "pending",
+  /** Tried and not made; asking again tries again. */
+  "retry",
+  /** Not tried or not looked up this time, so an earlier answer may still hold. */
+  "unchecked",
+  /** Today's complimentary recipe was already used, and onboarding never charges. */
+  "complimentary_used",
+  "unavailable",
+] as const;
+
+export type IgniteRecipeStatus = (typeof RECIPE_STATUSES)[number];
+
 export interface IgniteResponse {
   success: boolean;
   message?: string;
   alchemical_constitution?: AlchemicalConstitution;
   cosmicRecipe?: Recipe;
+  /** `ready` only with a recipe; without one, why there is none. */
+  recipeStatus?: IgniteRecipeStatus;
+  recipeMessage?: string;
   birthData?: BirthData;
   natalChart?: NatalChart;
 }
@@ -71,6 +91,13 @@ function readCardRecipe(value: unknown): Recipe | undefined {
   return isRenderableRecipe(value) ? value : undefined;
 }
 
+/** A recipe that cannot be shown is worth asking for again. */
+function readRecipeStatus(value: unknown, recipe: Recipe | undefined): IgniteRecipeStatus {
+  if (recipe) return "ready";
+  const status = RECIPE_STATUSES.find((known) => known === value);
+  return status && status !== "ready" ? status : "retry";
+}
+
 export function parseIgniteResponse(raw: unknown): IgniteResponse {
   if (!isPlainObject(raw)) return { success: false };
   const out: IgniteResponse = { success: raw.success === true };
@@ -81,6 +108,9 @@ export function parseIgniteResponse(raw: unknown): IgniteResponse {
   }
   const cosmicRecipe = readCardRecipe(raw.cosmicRecipe);
   if (cosmicRecipe) out.cosmicRecipe = cosmicRecipe;
+  if (out.success) out.recipeStatus = readRecipeStatus(raw.recipeStatus, cosmicRecipe);
+  const recipeMessage = readString(raw.recipeMessage);
+  if (recipeMessage !== undefined) out.recipeMessage = recipeMessage;
   if (isBirthData(raw.birthData)) out.birthData = raw.birthData;
   if (isNatalChart(raw.natalChart)) out.natalChart = raw.natalChart;
   return out;

@@ -10,23 +10,19 @@
  * 4. Reads the four alchemical quantities (ESMS) the chart derives from the
  *    planets, and normalizes them to a 0-100 share of the chart's total.
  * 5. Persists the balances and dominant archetype to the database.
- * 6. Generates a complimentary onboarding recipe routed through the free-tier Groq/Gemini chain.
+ * 6. Generates the complimentary onboarding recipe (see `./igniteRecipe`).
  *
  * @file src/app/api/agent-forge/ignite/route.ts
  */
 
 import { NextResponse } from "next/server";
-import { isJsonRecord, parseJsonRecord, readJson } from "@/lib/api/json";
+import { onboardingRecipe } from "@/app/api/agent-forge/ignite/igniteRecipe";
 import { auth } from "@/lib/auth/auth";
-import { verifyAndRepairCosmicRecipe } from "@/lib/cooking/recipeVerificationGate";
 import { executeQuery } from "@/lib/database";
-import { getServiceUrl } from "@/lib/serviceUrls";
 import { IgniteRequestSchema } from "@/lib/validation/apiSchemas";
 import { geocodeLocationSingle } from "@/services/geocodingService";
 import { calculateNatalChart } from "@/services/natalChartService";
-import { alchemize, type PlanetaryPosition } from "@/services/RealAlchemizeService";
 import { userDatabase } from "@/services/userDatabaseService";
-import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
 import { toEsmsShares, selectArchetype } from "@/utils/alchemicalConstitution";
 import {
   enrichBirthDataWithInstant,
@@ -34,59 +30,22 @@ import {
   resolveBirthZone,
   wallClockInputToIso,
 } from "@/utils/astrology/birthTimezone";
-import {
-  getAccuratePlanetaryPositions,
-  isCurrentSkyDiurnal,
-} from "@/utils/astrology/positions";
-import { getDominantElementFromPositions } from "@/utils/astrology/signElement";
 import { logger } from "@/utils/logger";
-import { calculateAlchemicalFromPlanets, isSectDiurnalForBirth } from "@/utils/planetaryAlchemyMapping";
+import { isSectDiurnalForBirth } from "@/utils/planetaryAlchemyMapping";
 
 export const dynamic = "force-dynamic";
 
 /**
- * Bound each recipe-generation fetch so a hung upstream can't consume the whole
- * 60s function budget (vercel.json) and 504 the onboarding. Recipe generation is
- * the last, non-critical step — the alchemical constitution is persisted and
- * onboarding is marked complete *before* this runs — so on timeout/failure we
- * degrade to `cosmicRecipe: null` rather than failing the whole request.
+ * Overrides vercel.json's 15 s for API routes. Recipe generation alone has taken
+ * over 30 s; the route answers by `ANSWER_WITHIN_MS` either way.
  */
-const RECIPE_GEN_TIMEOUT_MS = 20_000;
-
-/**
- * The direct fallback skips the generator route, so its recipe passes the same
- * schema and culinary safety checks here before anyone sees it.
- */
-function checkedFallbackRecipe(candidate: Record<string, unknown>): Record<string, unknown> | null {
-  const parsed = cosmicRecipeSchema.safeParse(candidate);
-  if (!parsed.success) {
-    logger.warn("[ignite] Fallback recipe failed the schema check:", parsed.error.issues.slice(0, 5));
-    return null;
-  }
-  const outcome = verifyAndRepairCosmicRecipe(parsed.data, { requestedDiet: "omnivore" });
-  if (!outcome.valid) {
-    logger.warn("[ignite] Fallback recipe failed the safety check:", outcome.blockingFindings);
-    return null;
-  }
-  return { ...outcome.recipe };
-}
-
-/** The direct fallback bypasses the generator route, so it records the daily limit itself. */
-async function countFallbackRecipe(userId: string): Promise<void> {
-  try {
-    await executeQuery(`
-      INSERT INTO user_daily_limits (user_id, date, recipes_generated)
-      VALUES ($1, CURRENT_DATE, 1)
-      ON CONFLICT (user_id, date)
-      DO UPDATE SET recipes_generated = user_daily_limits.recipes_generated + 1
-    `, [userId]);
-    logger.info(`[ignite] Manually incremented user_daily_limits counter.`);
-  } catch (err) {
-    logger.warn("[ignite] Failed to update user_daily_limits:", err);
-  }
-}
+export const maxDuration = 60;
+const ANSWER_WITHIN_MS = 55_000;
+/** The natal chart's own request fails loudly after this, before the limit does. */
+const CHART_TIMEOUT_MS = 15_000;
 
 export async function POST(req: Request): Promise<NextResponse> {
+  const deadline = Date.now() + ANSWER_WITHIN_MS;
   try {
     // 1. Authenticate user from active NextAuth session
     const session = await auth();
@@ -202,7 +161,9 @@ export async function POST(req: Request): Promise<NextResponse> {
     });
 
     logger.info(`[ignite] Calculating natal chart for user ${userId} at ${dob} in ${city}...`);
-    const chart = await calculateNatalChart(birthData);
+    const chart = await calculateNatalChart(birthData, {
+      signal: AbortSignal.timeout(CHART_TIMEOUT_MS),
+    });
 
     // 5. Token Translation (ESMS reserves 0-100)
     //
@@ -282,118 +243,9 @@ export async function POST(req: Request): Promise<NextResponse> {
       );
     }
 
-    // 8. Recipe Generation (free-tier Groq/Gemini fallback)
-    let cosmicRecipe: Record<string, unknown> | null = null;
-    let fallbackUsed = false;
-
-    try {
-      const baseUrl = process.env.VERCEL_URL
-        ? `https://${process.env.VERCEL_URL}`
-        : `http://localhost:${process.env.PORT ?? 3000}`;
-
-      logger.info(`[ignite] Invoking server-side recipe generation at: ${baseUrl}/api/generate-cosmic-recipe`);
-      const generateRes = await fetch(`${baseUrl}/api/generate-cosmic-recipe`, {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "cookie": req.headers.get("cookie") ?? "",
-        },
-        body: JSON.stringify({
-          birthData: {
-            dateTime: birthData.dateTime,
-            latitude: birthData.latitude,
-            longitude: birthData.longitude,
-          },
-          prompt: "A nourishing, restorative onboarding meal aligned with your alchemical constitution.",
-        }),
-        signal: AbortSignal.timeout(RECIPE_GEN_TIMEOUT_MS),
-      });
-
-      if (generateRes.ok) {
-        const payload = await readJson(generateRes, parseJsonRecord);
-        cosmicRecipe = isJsonRecord(payload.recipe) ? payload.recipe : payload;
-        logger.info(`[ignite] Recipe generated successfully via local endpoint proxy.`);
-      } else {
-        const text = await generateRes.text();
-        logger.warn(`[ignite] Local endpoint returned status ${generateRes.status}:`, text);
-        fallbackUsed = true;
-      }
-    } catch (error) {
-      logger.warn("[ignite] Local endpoint invocation failed, using direct fallback:", error);
-      fallbackUsed = true;
-    }
-
-    // Direct Fallback if server-side fetch failed. The complimentary recipe is
-    // best-effort: the constitution is already persisted and onboarding is
-    // marked complete above, so a failure here must NOT 500 the onboarding (the
-    // client would bounce the user back to the form despite a successful
-    // ignition). On timeout/error we log and leave cosmicRecipe = null; the
-    // onboarding reveal renders a graceful "couldn't compile your recipe" state.
-    if (fallbackUsed || !cosmicRecipe) {
-      try {
-        logger.info(`[ignite] Initiating direct fallback fetch to planetary agents API...`);
-        const agentBaseUrl = getServiceUrl("planetaryAgentsApi");
-
-        const skyDate = new Date();
-        const raw = getAccuratePlanetaryPositions(skyDate);
-        const dominantElement = getDominantElementFromPositions(raw);
-
-        const esms = calculateAlchemicalFromPlanets(
-          raw,
-          isCurrentSkyDiurnal(skyDate),
-        );
-
-        const planetaryPositions: Record<string, PlanetaryPosition> = {};
-        for (const [planet, pos] of Object.entries(raw)) {
-          planetaryPositions[planet] = {
-            sign: String(pos.sign).toLowerCase(),
-            degree: Number(pos.degree) || 0,
-            minute: 0,
-            isRetrograde: Boolean(pos.isRetrograde),
-            ...(typeof pos.exactLongitude === "number"
-              ? { exactLongitude: pos.exactLongitude }
-              : {}),
-          };
-        }
-
-        const alchemizedResult = alchemize(planetaryPositions);
-
-        const agentResponse = await fetch(`${agentBaseUrl}/api/generate-recipe`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            prompt: "A nourishing, restorative onboarding meal aligned with your alchemical constitution.",
-            dominantElement,
-            birthData,
-            dietPreference: "omnivore",
-            alchemicalState: esms,
-            thermodynamicProperties: alchemizedResult.thermodynamicProperties,
-            userId,
-            tier: "free", // Strictly free-tier Groq/Gemini
-          }),
-          signal: AbortSignal.timeout(RECIPE_GEN_TIMEOUT_MS),
-        });
-
-        if (!agentResponse.ok) {
-          throw new Error(`Planetary agents direct fallback failed with status ${agentResponse.status}`);
-        }
-
-        const payload = await readJson(agentResponse, parseJsonRecord);
-        cosmicRecipe = checkedFallbackRecipe(
-          isJsonRecord(payload.recipe) ? payload.recipe : payload,
-        );
-
-        // Since we bypassed the endpoint proxy, record the limit directly in PostgreSQL for consistency
-        if (cosmicRecipe) await countFallbackRecipe(userId);
-      } catch (err) {
-        // Non-fatal: onboarding already succeeded — return without a recipe.
-        logger.warn(
-          "[ignite] Complimentary recipe generation failed; completing onboarding without it:",
-          err
-        );
-        cosmicRecipe = null;
-      }
-    }
+    // 8. The complimentary recipe. Best-effort: the constitution is persisted
+    // and onboarding is marked complete, so a missing recipe never fails this.
+    const recipe = await onboardingRecipe({ request: req, userId, birthData, deadline });
 
     // 9. Return Response Payload
     const response = NextResponse.json({
@@ -407,7 +259,9 @@ export async function POST(req: Request): Promise<NextResponse> {
         baseArchetype,
         lastTransitSync: new Date().toISOString(),
       },
-      cosmicRecipe,
+      cosmicRecipe: recipe.recipe,
+      recipeStatus: recipe.status,
+      ...(recipe.message ? { recipeMessage: recipe.message } : {}),
       birthData,
       natalChart: chart,
     });

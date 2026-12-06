@@ -5,7 +5,10 @@ import {
   computeCosmicRequestFingerprint,
   generateCosmicRecipeEntry,
   refundSpirit,
+  failCosmicGenerationOperation,
 } from "@/app/actions/generateCosmicRecipe";
+import { releaseCosmicClaim } from "@/lib/cooking/cosmicGenerationOperations";
+import { recipeLedgerFake } from "@/__tests__/helpers/recipeLedgerFake";
 
 const mockExecuteQuery = jest.fn();
 const mockCreditMultipleTokensDetailed = jest.fn();
@@ -187,6 +190,65 @@ describe("Phase 45 Follow-Through — Durable Cosmic Generation Operations", () 
       requestFingerprint: "f".repeat(64),
     });
     expect(claim.outcome).toBe("fingerprint_mismatch");
+  });
+
+  it.each([
+    ["a new key", null],
+    ["an expired claim", { status: "generating", expires_at: "2000-01-01T00:00:00.000Z" }],
+  ])("gives one of two simultaneous requests for %s the claim", async (_label, before) => {
+    const ledger = recipeLedgerFake();
+    const fingerprint = computeCosmicRequestFingerprint({ prompt: "Broth" });
+    if (before) {
+      ledger.seed("user-1", "op-race", {
+        status: before.status,
+        request_fingerprint: fingerprint,
+        expires_at: new Date(before.expires_at),
+      });
+    }
+    mockExecuteQuery.mockImplementation(ledger.executeQuery);
+    const claim = (): ReturnType<typeof claimCosmicGenerationOperation> =>
+      claimCosmicGenerationOperation({ userId: "user-1", operationKey: "op-race", requestFingerprint: fingerprint });
+
+    const outcomes = await Promise.all([claim(), claim()]);
+
+    expect(outcomes.map((result) => result.outcome).sort()).toEqual(["claimed", "in_progress"]);
+  });
+
+  it("never turns a completed operation into a failure", async () => {
+    const ledger = recipeLedgerFake();
+    ledger.seed("user-1", "op-done", { status: "completed", response_payload: { id: "kept" } });
+    mockExecuteQuery.mockImplementation(ledger.executeQuery);
+    await failCosmicGenerationOperation({
+      userId: "user-1",
+      operationKey: "op-done",
+      refunded: false,
+      refundTxId: null,
+      errorMessage: "late",
+    });
+    expect(ledger.operations.get("user-1|op-done")?.status).toBe("completed");
+  });
+
+  it.each([
+    ["a fresh claim", {}, "failed"],
+    ["a claim with a refunded debit", { debit_tx_id: "grp-1", refund_tx_id: "refund-1" }, "failed"],
+    ["a claim with an unrefunded debit", { debit_tx_id: "grp-1" }, "claimed"],
+  ])("releases %s only when nothing stays charged", async (_label, debits, status) => {
+    const ledger = recipeLedgerFake();
+    ledger.seed("user-1", "op-release", { request_fingerprint: "f", status: "failed", ...debits });
+    mockExecuteQuery.mockImplementation(ledger.executeQuery);
+    const claim = await claimCosmicGenerationOperation({
+      userId: "user-1",
+      operationKey: "op-release",
+      requestFingerprint: "f",
+    });
+    expect(claim.outcome).toBe("claimed");
+    await releaseCosmicClaim(claim.outcome === "claimed" ? claim.operation : null, { errorMessage: "no recipe" });
+    expect(ledger.operations.get("user-1|op-release")?.status).toBe(status);
+  });
+
+  it("releases nothing without a claim", async () => {
+    await releaseCosmicClaim(null, { errorMessage: "no claim" });
+    expect(mockExecuteQuery).not.toHaveBeenCalled();
   });
 
   it("refundSpirit credits only positive axes with a deterministic idempotency key", async () => {
