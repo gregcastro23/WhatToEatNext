@@ -21,7 +21,7 @@ import { RECIPE_STORE_KEY } from "@/utils/generatedRecipeStore";
  * the entry fails the checks `parseCustomRecipeResponse` applies to database
  * recipes (logged, naming the field).
  *
- * Writers: `mapCosmicToStoreRecipe` (`CosmicRecipeGenerator.tsx:54`) and the
+ * Writers: `mapCosmicToStoreRecipe` (`cosmicRecipeMapper.ts`) and the
  * builder's `adaptRecipeToMonicaOptimized` (`recommendationBridge.ts:610`).
  * The same recipes reach `parseCustomRecipeResponse` from the database, so a
  * stored one gets the same checks and keeps every key it was saved with.

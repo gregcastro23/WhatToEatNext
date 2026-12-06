@@ -18,6 +18,7 @@
 import { NextResponse } from "next/server";
 import { isJsonRecord, parseJsonRecord, readJson } from "@/lib/api/json";
 import { auth } from "@/lib/auth/auth";
+import { verifyAndRepairCosmicRecipe } from "@/lib/cooking/recipeVerificationGate";
 import { executeQuery } from "@/lib/database";
 import { getServiceUrl } from "@/lib/serviceUrls";
 import { IgniteRequestSchema } from "@/lib/validation/apiSchemas";
@@ -25,6 +26,7 @@ import { geocodeLocationSingle } from "@/services/geocodingService";
 import { calculateNatalChart } from "@/services/natalChartService";
 import { alchemize, type PlanetaryPosition } from "@/services/RealAlchemizeService";
 import { userDatabase } from "@/services/userDatabaseService";
+import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
 import { toEsmsShares, selectArchetype } from "@/utils/alchemicalConstitution";
 import {
   enrichBirthDataWithInstant,
@@ -50,6 +52,39 @@ export const dynamic = "force-dynamic";
  * degrade to `cosmicRecipe: null` rather than failing the whole request.
  */
 const RECIPE_GEN_TIMEOUT_MS = 20_000;
+
+/**
+ * The direct fallback skips the generator route, so its recipe passes the same
+ * schema and culinary safety checks here before anyone sees it.
+ */
+function checkedFallbackRecipe(candidate: Record<string, unknown>): Record<string, unknown> | null {
+  const parsed = cosmicRecipeSchema.safeParse(candidate);
+  if (!parsed.success) {
+    logger.warn("[ignite] Fallback recipe failed the schema check:", parsed.error.issues.slice(0, 5));
+    return null;
+  }
+  const outcome = verifyAndRepairCosmicRecipe(parsed.data, { requestedDiet: "omnivore" });
+  if (!outcome.valid) {
+    logger.warn("[ignite] Fallback recipe failed the safety check:", outcome.blockingFindings);
+    return null;
+  }
+  return { ...outcome.recipe };
+}
+
+/** The direct fallback bypasses the generator route, so it records the daily limit itself. */
+async function countFallbackRecipe(userId: string): Promise<void> {
+  try {
+    await executeQuery(`
+      INSERT INTO user_daily_limits (user_id, date, recipes_generated)
+      VALUES ($1, CURRENT_DATE, 1)
+      ON CONFLICT (user_id, date)
+      DO UPDATE SET recipes_generated = user_daily_limits.recipes_generated + 1
+    `, [userId]);
+    logger.info(`[ignite] Manually incremented user_daily_limits counter.`);
+  } catch (err) {
+    logger.warn("[ignite] Failed to update user_daily_limits:", err);
+  }
+}
 
 export async function POST(req: Request): Promise<NextResponse> {
   try {
@@ -344,20 +379,12 @@ export async function POST(req: Request): Promise<NextResponse> {
         }
 
         const payload = await readJson(agentResponse, parseJsonRecord);
-        cosmicRecipe = isJsonRecord(payload.recipe) ? payload.recipe : payload;
+        cosmicRecipe = checkedFallbackRecipe(
+          isJsonRecord(payload.recipe) ? payload.recipe : payload,
+        );
 
         // Since we bypassed the endpoint proxy, record the limit directly in PostgreSQL for consistency
-        try {
-          await executeQuery(`
-            INSERT INTO user_daily_limits (user_id, date, recipes_generated)
-            VALUES ($1, CURRENT_DATE, 1)
-            ON CONFLICT (user_id, date)
-            DO UPDATE SET recipes_generated = user_daily_limits.recipes_generated + 1
-          `, [userId]);
-          logger.info(`[ignite] Manually incremented user_daily_limits counter.`);
-        } catch (err) {
-          logger.warn("[ignite] Failed to update user_daily_limits:", err);
-        }
+        if (cosmicRecipe) await countFallbackRecipe(userId);
       } catch (err) {
         // Non-fatal: onboarding already succeeded — return without a recipe.
         logger.warn(
