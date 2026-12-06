@@ -82,6 +82,11 @@ jobs:
           bun run jest --runInBand src/app/api/generate-cosmic-recipe/__tests__/refundTestDatabaseUrl.test.ts src/app/api/generate-cosmic-recipe/__tests__/refunds.postgres.test.ts src/lib/cooking/__tests__/freeRecipeSlot.postgres.test.ts
       - name: Saved adaptations preserve immutable versions under concurrent saves
         run: bun run jest --runInBand --runTestsByPath src/lib/recipes/__tests__/savedAdaptationPersistence.postgres.test.ts
+      - name: Saved recipes open only to their owner or for agent accounts
+        # The suite skips without its database, so an empty variable fails the step.
+        run: |
+          test -n "$SAVED_ADAPTATION_TEST_DATABASE_URL"
+          bun run jest --runInBand --runTestsByPath src/lib/recipes/__tests__/savedRecipeAccess.postgres.test.ts
       - name: Parallel token debits cannot overspend
         # The suite skips without its database, so an empty variable fails the step.
         run: |

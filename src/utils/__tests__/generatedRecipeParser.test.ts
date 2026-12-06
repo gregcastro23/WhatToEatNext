@@ -129,13 +129,15 @@ function builderPayload(): Record<string, unknown> {
   };
 }
 
-async function fetchRecipeBody(id = "stored-1"): Promise<{ status: number; body: unknown }> {
+const STORED_ID = "0b6f1c1e-1111-4111-8111-111111111111";
+
+async function fetchRecipeBody(id = STORED_ID): Promise<{ status: number; body: unknown }> {
   const res = await GET(new Request(`http://localhost/api/recipes/custom?id=${id}`));
   return { status: res.status, body: await res.json() };
 }
 
 function storeRow(payload: unknown): void {
-  mockRows = [{ id: "db-uuid-1", name: "Stored Name", cuisine: null, payload, notes: null }];
+  mockRows = [{ id: STORED_ID, name: "Stored Name", cuisine: null, payload, notes: null }];
 }
 
 beforeEach(() => {

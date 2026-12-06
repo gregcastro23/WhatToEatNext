@@ -19,7 +19,7 @@ let mockRows: unknown[] = [];
 let mockDbFails = false;
 
 jest.mock("next/navigation", () => ({
-  useParams: (): { id: string } => ({ id: "db-uuid-1" }),
+  useParams: (): { id: string } => ({ id: "0b6f1c1e-1111-4111-8111-111111111111" }),
   useRouter: (): { back: () => void } => ({ back: (): void => undefined }),
   notFound: (): never => {
     throw new Error("NEXT_NOT_FOUND");
@@ -31,6 +31,8 @@ jest.mock("next/link", () => ({
     React.createElement("a", { href }, children),
 }));
 jest.mock("@/utils/generatedRecipeStoreReader", () => ({ getRecipeFromStore: (): undefined => undefined }));
+// Signed out: the rows this fake serves are the ones the route may show.
+jest.mock("@/lib/auth/auth", () => ({ auth: async (): Promise<null> => null }));
 jest.mock("@/lib/database/connection", () => ({
   executeQuery: async (): Promise<{ rows: unknown[] }> => {
     if (mockDbFails) throw new Error("connection refused");
@@ -96,7 +98,7 @@ function generatedPayload(): Record<string, unknown> {
 }
 
 function storeRow(payload: unknown): void {
-  mockRows = [{ id: "db-uuid-1", name: "Stored Name", cuisine: null, payload, notes: null }];
+  mockRows = [{ id: "0b6f1c1e-1111-4111-8111-111111111111", name: "Stored Name", cuisine: null, payload, notes: null }];
 }
 
 function mountPage(): void {

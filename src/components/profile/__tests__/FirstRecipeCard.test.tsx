@@ -140,14 +140,25 @@ describe("the profile's first-recipe card", () => {
 
   it("shows each account only the recipe its own onboarding saved", async () => {
     await saveOnboardingRecipe("user-1", RECIPE);
-    mockPageId = mockCookbook.rows[0]?.id ?? "";
+    const [original] = mockCookbook.rows;
 
-    // A second account likes that recipe from its page, before onboarding.
+    // A second account cannot open that recipe, and a copy of it saved the way
+    // a Like saves, before that account's onboarding, is not its first recipe.
     mockAuth.mockResolvedValue({ user: { id: "user-2" } });
-    const page = render(<GeneratedRecipePage />);
-    fireEvent.click(await screen.findByText("Like Recipe"));
-    expect(await screen.findByText("Saved to your cookbook. Recommendations will adapt.")).toBeInTheDocument();
-    page.unmount();
+    const refused = await readRecipe(new Request(`http://localhost/api/recipes/custom?id=${original?.id}`));
+    expect(refused.status).toBe(404);
+    await likeRecipe(
+      new NextRequest("http://localhost/api/users/me/recipes/custom", {
+        method: "POST",
+        body: JSON.stringify({
+          name: original?.name,
+          source: "generator",
+          sourceRecipeId: original?.source_recipe_id,
+          payload: original?.payload,
+          action: "like",
+        }),
+      }),
+    );
     expect(mockCookbook.rows.map((row) => row.user_id)).toEqual(["user-1", "user-2"]);
 
     answersRead = 0;
