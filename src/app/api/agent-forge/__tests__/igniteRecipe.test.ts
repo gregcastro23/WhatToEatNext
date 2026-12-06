@@ -27,9 +27,16 @@ jest.mock("@/lib/cooking/cosmicGenerationOperations", () => ({
   completeCosmicGenerationOperation: () => mockComplete(),
   releaseCosmicClaim: () => mockRelease(),
 }));
+/** Today's free recipe as the ledger reports it. */
+const mockDay: { count: number; heldBy: string | null } = { count: 0, heldBy: null };
 jest.mock("@/lib/database", () => ({
-  executeQuery: async () => {
-    order.push("count");
+  executeQuery: async (sql: string, params: unknown[] = []) => {
+    if (sql.includes("free_reserved_until") && sql.includes("INSERT")) {
+      order.push("reserve");
+      const holder = mockDay.heldBy ?? params[1];
+      return { rows: [{ day: "2026-11-28", recipes_generated: mockDay.count, free_reserved_by: holder }] };
+    }
+    order.push(sql.trimStart().startsWith("UPDATE") ? "release" : "count");
     return { rows: [] };
   },
 }));
@@ -80,6 +87,8 @@ beforeEach(() => {
   jest.useFakeTimers({ now: NOW });
   jest.clearAllMocks();
   order.length = 0;
+  mockDay.count = 0;
+  mockDay.heldBy = null;
   mockClaim.mockImplementation(async () => {
     order.push("claim");
     return CLAIMED;
@@ -217,7 +226,29 @@ describe("onboardingRecipe: the direct fallback", () => {
     const fetch = fallbackAnswers(VALID_RECIPE);
     await expect(onboardingRecipe(input())).resolves.toMatchObject({ status: "ready" });
     expect(fetch).toHaveBeenCalledTimes(1);
-    expect(order).toEqual(["generator done", "claim", "fetch", "complete", "count"]);
+    expect(order).toEqual(["generator done", "claim", "reserve", "fetch", "complete", "count", "release"]);
+  });
+
+  it.each([
+    ["held by another request", 0, "other-request", "pending"],
+    ["already used", 1, null, "complimentary_used"],
+  ])("generates nothing while today's free recipe is %s", async (_case, count, heldBy, status) => {
+    mockGenerate.mockImplementation(answer(500));
+    const fetch = fallbackAnswers(VALID_RECIPE);
+    mockDay.count = count;
+    mockDay.heldBy = heldBy;
+
+    await expect(onboardingRecipe(input())).resolves.toMatchObject({ status, recipe: null });
+    expect(fetch).not.toHaveBeenCalled();
+    expect(mockRelease).toHaveBeenCalledTimes(1);
+  });
+
+  it("waits when the generator says the free recipe is being made", async () => {
+    mockGenerate.mockImplementation(answer(409, { error: "free_recipe_in_progress" }));
+    const fetch = fallbackAnswers(VALID_RECIPE);
+
+    await expect(onboardingRecipe(input())).resolves.toMatchObject({ status: "pending" });
+    expect(fetch).not.toHaveBeenCalled();
   });
 
   it("does not count or show a recipe that fails the checks", async () => {

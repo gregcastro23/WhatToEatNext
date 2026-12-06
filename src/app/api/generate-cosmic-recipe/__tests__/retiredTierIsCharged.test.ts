@@ -71,13 +71,14 @@ function storedUser(roles: string[], email: string): Record<string, unknown> {
   return { id: "user-1", email, roles, profile: {} };
 }
 
-/** SELECT answers `generatedToday`; the counting UPSERT answers one more. */
+/** The free-recipe claim reports `generatedToday`; the counting UPSERT answers one more. */
 function dailyLimitsDb(generatedToday: number): void {
-  executeQuery.mockImplementation(async (sql: string) => {
-    if (sql.includes("SELECT recipes_generated")) {
-      return { rows: [{ recipes_generated: generatedToday }] };
+  executeQuery.mockImplementation(async (sql: string, params: unknown[] = []) => {
+    if (sql.includes("free_reserved_until") && sql.includes("INSERT")) {
+      const holder = generatedToday === 0 ? params[1] : null;
+      return { rows: [{ day: "2026-11-29", recipes_generated: generatedToday, free_reserved_by: holder }] };
     }
-    if (sql.includes("INSERT INTO user_daily_limits")) {
+    if (sql.includes("recipes_generated + 1")) {
       return { rows: [{ recipes_generated: generatedToday + 1 }] };
     }
     // The charge's debit is recorded on its operation.
@@ -88,7 +89,7 @@ function dailyLimitsDb(generatedToday: number): void {
 
 function countingCalls(): unknown[][] {
   return executeQuery.mock.calls.filter(
-    ([sql]) => typeof sql === "string" && sql.includes("INSERT INTO user_daily_limits"),
+    ([sql]) => typeof sql === "string" && sql.includes("recipes_generated + 1"),
   );
 }
 

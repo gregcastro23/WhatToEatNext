@@ -121,7 +121,7 @@ describe("complimentary only", () => {
   });
 
   it.each([
-    ["today's count", "FROM user_daily_limits"],
+    ["today's count", "free_reserved_until"],
     ["the user", "getUserById"],
   ])("generates nothing when %s cannot be read, and frees the key", async (_label, failing) => {
     mockLedger.count = 1;

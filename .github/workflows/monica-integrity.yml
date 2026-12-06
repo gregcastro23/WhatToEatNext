@@ -79,7 +79,7 @@ jobs:
       - name: Refund SQL and production settlement restore balances atomically
         run: |
           bun run check:sql:cosmic-refund
-          bun run jest --runInBand src/app/api/generate-cosmic-recipe/__tests__/refundTestDatabaseUrl.test.ts src/app/api/generate-cosmic-recipe/__tests__/refunds.postgres.test.ts
+          bun run jest --runInBand src/app/api/generate-cosmic-recipe/__tests__/refundTestDatabaseUrl.test.ts src/app/api/generate-cosmic-recipe/__tests__/refunds.postgres.test.ts src/lib/cooking/__tests__/freeRecipeSlot.postgres.test.ts
       - name: Saved adaptations preserve immutable versions under concurrent saves
         run: bun run jest --runInBand --runTestsByPath src/lib/recipes/__tests__/savedAdaptationPersistence.postgres.test.ts
       - name: Parallel token debits cannot overspend
