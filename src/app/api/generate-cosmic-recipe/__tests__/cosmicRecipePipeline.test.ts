@@ -46,6 +46,7 @@ jest.mock("@/lib/auth/demoAccess", () => ({
 
 jest.mock("@/lib/database", () => ({
   executeQuery: async () => ({ rows: [{ recipes_generated: 1 }] }),
+  withTransaction: async (work: (client: object) => Promise<unknown>) => work({}),
 }));
 
 jest.mock("@/lib/economy/livePricing", () => ({

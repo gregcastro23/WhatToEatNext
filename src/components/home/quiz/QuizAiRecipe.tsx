@@ -3,6 +3,7 @@ import { useEffect, useRef, useState } from "react";
 import { z } from "zod";
 import { useGroceryCart } from "@/contexts/GroceryCartContext";
 import { readJson, safeReadJson } from "@/lib/api/json";
+import { isSpentRecipeKey } from "@/lib/api/recipeKey";
 import type { Recipe } from "@/types/recipe";
 import styles from "./quiz.module.css";
 import {
@@ -19,7 +20,14 @@ import type { QuizOutcome } from "./engine/result";
 import type { QuizDish, QuizRules } from "./engine/types";
 import type { QuizContext } from "./types";
 
-const errorSchema = z.object({ message: z.string().optional(), error: z.string().optional() });
+const errorSchema = z.object({
+  message: z.string().optional(),
+  error: z.string().optional(),
+  refunded: z.boolean().optional(),
+});
+
+/** The server is finished with this request's key: the next try gets a new one. */
+class SpentKeyError extends Error {}
 
 interface AiProps {
   dish: QuizDish;
@@ -59,7 +67,9 @@ async function requestVariation(request: VariationRequest): Promise<Recipe> {
     signal: AbortSignal.any([request.signal, AbortSignal.timeout(90_000)]),
   });
   if (!response.ok) {
-    throw new Error(generationErrorMessage(await safeReadJson(response, null, errorSchema.parse), response.status));
+    const failure = await safeReadJson(response, null, errorSchema.parse);
+    const message = generationErrorMessage(failure, response.status);
+    throw isSpentRecipeKey(failure) ? new SpentKeyError(message) : new Error(message);
   }
   const generated = await readJson(response, parseGeneratedQuizRecipe);
   validateGeneratedConstraints(generated, {
@@ -102,6 +112,7 @@ function useAiGeneration({ dish, outcome, maxMinutes, loadBase }: AiProps): AiGe
         setRecipe(generated);
       })
       .catch((caught: unknown) => {
+        if (caught instanceof SpentKeyError) idempotency.current = null;
         if (!controller.signal.aborted) setError(caught instanceof Error ? caught.message : "Could not generate a recipe.");
       })
       .finally(() => {

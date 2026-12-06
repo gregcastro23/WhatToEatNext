@@ -34,6 +34,7 @@ jest.mock("@/lib/auth/demoAccess", () => ({
 // `recipes_generated = 1` => not the first free generation => the debit runs.
 jest.mock("@/lib/database", () => ({
   executeQuery: async () => ({ rows: [{ recipes_generated: 1 }] }),
+  withTransaction: async (work: (client: object) => Promise<unknown>) => work({}),
 }));
 
 // The migration-90 base, priced at a flat 1.0 multiplier.

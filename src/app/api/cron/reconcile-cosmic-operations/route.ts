@@ -103,10 +103,13 @@ async function runReconciliationCron(options?: {
       refundedCount,
       failedCount,
       pendingCount: pendingKeys.length,
+      unsettledCount: result.unsettled,
     };
+    // A row that could not be settled fails the run, so the job's alert sees it.
+    const status = result.unsettled > 0 ? "failure" : "success";
     recordAutomatedCosmicReconcileRun({
       startedAt: startedAt.toISOString(),
-      status: "success",
+      status,
       scanned: result.scanned,
       refundedCount,
       failedCount,
@@ -119,12 +122,13 @@ async function runReconciliationCron(options?: {
       pendingKeys,
     });
     await recordCronRun("reconcile-cosmic-operations", {
-      status: "success",
+      status,
       startedAt,
       details,
+      ...(status === "failure" ? { error: `${result.unsettled} operation(s) could not be settled` } : {}),
     });
     return NextResponse.json({
-      success: true,
+      success: status === "success",
       ...details,
       outcomes: result.outcomes,
     });

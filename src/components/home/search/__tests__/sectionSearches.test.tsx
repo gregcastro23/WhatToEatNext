@@ -5,7 +5,7 @@
  * for, and what the reader sees. Faked: fetch, the user, the recipe builder and
  * the omnibar suggestions.
  */
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, waitFor } from "@testing-library/react";
 import { fixtureGuide } from "@/lib/cooking/__tests__/helpers/foodGuide";
 import { installFetchMock } from "../../../../__tests__/helpers/fetchMock";
 import { CuisineRecipeSearch } from "../CuisineRecipeSearch";
@@ -149,8 +149,11 @@ describe("IngredientRecipeBar", () => {
     expect(screen.getByText(/can only be filtered for vegan or vegetarian/)).toBeInTheDocument();
   });
 
-  it("uses a new key after a refunded attempt, so a retry can succeed", async () => {
-    const fetchMock = installFetchMock(jest.fn(() => json({ message: "Upstream failed.", refunded: true }, 502)));
+  it.each([
+    ["a refunded attempt", { message: "Upstream failed.", refunded: true }, 502],
+    ["a request already processed", { message: "Upstream failed.", error: "already_processed" }, 409],
+  ])("uses a new key after %s, so a retry can succeed", async (_label, failure, status) => {
+    const fetchMock = installFetchMock(jest.fn(() => json(failure, status)));
     render(<IngredientRecipeBar />);
     const input = screen.getByRole("textbox", { name: "Ingredients you have" });
     fireEvent.change(input, { target: { value: "leek" } });
@@ -166,6 +169,30 @@ describe("IngredientRecipeBar", () => {
     }
     const keys = fetchMock.mock.calls.map(([, init]) => String(Reflect.get(Object(JSON.parse(String(Reflect.get(Object(init), "body")))), "idempotencyKey")));
     expect(new Set(keys).size).toBe(2);
+  });
+
+  it.each([
+    ["a service error", () => json({ message: "Try again." }, 503), "Try again."],
+    ["a request still running", () => json({ message: "Still running.", error: "operation_in_progress" }, 409), "Still running."],
+    ["no answer", () => Promise.reject(new TypeError("network")), /did not answer in time/],
+  ])("keeps the key after %s, so a retry cannot charge twice", async (_label, answer, shown) => {
+    const fetchMock = installFetchMock(jest.fn(answer));
+    render(<IngredientRecipeBar />);
+    const input = screen.getByRole("textbox", { name: "Ingredients you have" });
+    fireEvent.change(input, { target: { value: "leek" } });
+    fireEvent.keyDown(input, { key: "Enter" });
+    const create = screen.getByRole("button", { name: "Create a new recipe with AI" });
+    for (const round of [1, 2]) {
+      fireEvent.click(create);
+      await screen.findByText(shown);
+      await act(async () => {
+        await Promise.resolve();
+      });
+      await waitFor(() => expect(create).toBeEnabled());
+      expect(fetchMock).toHaveBeenCalledTimes(round);
+    }
+    const keys = fetchMock.mock.calls.map(([, init]) => String(Reflect.get(Object(JSON.parse(String(Reflect.get(Object(init), "body")))), "idempotencyKey")));
+    expect(new Set(keys).size).toBe(1);
   });
 
   it("tells a signed-in cook the ESMS price", () => {

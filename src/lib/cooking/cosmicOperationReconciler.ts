@@ -6,21 +6,25 @@
  *
  * Settlement never invents an amount: a debited row is refunded only with the
  * exact payment legs recorded under its `debit_tx_id` (= token_transactions
- * transaction_group_id, auto-swap `transmutation` legs excluded). A row whose
- * debit cannot be read is parked as `refund_pending` for manual review.
+ * transaction_group_id, auto-swap `transmutation` legs excluded). A row without
+ * a recorded debit is looked up by its debit key before it is closed, after it
+ * has been quiet long enough for a late debit to appear. The ledger, not the row,
+ * says whether a refund already happened. A row that cannot be settled stays
+ * `refund_pending`, to be retried and reviewed.
  */
 import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
+import { findCosmicDebitGroup } from "./cosmicDebit";
+import { refundCosmicDebit } from "./cosmicDebitRefund";
 import {
+  COSMIC_GENERATION_STALE_LOCK_SECONDS,
   CosmicOperationStatusSchema,
   failCosmicGenerationOperation,
-  refundSpirit,
+  markCosmicRefundPending,
   type CosmicGenerationOperationRow,
 } from "./cosmicGenerationOperations";
+import { PREVIEW_SELECT, STRANDED_SELECT, SWEEPABLE, TOTALS_SELECT } from "./cosmicOperationSql";
 import type { QueryResultRow } from "pg";
-
-const OPEN_STATUSES = "('claimed', 'debited', 'generating', 'refund_pending')";
-const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 export interface AutomatedReconcileRunTelemetry {
   startedAt: string;
@@ -63,11 +67,7 @@ interface ClaimedDbRow {
   previous_status: string;
   debit_tx_id: string | null;
   refund_tx_id: string | null;
-}
-
-interface DebitLegRow {
-  token_type: string;
-  amount: number | string;
+  created_at?: Date | string;
 }
 
 type StrandedOperation = Omit<CosmicGenerationOperationRow, "responsePayload">;
@@ -101,6 +101,8 @@ export interface ReconcileCosmicOperationsResult {
   success: true;
   dryRun: boolean;
   scanned: number;
+  /** Rows whose settlement failed; they stay open for the next sweep. */
+  unsettled: number;
   outcomes: ReconciledOperationOutcome[];
 }
 
@@ -152,17 +154,6 @@ function mapStrandedRow(row: StrandedDbRow): StrandedOperation {
   };
 }
 
-const TOTALS_SELECT = [
-  `SELECT agg.total, agg.active_locks, agg.expired_stranded, agg.completed, agg.refunded, agg.failed,`,
-  `spr.last_run_at, spr.last_run_status, spr.last_run_payload`,
-  `FROM (SELECT COUNT(*)::int AS total, COUNT(*) FILTER (WHERE status IN ${OPEN_STATUSES} AND expires_at >= NOW())::int AS active_locks,`,
-  `COUNT(*) FILTER (WHERE status IN ${OPEN_STATUSES} AND expires_at < NOW())::int AS expired_stranded,`,
-  `COUNT(*) FILTER (WHERE status = 'completed')::int AS completed, COUNT(*) FILTER (WHERE status = 'refunded')::int AS refunded,`,
-  `COUNT(*) FILTER (WHERE status = 'failed')::int AS failed FROM cosmic_generation_operations) agg`,
-  `LEFT JOIN LATERAL (SELECT started_at AS last_run_at, status AS last_run_status, response_payload AS last_run_payload FROM synthetic_probe_results WHERE probe_name = 'cron:reconcile-cosmic-operations' ORDER BY started_at DESC LIMIT 1) spr ON true`,
-].join(" ");
-const STRANDED_SELECT = `SELECT operation_key, user_id, status, request_fingerprint, recipe_id, debit_tx_id, refund_tx_id, error_message, created_at, updated_at, expires_at FROM cosmic_generation_operations WHERE status IN ${OPEN_STATUSES} AND expires_at < NOW() ORDER BY expires_at ASC LIMIT $1`;
-
 async function runSummaryQuery<T extends QueryResultRow>(sql: string, params: unknown[] | undefined, label: string): Promise<{ rows: T[]; degraded: boolean }> {
   try {
     const result = params ? await executeQuery<T>(sql, params) : await executeQuery<T>(sql);
@@ -194,79 +185,83 @@ export async function getCosmicOperationsSummary(limit?: number): Promise<Cosmic
   };
 }
 
-/** Atomically move expired open rows out of the lease window before settling. */
+/** Atomically take expired open rows, leasing them while they are settled. */
 async function claimStrandedRows(limit: number): Promise<ClaimedDbRow[]> {
   const result = await executeQuery<ClaimedDbRow>(
     `WITH stranded AS (
        SELECT user_id, operation_key, status AS previous_status
          FROM cosmic_generation_operations
-        WHERE status IN ${OPEN_STATUSES} AND expires_at < NOW()
+        WHERE ${SWEEPABLE}
         ORDER BY expires_at ASC
         LIMIT $1
         FOR UPDATE SKIP LOCKED
      )
      UPDATE cosmic_generation_operations c
-        SET status = CASE WHEN c.debit_tx_id IS NULL THEN 'failed' ELSE 'refund_pending' END,
-            error_message = CASE WHEN c.debit_tx_id IS NULL
-              THEN 'Expired lease settled by reconciler; no debit was recorded.'
-              ELSE 'Expired lease awaiting refund settlement by reconciler.' END,
+        SET status = 'refund_pending',
+            error_message = 'Expired lease awaiting settlement by reconciler.',
+            expires_at = NOW() + ($2::int * INTERVAL '1 second'),
             updated_at = NOW()
        FROM stranded s
       WHERE c.user_id = s.user_id AND c.operation_key = s.operation_key
-      RETURNING c.user_id, c.operation_key, s.previous_status, c.debit_tx_id, c.refund_tx_id`,
-    [limit],
+      RETURNING c.user_id, c.operation_key, s.previous_status, c.debit_tx_id, c.refund_tx_id, c.created_at`,
+    [limit, COSMIC_GENERATION_STALE_LOCK_SECONDS],
   );
   return result.rows;
 }
 
-/** Read the exact payment debit legs of a group; null when they cannot be proven. */
-async function readDebitLegs(
-  userId: string,
-  debitTxId: string,
-): Promise<Record<"Spirit" | "Essence" | "Matter" | "Substance", number> | null> {
-  if (!UUID_PATTERN.test(debitTxId) || !UUID_PATTERN.test(userId)) return null;
-  const result = await executeQuery<DebitLegRow>(
-    `SELECT token_type, (-SUM(amount))::float8 AS amount
-       FROM token_transactions
-      WHERE transaction_group_id = $1::uuid AND user_id = $2::uuid
-        AND amount < 0 AND source_type <> 'transmutation'
-      GROUP BY token_type`,
-    [debitTxId, userId],
-  );
-  const legs = { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
-  for (const row of result.rows) {
-    const amount = Number(row.amount);
-    if (!Number.isFinite(amount) || amount <= 0) continue;
-    if (row.token_type === "Spirit") legs.Spirit = amount;
-    else if (row.token_type === "Essence") legs.Essence = amount;
-    else if (row.token_type === "Matter") legs.Matter = amount;
-    else if (row.token_type === "Substance") legs.Substance = amount;
-  }
-  return Object.values(legs).some((v) => v > 0) ? legs : null;
+function pendingOutcome(row: ClaimedDbRow): ReconciledOperationOutcome {
+  return {
+    userId: row.user_id, operationKey: row.operation_key, previousStatus: row.previous_status,
+    nextStatus: "refund_pending", refunded: false, refundTxId: null,
+  };
 }
 
+/** Settles one claimed row; throws when its refund or its final state cannot be written. */
 async function settleClaimedRow(row: ClaimedDbRow): Promise<ReconciledOperationOutcome> {
-  const base = { userId: row.user_id, operationKey: row.operation_key, previousStatus: row.previous_status };
-  if (!row.debit_tx_id) return { ...base, nextStatus: "failed", refunded: false, refundTxId: null };
-  let refundTxId = row.refund_tx_id;
-  if (!refundTxId) {
-    const legs = await readDebitLegs(row.user_id, row.debit_tx_id);
-    if (!legs) return { ...base, nextStatus: "refund_pending", refunded: false, refundTxId: null };
-    const outcome = await refundSpirit({
-      userId: row.user_id, operationKey: row.operation_key, debitTxId: row.debit_tx_id,
-      amountSpirit: legs.Spirit, amountEssence: legs.Essence, amountMatter: legs.Matter, amountSubstance: legs.Substance,
-    });
-    if (!outcome.refunded) return { ...base, nextStatus: "refund_pending", refunded: false, refundTxId: null };
-    ({ refundTxId } = outcome);
+  const { user_id: userId, operation_key: operationKey } = row;
+  const debitTxId = row.debit_tx_id ?? (await findCosmicDebitGroup(userId, operationKey, row.created_at));
+  if (debitTxId && !row.debit_tx_id) {
+    // The request never recorded its charge: keep it on the row from here on.
+    const errorMessage = "Reconciler found a debit the request never recorded.";
+    await markCosmicRefundPending({ userId, operationKey, debitTxId, errorMessage });
   }
-  await failCosmicGenerationOperation({
-    userId: row.user_id,
-    operationKey: row.operation_key,
-    refunded: true,
-    refundTxId,
-    errorMessage: "Expired lease refunded by reconciler (90s lease exceeded).",
-  });
-  return { ...base, nextStatus: "refunded", refunded: true, refundTxId };
+  const refundTxId = debitTxId ? await refundCosmicDebit(userId, operationKey, debitTxId) : null;
+  if (debitTxId && !refundTxId) return pendingOutcome(row);
+  const refunded = refundTxId !== null;
+  const errorMessage = refunded
+    ? "Expired lease refunded by reconciler (90s lease exceeded)."
+    : "Expired lease settled by reconciler; no debit was recorded.";
+  const closed = await failCosmicGenerationOperation({ userId, operationKey, refunded, refundTxId, errorMessage });
+  if (!closed) throw new Error(`The settlement of ${operationKey} could not be written`);
+  const nextStatus = refunded ? "refunded" : "failed";
+  return { userId, operationKey, previousStatus: row.previous_status, nextStatus, refunded, refundTxId };
+}
+
+/** False only when the ledger shows no debit: an unread ledger may hold one. */
+async function mayHoldDebit(row: StrandedDbRow): Promise<boolean> {
+  if (row.debit_tx_id) return true;
+  try {
+    return Boolean(await findCosmicDebitGroup(row.user_id, row.operation_key, row.created_at));
+  } catch {
+    return true;
+  }
+}
+
+/** What a sweep would do, reading only. */
+async function previewSweep(limit: number): Promise<ReconcileCosmicOperationsResult> {
+  const preview = await executeQuery<StrandedDbRow>(PREVIEW_SELECT, [limit]);
+  const outcomes: ReconciledOperationOutcome[] = [];
+  for (const row of preview.rows) {
+    outcomes.push({
+      userId: row.user_id,
+      operationKey: row.operation_key,
+      previousStatus: row.status,
+      nextStatus: (await mayHoldDebit(row)) ? "refund_pending" : "failed",
+      refunded: false,
+      refundTxId: row.refund_tx_id,
+    });
+  }
+  return { success: true, dryRun: true, scanned: preview.rows.length, unsettled: 0, outcomes };
 }
 
 /** Sweep and settle expired open rows in `cosmic_generation_operations`. */
@@ -275,24 +270,19 @@ export async function reconcileExpiredCosmicOperations(options?: {
   dryRun?: boolean;
 }): Promise<ReconcileCosmicOperationsResult> {
   const limit = clampLimit(options?.limit);
-  if (options?.dryRun === true) {
-    const preview = await executeQuery<StrandedDbRow>(STRANDED_SELECT, [limit]);
-    return {
-      success: true,
-      dryRun: true,
-      scanned: preview.rows.length,
-      outcomes: preview.rows.map((row) => ({
-        userId: row.user_id,
-        operationKey: row.operation_key,
-        previousStatus: row.status,
-        nextStatus: row.debit_tx_id ? "refund_pending" : "failed",
-        refunded: false,
-        refundTxId: row.refund_tx_id,
-      })),
-    };
-  }
+  if (options?.dryRun === true) return previewSweep(limit);
   const claimed = await claimStrandedRows(limit);
   const outcomes: ReconciledOperationOutcome[] = [];
-  for (const row of claimed) outcomes.push(await settleClaimedRow(row));
-  return { success: true, dryRun: false, scanned: claimed.length, outcomes };
+  let unsettled = 0;
+  for (const row of claimed) {
+    outcomes.push(
+      await settleClaimedRow(row).catch((err: unknown) => {
+        // One unreadable row never strands the rest; its lease runs out again.
+        _logger.error(`[cosmicOperationReconciler] could not settle ${row.operation_key}:`, err);
+        unsettled += 1;
+        return pendingOutcome(row);
+      }),
+    );
+  }
+  return { success: true, dryRun: false, scanned: claimed.length, unsettled, outcomes };
 }

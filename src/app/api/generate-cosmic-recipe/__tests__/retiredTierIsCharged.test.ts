@@ -37,6 +37,7 @@ jest.mock("@/lib/auth/demoAccess", () => ({
 
 jest.mock("@/lib/database", () => ({
   executeQuery: (...a: unknown[]) => executeQuery(...a),
+  withTransaction: async (work: (client: object) => Promise<unknown>) => work({}),
 }));
 
 jest.mock("@/services/userDatabaseService", () => ({
@@ -79,6 +80,8 @@ function dailyLimitsDb(generatedToday: number): void {
     if (sql.includes("INSERT INTO user_daily_limits")) {
       return { rows: [{ recipes_generated: generatedToday + 1 }] };
     }
+    // The charge's debit is recorded on its operation.
+    if (sql.includes("SET status = 'generating'")) return { rows: [{ operation_key: "recorded" }] };
     return { rows: [] };
   });
 }

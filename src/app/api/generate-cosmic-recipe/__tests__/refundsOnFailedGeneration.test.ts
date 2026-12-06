@@ -31,6 +31,7 @@ const creditMultipleTokensDetailed = jest.fn();
 const getShopItem = jest.fn();
 const getEntries = jest.fn();
 
+import { createHash } from "node:crypto";
 import { NextRequest } from "next/server";
 import { installFetchMock } from "@/__tests__/helpers/fetchMock";
 import { VALID_RECIPE } from "./helpers/validCosmicRecipe";
@@ -52,6 +53,7 @@ jest.mock("@/lib/auth/demoAccess", () => ({
 // `recipes_generated = 1` => not the first free generation => the debit runs.
 jest.mock("@/lib/database", () => ({
   executeQuery: async () => ({ rows: [{ recipes_generated: 1 }] }),
+  withTransaction: async (work: (client: object) => Promise<unknown>) => work({}),
 }));
 
 jest.mock("@/lib/economy/livePricing", () => ({
@@ -220,7 +222,8 @@ describe("cosmic recipe ESMS settlement", () => {
       "user-1",
       "unlock-cosmic-recipe",
       expect.objectContaining({
-        idempotencyKey: "cosmic_recipe_debit:client-req-999",
+        // Scoped to the user, with the operation key only as its SHA-256.
+        idempotencyKey: `cosmic_recipe_debit_v2:user-1:${createHash("sha256").update("client-req-999").digest("hex")}`,
       }),
     );
   });

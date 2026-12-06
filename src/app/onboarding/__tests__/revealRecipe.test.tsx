@@ -25,6 +25,7 @@ jest.mock("@/lib/auth/demoAccess", () => ({
 const mockLedger = recipeLedgerFake();
 jest.mock("@/lib/database", () => ({
   executeQuery: (sql: string, params?: unknown[]) => mockLedger.executeQuery(sql, params),
+  withTransaction: (work: (client: object) => Promise<unknown>) => mockLedger.withTransaction(work),
 }));
 const mockPurchase = jest.fn();
 jest.mock("@/services/TokenEconomyService", () => ({
