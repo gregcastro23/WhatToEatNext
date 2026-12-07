@@ -64,6 +64,14 @@ describe("restaurantWireParsers", () => {
       expect(parsed.menu?.elementalSignature.dominant).toBe("Fire");
     });
 
+    it("keeps whether the menu is stored only when the answer says so", () => {
+      const answer = { success: true, menu: validMenu };
+      expect(parseAlchemizeMenuResponse({ ...answer, stored: false })).toMatchObject({ stored: false });
+      expect(parseAlchemizeMenuResponse({ ...answer, stored: true })).toMatchObject({ stored: true });
+      expect(parseAlchemizeMenuResponse(answer)).not.toHaveProperty("stored");
+      expect(parseAlchemizeMenuResponse({ ...answer, stored: "false" })).not.toHaveProperty("stored");
+    });
+
     it("omits menu when null or missing required summary/signature", () => {
       expect(parseAlchemizeMenuResponse(JSON.parse("null"))).toEqual({ success: false });
       expect(

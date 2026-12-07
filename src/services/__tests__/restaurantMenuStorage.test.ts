@@ -5,7 +5,7 @@
  * fetched or parsed never replaces the restaurant's menu.
  */
 import { parseAlchemizeMenuResponse } from "@/lib/api/parsers/restaurantWireParsers";
-import { getOrAlchemizeRestaurantMenu } from "../restaurantMenuAlchemyService";
+import { getOrAlchemizeRestaurantMenu, viewRestaurantMenu } from "../restaurantMenuAlchemyService";
 
 const STORED_ROW = {
   restaurant_id: "r1",
@@ -259,6 +259,18 @@ describe("storing alchemized menus", () => {
     expect(replaceFlags()).toEqual([true]);
   });
 
+  it.each<[string, unknown[], boolean[]]>([
+    ["nothing is stored", [], [false]],
+    ["only a sample is stored", [{ ...STORED_ROW, source_type: "culinary_alchemy_engine" }], [false]],
+    ["a menu is stored", [STORED_ROW], []],
+  ])("writes without refresh only when there is no menu: %s", async (_label, rows, replaceFlagsWritten) => {
+    mockStoredRows = rows;
+    mockFetchPublicText.mockResolvedValue(NEW_PAGE);
+    await getOrAlchemizeRestaurantMenu({ restaurantId: "r1", restaurantName: "Bistro", ...URL_OPTION });
+    // Never with leave to replace a stored menu.
+    expect(replaceFlags()).toEqual(replaceFlagsWritten);
+  });
+
   it("treats a sample stored by earlier versions as no menu", async () => {
     mockStoredRows = [{ ...STORED_ROW, source_type: "culinary_alchemy_engine" }];
     mockFetchPublicText.mockResolvedValue({ status: 200, body: "<li>New Dish $9</li>", location: undefined });
@@ -272,8 +284,12 @@ describe("storing alchemized menus", () => {
     expect(parseAlchemizeMenuResponse({ success: true, menu }).menu?.extractionFailed).toBe(true);
   });
 
-  it("does not store what a viewer may not write", async () => {
-    await getOrAlchemizeRestaurantMenu({ restaurantId: "r1", menuText: "Tomato Soup $6", persist: false });
+  it("stores nothing while a viewer reads a menu", async () => {
+    const body = '<script type="application/ld+json">{"@type":"MenuItem","name":"Bao"}</script>';
+    mockFetchPublicText.mockResolvedValue({ status: 200, body, location: undefined });
+    const { menu, stored } = await viewRestaurantMenu({ restaurantId: "r1", ...URL_OPTION });
+    expect(menu.dishes.map((dish) => dish.name)).toEqual(["Bao"]);
+    expect(stored).toBe(false);
     expect(inserts()).toBe(0);
   });
 
@@ -295,7 +311,6 @@ describe("storing alchemized menus", () => {
     const menu = await getOrAlchemizeRestaurantMenu({
       restaurantId: "r1",
       menuText: `Stew $9\n${description}`,
-      persist: false,
     });
     expect(menu.dishes[0]?.description).toBe("d".repeat(999));
   });

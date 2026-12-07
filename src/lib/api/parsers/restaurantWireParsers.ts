@@ -120,14 +120,20 @@ export function parseFavoriteRestaurantIdsResponse(raw: unknown): {
   };
 }
 
-/** Producer: `src/app/api/restaurants/alchemize-menu/route.ts:43-46,88-91` */
+/** Producer: `src/app/api/restaurants/alchemize-menu/route.ts` (GET and POST). */
 export function parseAlchemizeMenuResponse(raw: unknown): {
   success: boolean;
   menu?: AlchemizedRestaurantMenu;
+  /** GET only: whether the menu answered is the stored one. */
+  stored?: boolean;
 } {
   if (!isPlainObject(raw)) return { success: false };
   const menu = parseAlchemizedMenu(raw.menu);
-  return menu ? { success: raw.success === true, menu } : { success: raw.success === true };
+  return {
+    success: raw.success === true,
+    ...(menu ? { menu } : {}),
+    ...(typeof raw.stored === "boolean" ? { stored: raw.stored } : {}),
+  };
 }
 
 /** Producer: `src/app/api/restaurants/alchemize-opt-in/route.ts:90-145` */

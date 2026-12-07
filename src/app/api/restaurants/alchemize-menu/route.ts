@@ -1,22 +1,22 @@
 /**
  * Restaurant Menu Alchemy API Route
  *
- * GET /api/restaurants/alchemize-menu?restaurantId=...
+ * GET /api/restaurants/alchemize-menu?restaurantId=...&url=...
  *   Retrieves the alchemized menu, elemental breakdown, and ingredient taxonomy
  *   for a restaurant from database cache or falls back to on-demand alchemy.
- *   Public. A result is stored only for a signed-in viewer on this site, and
- *   `refresh=true` requires sign-in. A non-public `url` is ignored.
+ *   Public, and writes nothing: `stored` says whether the menu answered is the
+ *   stored one. `refresh` is ignored, and so is a non-public `url`.
  *
  * POST /api/restaurants/alchemize-menu (sign-in required)
  *   Reads an online menu from a restaurant website URL or plain text,
- *   extracts dishes, deconstructs ingredients, and computes elemental signatures.
- *   Only public web addresses are fetched.
+ *   extracts dishes, deconstructs ingredients, computes elemental signatures,
+ *   and stores the menu; without `refresh`, only when none is stored.
+ *   Only public web addresses are fetched. A request that carries a cookie needs
+ *   an allowed origin; a token caller that sends no cookie does not.
  *
- * Only an admin may replace a curated menu (see `restaurantMenuCuration`), and
- * only by POST; a POST that carries a cookie also needs an allowed origin. Any
- * other signed-in POST or `refresh=true` for a curated menu gets 403. A
- * non-admin's write gets 503 when the menu cannot be checked. Viewing stays
- * public.
+ * Only an admin may replace a curated menu (see `restaurantMenuCuration`). Any
+ * other signed-in POST for a curated menu gets 403. A non-admin's write gets 503
+ * when the menu cannot be checked. Viewing stays public.
  *
  * @file src/app/api/restaurants/alchemize-menu/route.ts
  */
@@ -24,54 +24,44 @@
 import { NextResponse } from "next/server";
 import { checkAllowedOrigin } from "@/lib/auth/originCheck";
 import { requireUserId } from "@/lib/auth/requireUserId";
-import { getUserIdFromRequest, validateAdminRequest } from "@/lib/auth/validateRequest";
+import { validateAdminRequest } from "@/lib/auth/validateRequest";
 import { _logger } from "@/lib/logger";
 import { isPublicHttpUrl } from "@/lib/security/publicHttpFetch";
 import {
   AlchemizeRestaurantMenuSchema,
   type AlchemizeRestaurantMenu,
 } from "@/lib/validation/apiSchemas";
-import { getOrAlchemizeRestaurantMenu } from "@/services/restaurantMenuAlchemyService";
-import {
-  ADMIN_ONLY_REFUSAL,
-  assertNotCurated,
-  BY_ADDRESS_REFUSAL,
-  MenuWriteRefusedError,
-  OTHER_SITE_REFUSAL,
-} from "@/services/restaurantMenuCuration";
+import { getOrAlchemizeRestaurantMenu, viewRestaurantMenu } from "@/services/restaurantMenuAlchemyService";
+import { assertNotCurated, MenuWriteRefusedError } from "@/services/restaurantMenuCuration";
 import type { NextRequest } from "next/server";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-/** What a write may do to a curated menu. */
-interface CuratedAccess {
-  mayReplaceCurated: boolean;
-  /** Why it may not. */
-  curatedRefusal?: string;
-}
+const OTHER_SITE_REFUSAL =
+  "This request did not come from an allowed site, so nothing was changed. Use the menu dialog on alchm.kitchen.";
 
-/** Why an admin's request may not replace a curated menu; null when it may. */
-function adminRefusal(request: NextRequest): string | null {
-  // Only a submission replaces one. A GET handler also answers HEAD.
-  if (request.method !== "POST") return BY_ADDRESS_REFUSAL;
-  // A cookie alone does not show which site a request came from.
-  if (request.headers.has("cookie") && !checkAllowedOrigin(request).allowed) return OTHER_SITE_REFUSAL;
-  return null;
+/**
+ * The 403 for a submission that carries a cookie but no allowed origin: a cookie
+ * alone does not show which site a request came from. Null for any other.
+ */
+function refuseOtherSite(request: NextRequest): NextResponse | null {
+  if (!request.headers.has("cookie") || checkAllowedOrigin(request).allowed) return null;
+  return NextResponse.json({ success: false, error: OTHER_SITE_REFUSAL }, { status: 403 });
 }
 
 /**
- * What this write may do to a curated menu. A write that may not replace one is
- * refused here for a curated menu, with `MenuWriteRefusedError`, before any
- * menu page is fetched.
+ * What this submission may do to a curated menu: only an admin's may replace one.
+ * Anyone else's for a curated menu is refused here, with `MenuWriteRefusedError`,
+ * before any menu page is fetched.
  */
-async function authorizeMenuWrite(request: NextRequest, restaurantId: string): Promise<CuratedAccess> {
-  const isAdmin = !("error" in (await validateAdminRequest(request)));
-  const refusal = isAdmin ? adminRefusal(request) : ADMIN_ONLY_REFUSAL;
-  if (refusal === null) return { mayReplaceCurated: true };
-  // An admin's write to any other menu does not depend on this check.
-  await assertNotCurated(restaurantId, { refusal, allowUnchecked: isAdmin });
-  return { mayReplaceCurated: false, curatedRefusal: refusal };
+async function authorizeMenuWrite(
+  request: NextRequest,
+  restaurantId: string,
+): Promise<{ mayReplaceCurated: boolean }> {
+  if (!("error" in (await validateAdminRequest(request)))) return { mayReplaceCurated: true };
+  await assertNotCurated(restaurantId);
+  return { mayReplaceCurated: false };
 }
 
 /** A refused write answers with its own reason; anything else is this route's failure. */
@@ -97,32 +87,13 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    const forceRefresh = searchParams.get("refresh") === "true";
-    const userId = await getUserIdFromRequest(request);
-    if (forceRefresh && !userId) {
-      return NextResponse.json({ success: false, error: "Sign in required" }, { status: 401 });
-    }
-
-    // A refresh asks to replace the menu. A plain view never writes a curated one.
-    const access: CuratedAccess = forceRefresh
-      ? await authorizeMenuWrite(request, restaurantId)
-      : { mayReplaceCurated: false };
-
-    // Another site can send a signed-in browser here, so only a request from
-    // our own pages may write; and a refused address must not replace a menu.
-    const persist =
-      userId !== null && url === requestedUrl && request.headers.get("sec-fetch-site") === "same-origin";
-    const menu = await getOrAlchemizeRestaurantMenu({
-      restaurantId,
-      forceRefresh,
-      persist,
-      ...access,
-      ...(url ? { url } : {}),
-    });
+    // A GET only reads: saving a menu takes a POST.
+    const { menu, stored } = await viewRestaurantMenu({ restaurantId, ...(url ? { url } : {}) });
 
     return NextResponse.json({
       success: true,
       menu,
+      stored,
     });
   } catch (err) {
     return failureResponse(err, "GET", "Failed to retrieve alchemized menu");
@@ -152,6 +123,9 @@ function readSubmission(raw: unknown): Submission {
 
 export async function POST(request: NextRequest) {
   try {
+    const otherSite = refuseOtherSite(request);
+    if (otherSite) return otherSite;
+
     const signedIn = await requireUserId(request);
     if ("response" in signedIn) return signedIn.response;
 
