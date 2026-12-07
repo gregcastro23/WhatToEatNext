@@ -5,7 +5,8 @@
  *   Fetches comments for a restaurant or a specific menu item.
  *
  * POST /api/restaurants/comments
- *   Submits a comment/tip for a restaurant or specific dish/menu item.
+ *   Submits a comment/tip for a restaurant or specific dish/menu item. Open to
+ *   signed-out visitors; the author id comes only from the session.
  *
  * @file src/app/api/restaurants/comments/route.ts
  */
@@ -125,11 +126,7 @@ export async function POST(request: NextRequest) {
     }
 
     const {data} = parseResult;
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId =
-      userIdFromAuth ||
-      request.headers.get("x-user-id")?.trim() ||
-      null;
+    const userId = await getUserIdFromRequest(request);
 
     const displayName =
       data.userDisplayName?.trim() ||

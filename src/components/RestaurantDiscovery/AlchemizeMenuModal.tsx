@@ -129,6 +129,7 @@ export function AlchemizeMenuModal({
         }),
       });
 
+      if (res.status === 401) throw new Error("Sign in to add or refresh a menu.");
       if (!res.ok) throw new Error("Failed to alchemize menu.");
       const data = await readJson(res, parseAlchemizeMenuResponse);
       if (data.success && data.menu) {

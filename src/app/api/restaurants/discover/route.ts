@@ -3,11 +3,14 @@
  *
  * Returns 200 with graceful degradation when a single provider is unavailable.
  * Returns 503 only when an unexpected runtime error occurs in the orchestrator.
+ * Favorite markers come from the signed-in user's saved restaurants; a `userId`
+ * query parameter is ignored.
  *
  * @file src/app/api/restaurants/discover/route.ts
  */
 
 import { NextResponse } from "next/server";
+import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { _logger } from "@/lib/logger";
 import { RestaurantsDiscoverRequestSchema } from "@/lib/validation/apiSchemas";
 import {
@@ -90,6 +93,7 @@ export async function GET(request: NextRequest) {
   const favoriteIds = favsParam
     ? favsParam.split(",").map((s) => s.trim()).filter(Boolean)
     : undefined;
+  const userId = await getUserIdFromRequest(request);
 
   return discover({
     cuisine: searchParams.get("cuisine"),
@@ -97,7 +101,7 @@ export async function GET(request: NextRequest) {
     longitude: searchParams.get("lng"),
     radius: searchParams.get("radius"),
     limit: searchParams.get("limit"),
-    ...(searchParams.get("userId") ? { userId: searchParams.get("userId") ?? "" } : {}),
+    ...(userId ? { userId } : {}),
     ...(favoriteIds ? { favoriteIds } : {}),
   });
 }

@@ -92,7 +92,7 @@ export function AlchemizeOptInModal({
       showToast(
         role === "diner_nomination"
           ? "Nomination received! We'll reach out to alchemize this dish."
-          : "Registration successful! Welcome to the Alchemized Kitchen network.",
+          : "Opt-in received. We'll verify it before your kitchen is listed as a partner.",
         "success",
       );
       if (onSuccess) onSuccess();
@@ -136,12 +136,12 @@ export function AlchemizeOptInModal({
               ✨
             </div>
             <h3 className="text-xl font-serif font-bold text-amber-300">
-              {role === "diner_nomination" ? "Nomination Recorded!" : "Welcome, Partner Kitchen!"}
+              {role === "diner_nomination" ? "Nomination Recorded!" : "Opt-In Received"}
             </h3>
             <p className="text-sm text-stone-300 max-w-md mx-auto leading-relaxed">
               {role === "diner_nomination"
                 ? `We've logged your request to alchemize dishes from ${restaurant.name}. Our culinary team analyzes cosmic and elemental compositions to formulate delicious home-cookable twin recipes.`
-                : `${restaurant.name} is now registered. We will send an onboarding packet to ${contactEmail} with elemental breakdown analytics for your signature dishes.`}
+                : `We'll verify that you represent ${restaurant.name} before listing it as a partner, and follow up at ${contactEmail}.`}
             </p>
             <button
               type="button"

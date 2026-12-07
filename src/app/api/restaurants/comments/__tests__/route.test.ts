@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { GET, POST } from "../route";
 
 const mockExecuteQuery = jest.fn();
@@ -114,6 +115,31 @@ describe("Restaurant Comments API (/api/restaurants/comments)", () => {
       expect(json.comment.comment).toBe("Pairs beautifully with warm jasmine tea.");
       expect(json.comment.liked_ingredients).toContain("Black Garlic");
       expect(json.comment.dish_features).toContain("Charred Mayu");
+    });
+
+    it.each([
+      ["signed out", null, "Guest Alchemist"],
+      ["signed in", "user_commenter", "Alchemist #user_c"],
+    ])("%s, takes the author only from the session", async (_label, sessionUser, displayName) => {
+      jest.mocked(getUserIdFromRequest).mockResolvedValueOnce(sessionUser);
+      mockExecuteQuery.mockResolvedValueOnce({ rows: [{ id: "com_3" }] });
+
+      const request = new NextRequest("http://localhost:3000/api/restaurants/comments", {
+        method: "POST",
+        headers: { "Content-Type": "application/json", "x-user-id": "user_victim" },
+        body: JSON.stringify({
+          restaurantId: "partner_celestial_ramen",
+          comment: "Great broth",
+          userId: "user_victim",
+        }),
+      });
+      const response = await POST(request);
+
+      expect(response.status).toBe(201);
+      const [[, params]] = mockExecuteQuery.mock.calls;
+      expect(params[3]).toBe(sessionUser);
+      expect(params[4]).toBe(displayName);
+      expect(params).not.toContain("user_victim");
     });
   });
 });
