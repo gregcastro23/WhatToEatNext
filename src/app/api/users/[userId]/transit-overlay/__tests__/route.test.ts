@@ -107,3 +107,16 @@ describe("GET /api/users/[userId]/transit-overlay", () => {
     expect(overlayCalls).toBe(1);
   });
 });
+
+describe("GET /api/users/[userId]/transit-overlay for agent-like personal accounts", () => {
+  it.each([
+    ["a person flagged as an agent", "ada@example.com"],
+    ["a legacy-domain account", "ada@agents.alchm.kitchen"],
+    ["a real person's agent-domain account", "greg-castro-1991@agentic.alchm.kitchen"],
+  ])("asks a stranger to sign in before reading %s", async (_label, email) => {
+    mockRows = [{ ...HUMAN_ROW, email, is_agent: true }];
+    const { status } = await callOverlay(OWNER_ID);
+    expect(status).toBe(401);
+    expect(overlayCalls).toBe(0);
+  });
+});

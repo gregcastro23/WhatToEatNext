@@ -128,3 +128,33 @@ describe("POST /api/users/[userId]/synastry", () => {
     expect(synastryCalls).toBe(1);
   });
 });
+
+describe("POST /api/users/[userId]/synastry for agent-like personal accounts", () => {
+  const accounts: Array<[string, string]> = [
+    ["a person flagged as an agent", "ada@example.com"],
+    ["a legacy-domain account", "ada@agents.alchm.kitchen"],
+    ["a real person's agent-domain account", "greg-castro-1991@agentic.alchm.kitchen"],
+  ];
+
+  it.each(accounts)("asks a stranger to sign in before reading %s", async (_label, email) => {
+    mockRows = [{ ...HUMAN_ROW, email, is_agent: true }];
+    const { status } = await callSynastry(OWNER_ID);
+    expect(status).toBe(401);
+    expect(synastryCalls).toBe(0);
+  });
+
+  it.each(accounts)("refuses another user reading %s", async (_label, email) => {
+    mockViewer = OTHER_ID;
+    mockRows = [{ ...HUMAN_ROW, email, is_agent: true }];
+    const { status } = await callSynastry(OWNER_ID);
+    expect(status).toBe(403);
+    expect(synastryCalls).toBe(0);
+  });
+
+  it("returns 404 for the personal account looked up by slug", async () => {
+    mockRows = [{ ...HUMAN_ROW, email: "greg-castro-1991@agentic.alchm.kitchen", is_agent: true }];
+    const { status } = await callSynastry("greg-castro-1991");
+    expect(status).toBe(404);
+    expect(synastryCalls).toBe(0);
+  });
+});

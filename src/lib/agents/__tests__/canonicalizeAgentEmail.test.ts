@@ -2,6 +2,9 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   LEGACY_AGENTS_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
+  isAgentAccount,
+  isAgentEmail,
+  isPersonalAgentSlug,
 } from "../canonicalizeAgentEmail";
 
 const ALL_PLANETS = [
@@ -157,5 +160,41 @@ describe("canonicalizeAgentEmail", () => {
         "a@b@agents.alchm.kitchen",
       );
     });
+  });
+});
+
+describe("who counts as a published agent", () => {
+  it.each([
+    "leonardo-da-vinci@agentic.alchm.kitchen",
+    "  Planetary-Moon-Aries-0@AGENTIC.ALCHM.KITCHEN  ",
+  ])("counts the agent-domain address %j", (email) => {
+    expect(isAgentEmail(email)).toBe(true);
+    expect(isAgentAccount({ email })).toBe(true);
+  });
+
+  it.each([
+    ["a person's address", "ada@example.com"],
+    ["a retired legacy-domain address", "socrates@agents.alchm.kitchen"],
+    ["a look-alike domain", "ada@agentic.alchm.kitchen.example.com"],
+    ["a real person's agent-domain address", "greg-castro-1991@agentic.alchm.kitchen"],
+    ["that address in another case", " Greg-Castro-1991@Agentic.Alchm.Kitchen "],
+    ["an empty address", ""],
+    ["no address", null],
+  ])("does not count %s", (_label, email) => {
+    expect(isAgentEmail(email)).toBe(false);
+    expect(isAgentAccount({ email })).toBe(false);
+  });
+
+  it("ignores the stored agent flag", () => {
+    const flaggedPerson = { email: "ada@example.com", is_agent: true };
+    const unflaggedAgent = { email: "socrates@agentic.alchm.kitchen", is_agent: false };
+    expect(isAgentAccount(flaggedPerson)).toBe(false);
+    expect(isAgentAccount(unflaggedAgent)).toBe(true);
+  });
+
+  it("recognises the slug of the real person on the agent domain", () => {
+    expect(isPersonalAgentSlug("greg-castro-1991")).toBe(true);
+    expect(isPersonalAgentSlug(" GREG-CASTRO-1991 ")).toBe(true);
+    expect(isPersonalAgentSlug("nikola-tesla-1856")).toBe(false);
   });
 });
