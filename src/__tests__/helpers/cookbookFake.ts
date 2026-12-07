@@ -3,7 +3,8 @@
  * `ON CONFLICT`, the WHERE filters and the ordering) are read from each
  * statement, as PostgreSQL applies them, so a test fails when one is dropped
  * from the SQL. Statements take a turn of the event loop first, so two callers
- * interleave as two connections would.
+ * interleave as two connections would. The join a recipe is read by id through
+ * takes each user's email from `emails` (by default a person's address).
  *
  * @file src/__tests__/helpers/cookbookFake.ts
  */
@@ -40,6 +41,8 @@ const COLUMNS: readonly Column[] = [
 
 export interface CookbookFake {
   rows: CookbookRow[];
+  /** Email by user id, for the read-by-id join. */
+  emails: Map<string, string>;
   /** Every statement received, oldest first. */
   statements: string[];
   executeQuery: (sql: string, params?: unknown[]) => Promise<Result>;
@@ -120,6 +123,20 @@ function where(rows: CookbookRow[], sql: string, params: unknown[]): CookbookRow
   return rows.filter((row) => conditions.every((condition) => matches(row, condition, params)));
 }
 
+/** The read of one recipe by id, joined to its owner's account. */
+function readById(rows: CookbookRow[], emails: Map<string, string>, sql: string, params: unknown[]): unknown[] {
+  const [id, viewer, pattern, exempt] = params;
+  const row = rows.find((candidate) => candidate.id === id);
+  if (!row) return [];
+  const owner = row.user_id === viewer;
+  const email = (emails.get(row.user_id) ?? `${row.user_id}@example.com`).toLowerCase();
+  const exempted = sql.includes("lower(u.email) <> $4") && email === exempt;
+  const agent = sql.includes("lower(u.email) LIKE $3") && like(email, String(pattern)) && !exempted;
+  if (sql.includes("r.user_id::text = $2 OR") && !owner && !agent) return [];
+  const { name, cuisine, payload, notes } = row;
+  return [{ id: row.id, name, cuisine, payload, notes, is_owner: owner }];
+}
+
 /** The columns a SELECT lists, including `payload->>'description' AS description`. */
 function project(row: CookbookRow, sql: string): Record<string, unknown> {
   const list = /^SELECT (.*?) FROM /.exec(sql)?.[1] ?? "";
@@ -198,6 +215,7 @@ export function cookbookFake(): CookbookFake {
 
   const fake: CookbookFake = {
     rows: [],
+    emails: new Map(),
     statements: [],
     async executeQuery(statement, params = []) {
       await Promise.resolve();
@@ -215,6 +233,9 @@ export function cookbookFake(): CookbookFake {
       if (failingEvery !== null && sql.includes(failingEvery)) throw new Error("cookbook fake: query timeout");
       if (sql.startsWith("INSERT")) return insert(sql, params);
       if (sql.startsWith("UPDATE")) return update(sql, params);
+      if (sql.includes("JOIN users u ON u.id = r.user_id")) {
+        return { rows: readById(fake.rows, fake.emails, sql, params) };
+      }
       if (sql.startsWith("SELECT")) return select(sql, params);
       throw new Error(`cookbook fake: unsupported statement ${sql}`);
     },
@@ -242,6 +263,7 @@ export function cookbookFake(): CookbookFake {
     },
     reset() {
       fake.rows.length = 0;
+      fake.emails.clear();
       fake.statements.length = 0;
       failing = null;
       failingEvery = null;

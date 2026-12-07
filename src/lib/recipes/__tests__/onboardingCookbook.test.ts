@@ -19,6 +19,8 @@ jest.mock("@/lib/database", () => ({
 jest.mock("@/lib/database/connection", () => ({
   executeQuery: (sql: string, params?: unknown[]) => mockCookbook.executeQuery(sql, params),
 }));
+// The recipe's owner is signed in: others may not open it.
+jest.mock("@/lib/auth/auth", () => ({ auth: async (): Promise<{ user: { id: string } }> => ({ user: { id: "user-1" } }) }));
 
 const RECIPE = {
   ...VALID_RECIPE,
