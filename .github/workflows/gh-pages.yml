@@ -3,9 +3,9 @@ name: Deploy Documentation to GitHub Pages
 on:
   push:
     branches: ["master"]
+    # Only ./docs is published; a README.md push redeployed identical pages.
     paths:
       - "docs/**"
-      - "README.md"
   workflow_dispatch:
 
 permissions:

@@ -79,34 +79,43 @@ const FRONTEND_PATHS = [
   'scripts/check-route-sizes.cjs',
   'scripts/check-version.cjs',
   'scripts/vercel-ignore-build-step.cjs',
-  'scripts/vercel-ignore-build-step.sh',
+  // Read at build or run time from outside src/, by the files named:
+  'database/init', // src/services/migrationStatusService.ts, traced in next.config.js
+  'backend/alchm_kitchen/data/json', // api/cuisines/signatures, api/sauces/lineage
+  '.lint-debt-baseline.json', // src/services/admin/codeHealthRatchets.ts (imported)
+  '.bare-json-casts-baseline.json',
+  '.route-validation-baseline.json',
+  '.scripts-typecheck-baseline.json',
 ];
 
-// 3. Determine git diff target
+// 3. Determine git diff target: only the last successful deployment will do.
+// Without it, build. Diffing HEAD^ instead would skip changes that merged
+// earlier and never reached production (a failed or superseded build, or more
+// commits than Vercel's ten-deep clone holds).
 let diffTarget = '';
 
-if (prevSha) {
+const resolveCommit = (rev) =>
+  execSync(`git rev-parse --verify ${rev}^{commit}`, { stdio: ['ignore', 'pipe', 'ignore'] }).toString().trim();
+
+if (/^[0-9a-f]{7,40}$/i.test(prevSha)) {
   try {
-    execSync(`git cat-file -e ${prevSha}^{commit}`, { stdio: 'ignore' });
+    const previous = resolveCommit(prevSha);
+    const current = resolveCommit(currSha || 'HEAD');
+    // Redeploying the commit that is already live is deliberate (changed
+    // environment variables, for one), and its diff is empty.
+    if (previous === current) {
+      console.log('🔁 [BUILD] Redeploy of the last successful deployment; building.');
+      process.exit(1);
+    }
     console.log(`🔎 Evaluating diff against previous deployment (${prevSha})...`);
-    diffTarget = `${prevSha} ${currSha || 'HEAD'}`;
+    diffTarget = `${previous} ${current}`;
   } catch {
     // previous SHA not available in shallow history
   }
 }
 
 if (!diffTarget) {
-  try {
-    execSync('git rev-parse --verify HEAD^', { stdio: 'ignore' });
-    console.log('🔎 Evaluating diff against parent commit (HEAD^)...');
-    diffTarget = 'HEAD^ HEAD';
-  } catch {
-    // initial commit or shallow clone
-  }
-}
-
-if (!diffTarget) {
-  console.log('⚠️ [FALLBACK] Unable to determine git parent or previous deployment SHA.');
+  console.log('⚠️ [FALLBACK] The previous deployment SHA is missing or not in this clone.');
   console.log('✅ Defaulting to proceed with build safely.');
   process.exit(1);
 }
@@ -114,7 +123,9 @@ if (!diffTarget) {
 // 4. Check for changes in frontend paths
 try {
   const pathArgs = FRONTEND_PATHS.join(' ');
-  const diffOutput = execSync(`git diff --name-only ${diffTarget} -- ${pathArgs}`, {
+  // --no-renames: a rename must list the removed path too, or moving a runtime
+  // file into a test folder would read as a test-only change.
+  const diffOutput = execSync(`git diff --name-only --no-renames ${diffTarget} -- ${pathArgs}`, {
     stdio: ['ignore', 'pipe', 'ignore'],
   }).toString().trim();
 

@@ -115,7 +115,7 @@
     "prepare": "husky install || true",
     "cuisines:process-all": "bun src/scripts/process-all-cuisines.ts",
     "lint:cache:clear": "rm -f .eslintcache .eslint-results.json .eslint-ts-cache/* && rm -rf .eslint-ts-cache/",
-    "vercel-ignore-build": "bash scripts/vercel-ignore-build-step.sh",
+    "vercel-ignore-build": "node scripts/vercel-ignore-build-step.cjs",
     "sync:vercel": "bash scripts/sync-vercel-env.sh",
     "sync:railway": "bash scripts/sync-railway-env.sh",
     "server:hono": "bun src/server/hono-api.ts",

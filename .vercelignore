@@ -1,6 +1,8 @@
 node_modules
 .next
-.git
+# Never list .git here: Vercel removes ignored files before the Ignored Build
+# Step runs, and without git history scripts/vercel-ignore-build-step.cjs could
+# not skip a single build.
 .venv
 .claude
 .local
@@ -61,5 +63,4 @@ backend/data/json
 !scripts/**/*.cjs
 !scripts/check-version.cjs
 !scripts/check-route-sizes.cjs
-!scripts/vercel-ignore-build-step.sh
 !scripts/vercel-ignore-build-step.cjs

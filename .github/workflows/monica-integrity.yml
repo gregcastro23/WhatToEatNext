@@ -33,9 +33,11 @@ on:
 permissions:
   contents: read
 
+# The daily run gets its own group: sharing master's, it and a push cancelled
+# each other.
 concurrency:
-  group: monica-integrity-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/master' }}
+  group: monica-integrity-${{ github.event_name == 'schedule' && 'schedule' || github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/master' && github.event_name != 'schedule' }}
 
 jobs:
   # Refund proofs own COMMITs and require session-local fixtures. They must
@@ -43,6 +45,8 @@ jobs:
   cosmic-refund-sql:
     name: Cosmic refunds (disposable PostgreSQL)
     runs-on: ubuntu-latest
+    # Source-only: nothing it reads changes between pushes, so not on the cron.
+    if: github.event_name != 'schedule'
     timeout-minutes: 10
     services:
       postgres:
@@ -160,6 +164,9 @@ jobs:
   fabricated-fallback-scan:
     name: No fabricated monica fallbacks
     runs-on: ubuntu-latest
+    # Source-only, like cosmic-refund-sql. backend-runtime stays on the cron: it
+    # installs floating dependencies and catches an upstream release.
+    if: github.event_name != 'schedule'
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
