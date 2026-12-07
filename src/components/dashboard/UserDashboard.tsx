@@ -2,6 +2,7 @@
 
 import { motion, AnimatePresence } from 'framer-motion';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { signOut } from 'next-auth/react';
 import React, { useState, useEffect, useCallback } from 'react';
 import { z } from 'zod';
@@ -426,6 +427,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
   onEditBirthData,
   onEditPreferences,
 }) => {
+  const router = useRouter();
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const pendingRequests = usePendingRequestCount();
 
@@ -598,7 +600,7 @@ export const UserDashboard: React.FC<UserDashboardProps> = ({
               <NavCard
                 label="Grimoire"
                 description="The practices the kitchen honors, today's resonance, and your recorded feats."
-                onClick={() => { window.location.href = '/grimoire'; }}
+                onClick={() => { router.push('/grimoire'); }}
                 delay={0.75}
               />
               <NavCard
