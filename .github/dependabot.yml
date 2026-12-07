@@ -1,7 +1,8 @@
 version: 2
 updates:
-  # Enable version updates for npm
-  - package-ecosystem: "npm"
+  # Bun: the "npm" ecosystem cannot update bun.lock and failed every run from
+  # 2026-09-25 until it was switched.
+  - package-ecosystem: "bun"
     directory: "/"
     schedule:
       interval: "weekly"
@@ -19,7 +20,7 @@ updates:
       - "dependencies"
       - "automated"
     groups:
-      all-npm-dependencies:
+      all-bun-dependencies:
         patterns:
           - "*"
         # Group only safe minor/patch bumps; any non-ignored major arrives as
@@ -98,28 +99,5 @@ updates:
       - "automated"
     groups:
       all-docker:
-        patterns:
-          - "*"
-
-  # Enable version updates for Terraform
-  - package-ecosystem: "terraform"
-    directory: "/"
-    schedule:
-      interval: "weekly"
-      day: "monday"
-      time: "09:00"
-    open-pull-requests-limit: 1
-    reviewers:
-      - "gregcastro23"
-    assignees:
-      - "gregcastro23"
-    commit-message:
-      prefix: "terraform"
-      include: "scope"
-    labels:
-      - "terraform"
-      - "automated"
-    groups:
-      all-terraform:
         patterns:
           - "*"
