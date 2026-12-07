@@ -257,6 +257,11 @@ export async function validateToken(token: string): Promise<ValidationResult> {
   };
 }
 
+/** The admin role counts only for an allowlisted email, whatever a session or token claims. */
+function allowlistedRoles(roles: string[], email: string | null | undefined): string[] {
+  return isAdminEmail(email) ? roles : roles.filter((role) => role !== "admin");
+}
+
 /**
  * Validate request and return user or error response.
  * Checks NextAuth session first, then falls back to legacy JWT.
@@ -283,7 +288,7 @@ export async function validateRequest(
           user: {
             userId: session.user.id ?? "",
             email: session.user.email ?? "",
-            roles,
+            roles: allowlistedRoles(roles, session.user.email),
             scopes: [],
             iat: 0,
             exp: 0,
@@ -319,7 +324,8 @@ export async function validateRequest(
     };
   }
 
-  return { user: result.user };
+  const { user } = result;
+  return { user: { ...user, roles: allowlistedRoles(user.roles, user.email) } };
 }
 
 /**
@@ -483,7 +489,7 @@ export async function getDatabaseUserFromRequest(
                 email: session.user.email,
                 name: session.user.name ?? "Cosmic Citizen",
                 ...(session.user.image ? { image: session.user.image } : {}),
-                roles: session.user.email.includes("admin") ? [UserRole.ADMIN, UserRole.USER] : [UserRole.USER],
+                roles: isAdminEmail(session.user.email) ? [UserRole.ADMIN, UserRole.USER] : [UserRole.USER],
               });
             } catch (createError) {
               // Re-throw so the calling route can return 503 instead of silently

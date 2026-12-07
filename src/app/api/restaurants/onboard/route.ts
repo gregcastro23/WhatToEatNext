@@ -9,6 +9,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { isAdminEmail } from "@/lib/auth/adminEmails";
 import { auth } from "@/lib/auth/auth";
 import { executeQuery } from "@/lib/database/connection";
 import { _logger } from "@/lib/logger";
@@ -303,10 +304,9 @@ export async function GET(request: NextRequest) {
       return NextResponse.json({ error: "Restaurant not found" }, { status: 404 });
     }
 
-    if (
-      restaurant.owner_user_id !== session.user.id &&
-      session.user.role !== "admin"
-    ) {
+    const isOperator =
+      session.user.role === "admin" && isAdminEmail(session.user.email);
+    if (restaurant.owner_user_id !== session.user.id && !isOperator) {
       return NextResponse.json({ error: "Forbidden" }, { status: 403 });
     }
 

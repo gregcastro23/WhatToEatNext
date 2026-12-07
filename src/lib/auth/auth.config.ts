@@ -12,6 +12,7 @@
  */
 
 import Google from "next-auth/providers/google";
+import { allowlistedRole } from "./adminEmails";
 import {
   SESSION_MAX_AGE_SECONDS,
   evaluateSessionLifetime,
@@ -244,7 +245,8 @@ export const authConfig = {
       session.user.email = token.email ?? "";
       session.user.name = token.name ?? "";
       session.user.image = token.picture ?? "";
-      session.user.role = token.role ?? "user";
+      // A token may carry a role stored before the allow-list applied to it.
+      session.user.role = allowlistedRole(token.role ?? "user", token.email);
       session.user.onboardingComplete =
         token.onboardingComplete ?? false;
       const sessId = token.deviceSessionId ?? token.sessionId;
