@@ -15,7 +15,7 @@
 
 import { useEffect, useState } from "react";
 import { useToast } from "@/components/ToastProvider";
-import { readJson } from "@/lib/api/json";
+import { parseJsonRecord, readJson, safeReadJson } from "@/lib/api/json";
 import { parseAlchemizeMenuResponse } from "@/lib/api/parsers/restaurantWireParsers";
 import type {
   AlchemizedRestaurantMenu,
@@ -67,6 +67,28 @@ const ELEMENT_STYLES: Record<
   },
 };
 
+/**
+ * The address the form starts with: the restaurant's, if it is a full http or
+ * https one. A stored path would fail the field's check and block submission.
+ */
+function formAddress(websiteUrl = ""): string {
+  try {
+    const { protocol } = new URL(websiteUrl);
+    return protocol === "http:" || protocol === "https:" ? websiteUrl : "";
+  } catch {
+    return "";
+  }
+}
+
+/** Why a submission failed. The server explains a curated (403) or unchecked (503) menu. */
+async function submissionFailure(res: Response): Promise<string> {
+  if (res.status === 403 || res.status === 503) {
+    const body = await safeReadJson<Record<string, unknown> | null>(res, null, { parse: parseJsonRecord });
+    if (typeof body?.error === "string") return body.error;
+  }
+  return "Failed to alchemize menu.";
+}
+
 /** What to say when no dishes could be read; see `extractionFailed`. */
 function unreadMenuNotice(menu: AlchemizedRestaurantMenu): string {
   return menu.sourceType === "culinary_alchemy_engine"
@@ -82,7 +104,7 @@ export function AlchemizeMenuModal({
   const [menu, setMenu] = useState<AlchemizedRestaurantMenu | null>(null);
   const [loading, setLoading] = useState(true);
   const [activeTab, setActiveTab] = useState<"dishes" | "ingest">("dishes");
-  const [customUrl, setCustomUrl] = useState(restaurant.websiteUrl || "");
+  const [customUrl, setCustomUrl] = useState(() => formAddress(restaurant.websiteUrl));
   const [customText, setCustomText] = useState("");
   const [isIngesting, setIsIngesting] = useState(false);
   const [selectedRatingDish, setSelectedRatingDish] = useState<string | null>(null);
@@ -137,7 +159,7 @@ export function AlchemizeMenuModal({
       });
 
       if (res.status === 401) throw new Error("Sign in to add or refresh a menu.");
-      if (!res.ok) throw new Error("Failed to alchemize menu.");
+      if (!res.ok) throw new Error(await submissionFailure(res));
       const data = await readJson(res, parseAlchemizeMenuResponse);
       if (data.success && data.menu) {
         setMenu(data.menu);

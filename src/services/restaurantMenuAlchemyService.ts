@@ -15,6 +15,7 @@
 
 import { executeQuery } from "@/lib/database/connection";
 import { _logger } from "@/lib/logger";
+import { CURATED_SOURCE, curatedMenuRefusal, isPartnerRestaurant } from "./restaurantMenuCuration";
 import {
   extractRestaurantMenu,
   parseTextMenu,
@@ -424,44 +425,64 @@ export function alchemizeRawItems(
   };
 }
 
+// The statement checks the stored row itself, so neither a race nor a failed
+// read gets round it: without $9 only a stored sample is replaced, and without
+// $10 never a curated menu. A curated menu stays curated when it is replaced.
+const UPSERT_MENU_SQL = `
+  INSERT INTO restaurant_alchemized_menus (
+    restaurant_id, restaurant_name, source_url, source_type,
+    elemental_signature, top_ingredients, dishes, summary,
+    created_at, updated_at
+  ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
+  ON CONFLICT (restaurant_id) DO UPDATE SET
+    restaurant_name = EXCLUDED.restaurant_name,
+    source_url = EXCLUDED.source_url,
+    source_type = CASE restaurant_alchemized_menus.source_type
+      WHEN '${CURATED_SOURCE}' THEN '${CURATED_SOURCE}' ELSE EXCLUDED.source_type END,
+    elemental_signature = EXCLUDED.elemental_signature,
+    top_ingredients = EXCLUDED.top_ingredients,
+    dishes = EXCLUDED.dishes,
+    summary = EXCLUDED.summary,
+    updated_at = NOW()
+  WHERE ($9::boolean OR restaurant_alchemized_menus.source_type = '${SAMPLE_SOURCE}')
+    AND ($10::boolean OR restaurant_alchemized_menus.source_type IS DISTINCT FROM '${CURATED_SOURCE}')
+  RETURNING source_type`;
+
 /**
- * Stores a computed menu. `replace` (an explicit refresh or submission) may
+ * Stores a computed menu, and returns it with the source type the database kept
+ * when it was written. `replace` (an explicit refresh or submission) may
  * overwrite the restaurant's menu; otherwise only a stored sample is replaced,
- * so a view that failed to read the stored menu cannot overwrite it.
+ * so a view that failed to read the stored menu cannot overwrite it. A curated
+ * menu is written only with `mayReplaceCurated`.
  */
-async function persistMenu(menu: AlchemizedRestaurantMenu, replace: boolean): Promise<void> {
-  try {
-    await executeQuery(
-      `INSERT INTO restaurant_alchemized_menus (
-         restaurant_id, restaurant_name, source_url, source_type,
-         elemental_signature, top_ingredients, dishes, summary,
-         created_at, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
-       ON CONFLICT (restaurant_id) DO UPDATE SET
-         restaurant_name = EXCLUDED.restaurant_name,
-         source_url = EXCLUDED.source_url,
-         source_type = EXCLUDED.source_type,
-         elemental_signature = EXCLUDED.elemental_signature,
-         top_ingredients = EXCLUDED.top_ingredients,
-         dishes = EXCLUDED.dishes,
-         summary = EXCLUDED.summary,
-         updated_at = NOW()
-       WHERE $9::boolean OR restaurant_alchemized_menus.source_type = '${SAMPLE_SOURCE}'`,
-      [
-        menu.restaurantId,
-        menu.restaurantName,
-        menu.sourceUrl ?? null,
-        menu.sourceType,
-        JSON.stringify(menu.elementalSignature),
-        menu.topIngredients,
-        JSON.stringify(menu.dishes),
-        JSON.stringify(menu.summary),
-        replace,
-      ],
-    );
-  } catch (err) {
+async function persistMenu(
+  menu: AlchemizedRestaurantMenu,
+  replace: boolean,
+  mayReplaceCurated: boolean,
+  curatedRefusal: string | undefined,
+): Promise<AlchemizedRestaurantMenu> {
+  const partner = isPartnerRestaurant(menu.restaurantId);
+  // A partner's menu is curated even when no stored row says so.
+  if (partner && !mayReplaceCurated) return menu;
+  const result = await executeQuery<{ source_type: string }>(UPSERT_MENU_SQL, [
+    menu.restaurantId,
+    menu.restaurantName,
+    menu.sourceUrl ?? null,
+    partner ? CURATED_SOURCE : menu.sourceType,
+    JSON.stringify(menu.elementalSignature),
+    menu.topIngredients,
+    JSON.stringify(menu.dishes),
+    JSON.stringify(menu.summary),
+    replace,
+    mayReplaceCurated,
+  ]).catch((err: unknown) => {
     _logger.error(`[MenuAlchemy] Failed to persist alchemized menu for ${menu.restaurantId}:`, err);
-  }
+    return null;
+  });
+  // Only a curated row refuses a replacement: the check before it did not see that.
+  if (replace && result?.rowCount === 0) throw curatedMenuRefusal(curatedRefusal);
+  const sourceType = result?.rows[0]?.source_type;
+  return sourceType ? { ...menu, sourceType } : menu;
 }
 
 interface MenuRow {
@@ -604,7 +625,8 @@ function buildMenu(restaurantId: string, source: MenuSource, url: string | undef
  *
  * A menu is stored only when dishes were actually read, so a page that cannot
  * be fetched or parsed never replaces the restaurant's menu; see
- * {@link mayReplaceStored} for what can.
+ * {@link mayReplaceStored} for what can. A curated menu is written only with
+ * `mayReplaceCurated`; a replacement the database refuses throws.
  */
 export async function getOrAlchemizeRestaurantMenu(options: {
   restaurantId: string;
@@ -614,8 +636,12 @@ export async function getOrAlchemizeRestaurantMenu(options: {
   forceRefresh?: boolean;
   /** Store the result. Off for a viewer who may not write the restaurant's menu. */
   persist?: boolean;
+  /** Set only for an admin's submission that may replace a curated menu. */
+  mayReplaceCurated?: boolean;
+  /** Why not, said when the database refuses to replace a curated menu. */
+  curatedRefusal?: string;
 }): Promise<AlchemizedRestaurantMenu> {
-  const { restaurantId, restaurantName, url, forceRefresh, persist = true } = options;
+  const { restaurantId, restaurantName, url, forceRefresh, persist = true, mayReplaceCurated = false } = options;
 
   // 1. Check database cache
   if (!forceRefresh) {
@@ -638,6 +664,6 @@ export async function getOrAlchemizeRestaurantMenu(options: {
 
   // 3. Run Alchemy Engine, then 4. persist to PostgreSQL
   const menu = buildMenu(restaurantId, source, url);
-  if (persist) await persistMenu(menu, replaces && forceRefresh === true);
-  return menu;
+  if (!persist) return menu;
+  return persistMenu(menu, replaces && forceRefresh === true, mayReplaceCurated, options.curatedRefusal);
 }

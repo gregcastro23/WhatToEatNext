@@ -120,9 +120,18 @@ describe("storing alchemized menus", () => {
     expect(replaceFlags()).toEqual([false]);
     const [write] = mockExecuteQuery.mock.calls.filter(([sql]) => sql.includes("INSERT INTO"));
     // The database enforces it: without the flag only a stored sample is replaced.
-    expect(write?.[0].trim().endsWith(
-      "WHERE $9::boolean OR restaurant_alchemized_menus.source_type = 'culinary_alchemy_engine'",
-    )).toBe(true);
+    expect(write?.[0].replace(/\s+/g, " ")).toContain(
+      "WHERE ($9::boolean OR restaurant_alchemized_menus.source_type = 'culinary_alchemy_engine') AND",
+    );
+  });
+
+  it("still shows the menu when it cannot be saved", async () => {
+    mockExecuteQuery.mockImplementationOnce(async () => {
+      throw new Error("database unavailable");
+    });
+    const menu = await getOrAlchemizeRestaurantMenu({ restaurantId: "r1", forceRefresh: true, menuText: "Soup $6" });
+    expect(menu).toMatchObject({ sourceType: "text_parsed", dishes: [{ name: "Soup" }] });
+    expect(inserts()).toBe(1);
   });
 
   it.each([
