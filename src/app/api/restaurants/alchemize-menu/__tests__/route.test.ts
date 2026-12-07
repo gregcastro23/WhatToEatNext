@@ -85,7 +85,8 @@ describe("Restaurant Menu Alchemy API (/api/restaurants/alchemize-menu)", () => 
   beforeEach(() => {
     jest.clearAllMocks();
     mockGetUserId.mockResolvedValue("user_menu_editor");
-    mockFetchPublicText.mockResolvedValue({ status: 200, location: undefined, body: "<html></html>" });
+    // A page with a dish: only a menu that was read can be stored.
+    mockFetchPublicText.mockResolvedValue({ status: 200, location: undefined, body: "<li>House Soup $6</li>" });
   });
 
   it("GET /api/restaurants/alchemize-menu returns 400 when restaurantId is missing", async () => {
@@ -198,6 +199,13 @@ Wild Truffle Tagliatelle: Handmade pasta with black winter truffle, mountain but
         expect(storedMenus()).toBe(0);
       },
     );
+
+    it("refuses an address longer than any menu page's", async () => {
+      const res = await POST(postRequest({ restaurantId: "r_1", url: `https://example.com/${"a".repeat(3000)}` }));
+      expect(res.status).toBe(400);
+      await expect(res.json()).resolves.toMatchObject({ error: "Validation error" });
+      expect(mockFetchPublicText).not.toHaveBeenCalled();
+    });
 
     it.each([
       "http://169.254.169.254/latest/meta-data/",

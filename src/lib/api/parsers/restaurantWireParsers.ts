@@ -104,6 +104,7 @@ function parseAlchemizedMenu(raw: unknown): AlchemizedRestaurantMenu | undefined
   if (raw.sourceUrl === null || typeof raw.sourceUrl === "string") menu.sourceUrl = raw.sourceUrl;
   if (typeof raw.createdAt === "string") menu.createdAt = raw.createdAt;
   if (typeof raw.updatedAt === "string") menu.updatedAt = raw.updatedAt;
+  if (raw.extractionFailed === true) menu.extractionFailed = true;
   return menu;
 }
 

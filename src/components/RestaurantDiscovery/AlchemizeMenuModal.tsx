@@ -67,6 +67,13 @@ const ELEMENT_STYLES: Record<
   },
 };
 
+/** What to say when no dishes could be read; see `extractionFailed`. */
+function unreadMenuNotice(menu: AlchemizedRestaurantMenu): string {
+  return menu.sourceType === "culinary_alchemy_engine"
+    ? "No menu could be read. These are sample dishes, and nothing was saved."
+    : "No menu could be read. This is the saved menu, unchanged.";
+}
+
 export function AlchemizeMenuModal({
   restaurant,
   onClose,
@@ -134,8 +141,13 @@ export function AlchemizeMenuModal({
       const data = await readJson(res, parseAlchemizeMenuResponse);
       if (data.success && data.menu) {
         setMenu(data.menu);
-        setActiveTab("dishes");
-        showToast("Menu successfully alchemized!", "success");
+        if (data.menu.extractionFailed) {
+          // Stay on this form so the address or text can be corrected.
+          showToast(unreadMenuNotice(data.menu), "error");
+        } else {
+          setActiveTab("dishes");
+          showToast("Menu successfully alchemized!", "success");
+        }
       }
     } catch (err) {
       showToast(err instanceof Error ? err.message : "Menu alchemy failed", "error");
@@ -217,6 +229,15 @@ export function AlchemizeMenuModal({
             </div>
           ) : activeTab === "dishes" ? (
             <div className="mt-6 space-y-6">
+              {menu?.extractionFailed && (
+                <p
+                  role="status"
+                  className="rounded-xl border border-amber-400/30 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100"
+                >
+                  {unreadMenuNotice(menu)}
+                </p>
+              )}
+
               {/* Elemental Signature Banner */}
               {sig && (
                 <div className="rounded-2xl border border-white/10 bg-gradient-to-r from-purple-950/30 via-black/40 to-[#120d1c] p-4 sm:p-5">
