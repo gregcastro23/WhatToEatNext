@@ -56,6 +56,8 @@ jest.mock("@/lib/database/connection", () => ({
 const mockGetUserId = jest.fn();
 jest.mock("@/lib/auth/validateRequest", () => ({
   getUserIdFromRequest: (...args: unknown[]) => mockGetUserId(...args),
+  // No caller here is an admin; curatedMenus.test.ts covers who is.
+  validateAdminRequest: async () => ({ error: new Response(null, { status: 403 }) }),
 }));
 
 const mockFetchPublicText = jest.fn();
