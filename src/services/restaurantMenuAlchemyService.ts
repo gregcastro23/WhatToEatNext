@@ -450,16 +450,15 @@ const UPSERT_MENU_SQL = `
 
 /**
  * Stores a computed menu, and returns it with the source type the database kept
- * when it was written. `replace` (an explicit refresh or submission) may
- * overwrite the restaurant's menu; otherwise only a stored sample is replaced,
- * so a view that failed to read the stored menu cannot overwrite it. A curated
- * menu is written only with `mayReplaceCurated`.
+ * when it was written. `replace` (an explicit refresh) may overwrite the
+ * restaurant's menu; otherwise only a stored sample is replaced, so a save that
+ * failed to read the stored menu cannot overwrite it. A curated menu is written
+ * only with `mayReplaceCurated`.
  */
 async function persistMenu(
   menu: AlchemizedRestaurantMenu,
   replace: boolean,
   mayReplaceCurated: boolean,
-  curatedRefusal: string | undefined,
 ): Promise<AlchemizedRestaurantMenu> {
   const partner = isPartnerRestaurant(menu.restaurantId);
   // A partner's menu is curated even when no stored row says so.
@@ -480,7 +479,7 @@ async function persistMenu(
     return null;
   });
   // Only a curated row refuses a replacement: the check before it did not see that.
-  if (replace && result?.rowCount === 0) throw curatedMenuRefusal(curatedRefusal);
+  if (replace && result?.rowCount === 0) throw curatedMenuRefusal();
   const sourceType = result?.rows[0]?.source_type;
   return sourceType ? { ...menu, sourceType } : menu;
 }
@@ -619,9 +618,33 @@ function buildMenu(restaurantId: string, source: MenuSource, url: string | undef
   };
 }
 
+/** The menu the source reads as; the sample, marked unread, when it has no dishes. */
+function menuFromSource(restaurantId: string, source: MenuSource, url: string | undefined): AlchemizedRestaurantMenu {
+  if (source.items.length > 0) return buildMenu(restaurantId, source, url);
+  const sample = { ...source, items: SAMPLE_ITEMS, sourceType: SAMPLE_SOURCE };
+  return { ...buildMenu(restaurantId, sample, url), extractionFailed: true };
+}
+
 /**
- * Main Entrypoint: Retrieve cached alchemized menu from PostgreSQL,
- * or fetch from URL / text, alchemize, and persist.
+ * A restaurant's menu for a viewer: the stored one, or else what its web address
+ * reads as now, with `stored` saying which. Nothing is written.
+ */
+export async function viewRestaurantMenu({
+  restaurantId,
+  url,
+}: {
+  restaurantId: string;
+  url?: string;
+}): Promise<{ menu: AlchemizedRestaurantMenu; stored: boolean }> {
+  const saved = await readStoredMenu(restaurantId, undefined);
+  if (saved) return { menu: saved, stored: true };
+  const source = await readMenuSource(url ? { url } : {});
+  return { menu: menuFromSource(restaurantId, source, url), stored: false };
+}
+
+/**
+ * The write path: the stored menu unless `forceRefresh`, or else one read from
+ * the URL or text, which is then stored.
  *
  * A menu is stored only when dishes were actually read, so a page that cannot
  * be fetched or parsed never replaces the restaurant's menu; see
@@ -634,14 +657,10 @@ export async function getOrAlchemizeRestaurantMenu(options: {
   url?: string;
   menuText?: string;
   forceRefresh?: boolean;
-  /** Store the result. Off for a viewer who may not write the restaurant's menu. */
-  persist?: boolean;
   /** Set only for an admin's submission that may replace a curated menu. */
   mayReplaceCurated?: boolean;
-  /** Why not, said when the database refuses to replace a curated menu. */
-  curatedRefusal?: string;
 }): Promise<AlchemizedRestaurantMenu> {
-  const { restaurantId, restaurantName, url, forceRefresh, persist = true, mayReplaceCurated = false } = options;
+  const { restaurantId, restaurantName, url, forceRefresh, mayReplaceCurated = false } = options;
 
   // 1. Check database cache
   if (!forceRefresh) {
@@ -657,13 +676,9 @@ export async function getOrAlchemizeRestaurantMenu(options: {
     const stored = await readStoredMenu(restaurantId, restaurantName);
     if (stored) return { ...stored, extractionFailed: true };
   }
-  if (source.items.length === 0) {
-    const sample = { ...source, items: SAMPLE_ITEMS, sourceType: SAMPLE_SOURCE };
-    return { ...buildMenu(restaurantId, sample, url), extractionFailed: true };
-  }
 
-  // 3. Run Alchemy Engine, then 4. persist to PostgreSQL
-  const menu = buildMenu(restaurantId, source, url);
-  if (!persist) return menu;
-  return persistMenu(menu, replaces && forceRefresh === true, mayReplaceCurated, options.curatedRefusal);
+  // 3. Run Alchemy Engine, then 4. persist to PostgreSQL what was read
+  const menu = menuFromSource(restaurantId, source, url);
+  if (source.items.length === 0) return menu;
+  return persistMenu(menu, replaces && forceRefresh === true, mayReplaceCurated);
 }

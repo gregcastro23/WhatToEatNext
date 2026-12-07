@@ -13,7 +13,8 @@
  * @file src/components/RestaurantDiscovery/AlchemizeMenuModal.tsx
  */
 
-import { useEffect, useState } from "react";
+import { useSession } from "next-auth/react";
+import { useEffect, useRef, useState } from "react";
 import { useToast } from "@/components/ToastProvider";
 import { parseJsonRecord, readJson, safeReadJson } from "@/lib/api/json";
 import { parseAlchemizeMenuResponse } from "@/lib/api/parsers/restaurantWireParsers";
@@ -80,6 +81,31 @@ function formAddress(websiteUrl = ""): string {
   }
 }
 
+interface ViewedMenu {
+  restaurantId: string;
+  restaurantName: string;
+  url: string;
+}
+
+/**
+ * A GET never writes, so a signed-in viewer's dialog stores the menu it read.
+ * The service writes only when none is stored; a refusal or failure changes
+ * nothing on screen.
+ */
+function useSaveViewedMenu(unsaved: ViewedMenu | null): void {
+  const { status } = useSession();
+  const sent = useRef<ViewedMenu | null>(null);
+  useEffect(() => {
+    if (status !== "authenticated" || !unsaved || sent.current === unsaved) return;
+    sent.current = unsaved;
+    fetch("/api/restaurants/alchemize-menu", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(unsaved),
+    }).catch(() => undefined);
+  }, [status, unsaved]);
+}
+
 /** Why a submission failed. The server explains a curated (403) or unchecked (503) menu. */
 async function submissionFailure(res: Response): Promise<string> {
   if (res.status === 403 || res.status === 503) {
@@ -108,6 +134,8 @@ export function AlchemizeMenuModal({
   const [customText, setCustomText] = useState("");
   const [isIngesting, setIsIngesting] = useState(false);
   const [selectedRatingDish, setSelectedRatingDish] = useState<string | null>(null);
+  const [unsaved, setUnsaved] = useState<ViewedMenu | null>(null);
+  useSaveViewedMenu(unsaved);
 
   // Fetch or load alchemized menu
   useEffect(() => {
@@ -122,6 +150,11 @@ export function AlchemizeMenuModal({
       .then((data) => {
         if (active && data?.success && data.menu) {
           setMenu(data.menu);
+          const url = formAddress(restaurant.websiteUrl);
+          // Dishes read from the restaurant's own address, not yet stored.
+          if (url && data.stored === false && !data.menu.extractionFailed && data.menu.dishes.length > 0) {
+            setUnsaved({ restaurantId: restaurant.id, restaurantName: restaurant.name, url });
+          }
         }
       })
       .catch(() => {
@@ -134,7 +167,7 @@ export function AlchemizeMenuModal({
     return () => {
       active = false;
     };
-  }, [restaurant.id, restaurant.websiteUrl]);
+  }, [restaurant.id, restaurant.name, restaurant.websiteUrl]);
 
   // Handle on-demand URL or text ingestion
   async function handleIngestMenu(e: React.FormEvent) {

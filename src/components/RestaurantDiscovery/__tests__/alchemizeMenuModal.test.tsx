@@ -1,6 +1,7 @@
 /**
  * The menu dialog says so when no menu could be read, instead of reporting a
- * success, and why when a submission is refused.
+ * success, and why when a submission is refused. It saves a menu it read that
+ * is not stored, by POST, only for a signed-in viewer.
  */
 import { act, fireEvent, render, screen } from "@testing-library/react";
 import React from "react";
@@ -10,6 +11,12 @@ import { AlchemizeMenuModal } from "../AlchemizeMenuModal";
 const mockToast = jest.fn();
 jest.mock("@/components/ToastProvider", () => ({ useToast: () => ({ showToast: mockToast }) }));
 jest.mock("../RateDishModal", () => ({ RateDishModal: () => null }));
+const mockSession = { status: "unauthenticated" };
+jest.mock("next-auth/react", () => ({ useSession: () => ({ status: mockSession.status, data: null }) }));
+
+beforeEach(() => {
+  mockSession.status = "unauthenticated";
+});
 
 function menu(sourceType: string): Record<string, unknown> {
   return {
@@ -153,5 +160,147 @@ describe("AlchemizeMenuModal without a readable menu", () => {
       "error",
     );
     expect(screen.getByLabelText(/Restaurant Website/)).toBeTruthy();
+  });
+});
+
+const SITE = "https://bistro.example.com/menu";
+
+/** A menu whose dishes were read. */
+function readMenu(): Record<string, unknown> {
+  const dish = {
+    id: "d1",
+    name: "Page Dish",
+    category: "Mains",
+    description: "Fresh",
+    ingredients: [],
+    elementalProfile: { Fire: 25, Water: 25, Earth: 25, Air: 25 },
+    dominantElement: "Earth",
+    techniques: [],
+    textures: [],
+    dietaryTags: [],
+  };
+  return { ...menu("html_semantic"), dishes: [dish], extractionFailed: false };
+}
+
+const UNSTORED = { success: true, menu: readMenu(), stored: false };
+
+/** Opens the dialog on this view; any later request gets `saved`. */
+function openView(
+  answer: unknown,
+  { websiteUrl = SITE, saved = Promise.resolve(respond({ success: true, menu: readMenu() })) } = {},
+): { fetchMock: jest.Mock; renderAgain: () => void } {
+  const fetchMock = installFetchMock(
+    jest
+      .fn()
+      .mockResolvedValueOnce(respond(answer))
+      .mockImplementation(() => saved),
+  );
+  const dialog = (
+    <AlchemizeMenuModal restaurant={{ id: "r1", name: "Bistro", websiteUrl }} onClose={() => undefined} />
+  );
+  const { rerender } = render(dialog);
+  return { fetchMock, renderAgain: () => rerender(React.cloneElement(dialog)) };
+}
+
+/** Lets effects and settled requests run. */
+async function settle(): Promise<void> {
+  await act(async () => {
+    await new Promise((resolve) => setTimeout(resolve, 0));
+  });
+}
+
+/** Waits for the view's answer to be on screen, and for what follows it. */
+async function viewShown(): Promise<void> {
+  await screen.findByText("Hearth");
+  await settle();
+}
+
+function expectOneSave(fetchMock: jest.Mock): void {
+  expect(fetchMock).toHaveBeenCalledTimes(2);
+  expect(fetchMock).toHaveBeenLastCalledWith("/api/restaurants/alchemize-menu", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ restaurantId: "r1", restaurantName: "Bistro", url: SITE }),
+  });
+}
+
+describe("AlchemizeMenuModal saving a menu that is not stored", () => {
+  beforeEach(() => {
+    mockToast.mockClear();
+    mockSession.status = "authenticated";
+  });
+
+  it("saves it with one POST, without refresh, for a signed-in viewer", async () => {
+    const { fetchMock, renderAgain } = openView(UNSTORED);
+    await viewShown();
+    renderAgain();
+    await settle();
+
+    expectOneSave(fetchMock);
+    expect(fetchMock).toHaveBeenNthCalledWith(
+      1,
+      `/api/restaurants/alchemize-menu?restaurantId=r1&url=${encodeURIComponent(SITE)}`,
+    );
+  });
+
+  it.each([
+    ["the menu is stored", "authenticated", { ...UNSTORED, stored: true }],
+    ["the answer does not say whether it is stored", "authenticated", { success: true, menu: readMenu() }],
+    [
+      "no dishes could be read",
+      "authenticated",
+      { success: true, menu: menu("culinary_alchemy_engine"), stored: false },
+    ],
+    ["the viewer is signed out", "unauthenticated", UNSTORED],
+    ["the viewer is signed out and the menu is stored", "unauthenticated", { ...UNSTORED, stored: true }],
+    ["the session is still loading", "loading", UNSTORED],
+  ])("sends no POST when %s", async (_label, status, answer) => {
+    mockSession.status = status;
+    const { fetchMock } = openView(answer);
+    await viewShown();
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([[""], ["/restaurants/r1/menu"], ["ftp://bistro.example.com/menu"]])(
+    "sends no POST when the restaurant's address is \"%s\"",
+    async (websiteUrl) => {
+      const { fetchMock } = openView(UNSTORED, { websiteUrl });
+      await viewShown();
+
+      expect(fetchMock).toHaveBeenCalledTimes(1);
+    },
+  );
+
+  it("saves once the session turns out to be signed in, and only once", async () => {
+    mockSession.status = "loading";
+    const { fetchMock, renderAgain } = openView(UNSTORED);
+    await viewShown();
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+
+    for (const status of ["authenticated", "loading", "authenticated"]) {
+      mockSession.status = status;
+      renderAgain();
+      await settle();
+    }
+
+    expectOneSave(fetchMock);
+  });
+
+  it.each([
+    ["refused", () => Promise.resolve(respond({ success: false, error: "This menu is curated." }, 403))],
+    ["answered with an error", () => Promise.resolve(respond({ success: false }, 500))],
+    ["never answered", () => Promise.reject(new Error("offline"))],
+    ["answered with a sample", () => Promise.resolve(respond({ success: true, menu: menu("culinary_alchemy_engine") }))],
+  ])("keeps showing the menu, without a message, when the save is %s", async (_label, save) => {
+    const saved = save();
+    saved.catch(() => undefined);
+    const { fetchMock } = openView(UNSTORED, { saved });
+    await viewShown();
+
+    expectOneSave(fetchMock);
+    expect(screen.getByText("Page Dish")).toBeTruthy();
+    expect(screen.queryByRole("status")).toBeNull();
+    expect(mockToast).not.toHaveBeenCalled();
   });
 });

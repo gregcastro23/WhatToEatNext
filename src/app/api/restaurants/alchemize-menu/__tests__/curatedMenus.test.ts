@@ -2,8 +2,8 @@
  * @jest-environment node
  *
  * Curated menus (the seeded partners, and any stored row marked curated) are
- * replaced only by an admin's POST, and one that carries a cookie also needs an
- * allowed origin. A GET never replaces one. Viewing stays public. The real auth
+ * replaced only by an admin's POST. A GET writes no menu at all, and a POST that
+ * carries a cookie needs an allowed origin. Viewing stays public. The real auth
  * helpers run; only the session and token verification behind them are faked.
  */
 import { NextRequest } from "next/server";
@@ -43,10 +43,8 @@ jest.mock("@/lib/security/publicHttpFetch", () => ({
 
 const BASE = "http://localhost:3000/api/restaurants/alchemize-menu";
 const REFUSAL = "This menu is curated. Only an admin can replace it.";
-const BY_ADDRESS = "This menu is curated. Curated menus are replaced from the menu dialog.";
 const OTHER_SITE =
-  "This menu is curated, and this request did not come from an allowed site, so nothing was changed. " +
-  "Replace it from the menu dialog on alchm.kitchen.";
+  "This request did not come from an allowed site, so nothing was changed. Use the menu dialog on alchm.kitchen.";
 const UNCHECKED = "Could not check whether this menu is curated, so nothing was changed. Try again.";
 
 type HeaderMap = Record<string, string>;
@@ -88,6 +86,12 @@ const NON_ADMINS: Array<[string, Session]> = [
   ["a listed email without the admin role", { id: "u_listed", email: ADMIN_EMAIL, role: "user" }],
 ];
 
+const CALLERS: Array<[string, Session | null]> = [
+  ["a signed-out viewer", null],
+  ["a signed-in member", MEMBER],
+  ["an admin", ADMIN],
+];
+
 /** Curated by id, by its stored row, or both. */
 const CURATED: Array<[string, string, string]> = [
   ["a seeded partner", "partner_alchm_trattoria", "curated"],
@@ -127,6 +131,17 @@ function submit(restaurantId: string, refresh = true, headers: HeaderMap = {}): 
   );
 }
 
+/** The menu dialog's save of a menu it showed that was not stored: no refresh. */
+function save(restaurantId: string, headers: HeaderMap = DIALOG): Promise<Response> {
+  return POST(
+    new NextRequest(BASE, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", ...headers },
+      body: JSON.stringify({ restaurantId, restaurantName: "Bistro", url: "https://bistro.example.com/menu" }),
+    }),
+  );
+}
+
 /** `site` is the browser's fetch metadata; null sends none. Next also runs GET for HEAD. */
 function read(
   restaurantId: string,
@@ -154,12 +169,11 @@ const ADDRESS_REFRESHES: Array<[string, string | null, string]> = [
 
 type Attempt = (restaurantId: string) => Promise<Response>;
 
-/** Every way of asking to write a menu. */
+/** Every way of asking to write a menu: only a POST can. */
 const WRITE_ATTEMPTS: Array<[string, Attempt]> = [
   ["POST with refresh", (id) => submit(id)],
-  ["GET with refresh=true", (id) => refreshByGet(id)],
   ["POST without refresh", (id) => submit(id, false)],
-  ["GET with refresh=true from another site", (id) => refreshByGet(id, "cross-site")],
+  ["the dialog's save", (id) => save(id)],
 ];
 
 /** The parameters of each menu write. */
@@ -237,6 +251,7 @@ describe.each(CURATED)("a curated menu: %s", (_label, restaurantId, sourceType) 
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({
       success: true,
+      stored: true,
       menu: { restaurantName: "Stored Kitchen", sourceType, dishes: [{ name: "Stored Dish" }] },
     });
     expect(writes()).toEqual([]);
@@ -254,9 +269,16 @@ describe.each(CURATED)("a curated menu: %s", (_label, restaurantId, sourceType) 
     expect(writes()[0]?.[9]).toBe(true);
   });
 
-  it.each(ADDRESS_REFRESHES)("refuses an admin's refresh=true %s", async (_how, site, method) => {
-    signIn(ADMIN);
-    await expectRefused(await refreshByGet(restaurantId, site, method), BY_ADDRESS);
+  describe.each(CALLERS)("sent refresh=true by %s", (_caller, session) => {
+    beforeEach(() => signIn(session));
+
+    it.each(ADDRESS_REFRESHES)("shows the stored menu and writes nothing %s", async (_how, site, method) => {
+      const res = await refreshByGet(restaurantId, site, method);
+      expect(res.status).toBe(200);
+      await expect(res.json()).resolves.toMatchObject({ stored: true, menu: { restaurantName: "Stored Kitchen" } });
+      expect(writes()).toEqual([]);
+      expect(mockFetchPublicText).not.toHaveBeenCalled();
+    });
   });
 
   describe.each(REFUSED_ORIGINS)("to an admin's cookie with %s", (_origin, headers) => {
@@ -293,6 +315,12 @@ describe("an admin signed in by bearer token", () => {
 
   it("needs an allowed origin once a cookie is sent too", async () => {
     await expectRefused(await submit("r_house", true, { ...TOKEN, ...COOKIE }), OTHER_SITE);
+  });
+
+  it("stores a member's ordinary menu when no cookie is sent", async () => {
+    mockJwtVerify.mockResolvedValue({ payload: { userId: MEMBER.id, email: MEMBER.email, roles: ["user"] } });
+    expect((await submit("r_new", false, TOKEN)).status).toBe(200);
+    expect(written()).toEqual([["text_parsed", false]]);
   });
 });
 
@@ -346,6 +374,7 @@ describe("a seeded partner with no stored menu", () => {
     const res = await view(PARTNER);
     expect(res.status).toBe(200);
     await expect(res.json()).resolves.toMatchObject({
+      stored: false,
       menu: { dishes: [{ name: "Page Dish" }, { name: "Side Plate" }] },
     });
     expect(writes()).toEqual([]);
@@ -364,9 +393,21 @@ describe("a seeded partner with no stored menu", () => {
     expect(written()).toEqual([["curated", true]]);
   });
 
-  it("refuses to store it for an admin's GET with refresh=true", async () => {
+  it("does not store it for an admin's GET with refresh=true", async () => {
     signIn(ADMIN);
-    await expectRefused(await refreshByGet(PARTNER), BY_ADDRESS);
+    expect((await refreshByGet(PARTNER)).status).toBe(200);
+    expect(writes()).toEqual([]);
+  });
+
+  it("refuses a member's save from the dialog before reading the page", async () => {
+    signIn(MEMBER);
+    await expectRefused(await save(PARTNER), REFUSAL);
+  });
+
+  it("stores an admin's save from the dialog as curated", async () => {
+    signIn(ADMIN);
+    expect((await save(PARTNER)).status).toBe(200);
+    expect(written()).toEqual([["curated", true]]);
   });
 
   it("refuses to store it for an admin's cookie without an allowed origin", async () => {
@@ -389,7 +430,9 @@ describe.each([
   });
 
   it("shows a signed-out viewer the menu and writes nothing", async () => {
-    expect((await view(restaurantId)).status).toBe(200);
+    const res = await view(restaurantId);
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ stored: sourceType !== null });
     expect(writes()).toEqual([]);
   });
 
@@ -400,31 +443,40 @@ describe.each([
     signIn(session);
     expect((await submit(restaurantId, true, DIALOG)).status).toBe(200);
     expect((await refreshByGet(restaurantId)).status).toBe(200);
-    // A GET is never given leave to replace a curated menu.
-    expect(written()).toEqual([
-      ["text_parsed", mayReplaceCurated],
-      ["html_semantic", false],
-    ]);
+    // Only the POST wrote.
+    expect(written()).toEqual([["text_parsed", mayReplaceCurated]]);
   });
 
   describe.each(REFUSED_ORIGINS)("for a cookie with %s", (_origin, headers) => {
     it.each([
       ["a signed-in member", MEMBER],
       ["an admin", ADMIN],
-    ])("stays open to %s", async (_caller, session) => {
+    ])("refuses %s", async (_caller, session) => {
       signIn(session);
-      expect((await submit(restaurantId, true, headers)).status).toBe(200);
-      expect(written()).toEqual([["text_parsed", false]]);
+      await expectRefused(await submit(restaurantId, true, headers), OTHER_SITE);
+      await expectRefused(await save(restaurantId, headers), OTHER_SITE);
     });
   });
 
   it.each([
     ["a signed-in member", MEMBER],
     ["an admin", ADMIN],
-  ])("stores a first view by %s only when there is no menu yet", async (_caller, session) => {
+  ])("writes nothing when %s views it, with or without refresh=true", async (_caller, session) => {
     signIn(session);
     expect((await view(restaurantId)).status).toBe(200);
-    expect(written()).toEqual(sourceType ? [] : [["html_semantic", false]]);
+    expect((await refreshByGet(restaurantId)).status).toBe(200);
+    expect(writes()).toEqual([]);
+  });
+
+  it.each([
+    ["a signed-in member", MEMBER, false],
+    ["an admin", ADMIN, true],
+  ])("stores the dialog's save by %s only when there is no menu yet", async (_caller, session, mayReplaceCurated) => {
+    signIn(session);
+    expect((await save(restaurantId)).status).toBe(200);
+    expect(written()).toEqual(sourceType ? [] : [["html_semantic", mayReplaceCurated]]);
+    // A save never asks the database to replace a stored menu.
+    expect(writes().map((params) => params[8])).toEqual(sourceType ? [] : [false]);
   });
 });
 
@@ -453,29 +505,22 @@ describe("when the database cannot vouch for a menu", () => {
     expect(written()).toEqual([["text_parsed", true]]);
   });
 
-  it.each([
-    ["GET with refresh=true", () => refreshByGet("r_stored"), "html_semantic"],
-    ["POST without an allowed origin", () => submit("r_stored", true, COOKIE), "text_parsed"],
-  ])("does not hold up an admin's %s, which gets no leave either", async (_how, attempt, sourceType) => {
-    signIn(ADMIN);
+  it.each(CALLERS)("still shows %s a menu and writes nothing, even with refresh=true", async (_caller, session) => {
+    signIn(session);
     mockDatabase.readsFail = true;
-    expect((await attempt()).status).toBe(200);
-    // So the write itself still refuses a curated row.
-    expect(written()).toEqual([[sourceType, false]]);
+    const res = await refreshByGet("r_stored");
+    expect(res.status).toBe(200);
+    await expect(res.json()).resolves.toMatchObject({ stored: false, menu: { dishes: [{ name: "Page Dish" }, {}] } });
+    expect(writes()).toEqual([]);
   });
 
-  it.each([
-    ["a member's POST", MEMBER, () => submit("r_stored"), REFUSAL],
-    ["a member's GET with refresh=true", MEMBER, () => refreshByGet("r_stored"), REFUSAL],
-    ["an admin's GET with refresh=true", ADMIN, () => refreshByGet("r_stored"), BY_ADDRESS],
-    ["an admin's POST without an allowed origin", ADMIN, () => submit("r_stored", true, COOKIE), OTHER_SITE],
-  ])("answers 403 when the write itself refuses %s", async (_how, session, attempt, error) => {
+  it("answers 403 when the write itself refuses a member's POST", async () => {
     // The row became curated after it was checked.
-    signIn(session);
+    signIn(MEMBER);
     mockDatabase.refusesWrites = true;
-    const res = await attempt();
+    const res = await submit("r_stored");
     expect(res.status).toBe(403);
-    await expect(res.json()).resolves.toEqual({ success: false, error });
+    await expect(res.json()).resolves.toEqual({ success: false, error: REFUSAL });
     expect(written()).toHaveLength(1);
   });
 });

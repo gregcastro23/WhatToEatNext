@@ -2,6 +2,8 @@ import { fireEvent, render, screen, waitFor } from "@testing-library/react";
 import MenuOrderClient from "@/app/restaurants/[id]/menu/MenuOrderClient";
 import { installFetchMock } from "@/__tests__/helpers/fetchMock";
 
+jest.mock("next-auth/react", () => ({ useSession: () => ({ status: "unauthenticated", data: null }) }));
+
 const originalFetch = global.fetch;
 
 beforeEach(() => {
