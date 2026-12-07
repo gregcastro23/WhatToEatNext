@@ -9,7 +9,11 @@
  * anyone can inspect an agent or human's alchemical identity without auth.
  */
 import { NextResponse, type NextRequest } from "next/server";
-import { isAgentAccount, isAgentEmail } from "@/lib/agents/canonicalizeAgentEmail";
+import {
+  isAgentAccount,
+  isAgentEmail,
+  isPersonalAgentSlug,
+} from "@/lib/agents/canonicalizeAgentEmail";
 import { toClassicalElement } from "@/lib/agents/consciousnessAxes";
 import type { CraftedAgentProfile, HistoricalDiet } from "@/lib/agents/craftedAgentTypes";
 import {
@@ -35,6 +39,9 @@ import { createLogger } from "@/utils/logger";
 
 const _logger = createLogger("users-api");
 
+/** The only shape of slug that may be passed on to the agents app. */
+const AGENT_SLUG_PATTERN = /^[a-z0-9-]+$/i;
+
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
@@ -45,7 +52,6 @@ function isRecord(val: unknown): val is Record<string, unknown> {
 interface ProfileRow {
   user_id: string;
   email: string;
-  is_agent: boolean;
   name: string | null;
   bio: string | null;
   natal_chart: unknown;
@@ -180,11 +186,11 @@ export async function GET(
 
   const lookupColumn = isUuid
     ? "u.id::text = $1"
-    : "((LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen' OR LOWER(u.email) = LOWER($1) || '@agents.alchm.kitchen') AND (COALESCE(u.is_agent, false) = true OR LOWER(u.email) LIKE '%@agentic.alchm.kitchen' OR LOWER(u.email) LIKE '%@agents.alchm.kitchen'))";
+    : "((LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen') AND LOWER(u.email) LIKE '%@agentic.alchm.kitchen')";
 
   try {
     const profileResult = await executeQuery<ProfileRow>(
-      `SELECT u.id AS user_id, u.email, COALESCE(u.is_agent, false) AS is_agent,
+      `SELECT u.id AS user_id, u.email,
               COALESCE(up.name, u.name) AS name, up.bio, up.natal_chart, up.natal_positions,
               up.dominant_element, up.birth_data, up.dietary_preferences, up.profile_layout,
               COALESCE(up.avatar_url, u.image) AS avatar_url,
@@ -202,7 +208,7 @@ export async function GET(
 
     const [row] = profileResult.rows;
     if (!row) {
-      if (isUuid || userId.includes("@")) {
+      if (isUuid || !AGENT_SLUG_PATTERN.test(userId) || isPersonalAgentSlug(userId)) {
         return NextResponse.json(
           { success: false, message: "Profile not found" },
           { status: 404 },

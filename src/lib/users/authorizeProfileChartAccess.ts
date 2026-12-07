@@ -6,7 +6,6 @@ import { executeQuery } from "@/lib/database";
 export interface ProfileChartRow {
   user_id: string;
   email: string;
-  is_agent: boolean;
   natal_chart: unknown;
 }
 
@@ -29,10 +28,10 @@ async function fetchProfileChartRow(
 ): Promise<ProfileChartRow | undefined> {
   const lookupColumn = isUuid
     ? "u.id::text = $1"
-    : "((LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen' OR LOWER(u.email) = LOWER($1) || '@agents.alchm.kitchen') AND (COALESCE(u.is_agent, false) = true OR LOWER(u.email) LIKE '%@agentic.alchm.kitchen' OR LOWER(u.email) LIKE '%@agents.alchm.kitchen'))";
+    : "((LOWER(u.email) = LOWER($1) OR LOWER(u.email) = LOWER($1) || '@agentic.alchm.kitchen') AND LOWER(u.email) LIKE '%@agentic.alchm.kitchen')";
 
   const profileResult = await executeQuery<ProfileChartRow>(
-    `SELECT u.id AS user_id, u.email, COALESCE(u.is_agent, false) AS is_agent, up.natal_chart
+    `SELECT u.id AS user_id, u.email, up.natal_chart
        FROM users u
        LEFT JOIN user_profiles up ON up.user_id = u.id
       WHERE ${lookupColumn}
@@ -64,8 +63,9 @@ async function checkHumanOwnerAccess(
 
 /**
  * Resolve a target user's natal chart row and enforce privacy boundaries:
- * agent accounts stay public (UUID, agent email, or agent slug), while
- * human accounts require UUID lookup and an authenticated owner session.
+ * published agents (see `isAgentAccount`) stay public by UUID, agent email or
+ * agent slug, while every other account requires UUID lookup and an
+ * authenticated owner session.
  */
 export async function authorizeProfileChartAccess(
   request: NextRequest,

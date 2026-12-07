@@ -84,15 +84,26 @@ export function canonicalizeAgentEmail(rawEmail: string): string {
   return `${localPart}${domain}`;
 }
 
+/** The agent-domain address slug that belongs to a real person. */
+const PERSONAL_AGENT_SLUG = "greg-castro-1991";
+
+/** True when a slug names the real person who holds an agent-domain address. */
+export function isPersonalAgentSlug(slug: string): boolean {
+  return slug.trim().toLowerCase() === PERSONAL_AGENT_SLUG;
+}
+
+/**
+ * True for a published agent persona, whose profile anyone may read: an
+ * `@agentic.alchm.kitchen` address other than a real person's. The legacy
+ * domain and the `users.is_agent` flag do not count.
+ */
 export function isAgentEmail(email: string | null | undefined): boolean {
   if (typeof email !== "string") return false;
   const lower = email.trim().toLowerCase();
-  return lower.endsWith(AGENTIC_EMAIL_DOMAIN) || lower.endsWith(LEGACY_AGENTS_EMAIL_DOMAIN);
+  if (!lower.endsWith(AGENTIC_EMAIL_DOMAIN)) return false;
+  return !isPersonalAgentSlug(lower.slice(0, -AGENTIC_EMAIL_DOMAIN.length));
 }
 
-export function isAgentAccount(row: {
-  is_agent?: boolean | null;
-  email?: string | null;
-}): boolean {
-  return row.is_agent === true || isAgentEmail(row.email);
+export function isAgentAccount(row: { email?: string | null }): boolean {
+  return isAgentEmail(row.email);
 }

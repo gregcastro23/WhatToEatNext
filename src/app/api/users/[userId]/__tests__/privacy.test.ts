@@ -276,13 +276,20 @@ describe("GET /api/users/[userId] privacy boundaries", () => {
     expect(asolFetchCount).toBe(0);
   });
 
+  it("looks a slug up on the agent domain only, whatever the stored flag says", async () => {
+    mockProfileRows = [agentRow()];
+    await callRoute("leonardo-da-vinci");
+    expect(lastProfileSql).toContain("LOWER(u.email) LIKE '%@agentic.alchm.kitchen'");
+    expect(lastProfileSql).not.toContain("@agents.alchm.kitchen");
+    expect(lastProfileSql).not.toMatch(/is_agent[^,]*= true/);
+  });
+
   it("returns 404 when a non-UUID slug resolves only to a human row in DB", async () => {
     // Defense-in-depth: even if DB returns a human row, non-UUID lookup rejects non-agents
     mockProfileRows = [humanRow()];
     const { status, profile } = await callRoute("ada");
     expect(status).toBe(404);
     expect(profile).toBeNull();
-    expect(lastProfileSql).toMatch(/is_agent/);
   });
 
   it.each([
@@ -304,5 +311,78 @@ describe("GET /api/users/[userId] privacy boundaries", () => {
     expect(profile.dietary_preferences).toEqual({ staples: ["bread"] });
     expect(profile.balances).toEqual({ spirit: 12.5, essence: 3, matter: 1, substance: 7.25 });
     expect(Array.isArray(profile.recentActivity) ? profile.recentActivity : []).toHaveLength(MIXED_FEED_ROWS.length);
+  });
+});
+
+const PERSONAL_EMAIL = "greg-castro-1991@agentic.alchm.kitchen";
+
+/** Accounts that look agent-like but belong, or may belong, to a person. */
+const PRIVATE_ACCOUNTS: Array<[string, Record<string, unknown>]> = [
+  ["a person flagged as an agent", { email: "ada@example.com", is_agent: true }],
+  ["a legacy-domain account", { email: "ada@agents.alchm.kitchen", is_agent: true }],
+  ["a real person's agent-domain account", { email: PERSONAL_EMAIL, is_agent: true }],
+];
+
+describe("GET /api/users/[userId] for agent-like personal accounts", () => {
+  it.each(PRIVATE_ACCOUNTS)("keeps %s private from another user", async (_label, overrides) => {
+    mockProfileRows = [humanRow(overrides)];
+    mockViewer = OTHER_USER_ID;
+    mockAsolProfile = ASOL;
+    const { status, profile } = await callRoute(OWNER_ID);
+    expect(status).toBe(200);
+    if (!profile) throw new Error("expected profile");
+    expect(profile.isAgent).toBe(false);
+    expect(profile.handle).toBeNull();
+    expect(profile.agentSlug).toBeNull();
+    expect(profile.agentProfile).toBeNull();
+    for (const field of ["birthData", "natalChart", "natalPositions", "dietary_preferences", "balances"]) {
+      expect(field in profile).toBe(false);
+    }
+    expect(balanceQueryCount).toBe(0);
+    expect(asolFetchCount).toBe(0);
+  });
+
+  it.each(PRIVATE_ACCOUNTS)("shows %s its own private fields", async (_label, overrides) => {
+    mockProfileRows = [humanRow(overrides)];
+    mockViewer = OWNER_ID;
+    const { status, profile } = await callRoute(OWNER_ID);
+    expect(status).toBe(200);
+    expect(profile?.birthData).toEqual({ date: "1990-11-14", time: "08:30", location: "Lisbon" });
+    expect(profile?.balances).toEqual({ spirit: 12.5, essence: 3, matter: 1, substance: 7.25 });
+  });
+
+  it.each([
+    ["slug", "greg-castro-1991"],
+    ["slug in another case", "Greg-Castro-1991"],
+    ["email", PERSONAL_EMAIL],
+  ])("returns 404 for the personal account looked up by %s", async (_label, lookupId) => {
+    mockProfileRows = [humanRow({ email: PERSONAL_EMAIL, is_agent: true })];
+    mockAsolProfile = ASOL;
+    const { status, profile } = await callRoute(lookupId);
+    expect(status).toBe(404);
+    expect(profile).toBeNull();
+    expect(asolFetchCount).toBe(0);
+  });
+
+  it.each([
+    "greg-castro-1991",
+    " Greg-Castro-1991 ",
+    "x/../greg-castro-1991",
+    "leonardo-da-vinci?include=all",
+  ])("never asks the agents app about %j when no account matches", async (lookupId) => {
+    mockProfileRows = [];
+    mockAsolProfile = ASOL;
+    const { status } = await callRoute(lookupId);
+    expect(status).toBe(404);
+    expect(asolFetchCount).toBe(0);
+  });
+
+  it("still serves an agents-app profile for a well-formed agent slug with no account", async () => {
+    mockProfileRows = [];
+    mockAsolProfile = ASOL;
+    const { status, profile } = await callRoute("leonardo-da-vinci");
+    expect(status).toBe(200);
+    expect(profile?.name).toBe("Leonardo da Vinci");
+    expect(asolFetchCount).toBe(1);
   });
 });
