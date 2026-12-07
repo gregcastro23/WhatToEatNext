@@ -54,6 +54,15 @@ describe("isPublicHttpUrl", () => {
   ])("refuses %s", (url) => {
     expect(isPublicHttpUrl(url)).toBe(false);
   });
+
+  it.each([
+    ["a long run of dots", `http://a${".".repeat(200_000)}b.example.com/`],
+    ["a huge host name", `http://${"é".repeat(500_000)}.com/`],
+  ])("refuses %s at once", (_label, url) => {
+    const started = performance.now();
+    expect(isPublicHttpUrl(url)).toBe(false);
+    expect(performance.now() - started).toBeLessThan(100);
+  });
 });
 
 describe("publicOnlyLookup", () => {
@@ -254,6 +263,16 @@ describe("fetchPublicText", () => {
     );
     await expect(fetchPublicText(at("/page"), OPTIONS, rebinding)).rejects.toThrow("non-public address");
     expect(hits).toEqual([]);
+  });
+
+  it("refuses a huge redirect target without parsing it", async () => {
+    const location = `http://a${"\u0301\u0327".repeat(100_000)}.com/`;
+    const redirecting: Transport = async () => ({ status: 302, location, body: "" });
+    const started = performance.now();
+    await expect(fetchPublicText("https://menu.example.com/", OPTIONS, redirecting)).rejects.toThrow(
+      "address too long",
+    );
+    expect(performance.now() - started).toBeLessThan(100);
   });
 
   it("checks every redirect target before requesting it", async () => {

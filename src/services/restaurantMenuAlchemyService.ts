@@ -53,6 +53,11 @@ export interface AlchemizedRestaurantMenu {
   };
   createdAt?: string;
   updatedAt?: string;
+  /**
+   * No dishes could be read for this request. The menu shown is the stored one,
+   * or, when there is none, a sample that is never stored.
+   */
+  extractionFailed?: boolean;
 }
 
 // ─── Culinary Ingredient Lexicon ─────────────────────────────────────────────
@@ -297,6 +302,33 @@ export function detectDietaryTags(name: string, description = "", ingredients: s
   return tags;
 }
 
+/** `source_type` of the sample shown when no menu can be read. */
+const SAMPLE_SOURCE = "culinary_alchemy_engine";
+
+// Bounds on what one menu may cost to analyze and store. Real menus are far
+// below them; pages and pasted text come from users.
+const MAX_MENU_ITEMS = 500;
+const MAX_NAME_LENGTH = 160;
+const MAX_DESCRIPTION_LENGTH = 1000;
+const MAX_PRICE_LENGTH = 40;
+
+/** At most `max` characters, never ending on half of a surrogate pair. */
+function clip(text: string, max: number): string {
+  if (text.length <= max) return text;
+  const cut = text.slice(0, max);
+  return /[\uD800-\uDBFF]$/.test(cut) ? cut.slice(0, -1) : cut;
+}
+
+function boundItem({ id, name, category, description, price }: RawExtractedMenuItem): RawExtractedMenuItem {
+  return {
+    ...(id ? { id: clip(id, MAX_NAME_LENGTH) } : {}),
+    name: clip(name, MAX_NAME_LENGTH),
+    ...(category ? { category: clip(category, MAX_NAME_LENGTH) } : {}),
+    ...(description ? { description: clip(description, MAX_DESCRIPTION_LENGTH) } : {}),
+    price: price ? clip(price, MAX_PRICE_LENGTH) : (price ?? null),
+  };
+}
+
 /**
  * Alchemizes an array of raw menu items into fully deconstructed dishes.
  */
@@ -309,7 +341,7 @@ export function alchemizeRawItems(
   topIngredients: string[];
   summary: AlchemizedRestaurantMenu["summary"];
 } {
-  const dishes: AlchemizedDish[] = items.map((item, idx) => {
+  const dishes: AlchemizedDish[] = items.slice(0, MAX_MENU_ITEMS).map(boundItem).map((item, idx) => {
     const ingredients = extractIngredients(item.name, item.description ?? "");
     const { profile, dominant } = calculateDishElementalProfile(item.name, item.description ?? "", ingredients);
     const { techniques, textures } = extractTechniquesAndTextures(item.name, item.description ?? "");
@@ -392,8 +424,12 @@ export function alchemizeRawItems(
   };
 }
 
-/** Stores a computed menu, replacing the restaurant's previous one. */
-async function persistMenu(menu: AlchemizedRestaurantMenu): Promise<void> {
+/**
+ * Stores a computed menu. `replace` (an explicit refresh or submission) may
+ * overwrite the restaurant's menu; otherwise only a stored sample is replaced,
+ * so a view that failed to read the stored menu cannot overwrite it.
+ */
+async function persistMenu(menu: AlchemizedRestaurantMenu, replace: boolean): Promise<void> {
   try {
     await executeQuery(
       `INSERT INTO restaurant_alchemized_menus (
@@ -409,7 +445,8 @@ async function persistMenu(menu: AlchemizedRestaurantMenu): Promise<void> {
          top_ingredients = EXCLUDED.top_ingredients,
          dishes = EXCLUDED.dishes,
          summary = EXCLUDED.summary,
-         updated_at = NOW()`,
+         updated_at = NOW()
+       WHERE $9::boolean OR restaurant_alchemized_menus.source_type = '${SAMPLE_SOURCE}'`,
       [
         menu.restaurantId,
         menu.restaurantName,
@@ -419,6 +456,7 @@ async function persistMenu(menu: AlchemizedRestaurantMenu): Promise<void> {
         menu.topIngredients,
         JSON.stringify(menu.dishes),
         JSON.stringify(menu.summary),
+        replace,
       ],
     );
   } catch (err) {
@@ -426,9 +464,147 @@ async function persistMenu(menu: AlchemizedRestaurantMenu): Promise<void> {
   }
 }
 
+interface MenuRow {
+  restaurant_id: string;
+  restaurant_name: string;
+  source_url: string | null;
+  source_type: string;
+  elemental_signature: AlchemizedRestaurantMenu["elementalSignature"];
+  top_ingredients: string[];
+  dishes: AlchemizedDish[];
+  summary: AlchemizedRestaurantMenu["summary"];
+  created_at: string;
+  updated_at: string;
+}
+
+/**
+ * The restaurant's stored menu; null when there is none or it cannot be read. A
+ * stored sample (saved by earlier versions) counts as none.
+ */
+async function readStoredMenu(
+  restaurantId: string,
+  restaurantName: string | undefined,
+): Promise<AlchemizedRestaurantMenu | null> {
+  try {
+    const res = await executeQuery<MenuRow>(
+      `SELECT restaurant_id, restaurant_name, source_url, source_type,
+              elemental_signature, top_ingredients, dishes, summary,
+              created_at, updated_at
+       FROM restaurant_alchemized_menus
+       WHERE restaurant_id = $1
+       LIMIT 1`,
+      [restaurantId],
+    );
+    const row = res?.rows?.[0];
+    if (!row || row.source_type === SAMPLE_SOURCE) return null;
+    return {
+      restaurantId: row.restaurant_id,
+      restaurantName: row.restaurant_name || restaurantName || "Restaurant Sanctuary",
+      sourceUrl: row.source_url,
+      sourceType: row.source_type,
+      elementalSignature: row.elemental_signature,
+      topIngredients: row.top_ingredients,
+      dishes: row.dishes,
+      summary: row.summary,
+      createdAt: row.created_at,
+      updatedAt: row.updated_at,
+    };
+  } catch (err) {
+    _logger.warn(`[MenuAlchemy] Cache lookup failed for ${restaurantId}:`, err);
+    return null;
+  }
+}
+
+interface MenuSource {
+  items: RawExtractedMenuItem[];
+  name: string;
+  sourceType: string;
+}
+
+/** The dishes in the pasted text or on the website; none when neither yields any. */
+async function readMenuSource({
+  restaurantName,
+  url,
+  menuText,
+}: {
+  restaurantName?: string;
+  url?: string;
+  menuText?: string;
+}): Promise<MenuSource> {
+  const name = restaurantName || "Restaurant";
+  if (menuText && menuText.trim().length > 0) {
+    const parsed = parseTextMenu(menuText, name);
+    return { items: parsed.sections.flatMap((s) => s.items), name, sourceType: "text_parsed" };
+  }
+  if (url?.startsWith("http")) {
+    try {
+      const extracted = await extractRestaurantMenu(url);
+      return {
+        items: extracted.sections.flatMap((s) => s.items),
+        name: extracted.restaurantName || name,
+        sourceType: extracted.sourceType,
+      };
+    } catch (err) {
+      _logger.error(`[MenuAlchemy] Failed to extract from URL ${url}:`, err);
+    }
+  }
+  return { items: [], name, sourceType: "website" };
+}
+
+/**
+ * Whether a scraped web page may replace a stored menu: a bot check or an error
+ * page can read as a few "dishes". At least two of the dishes that would be
+ * saved, and half of them, need to show a price. Structured data and pasted text
+ * always may.
+ */
+function mayReplaceStored({ items, sourceType }: MenuSource): boolean {
+  if (sourceType !== "html_semantic") return items.length > 0;
+  const saved = items.slice(0, MAX_MENU_ITEMS);
+  const priced = saved.filter((item) => item.priceShown).length;
+  return priced >= 2 && priced * 2 >= saved.length;
+}
+
+/** Shown when no menu can be read and none is stored. Never stored itself. */
+const SAMPLE_ITEMS: RawExtractedMenuItem[] = [
+  {
+    name: "Chef's Signature Offering",
+    category: "Mains",
+    description: "Seasonal preparation crafted with fresh herbs, garlic, extra virgin olive oil, and sea salt.",
+    price: "$24.00",
+  },
+  {
+    name: "Harvest Hearth Salad",
+    category: "Antipasti",
+    description: "Wild baby greens, shaved fennel, citrus vinaigrette, and toasted pumpkin seeds.",
+    price: "$14.00",
+  },
+  {
+    name: "Slow-Braised Comfort Bowl",
+    category: "Bowls",
+    description: "Slow-simmered savory dashi with roasted mushrooms, scallions, and tender greens.",
+    price: "$20.00",
+  },
+];
+
+/** Runs the alchemy engine over what was read. */
+function buildMenu(restaurantId: string, source: MenuSource, url: string | undefined): AlchemizedRestaurantMenu {
+  const name = clip(source.name, MAX_NAME_LENGTH);
+  return {
+    restaurantId,
+    restaurantName: name,
+    sourceUrl: url ?? null,
+    sourceType: source.sourceType,
+    ...alchemizeRawItems(source.items, name),
+  };
+}
+
 /**
  * Main Entrypoint: Retrieve cached alchemized menu from PostgreSQL,
  * or fetch from URL / text, alchemize, and persist.
+ *
+ * A menu is stored only when dishes were actually read, so a page that cannot
+ * be fetched or parsed never replaces the restaurant's menu; see
+ * {@link mayReplaceStored} for what can.
  */
 export async function getOrAlchemizeRestaurantMenu(options: {
   restaurantId: string;
@@ -439,113 +615,29 @@ export async function getOrAlchemizeRestaurantMenu(options: {
   /** Store the result. Off for a viewer who may not write the restaurant's menu. */
   persist?: boolean;
 }): Promise<AlchemizedRestaurantMenu> {
-  const { restaurantId, url, menuText, forceRefresh, persist = true } = options;
+  const { restaurantId, restaurantName, url, forceRefresh, persist = true } = options;
 
   // 1. Check database cache
   if (!forceRefresh) {
-    try {
-      const res = await executeQuery<{
-        restaurant_id: string;
-        restaurant_name: string;
-        source_url: string | null;
-        source_type: string;
-        elemental_signature: AlchemizedRestaurantMenu["elementalSignature"];
-        top_ingredients: string[];
-        dishes: AlchemizedDish[];
-        summary: AlchemizedRestaurantMenu["summary"];
-        created_at: string;
-        updated_at: string;
-      }>(
-        `SELECT restaurant_id, restaurant_name, source_url, source_type,
-                elemental_signature, top_ingredients, dishes, summary,
-                created_at, updated_at
-         FROM restaurant_alchemized_menus
-         WHERE restaurant_id = $1
-         LIMIT 1`,
-        [restaurantId],
-      );
-
-      if (res?.rows?.[0]) {
-        const [row] = res.rows;
-        return {
-          restaurantId: row.restaurant_id,
-          restaurantName: row.restaurant_name || options.restaurantName || "Restaurant Sanctuary",
-          sourceUrl: row.source_url,
-          sourceType: row.source_type,
-          elementalSignature: row.elemental_signature,
-          topIngredients: row.top_ingredients,
-          dishes: row.dishes,
-          summary: row.summary,
-          createdAt: row.created_at,
-          updatedAt: row.updated_at,
-        };
-      }
-    } catch (err) {
-      _logger.warn(`[MenuAlchemy] Cache lookup failed for ${restaurantId}:`, err);
-    }
+    const cached = await readStoredMenu(restaurantId, restaurantName);
+    if (cached) return cached;
   }
 
   // 2. Fetch or parse menu items
-  let rawItems: RawExtractedMenuItem[] = [];
-  let detectedName = options.restaurantName || "Restaurant";
-  let sourceType = "website";
-
-  if (menuText && menuText.trim().length > 0) {
-    const parsedText = parseTextMenu(menuText, detectedName);
-    rawItems = parsedText.sections.flatMap((s) => s.items);
-    sourceType = "text_parsed";
-  } else if (url?.startsWith("http")) {
-    try {
-      const extracted = await extractRestaurantMenu(url);
-      rawItems = extracted.sections.flatMap((s) => s.items);
-      if (extracted.restaurantName) detectedName = extracted.restaurantName;
-      ({ sourceType } = extracted);
-    } catch (err) {
-      _logger.error(`[MenuAlchemy] Failed to extract from URL ${url}:`, err);
-    }
+  const source = await readMenuSource(options);
+  const replaces = mayReplaceStored(source);
+  if (!replaces && forceRefresh) {
+    // Without a refresh the cache was already checked above.
+    const stored = await readStoredMenu(restaurantId, restaurantName);
+    if (stored) return { ...stored, extractionFailed: true };
+  }
+  if (source.items.length === 0) {
+    const sample = { ...source, items: SAMPLE_ITEMS, sourceType: SAMPLE_SOURCE };
+    return { ...buildMenu(restaurantId, sample, url), extractionFailed: true };
   }
 
-  // If no items could be parsed, provide a high-fidelity culinary fallback
-  if (rawItems.length === 0) {
-    rawItems = [
-      {
-        name: "Chef's Signature Offering",
-        category: "Mains",
-        description: "Seasonal preparation crafted with fresh herbs, garlic, extra virgin olive oil, and sea salt.",
-        price: "$24.00",
-      },
-      {
-        name: "Harvest Hearth Salad",
-        category: "Antipasti",
-        description: "Wild baby greens, shaved fennel, citrus vinaigrette, and toasted pumpkin seeds.",
-        price: "$14.00",
-      },
-      {
-        name: "Slow-Braised Comfort Bowl",
-        category: "Bowls",
-        description: "Slow-simmered savory dashi with roasted mushrooms, scallions, and tender greens.",
-        price: "$20.00",
-      },
-    ];
-    sourceType = "culinary_alchemy_engine";
-  }
-
-  // 3. Run Alchemy Engine
-  const { dishes, elementalSignature, topIngredients, summary } = alchemizeRawItems(rawItems, detectedName);
-
-  const alchemizedMenu: AlchemizedRestaurantMenu = {
-    restaurantId,
-    restaurantName: detectedName,
-    sourceUrl: url ?? null,
-    sourceType,
-    elementalSignature,
-    topIngredients,
-    dishes,
-    summary,
-  };
-
-  // 4. Persist to PostgreSQL
-  if (persist) await persistMenu(alchemizedMenu);
-
-  return alchemizedMenu;
+  // 3. Run Alchemy Engine, then 4. persist to PostgreSQL
+  const menu = buildMenu(restaurantId, source, url);
+  if (persist) await persistMenu(menu, replaces && forceRefresh === true);
+  return menu;
 }

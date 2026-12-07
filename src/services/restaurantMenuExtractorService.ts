@@ -11,6 +11,8 @@
 
 import { _logger } from "@/lib/logger";
 import { fetchPublicText } from "@/lib/security/publicHttpFetch";
+import { jsonLdScripts, metaOgTitle, pageTitle, removeBlocks, replaceTags } from "./menuHtmlScan";
+import { decodePriceEntities, showsPrice } from "./menuPriceText";
 
 export interface RawExtractedMenuItem {
   id?: string;
@@ -18,6 +20,8 @@ export interface RawExtractedMenuItem {
   category?: string;
   description?: string;
   price?: string | null;
+  /** A web page line that shows a price: a currency sign, or an amount with cents. */
+  priceShown?: boolean;
 }
 
 export interface ExtractedMenuSection {
@@ -35,7 +39,9 @@ export interface ExtractedRestaurantMenu {
   totalItems: number;
 }
 
-const PRICE_REGEX = /(?:\$|USD\s*|€|£)?\s*(\d{1,3}(?:\.\d{2})?)\b/i;
+// A match never starts inside a run of spaces and `\s*` appears once: otherwise
+// one long run costs quadratic time on pasted text.
+const PRICE_REGEX = /(?!(?<=\s)\s)(?:\$|USD|€|£)?\s*(\d{1,3}(?:\.\d{2})?)\b/i;
 
 /**
  * Fetch HTML from a restaurant website. The URL comes from users, so only public
@@ -65,27 +71,34 @@ function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null && !Array.isArray(val);
 }
 
+/** Appends one at a time: spreading a long array overflows the call stack. */
+function append(target: unknown[], items: readonly unknown[]): void {
+  for (const item of items) target.push(item);
+}
+
+/** `@type` as text: a string, or a list's strings joined; never recursive. */
+function typeText(value: unknown): string {
+  if (typeof value === "string") return value;
+  return Array.isArray(value) ? value.filter((type) => typeof type === "string").join(",") : "";
+}
+
 /**
  * Extract JSON-LD scripts containing Schema.org Restaurant, Menu, or MenuItem objects.
  */
 function extractSchemaJsonLd(html: string): unknown[] {
   const scripts: unknown[] = [];
-  const scriptRegex = /<script\b[^>]*type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi;
-  let match: RegExpExecArray | null;
 
-  while ((match = scriptRegex.exec(html)) !== null) {
-    const content = match[1]?.trim();
+  for (const script of jsonLdScripts(html)) {
+    const content = script.trim();
     if (!content) continue;
     try {
       const parsed: unknown = JSON.parse(content);
       if (Array.isArray(parsed)) {
-        const items: readonly unknown[] = parsed;
-        scripts.push(...items);
+        append(scripts, parsed);
       } else if (isRecord(parsed)) {
         const graph: unknown = parsed["@graph"];
         if (Array.isArray(graph)) {
-          const graphItems: readonly unknown[] = graph;
-          scripts.push(...graphItems);
+          append(scripts, graph);
         } else {
           scripts.push(parsed);
         }
@@ -113,7 +126,7 @@ function parseJsonLdMenu(
   for (const obj of objects) {
     if (!isRecord(obj)) continue;
     const item = obj;
-    const type = String(item["@type"] ?? "");
+    const type = typeText(item["@type"]);
 
     if (
       type.includes("Restaurant") ||
@@ -138,7 +151,11 @@ function parseJsonLdMenu(
       const sectionName = typeof item.name === "string" ? item.name : "Featured Items";
       const currentList = sectionsMap.get(sectionName) ?? [];
 
-      const menuItems = item.hasMenuItem || item.itemListElement || item.hasMenuSection;
+      // A section is a menu of its own, read in turn rather than listed as a dish.
+      for (const section of [item.hasMenuSection].flat()) {
+        if (isRecord(section)) objects.push({ "@type": "MenuSection", ...section });
+      }
+      const menuItems = item.hasMenuItem || item.itemListElement;
       if (Array.isArray(menuItems)) {
         for (const mi of menuItems) {
           if (!isRecord(mi)) continue;
@@ -220,33 +237,27 @@ function parseJsonLdMenu(
  */
 function parseHtmlMenu(html: string, url: string): ExtractedRestaurantMenu {
   // Strip head, scripts, styles, svg
-  const cleanHtml = html
-    .replace(/<head[\s\S]*?<\/head>/gi, "")
-    .replace(/<script[\s\S]*?<\/script>/gi, "")
-    .replace(/<style[\s\S]*?<\/style>/gi, "")
-    .replace(/<svg[\s\S]*?<\/svg>/gi, "");
+  const cleanHtml = ["head", "script", "style", "svg"].reduce(
+    (page, block) => removeBlocks(page, block),
+    html,
+  );
 
   // Extract page title or og:title
-  let restaurantName: string | undefined;
-  const ogTitleMatch = cleanHtml.match(/<meta\b[^>]*property=["']og:title["'][^>]*content=["']([^"']+)["']/i);
-  if (ogTitleMatch) {
-    restaurantName = ogTitleMatch[1]?.split(/[-|·]/)[0]?.trim();
-  } else {
-    const titleMatch = cleanHtml.match(/<title[^>]*>([^<]+)<\/title>/i);
-    if (titleMatch) {
-      restaurantName = titleMatch[1]?.split(/[-|·]/)[0]?.trim();
-    }
-  }
+  const heading = metaOgTitle(cleanHtml) ?? pageTitle(cleanHtml);
+  const restaurantName = heading?.split(/[-|·]/)[0]?.trim();
 
   // Extract menu blocks
   const sections: ExtractedMenuSection[] = [];
-  const lines = cleanHtml
-    .replace(/<br\s*\/?>/gi, "\n")
-    .replace(/<\/p>|<\/div>|<\/li>|<\/tr>/gi, "\n")
-    .replace(/<[^>]+>/g, " ")
+  const lines = replaceTags(
+    cleanHtml
+      .replace(/<br\s*\/?>/gi, "\n")
+      .replace(/<\/p>|<\/div>|<\/li>|<\/tr>/gi, "\n"),
+  )
     .split("\n")
     .map((l) => l.trim())
-    .filter((l) => l.length > 0);
+    .filter((l) => l.length > 0)
+    // Decoded after filtering, so a "&nbsp;" spacer line still separates dishes.
+    .map((l) => decodePriceEntities(l).trim());
 
   let currentSection = "Signature Dishes";
   let currentItems: RawExtractedMenuItem[] = [];
@@ -275,9 +286,10 @@ function parseHtmlMenu(html: string, url: string): ExtractedRestaurantMenu {
       continue;
     }
 
-    // Dish item detection: looks for a line with item name and price, or adjacent price
-    const priceMatch = line.match(PRICE_REGEX);
-    if (priceMatch && line.length < 120 && line.length > 3) {
+    // Dish item detection: looks for a line with item name and price, or adjacent price.
+    // Longer lines are never dishes, so a huge one is not searched at all.
+    const priceMatch = line.length < 120 && line.length > 3 ? line.match(PRICE_REGEX) : null;
+    if (priceMatch) {
       const [priceStr] = priceMatch;
       const namePart = line.replace(PRICE_REGEX, "").replace(/[-–—.]+$/, "").trim();
 
@@ -295,6 +307,7 @@ function parseHtmlMenu(html: string, url: string): ExtractedRestaurantMenu {
           category: currentSection,
           ...(desc ? { description: desc } : {}),
           price: priceStr,
+          ...(showsPrice(line) ? { priceShown: true } : {}),
         });
       }
     }

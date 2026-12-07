@@ -50,8 +50,12 @@ export function isPublicAddress(address: string): boolean {
   return !NON_PUBLIC.check(address, family === 4 ? "ipv4" : "ipv6");
 }
 
+/** No real menu address is longer, and parsing a huge one stalls the server. */
+export const MAX_URL_LENGTH = 2048;
+
 /** The URL if it may be fetched; throws {@link BlockedUrlError} otherwise. */
 export function parsePublicHttpUrl(raw: string): URL {
+  if (raw.length > MAX_URL_LENGTH) throw new BlockedUrlError("address too long");
   let url: URL;
   try {
     url = new URL(raw);
@@ -60,7 +64,8 @@ export function parsePublicHttpUrl(raw: string): URL {
   }
   if (url.protocol !== "http:" && url.protocol !== "https:") throw new BlockedUrlError("only http and https");
   if (url.username || url.password) throw new BlockedUrlError("no credentials in URLs");
-  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/\.+$/, "").toLowerCase();
+  // Trailing dots, matched only from the first of a run: a long run stays linear.
+  const host = url.hostname.replace(/^\[|\]$/g, "").replace(/(?<!\.)\.+$/, "").toLowerCase();
   if (isIP(host)) {
     if (!isPublicAddress(host)) throw new BlockedUrlError("non-public address");
   } else if (!host.includes(".") || /(^|\.)(localhost|local|internal|home\.arpa)$/.test(host)) {
@@ -196,6 +201,8 @@ export async function fetchPublicText(
     signal.throwIfAborted();
     const response = await transport(url, options, signal);
     if (response.status < 300 || response.status >= 400 || !response.location) return response;
+    // Checked before `new URL`, which stalls on a huge address (quadratic in Bun).
+    if (response.location.length > MAX_URL_LENGTH) throw new BlockedUrlError("address too long");
     url = parsePublicHttpUrl(new URL(response.location, url).href);
   }
   throw new BlockedUrlError("too many redirects");

@@ -1573,7 +1573,8 @@ export type RestaurantAlchemizeOptIn = z.infer<typeof RestaurantAlchemizeOptInSc
 export const AlchemizeRestaurantMenuSchema = z.object({
   restaurantId: z.string().trim().min(1, "Restaurant ID is required"),
   restaurantName: z.string().trim().optional(),
-  url: z.string().url("Valid URL required").optional(),
+  // `abort`: a huge address is refused before the URL parser reads it.
+  url: z.string().max(2048, { abort: true, message: "Valid URL required" }).url("Valid URL required").optional(),
   menuText: z.string().optional(),
   refresh: z.boolean().optional(),
 });
