@@ -21,6 +21,7 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import { RetiredAgentAddressError } from "@/lib/agents/retiredAgentAddresses";
 import { bearerMatches } from "@/lib/hooks/secureCompare";
 import { resolvePublicationDeliveryKey } from "@/lib/publications/deliveryKey";
 import { calculateSemanticFingerprint } from "@/lib/publications/semanticFingerprint";
@@ -302,7 +303,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
       menu,
     });
   } catch (error) {
-    if (error instanceof AgentChartRequiredError) {
+    if (error instanceof AgentChartRequiredError || error instanceof RetiredAgentAddressError) {
       logger.warn("[agent-weekly-menu GET] refused agent", error.message);
       return jsonError(error.message, 422);
     }
@@ -646,6 +647,14 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
   } catch (error) {
     if (error instanceof AgentChartRequiredError) {
       logger.warn("[agent-weekly-menu POST] refused agent", error.message);
+      return jsonError(error.message, 422);
+    }
+    if (error instanceof RetiredAgentAddressError) {
+      logger.warn("[agent-weekly-menu POST] refused agent", error.message);
+      // Nothing was published: release the reservation instead of leaving it in flight.
+      if (publicationId) {
+        await agentPublicationService.failPublication(publicationId, error.message);
+      }
       return jsonError(error.message, 422);
     }
     logger.error("[agent-weekly-menu POST]", error);

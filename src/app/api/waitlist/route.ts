@@ -25,6 +25,7 @@
 
 import { timingSafeEqual } from "crypto";
 import { NextResponse, type NextRequest } from "next/server";
+import { RetiredAgentAddressError } from "@/lib/agents/retiredAgentAddresses";
 import { WaitlistSignupRequestSchema } from "@/lib/validation/apiSchemas";
 import emailService from "@/services/emailService";
 import { userDatabase } from "@/services/userDatabaseService";
@@ -168,6 +169,13 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
       welcomeEmailSent,
     });
   } catch (error) {
+    if (error instanceof RetiredAgentAddressError) {
+      process.stderr.write(`[waitlist] refused retired agent address ${email}\n`);
+      return NextResponse.json(
+        { ok: false, message: "That address cannot be added" },
+        { status: 422 },
+      );
+    }
     process.stderr.write(`[waitlist] enrolment failed for ${email}: ${String(error)}\n`);
     return NextResponse.json(
       { ok: false, message: "Could not add that address right now" },

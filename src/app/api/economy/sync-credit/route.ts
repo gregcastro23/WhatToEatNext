@@ -3,6 +3,10 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import {
+  RetiredAgentAddressError,
+  isRetiredAgentEmail,
+} from "@/lib/agents/retiredAgentAddresses";
 import { executeQuery } from "@/lib/database";
 import { uncoveredPentacleRefund } from "@/lib/economy/pentacleRefundGuard";
 import { safeEqual } from "@/lib/hooks/secureCompare";
@@ -122,6 +126,18 @@ async function handlePost(req: NextRequest) {
               "Daily yield cannot auto-provision an account. Create the agent first.",
           },
           { status: 404 }
+        );
+      }
+
+      if (isRetiredAgentEmail(normalizedEmail)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            reason: "retired_agent_address",
+            error: "retired_agent_address",
+            message: new RetiredAgentAddressError(normalizedEmail).message,
+          },
+          { status: 422 },
         );
       }
 

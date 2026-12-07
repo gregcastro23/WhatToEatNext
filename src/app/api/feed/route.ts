@@ -23,6 +23,7 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import { RetiredAgentAddressError } from "@/lib/agents/retiredAgentAddresses";
 import {
   buildDeliverySummary,
   claimInboundEvent,
@@ -346,6 +347,20 @@ export const POST = withObservability(
           return NextResponse.json(
             {
               error: "Agent is not classifiable",
+              detail: provisionError.message,
+              agentEmail: normalizedEmail,
+              namespace: AGENTIC_EMAIL_DOMAIN,
+            },
+            { status: 422 },
+          );
+        }
+        if (provisionError instanceof RetiredAgentAddressError) {
+          logger.warn("[Feed API] refused retired agent address", normalizedEmail);
+          rememberFeedEmit(eventType, normalizedEmail, 422);
+          await rejectInboundClaim(claimOutcome.claim, 422);
+          return NextResponse.json(
+            {
+              error: "Agent address is retired",
               detail: provisionError.message,
               agentEmail: normalizedEmail,
               namespace: AGENTIC_EMAIL_DOMAIN,

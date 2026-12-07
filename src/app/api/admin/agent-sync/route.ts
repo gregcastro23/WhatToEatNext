@@ -20,6 +20,7 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import { isRetiredAgentEmail } from "@/lib/agents/retiredAgentAddresses";
 import { validateAdminRequest } from "@/lib/auth/validateRequest";
 import { executeQuery } from "@/lib/database";
 import { getServiceUrl } from "@/lib/serviceUrls";
@@ -121,6 +122,11 @@ type ResolveTargetsResult =
   | { ok: true; targets: SyncTarget[] }
   | { ok: false; response: NextResponse };
 
+/** A refusal that sends nothing to the agents service. */
+function refuseTarget(status: number, error: string): ResolveTargetsResult {
+  return { ok: false, response: NextResponse.json({ success: false, error }, { status }) };
+}
+
 async function resolveSyncTargets(
   body: import("@/lib/validation/apiSchemas").AdminAgentSyncRequest,
 ): Promise<ResolveTargetsResult> {
@@ -183,11 +189,23 @@ async function resolveSyncTargets(
 
   if (body.agentId) {
     const rawAgentId = body.agentId.trim();
+    // An id, not an address: the agents service receives the part before "@",
+    // which would skip the retired-address check below.
+    if (rawAgentId.includes("@")) {
+      return refuseTarget(400, 'agentId must not contain "@"; send an address as email');
+    }
     const email = canonicalizeAgentEmail(`${rawAgentId}${AGENTIC_EMAIL_DOMAIN}`);
     const agentId = localPart(email);
-    const user = await userDatabase
-      .getUserByEmail(email)
-      .catch(() => null);
+    const { user, lookupFailed } = await userDatabase.getUserByEmail(email).then(
+      (found) => ({ user: found, lookupFailed: false }),
+      () => ({ user: null, lookupFailed: true }),
+    );
+    // The agents service would create the account it is asked to sync.
+    if (!user && isRetiredAgentEmail(email)) {
+      return lookupFailed
+        ? refuseTarget(503, `Could not check whether ${email} still has an account; it is a retired agent address, so nothing was synced`)
+        : refuseTarget(422, `No account found, and ${email} is a retired agent address`);
+    }
     const userWithName = user as
       | { profile?: { name?: string | null }; name?: string | null }
       | null;

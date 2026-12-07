@@ -296,6 +296,12 @@ jobs:
         # test does the same against the real file, stdlib + pytest only.
         run: python -m pytest backend/tests/test_main_sauce_catalogue.py -q
 
+      - name: Deployed-server agent sync (Python)
+        # POST /api/internal/agent-sync must not create an account for a retired
+        # moon-agent address. Run from main.py's source with stand-ins, so it
+        # keeps the pytest-only install.
+        run: python -m pytest backend/tests/test_main_agent_sync.py -q
+
       - name: Deployed-server excluded bodies (Python)
         # Nodes, MC and other abstract points must not contribute mass or
         # element in main.py's alchemize paths (parity with the TS gate). The
