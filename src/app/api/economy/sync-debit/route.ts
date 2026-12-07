@@ -143,10 +143,11 @@ async function handlePost(req: NextRequest) {
   try {
     // 1. Look up user — auto-provision agentic emails.
     //
-    // `profile_name` is selected because the monica below MUST be resolved from
-    // the name this row actually STORES. `checkAgentMonicaDrift.ts` re-derives
-    // every value from `user_profiles.name`, so a writer that classified some
-    // other string would be reported as drift on a row it wrote correctly.
+    // The monica below MUST be resolved from the name the row actually STORES,
+    // so it is read back from the profile before classifying.
+    // `checkAgentMonicaDrift.ts` re-derives every value from
+    // `user_profiles.name`, so a writer that classified some other string would
+    // be reported as drift on a row it wrote correctly.
     /** The name the row carries — the string the monica must be resolved from. */
     let storedName: string | null = null;
     let userResult = await executeQuery<{ id: string; profile_name: string | null }>(
@@ -162,7 +163,6 @@ async function handlePost(req: NextRequest) {
         return NextResponse.json({ ok: false, reason: "user_not_found" }, { status: 404 });
       }
       const displayName = deriveAgentDisplayName(email, metadata);
-      storedName = displayName;
       userResult = await executeQuery<{ id: string; profile_name: string | null }>(
         `INSERT INTO users (email, password_hash, role, is_active, email_verified, is_agent, name, profile, preferences, login_count, created_at, updated_at)
          VALUES ($1, 'AGENT_NO_LOGIN', 'USER'::user_role, true, true, true, $2, $3, '{}'::jsonb, 0, now(), now())
@@ -176,10 +176,15 @@ async function handlePost(req: NextRequest) {
       }
       // Create matching user_profiles row so feed/commensals lookups surface a name.
       // Done as a separate statement (with ON CONFLICT) so it's a no-op for concurrent inserts.
+      // A profile written concurrently keeps its name; Monica is derived from it.
       await executeQuery(
         `INSERT INTO user_profiles (user_id, name)
          VALUES ($1, $2)
-         ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name, updated_at = now()`,
+         ON CONFLICT (user_id) DO UPDATE
+           SET name = COALESCE(
+                 CASE WHEN user_profiles.name ~ '[^[:space:]]' THEN user_profiles.name END,
+                 EXCLUDED.name),
+               updated_at = now()`,
         [insertedUser.id, displayName],
       );
     }
@@ -210,17 +215,42 @@ async function handlePost(req: NextRequest) {
     try {
     if (agentProfileRaw && typeof agentProfileRaw === "object") {
       const ap = agentProfileRaw as Record<string, unknown>;
+      /** A blank name in the payload is no name. */
+      const payloadName = typeof ap.name === "string" && ap.name.trim() ? ap.name : null;
+      const payloadImage = typeof ap.image === "string" && ap.image ? ap.image : null;
 
       // Ensure base user identity stays fresh
-      if (ap.image || ap.name) {
+      if (payloadImage || payloadName) {
+        // A stored name is never replaced. An unnamed account takes the
+        // profile's name, and only then the payload's.
         await executeQuery(
           `UPDATE users SET
              image = COALESCE($2, image),
-             name = COALESCE($3, name)
+             name = COALESCE(
+               CASE WHEN name ~ '[^[:space:]]' THEN name END,
+               (SELECT p.name FROM user_profiles p
+                 WHERE p.user_id = users.id AND p.name ~ '[^[:space:]]'),
+               $3, name)
            WHERE id = $1`,
-          [userId, (ap.image as string) || null, (ap.name as string) || null],
+          [userId, payloadImage, payloadName],
         );
       }
+
+      // The profile row keeps its name. One with no name and no Monica yet takes
+      // the account's. Monica below is classified from what the row then holds.
+      const keptProfile = await executeQuery<{ name: string | null }>(
+        `UPDATE user_profiles AS p
+            SET name = COALESCE(
+                  CASE WHEN p.name ~ '[^[:space:]]' THEN p.name END,
+                  (SELECT u.name FROM users u
+                    WHERE u.id = p.user_id AND p.monica_method IS NULL
+                      AND u.name ~ '[^[:space:]]'),
+                  p.name)
+          WHERE p.user_id = $1
+          RETURNING CASE WHEN p.name ~ '[^[:space:]]' THEN p.name END AS name`,
+        [userId],
+      );
+      storedName = keptProfile.rows[0]?.name ?? null;
 
       const bioCandidate =
         (ap.bio as string | undefined) ??
@@ -257,18 +287,19 @@ async function handlePost(req: NextRequest) {
       // been classified within five minutes of creation — every value they hold
       // came from a backfill.
       //
-      // Resolution order is the stored name FIRST. `checkAgentMonicaDrift.ts`
+      // Resolution is from the stored name only. `checkAgentMonicaDrift.ts`
       // re-derives from `user_profiles.name`, so classifying any other string
-      // would report as drift on a row written correctly. `ap.name` remains a
-      // fallback for the case where no profile name exists yet.
+      // would report as drift on a row written correctly. With no profile row, or
+      // no name on it, nothing is written here: a row created a moment later may
+      // carry another name, and the nightly backfill classifies it.
       const onUnclassifiedPhase = (error: unknown) =>
         logger.warn(
           `[sync-debit] phase agent with an unclassifiable phase: ${storedName ?? "(no name)"} —` +
             ` left for the nightly backfill to surface. ${String(error)}`,
         );
-      const resolved =
-        (storedName ? agentMonicaWithMethod(storedName, onUnclassifiedPhase) : null) ??
-        (typeof ap.name === "string" ? agentMonicaWithMethod(ap.name, onUnclassifiedPhase) : null);
+      const resolved = storedName
+        ? agentMonicaWithMethod(storedName, onUnclassifiedPhase)
+        : null;
       const resolvedMonica = resolved?.monica ?? null;
       const monicaCandidate = resolvedMonica?.combined ?? null;
       // Every one of these three is bound to a `$n::boolean` in the UPDATE

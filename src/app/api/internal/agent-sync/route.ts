@@ -72,7 +72,9 @@ const NEW_USER_PROFILE_INSERT_SQL = `INSERT INTO user_profiles (
 
 const EXISTING_USER_PROFILE_UPSERT_SQL = `${NEW_USER_PROFILE_INSERT_SQL}
            ON CONFLICT (user_id) DO UPDATE SET
-             name = COALESCE(EXCLUDED.name, user_profiles.name),
+             name = COALESCE(
+               CASE WHEN user_profiles.name ~ '[^[:space:]]' THEN user_profiles.name END,
+               EXCLUDED.name),
              bio = COALESCE(EXCLUDED.bio, user_profiles.bio),
              birth_data = COALESCE(EXCLUDED.birth_data, user_profiles.birth_data),
              natal_chart = COALESCE(EXCLUDED.natal_chart, user_profiles.natal_chart),
@@ -260,7 +262,8 @@ export async function POST(req: NextRequest | Request) {
       }
     }
 
-    const resolvedName = displayName?.trim() ?? email.split("@")[0] ?? email;
+    /** Names a new agent, or one that has no name. A stored name is kept. */
+    const resolvedName = [displayName?.trim(), email.split("@")[0]].find(Boolean) ?? email;
     // §18j — WTEN computes its own monica from the agent's own name, the same
     // way sync-debit and agents/unified do. This endpoint used to trust
     // `monicaConstant` straight from the sync payload (PA's own legacy,
@@ -275,13 +278,14 @@ export async function POST(req: NextRequest | Request) {
     // sync-debit, latent here but identical in kind. It is also writer-safe: the
     // two-body resolver THROWS for an unclassifiable phase, which must not turn a
     // sync into a 500.
-    const resolved = agentMonicaWithMethod(resolvedName, (error) =>
-      _logger.error(
-        `[agent-sync] phase agent with an unclassifiable phase: ${resolvedName} —` +
-          " left for the nightly backfill to surface",
-        error,
-      ),
-    );
+    const classify = (name: string): ReturnType<typeof agentMonicaWithMethod> =>
+      agentMonicaWithMethod(name, (error) =>
+        _logger.error(
+          `[agent-sync] phase agent with an unclassifiable phase: ${name} —` +
+            " left for the nightly backfill to surface",
+          error,
+        ),
+      );
     // The upstream producer emits `longitude: data?.longitude ?? data?.degrees ?? 0`
     // over objects carrying neither key, so every body arrives with a fabricated
     // `longitude: 0`. This is the boundary that upstream crosses, so it is the
@@ -321,12 +325,9 @@ export async function POST(req: NextRequest | Request) {
       );
     }
 
-    const syncedMonica = resolveSyncMonica(resolved, cleanNatalPositions);
-
     const userProfilePayload = {
       email,
       isAgent: true,
-      name: resolvedName,
       bio: bio ?? undefined,
       // Same emptiness rule as the columns below: `x || undefined` keeps a
       // truthy '{}', which would merge an empty chart into users.profile.
@@ -334,24 +335,28 @@ export async function POST(req: NextRequest | Request) {
       natalChart: nonEmpty(natalChart),
     };
 
-    const profileParams = [
-      "",
-      resolvedName,
-      bio ?? null,
-      // jsonbOrNull, not `x ? stringify(x) : null` — an EMPTY object is
-      // truthy, so the old guard wrote '{}' for a caller that has no chart.
-      // Where this statement COALESCEs onto the stored value, a non-null
-      // '{}' WINS that COALESCE and overwrites a real stored chart with an
-      // empty one. NULL correctly leaves the stored value alone.
-      jsonbOrNull(birthData),
-      jsonbOrNull(natalChart),
-      jsonbOrNull(cleanNatalPositions),
-      syncedMonica.combined,
-      syncedMonica.diurnal,
-      syncedMonica.nocturnal,
-      syncedMonica.method,
-      resolvedDominantElement,
-    ];
+    /** The profile row's values for an agent that keeps or takes `name`. */
+    const profileParamsFor = (name: string): unknown[] => {
+      // Monica must come from the name the row holds, whatever the payload says.
+      const monica = resolveSyncMonica(classify(name), cleanNatalPositions);
+      return [
+        name,
+        bio ?? null,
+        // jsonbOrNull, not `x ? stringify(x) : null` — an EMPTY object is
+        // truthy, so the old guard wrote '{}' for a caller that has no chart.
+        // Where this statement COALESCEs onto the stored value, a non-null
+        // '{}' WINS that COALESCE and overwrites a real stored chart with an
+        // empty one. NULL correctly leaves the stored value alone.
+        jsonbOrNull(birthData),
+        jsonbOrNull(natalChart),
+        jsonbOrNull(cleanNatalPositions),
+        monica.combined,
+        monica.diurnal,
+        monica.nocturnal,
+        monica.method,
+        resolvedDominantElement,
+      ];
+    };
 
     let wtenUserId = "";
     let created = false;
@@ -373,20 +378,36 @@ export async function POST(req: NextRequest | Request) {
         wtenUserId = existingUserRow.id;
         created = false;
 
+        // The profile's name, else the account's; a blank one is not a name.
+        const names = await client.query<{ kept_name: string | null }>(
+          `SELECT COALESCE(
+                    CASE WHEN up.name ~ '[^[:space:]]' THEN up.name END,
+                    CASE WHEN u.name ~ '[^[:space:]]' THEN u.name END) AS kept_name
+             FROM users u
+             LEFT JOIN user_profiles up ON up.user_id = u.id
+            WHERE u.id = $1
+              FOR NO KEY UPDATE OF u`,
+          [wtenUserId],
+        );
+        const keptName = names.rows[0]?.kept_name ?? resolvedName;
+
         await client.query(
           `UPDATE users
               SET is_agent = true,
-                  name = COALESCE($2, name),
-                  profile = COALESCE(profile, '{}'::jsonb) || $3::jsonb,
+                  name = COALESCE(CASE WHEN name ~ '[^[:space:]]' THEN name END, $2),
+                  profile = COALESCE(profile, '{}'::jsonb) || $3::jsonb
+                    || jsonb_build_object('name', COALESCE(
+                         CASE WHEN profile->>'name' ~ '[^[:space:]]' THEN profile->>'name' END,
+                         $4::text)),
                   updated_at = now()
             WHERE id = $1`,
-          [wtenUserId, resolvedName, JSON.stringify(userProfilePayload)],
+          [wtenUserId, keptName, JSON.stringify(userProfilePayload), keptName],
         );
 
         // Upsert user profile (recomputes full-chart monica if natal_positions refreshed)
         await client.query(EXISTING_USER_PROFILE_UPSERT_SQL, [
           wtenUserId,
-          ...profileParams.slice(1),
+          ...profileParamsFor(keptName),
         ]);
       } else {
         // User does not exist: create user & profile
@@ -401,12 +422,17 @@ export async function POST(req: NextRequest | Request) {
              $1, $2, 'AGENT_NO_LOGIN', 'USER'::user_role, true, true, true,
              $3, $4::jsonb, '{}'::jsonb, 0, now(), now()
            )`,
-          [wtenUserId, email, resolvedName, JSON.stringify(userProfilePayload)],
+          [
+            wtenUserId,
+            email,
+            resolvedName,
+            JSON.stringify({ ...userProfilePayload, name: resolvedName }),
+          ],
         );
 
         await client.query(NEW_USER_PROFILE_INSERT_SQL, [
           wtenUserId,
-          ...profileParams.slice(1),
+          ...profileParamsFor(resolvedName),
         ]);
 
         // Seed wallet balance & tracking streaks for agentic user

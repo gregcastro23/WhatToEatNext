@@ -3118,9 +3118,15 @@ async def agent_sync(request: AgentSyncRequest, req: Request, db: Session = Depe
                    :name, :profile::jsonb, '{}'::jsonb, 0, now(), now())
                 ON CONFLICT (email) DO UPDATE
                   SET is_agent   = true,
-                      name       = COALESCE(EXCLUDED.name, users.name),
+                      -- A stored name is never replaced: Monica is derived from it.
+                      -- A blank one is not a name.
+                      name       = COALESCE(
+                                     CASE WHEN users.name ~ '\\S' THEN users.name END,
+                                     (SELECT p.name FROM user_profiles p
+                                       WHERE p.user_id = users.id AND p.name ~ '\\S'),
+                                     EXCLUDED.name),
                       updated_at = now()
-                RETURNING id, (created_at = updated_at) AS is_new_row
+                RETURNING id, (created_at = updated_at) AS is_new_row, name
             """),
             {
                 "email": email,
@@ -3130,16 +3136,19 @@ async def agent_sync(request: AgentSyncRequest, req: Request, db: Session = Depe
         ).fetchone()
         wten_user_id = str(row[0])
         created = bool(row[1])
+        kept_name = row[2]
 
         db.execute(
             text("""
                 INSERT INTO user_profiles (user_id, name)
                 VALUES (:user_id, :name)
                 ON CONFLICT (user_id) DO UPDATE
-                  SET name       = COALESCE(EXCLUDED.name, user_profiles.name),
+                  SET name       = COALESCE(
+                                     CASE WHEN user_profiles.name ~ '\\S' THEN user_profiles.name END,
+                                     EXCLUDED.name),
                       updated_at = now()
             """),
-            {"user_id": wten_user_id, "name": display_name}
+            {"user_id": wten_user_id, "name": kept_name}
         )
         db.commit()
 
