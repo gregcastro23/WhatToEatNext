@@ -17,6 +17,10 @@ import {
   LEGACY_AGENTS_EMAIL_DOMAIN,
 } from "@/lib/agents/canonicalizeAgentEmail";
 import { isClassicalElement } from "@/lib/agents/consciousnessAxes";
+import {
+  RetiredAgentAddressError,
+  assertNotCreatingRetiredAgent,
+} from "@/lib/agents/retiredAgentAddresses";
 import { withTransaction } from "@/lib/database";
 import { safeEqual } from "@/lib/hooks/secureCompare";
 import { _logger } from "@/lib/logger";
@@ -363,6 +367,7 @@ export async function POST(req: NextRequest | Request) {
 
     // 4. Transactional Upsert
     await withTransaction(async (client) => {
+      await assertNotCreatingRetiredAgent(client, email);
       // Check if user already exists
       const existingUserResult = await client.query<{ id: string }>(
         "SELECT id FROM users WHERE email = $1",
@@ -453,6 +458,13 @@ export async function POST(req: NextRequest | Request) {
       created,
     });
   } catch (error) {
+    if (error instanceof RetiredAgentAddressError) {
+      _logger.warn("[agent-sync] refused retired address", error.agentEmail);
+      return NextResponse.json(
+        { success: false, message: error.message },
+        { status: 422 },
+      );
+    }
     _logger.error(
       "[POST /api/internal/agent-sync] Transactional sync failed",
       error,

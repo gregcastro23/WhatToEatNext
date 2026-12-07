@@ -10,6 +10,11 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import {
+  RetiredAgentAddressError,
+  assertNotCreatingRetiredAgent,
+  isRetiredAgentEmail,
+} from "@/lib/agents/retiredAgentAddresses";
 import type { User, UserRole } from "@/lib/auth/jwt-auth";
 import { _logger } from "@/lib/logger";
 import {
@@ -188,6 +193,10 @@ class UserDatabaseService {
       },
     };
 
+    if (!db && isRetiredAgentEmail(email) && !this.emailIndex.has(email)) {
+      throw new RetiredAgentAddressError(email);
+    }
+
     // Try PostgreSQL first
     if (db) {
       // Flag set inside the transaction when email already exists (race/cache-miss).
@@ -201,6 +210,7 @@ class UserDatabaseService {
           ? "ADMIN"
           : "USER";
         await db.withTransaction(async (client) => {
+          await assertNotCreatingRetiredAgent(client, email);
           // email_verified + login_count are NOT NULL in prod with no DEFAULT —
           // omitting them violates the not-null constraint and blocks signup.
           const insertUserResult = await client.query(
@@ -319,6 +329,8 @@ class UserDatabaseService {
           });
         }
       } catch (error) {
+        // A refusal keeps its type, so callers can answer 422 rather than 500.
+        if (error instanceof RetiredAgentAddressError) throw error;
         _logger.error(
           "PostgreSQL user creation failed:",
           error,
@@ -523,6 +535,9 @@ class UserDatabaseService {
           return existing;
         }
       }
+      if (isRetiredAgentEmail(normalizedEmail)) {
+        throw new RetiredAgentAddressError(normalizedEmail);
+      }
       // Same invariant as the DB path below. Without this, a developer with no
       // DATABASE_URL provisions a bare-name agent happily and the identical
       // call fails in production — a divergence that only shows up in CI.
@@ -561,6 +576,7 @@ class UserDatabaseService {
     const generatedId = randomUUID();
     try {
       await db.withTransaction(async (client) => {
+        await assertNotCreatingRetiredAgent(client, normalizedEmail);
         // A stored name is never replaced: Monica is derived from it, and a row
         // holds one construction. `resolvedName` names only an agent without one,
         // and a blank name is not one.
@@ -754,6 +770,12 @@ class UserDatabaseService {
         _logger.warn("ensurePlanetaryAgent: refused unclassifiable agent", {
           email: error.agentEmail,
           name: error.agentName,
+        });
+        throw error;
+      }
+      if (error instanceof RetiredAgentAddressError) {
+        _logger.warn("ensurePlanetaryAgent: refused retired address", {
+          email: error.agentEmail,
         });
         throw error;
       }

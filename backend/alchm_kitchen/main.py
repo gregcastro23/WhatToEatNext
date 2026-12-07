@@ -17,6 +17,7 @@ from datetime import datetime, timedelta
 import random
 import asyncio
 import logging
+import re
 import time
 from sqlalchemy.orm import Session
 from sqlalchemy import text
@@ -3074,6 +3075,13 @@ class AgentSyncRequest(BaseModel):
 
 AGENTIC_EMAIL_DOMAIN = "@agentic.alchm.kitchen"
 
+# `moon-agent-<0..359>` duplicated the planetary Moon agents and is being merged
+# into them: no account may be created for one again, and one that still exists
+# keeps working. Mirrors src/lib/agents/retiredAgentAddresses.ts.
+RETIRED_MOON_AGENT_EMAIL = re.compile(
+    r"^moon-agent-([0-9]|[1-9][0-9]|[12][0-9]{2}|3[0-5][0-9])@agentic\.alchm\.kitchen$"
+)
+
 @app.post("/api/internal/agent-sync")
 async def agent_sync(request: AgentSyncRequest, req: Request, db: Session = Depends(get_db)):
     """
@@ -3107,6 +3115,20 @@ async def agent_sync(request: AgentSyncRequest, req: Request, db: Session = Depe
         display_name = " ".join(p.capitalize() for p in local.split("-") if p) or "Agent"
 
     try:
+        if RETIRED_MOON_AGENT_EMAIL.match(email):
+            # Hold an existing account, so it cannot be removed and then
+            # re-created by the upsert below. This is the lock that upsert takes,
+            # so concurrent requests queue instead of deadlocking.
+            existing = db.execute(
+                text("SELECT 1 FROM users WHERE email = :email FOR NO KEY UPDATE"),
+                {"email": email},
+            ).fetchone()
+            if existing is None:
+                raise HTTPException(
+                    status_code=422,
+                    detail=f"{email} is a retired agent address; no account can be created for it",
+                )
+
         # Single upsert — (created_at = updated_at) detects a fresh insert vs update
         row = db.execute(
             text("""

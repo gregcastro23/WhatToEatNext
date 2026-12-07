@@ -22,6 +22,7 @@ import {
   isClassicalElement,
   toClassicalElement,
 } from "../src/lib/agents/consciousnessAxes";
+import { isRetiredAgentEmail } from "../src/lib/agents/retiredAgentAddresses";
 import { executeQuery, closeDatabase } from "../src/lib/database/connection";
 import { _logger } from "../src/lib/logger";
 import type { ElementType } from "../src/types/constants";
@@ -218,8 +219,8 @@ export function derivePositionsFromChart(
   return positions;
 }
 
-async function main(): Promise<void> {
-  const cli = parseSyncCliArgs(process.argv.slice(2));
+export async function main(argv: readonly string[] = process.argv.slice(2)): Promise<void> {
+  const cli = parseSyncCliArgs(argv);
   console.log(
     `[sync-agentic-users] Connecting to ASOL UI: ${AGENTS_UI_URL} (mode=${cli.dryRun ? "DRY-RUN" : "APPLY"}${cli.onlyMissing ? ", onlyMissing=true" : ""}${cli.slugFilter ? `, slugs=${[...cli.slugFilter].join(",")}` : ""})`,
   );
@@ -276,6 +277,7 @@ async function main(): Promise<void> {
   let insertedCount = 0;
   let updatedCount = 0;
   let skippedExistingCount = 0;
+  let skippedRetiredCount = 0;
   let seededLedgerCount = 0;
   let preservedLedgerCount = 0;
   let errorCount = 0;
@@ -390,6 +392,14 @@ async function main(): Promise<void> {
       }
 
       const existingUserId = userRes.rows[0]?.id ?? null;
+
+      // The retired Moon Agent accounts are being merged into the planetary Moon
+      // agents: none may be created, and one that still exists is synced as before.
+      if (!existingUserId && isRetiredAgentEmail(email)) {
+        skippedRetiredCount++;
+        console.warn(`[sync-agentic-users] Skipping ${email}: retired agent address with no account.`);
+        continue;
+      }
       let hasExistingBalance = false;
       let hasExistingLedger = false;
 
@@ -567,7 +577,7 @@ async function main(): Promise<void> {
   }
 
   console.log(
-    `\n[sync-agentic-users] ${cli.dryRun ? "Dry-run summary" : "Complete"}! Matched: ${matchedCount}, Inserted: ${insertedCount}, Updated: ${updatedCount}, SkippedExisting: ${skippedExistingCount}, SeededLedger: ${seededLedgerCount}, PreservedLedger: ${preservedLedgerCount}, Errors: ${errorCount}`
+    `\n[sync-agentic-users] ${cli.dryRun ? "Dry-run summary" : "Complete"}! Matched: ${matchedCount}, Inserted: ${insertedCount}, Updated: ${updatedCount}, SkippedExisting: ${skippedExistingCount}, SkippedRetired: ${skippedRetiredCount}, SeededLedger: ${seededLedgerCount}, PreservedLedger: ${preservedLedgerCount}, Errors: ${errorCount}`
   );
 }
 

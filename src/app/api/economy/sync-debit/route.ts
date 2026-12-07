@@ -4,6 +4,10 @@ import {
   AGENTIC_EMAIL_DOMAIN,
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
+import {
+  RetiredAgentAddressError,
+  isRetiredAgentEmail,
+} from "@/lib/agents/retiredAgentAddresses";
 import { executeQuery, withTransaction } from "@/lib/database";
 import type {
   AutoSwapExecution,
@@ -161,6 +165,17 @@ async function handlePost(req: NextRequest) {
     if (userResult.rows.length === 0) {
       if (!email.endsWith(AGENTIC_EMAIL_DOMAIN)) {
         return NextResponse.json({ ok: false, reason: "user_not_found" }, { status: 404 });
+      }
+      if (isRetiredAgentEmail(email)) {
+        return NextResponse.json(
+          {
+            ok: false,
+            reason: "retired_agent_address",
+            error: "retired_agent_address",
+            message: new RetiredAgentAddressError(email).message,
+          },
+          { status: 422 },
+        );
       }
       const displayName = deriveAgentDisplayName(email, metadata);
       userResult = await executeQuery<{ id: string; profile_name: string | null }>(

@@ -63,7 +63,7 @@ describe("userDatabase — in-memory agent email canonicalization (no DATABASE_U
     expect(byLegacyDomain?.id).toBe(first.id);
   });
 
-  it("keeps canonical planetary-*, moon-phase-*, and legacy moon-agent-* emails intact", async () => {
+  it("keeps canonical planetary-* and moon-phase-* emails intact", async () => {
     const planetary = await userDatabase.ensurePlanetaryAgent(
       "planetary-venus-virgo-8@agentic.alchm.kitchen",
     );
@@ -80,11 +80,12 @@ describe("userDatabase — in-memory agent email canonicalization (no DATABASE_U
       "moon-phase-waning-gibbous-24@agentic.alchm.kitchen",
     );
 
-    const legacyMoon = await userDatabase.ensurePlanetaryAgent(
-      "moon-agent-276@agentic.alchm.kitchen",
-      "Moon Agent 276",
-    );
-    expect(legacyMoon.email).toBe("moon-agent-276@agentic.alchm.kitchen");
+  });
+
+  it("does not create an account for a retired moon-agent-* address", async () => {
+    await expect(
+      userDatabase.ensurePlanetaryAgent("moon-agent-276@agentic.alchm.kitchen", "Moon Agent 276"),
+    ).rejects.toThrow(/retired agent address/);
   });
 
   it("still refuses non-agentic domains", async () => {
