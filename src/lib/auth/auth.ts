@@ -14,7 +14,7 @@
  */
 
 import NextAuth from "next-auth";
-import { isAdminEmail } from "@/lib/auth/adminEmails";
+import { isAdminEmail, isOperatorAccount } from "@/lib/auth/adminEmails";
 import { getServiceUrlSafe } from "@/lib/serviceUrls";
 import { logAuthEvent } from "@/services/authEventsService";
 import type { UserWithProfile } from "@/services/userDatabaseService";
@@ -614,8 +614,7 @@ export const { handlers, signIn, signOut, auth } = NextAuth({
 
           if (dbUser) {
             extToken.userId = dbUser.id;
-            const isAdmin = dbUser.roles.includes(UserRole.ADMIN);
-            extToken.role = isAdmin ? "admin" : "user";
+            extToken.role = isOperatorAccount(dbUser) ? "admin" : "user";
             extToken.onboardingComplete = dbUser.profile.onboardingComplete === true;
 
             // On initial sign-in: write a session record so sessions are revocable.

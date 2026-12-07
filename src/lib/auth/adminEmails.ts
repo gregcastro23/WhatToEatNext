@@ -20,6 +20,11 @@ export function isAdminEmail(email: string | null | undefined): boolean {
   return ADMIN_EMAILS.some((e) => e.trim().toLowerCase() === normalized);
 }
 
+/** The session role an account may hold: "admin" only for an allowlisted email. */
+export function allowlistedRole(role: string, email: string | null | undefined): string {
+  return role === "admin" && !isAdminEmail(email) ? "user" : role;
+}
+
 /** The two fields an operator check reads from a stored user. */
 export interface OperatorCandidate {
   readonly roles: readonly string[];
