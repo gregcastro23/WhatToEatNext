@@ -561,7 +561,14 @@ class UserDatabaseService {
     const generatedId = randomUUID();
     try {
       await db.withTransaction(async (client) => {
-        const insertUser = await client.query<{ id: string }>(
+        // A stored name is never replaced: Monica is derived from it, and a row
+        // holds one construction. `resolvedName` names only an agent without one,
+        // and a blank name is not one.
+        const insertUser = await client.query<{
+          id: string;
+          name: string | null;
+          profile_name: string | null;
+        }>(
           `INSERT INTO users
              (id, email, password_hash, role, is_active, email_verified, is_agent,
               name, profile, preferences, login_count, created_at, updated_at)
@@ -570,9 +577,16 @@ class UserDatabaseService {
               $3, $4::jsonb, '{}'::jsonb, 0, now(), now())
            ON CONFLICT (email) DO UPDATE
              SET is_agent   = true,
-                 name       = COALESCE(EXCLUDED.name, users.name),
+                 name       = COALESCE(
+                                CASE WHEN users.name ~ '[^[:space:]]' THEN users.name END,
+                                (SELECT p.name FROM user_profiles p
+                                  WHERE p.user_id = users.id AND p.name ~ '[^[:space:]]'),
+                                EXCLUDED.name),
                  updated_at = now()
-           RETURNING id`,
+           RETURNING id,
+             CASE WHEN name ~ '[^[:space:]]' THEN name END AS name,
+             (SELECT p.name FROM user_profiles p
+               WHERE p.user_id = users.id AND p.name ~ '[^[:space:]]') AS profile_name`,
           [
             generatedId,
             normalizedEmail,
@@ -589,6 +603,9 @@ class UserDatabaseService {
           throw new Error("ensurePlanetaryAgent: upsert returned no row");
         }
         const finalId = upsertedRow.id;
+        /** The name this agent keeps, which is what its Monica must come from. */
+        const agentName =
+          [upsertedRow.profile_name, upsertedRow.name].find(Boolean) ?? resolvedName;
 
         // ── Classify at creation (§18) ──────────────────────────────────────
         //
@@ -605,13 +622,13 @@ class UserDatabaseService {
         // sync-debit also unconditionally inserts a `token_balances` row and
         // these arrivals have none.
         //
-        // Resolution is from `resolvedName` — the same string written to
-        // `user_profiles.name` — because `checkAgentMonicaDrift.ts` re-derives
-        // from that column. Classifying any other string would report as drift
-        // on a row written correctly.
-        const resolved = agentMonicaWithMethod(resolvedName, (error) =>
+        // Resolution is from `agentName` — the string `user_profiles.name` holds —
+        // because `checkAgentMonicaDrift.ts` re-derives from that column.
+        // Classifying any other string would report as drift on a row written
+        // correctly.
+        const resolved = agentMonicaWithMethod(agentName, (error) =>
           _logger.warn(
-            `[ensurePlanetaryAgent] unclassifiable phase in "${resolvedName}" —` +
+            `[ensurePlanetaryAgent] unclassifiable phase in "${agentName}" —` +
               ` left for the nightly backfill to surface. ${String(error)}`,
           ),
         );
@@ -646,7 +663,9 @@ class UserDatabaseService {
               CASE WHEN $3 IS NOT NULL     THEN $5::numeric END,
               CASE WHEN $3 IS NOT NULL     THEN $6::numeric END)
            ON CONFLICT (user_id) DO UPDATE
-             SET name = COALESCE(EXCLUDED.name, user_profiles.name),
+             SET name = COALESCE(
+                   CASE WHEN user_profiles.name ~ '[^[:space:]]' THEN user_profiles.name END,
+                   EXCLUDED.name),
                  -- first-time classification only; see the note above
                  monica_constant = CASE
                    WHEN user_profiles.monica_method IS NULL AND $3 = 'single-body'
@@ -667,7 +686,7 @@ class UserDatabaseService {
                  updated_at = CURRENT_TIMESTAMP`,
           [
             finalId,
-            resolvedName,
+            agentName,
             method,
             combined,
             resolved?.monica.diurnal ?? null,
@@ -706,7 +725,12 @@ class UserDatabaseService {
           !verified ||
           !agentIsClassifiable(verified.name, verified.natal_positions)
         ) {
-          throw new AgentChartRequiredError(normalizedEmail, resolvedName);
+          throw new AgentChartRequiredError(normalizedEmail, agentName);
+        }
+        // Another writer named this agent while it was being classified. Roll
+        // back so that a retry classifies the name that was kept.
+        if (resolved && verified.name !== agentName) {
+          throw new Error(`ensurePlanetaryAgent: ${normalizedEmail} was named concurrently`);
         }
       });
 

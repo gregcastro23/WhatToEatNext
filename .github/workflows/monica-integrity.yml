@@ -233,6 +233,12 @@ jobs:
         # in the Swiss Ephemeris step.
         run: python -m pytest backend/tests/test_planetary_hour_golden_vectors.py -q
 
+      - name: Deployed-server agent names (Python)
+        # POST /api/internal/agent-sync never replaces an agent's stored name,
+        # because Monica is derived from it. Run from main.py's source with
+        # stand-ins, so it keeps the pytest-only install.
+        run: python -m pytest backend/tests/test_main_agent_sync_names.py -q
+
       - name: Deployed-server planet weighting (Python)
         # backend/alchm_kitchen/main.py is what Railway actually serves, and it
         # carries an INLINE copy of the orbital-period weight table that PR #697
