@@ -30,6 +30,13 @@ const config = {
         },
       },
     ],
+    "node_modules/three/build/.+\\.js$": [
+      "ts-jest",
+      {
+        tsconfig: { allowJs: true, module: "commonjs", target: "es2022" },
+        diagnostics: false,
+      },
+    ],
   },
   testPathIgnorePatterns: [
     "/node_modules/",
@@ -66,7 +73,7 @@ const config = {
     "tests/cross-backend-rectification",
   ],
   transformIgnorePatterns: [
-    "/node_modules/(?!(@upstash/redis|uncrypto)/)",
+    "/node_modules/(?!(@upstash/redis|uncrypto|three)/)",
   ],
   moduleFileExtensions: ["ts", "tsx", "js", "jsx", "json", "node"],
   modulePathIgnorePatterns: [
