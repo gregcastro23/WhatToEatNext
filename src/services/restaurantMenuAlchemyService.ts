@@ -392,6 +392,40 @@ export function alchemizeRawItems(
   };
 }
 
+/** Stores a computed menu, replacing the restaurant's previous one. */
+async function persistMenu(menu: AlchemizedRestaurantMenu): Promise<void> {
+  try {
+    await executeQuery(
+      `INSERT INTO restaurant_alchemized_menus (
+         restaurant_id, restaurant_name, source_url, source_type,
+         elemental_signature, top_ingredients, dishes, summary,
+         created_at, updated_at
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
+       ON CONFLICT (restaurant_id) DO UPDATE SET
+         restaurant_name = EXCLUDED.restaurant_name,
+         source_url = EXCLUDED.source_url,
+         source_type = EXCLUDED.source_type,
+         elemental_signature = EXCLUDED.elemental_signature,
+         top_ingredients = EXCLUDED.top_ingredients,
+         dishes = EXCLUDED.dishes,
+         summary = EXCLUDED.summary,
+         updated_at = NOW()`,
+      [
+        menu.restaurantId,
+        menu.restaurantName,
+        menu.sourceUrl ?? null,
+        menu.sourceType,
+        JSON.stringify(menu.elementalSignature),
+        menu.topIngredients,
+        JSON.stringify(menu.dishes),
+        JSON.stringify(menu.summary),
+      ],
+    );
+  } catch (err) {
+    _logger.error(`[MenuAlchemy] Failed to persist alchemized menu for ${menu.restaurantId}:`, err);
+  }
+}
+
 /**
  * Main Entrypoint: Retrieve cached alchemized menu from PostgreSQL,
  * or fetch from URL / text, alchemize, and persist.
@@ -402,8 +436,10 @@ export async function getOrAlchemizeRestaurantMenu(options: {
   url?: string;
   menuText?: string;
   forceRefresh?: boolean;
+  /** Store the result. Off for a viewer who may not write the restaurant's menu. */
+  persist?: boolean;
 }): Promise<AlchemizedRestaurantMenu> {
-  const { restaurantId, url, menuText, forceRefresh } = options;
+  const { restaurantId, url, menuText, forceRefresh, persist = true } = options;
 
   // 1. Check database cache
   if (!forceRefresh) {
@@ -509,36 +545,7 @@ export async function getOrAlchemizeRestaurantMenu(options: {
   };
 
   // 4. Persist to PostgreSQL
-  try {
-    await executeQuery(
-      `INSERT INTO restaurant_alchemized_menus (
-         restaurant_id, restaurant_name, source_url, source_type,
-         elemental_signature, top_ingredients, dishes, summary,
-         created_at, updated_at
-       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, NOW(), NOW())
-       ON CONFLICT (restaurant_id) DO UPDATE SET
-         restaurant_name = EXCLUDED.restaurant_name,
-         source_url = EXCLUDED.source_url,
-         source_type = EXCLUDED.source_type,
-         elemental_signature = EXCLUDED.elemental_signature,
-         top_ingredients = EXCLUDED.top_ingredients,
-         dishes = EXCLUDED.dishes,
-         summary = EXCLUDED.summary,
-         updated_at = NOW()`,
-      [
-        restaurantId,
-        detectedName,
-        url ?? null,
-        sourceType,
-        JSON.stringify(elementalSignature),
-        topIngredients,
-        JSON.stringify(dishes),
-        JSON.stringify(summary),
-      ],
-    );
-  } catch (err) {
-    _logger.error(`[MenuAlchemy] Failed to persist alchemized menu for ${restaurantId}:`, err);
-  }
+  if (persist) await persistMenu(alchemizedMenu);
 
   return alchemizedMenu;
 }

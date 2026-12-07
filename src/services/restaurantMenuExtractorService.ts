@@ -10,6 +10,7 @@
  */
 
 import { _logger } from "@/lib/logger";
+import { fetchPublicText } from "@/lib/security/publicHttpFetch";
 
 export interface RawExtractedMenuItem {
   id?: string;
@@ -37,34 +38,27 @@ export interface ExtractedRestaurantMenu {
 const PRICE_REGEX = /(?:\$|USD\s*|€|£)?\s*(\d{1,3}(?:\.\d{2})?)\b/i;
 
 /**
- * Fetch HTML from a restaurant website with safety constraints (timeout, headers, size).
+ * Fetch HTML from a restaurant website. The URL comes from users, so only public
+ * addresses are reached (`fetchPublicText`), within a timeout and size cap.
  */
 async function fetchPageHtml(url: string): Promise<string> {
-  const controller = new AbortController();
-  const timeoutId = setTimeout(() => controller.abort(), 8000);
-
-  try {
-    const res = await fetch(url, {
-      signal: controller.signal,
-      headers: {
-        "User-Agent":
-          "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 WhatToEatNext-MenuAlchemist/1.0",
-        Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
-        "Accept-Language": "en-US,en;q=0.9",
-      },
-      redirect: "follow",
-    });
-
-    if (!res.ok) {
-      throw new Error(`HTTP ${res.status} fetching restaurant page: ${res.statusText}`);
-    }
-
-    const html = await res.text();
+  const res = await fetchPublicText(url, {
+    timeoutMs: 8000,
     // Cap at 2MB to keep memory strictly bounded per our Apple Silicon constraint profile
-    return html.slice(0, 2 * 1024 * 1024);
-  } finally {
-    clearTimeout(timeoutId);
+    maxBytes: 2 * 1024 * 1024,
+    headers: {
+      "User-Agent":
+        "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/128.0.0.0 Safari/537.36 WhatToEatNext-MenuAlchemist/1.0",
+      Accept: "text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8",
+      "Accept-Language": "en-US,en;q=0.9",
+      "Accept-Encoding": "gzip, br",
+    },
+  });
+
+  if (res.status < 200 || res.status >= 300) {
+    throw new Error(`HTTP ${res.status} fetching restaurant page`);
   }
+  return res.body;
 }
 
 function isRecord(val: unknown): val is Record<string, unknown> {

@@ -8,6 +8,8 @@
  *
  * GET /api/restaurants/best-match?cuisine=&lat=&lng=[&radius=&limit=&sort=&openNow=]
  *   sort ∈ match | distance | rating | price   (default: match)
+ *   Favorite markers come from the signed-in user's saved restaurants; a
+ *   `userId` query parameter is ignored.
  *
  * Returns 200 with graceful degradation; 503 only on unexpected orchestrator error.
  *
@@ -15,6 +17,7 @@
  */
 
 import { NextResponse } from "next/server";
+import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { _logger } from "@/lib/logger";
 import {
   bestMatchRestaurants,
@@ -116,12 +119,13 @@ export async function GET(request: NextRequest) {
     );
   }
 
-  const userId = searchParams.get("userId")?.trim() || undefined;
+  const userId = (await getUserIdFromRequest(request)) ?? undefined;
   const favsParam = searchParams.get("favorites") || searchParams.get("favoriteIds");
   const favoriteIds = favsParam
     ? favsParam.split(",").map((s) => s.trim()).filter(Boolean)
     : undefined;
-  const userKey = userId || (favoriteIds && favoriteIds.length > 0 ? favoriteIds.sort().join(",") : "");
+  // Both belong in the key: a cached answer carries one user's favorite markers.
+  const userKey = [userId ?? "", [...(favoriteIds ?? [])].sort().join(",")].join("#");
 
   const key = cacheKey({
     cuisine,

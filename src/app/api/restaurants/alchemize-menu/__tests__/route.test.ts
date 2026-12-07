@@ -53,7 +53,41 @@ jest.mock("@/lib/database/connection", () => ({
   executeQuery: (query: string, params?: unknown[]) => mockExecuteQuery(query, params),
 }));
 
+const mockGetUserId = jest.fn();
+jest.mock("@/lib/auth/validateRequest", () => ({
+  getUserIdFromRequest: (...args: unknown[]) => mockGetUserId(...args),
+}));
+
+const mockFetchPublicText = jest.fn();
+jest.mock("@/lib/security/publicHttpFetch", () => ({
+  ...jest.requireActual("@/lib/security/publicHttpFetch"),
+  fetchPublicText: (...args: unknown[]) => mockFetchPublicText(...args),
+}));
+
+const BASE = "http://localhost:3000/api/restaurants/alchemize-menu";
+const SITE = encodeURIComponent("https://bistro.example.com/menu");
+
+function postRequest(body: Record<string, unknown>): NextRequest {
+  return new NextRequest(BASE, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(body),
+  });
+}
+
+function storedMenus(): number {
+  return mockExecuteQuery.mock.calls.filter(([query]) =>
+    query.includes("INSERT INTO restaurant_alchemized_menus"),
+  ).length;
+}
+
 describe("Restaurant Menu Alchemy API (/api/restaurants/alchemize-menu)", () => {
+  beforeEach(() => {
+    jest.clearAllMocks();
+    mockGetUserId.mockResolvedValue("user_menu_editor");
+    mockFetchPublicText.mockResolvedValue({ status: 200, location: undefined, body: "<html></html>" });
+  });
+
   it("GET /api/restaurants/alchemize-menu returns 400 when restaurantId is missing", async () => {
     const req = new NextRequest("http://localhost:3000/api/restaurants/alchemize-menu");
     const res = await GET(req);
@@ -115,5 +149,65 @@ Wild Truffle Tagliatelle: Handmade pasta with black winter truffle, mountain but
     expect(data.menu.dishes.length).toBe(2);
     expect(data.menu.topIngredients).toContain("Black Truffle");
     expect(data.menu.dishes[1].techniques).toContain("Hand-Rolled");
+  });
+
+  describe("who may write a restaurant's menu", () => {
+    it("refuses a signed-out submission before reading or fetching anything", async () => {
+      mockGetUserId.mockResolvedValue(null);
+      const res = await POST(postRequest({ restaurantId: "r_1", menuText: "Soup: broth. $5" }));
+      expect(res.status).toBe(401);
+      expect(mockExecuteQuery).not.toHaveBeenCalled();
+    });
+
+    it("refuses a signed-out refresh", async () => {
+      mockGetUserId.mockResolvedValue(null);
+      const res = await GET(new NextRequest(`${BASE}?restaurantId=r_1&url=${SITE}&refresh=true`));
+      expect(res.status).toBe(401);
+      expect(mockExecuteQuery).not.toHaveBeenCalled();
+      expect(mockFetchPublicText).not.toHaveBeenCalled();
+    });
+
+    it.each([
+      ["a signed-out viewer", null, "same-origin", 0],
+      ["a signed-in browser sent by another site", "user_menu_editor", "cross-site", 0],
+      ["a signed-in visit with no fetch metadata", "user_menu_editor", null, 0],
+      ["a signed-in viewer on this site", "user_menu_editor", "same-origin", 1],
+    ])("shows %s the menu, storing it only from our own page", async (_label, userId, site, writes) => {
+      mockGetUserId.mockResolvedValue(userId);
+      const res = await GET(
+        new NextRequest(`${BASE}?restaurantId=r_uncached&url=${SITE}`, {
+          headers: site ? { "sec-fetch-site": site } : {},
+        }),
+      );
+      expect(res.status).toBe(200);
+      expect(mockFetchPublicText).toHaveBeenCalledTimes(1);
+      expect(storedMenus()).toBe(writes);
+    });
+
+    it.each(["file:///etc/passwd", "http://169.254.169.254/latest/meta-data/"])(
+      "ignores %s on a view and stores nothing",
+      async (url) => {
+        const res = await GET(
+          new NextRequest(`${BASE}?restaurantId=r_uncached&refresh=true&url=${encodeURIComponent(url)}`, {
+            headers: { "sec-fetch-site": "same-origin" },
+          }),
+        );
+        expect(res.status).toBe(200);
+        await expect(res.json()).resolves.toMatchObject({ menu: { sourceUrl: null } });
+        expect(mockFetchPublicText).not.toHaveBeenCalled();
+        expect(storedMenus()).toBe(0);
+      },
+    );
+
+    it.each([
+      "http://169.254.169.254/latest/meta-data/",
+      "http://localhost:3000/admin",
+      "file:///etc/passwd",
+    ])("refuses the internal address %s", async (url) => {
+      const res = await POST(postRequest({ restaurantId: "r_1", url }));
+      expect(res.status).toBe(400);
+      expect(mockFetchPublicText).not.toHaveBeenCalled();
+      expect(storedMenus()).toBe(0);
+    });
   });
 });

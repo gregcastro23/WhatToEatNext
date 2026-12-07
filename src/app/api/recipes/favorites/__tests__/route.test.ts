@@ -1,4 +1,5 @@
 import { NextRequest } from "next/server";
+import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { GET, POST, DELETE } from "../route";
 
 const mockExecuteQuery = jest.fn();
@@ -247,6 +248,55 @@ describe("Favorite Recipes & Ingredient Tracking API (/api/recipes/favorites)", 
       expect(json.success).toBe(true);
       expect(json.isFavorite).toBe(false);
       expect(json.recipeId).toBe("recipe_truffle_pasta");
+    });
+  });
+
+  describe("ownership", () => {
+    // Ids anyone can type: none of them may select whose data is touched.
+    const headers = {
+      "Content-Type": "application/json",
+      "x-user-id": "user_victim",
+      "x-guest-user-id": "user_victim",
+    };
+    const query = "userId=user_victim&guestId=user_victim";
+    const calls: Array<[string, () => Promise<Response>]> = [
+      ["GET", () => GET(new NextRequest(`http://localhost:3000/api/recipes/favorites?${query}`, { headers }))],
+      [
+        "POST",
+        () =>
+          POST(
+            new NextRequest(`http://localhost:3000/api/recipes/favorites?${query}`, {
+              method: "POST",
+              headers,
+              body: JSON.stringify({ recipeId: "recipe_1", recipeName: "Test Dish", isFavorite: true, userId: "user_victim" }),
+            }),
+          ),
+      ],
+      [
+        "DELETE",
+        () =>
+          DELETE(new NextRequest(`http://localhost:3000/api/recipes/favorites?${query}&recipeId=recipe_1`, { method: "DELETE", headers })),
+      ],
+    ];
+
+    afterEach(() => mockExecuteQuery.mockReset());
+
+    it.each(calls)("%s without a session answers 401 and touches no data", async (_method, call) => {
+      jest.mocked(getUserIdFromRequest).mockResolvedValueOnce(null);
+      const response = await call();
+      expect(response.status).toBe(401);
+      expect(mockExecuteQuery).not.toHaveBeenCalled();
+    });
+
+    it.each(calls)("%s with a session acts only on the signed-in user", async (_method, call) => {
+      mockExecuteQuery.mockResolvedValue({ rows: [] });
+      const response = await call();
+      expect(response.status).toBe(200);
+      expect(mockExecuteQuery).toHaveBeenCalled();
+      for (const [, params] of mockExecuteQuery.mock.calls) {
+        expect(params[0]).toBe("user_recipe_master");
+        expect(params).not.toContain("user_victim");
+      }
     });
   });
 });

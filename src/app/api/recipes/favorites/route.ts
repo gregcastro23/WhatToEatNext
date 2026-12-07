@@ -1,6 +1,9 @@
 /**
  * Favorite Recipes & Tracked Ingredients API Route
  *
+ * Every method is for the signed-in user; signed-out visitors keep their
+ * favorites in the browser (`lib/recipes/favoriteRecipes.ts`).
+ *
  * GET /api/recipes/favorites
  *   Returns favorited recipes for the user and aggregated top tracked ingredients.
  *
@@ -14,7 +17,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
+import { requireUserId } from "@/lib/auth/requireUserId";
 import { executeQuery } from "@/lib/database/connection";
 import { _logger } from "@/lib/logger";
 import {
@@ -42,18 +45,6 @@ export interface UserFavoriteRecipeRow {
 export interface TrackedIngredientFreq {
   name: string;
   count: number;
-}
-
-function resolveUserId(request: NextRequest, authUserId: string | null): string {
-  const { searchParams } = new URL(request.url);
-  return (
-    authUserId ||
-    searchParams.get("userId")?.trim() ||
-    searchParams.get("guestId")?.trim() ||
-    request.headers.get("x-user-id")?.trim() ||
-    request.headers.get("x-guest-user-id")?.trim() ||
-    "guest_default"
-  );
 }
 
 async function getAggregatedIngredients(userId: string): Promise<{
@@ -99,8 +90,9 @@ async function getAggregatedIngredients(userId: string): Promise<{
 
 export async function GET(request: NextRequest) {
   try {
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId = resolveUserId(request, userIdFromAuth);
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
 
     const result = await executeQuery<UserFavoriteRecipeRow>(
       `SELECT id, user_id, recipe_id, recipe_name, cuisine, ingredients, liked_ingredients, elemental_profile, notes, created_at
@@ -130,6 +122,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
+
     const raw: unknown = await request.json().catch(() => null);
     if (!raw) {
       return NextResponse.json(
@@ -151,8 +147,6 @@ export async function POST(request: NextRequest) {
     }
 
     const {data} = parseResult;
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId = resolveUserId(request, userIdFromAuth);
 
     // 1. If explicit isFavorite === false, delete
     if (data.isFavorite === false) {
@@ -264,6 +258,10 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
+
     let recipeId: string | null = null;
     const { searchParams } = new URL(request.url);
     const queryId = searchParams.get("recipeId")?.trim();
@@ -286,9 +284,6 @@ export async function DELETE(request: NextRequest) {
         { status: 400 },
       );
     }
-
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId = resolveUserId(request, userIdFromAuth);
 
     await executeQuery(
       `DELETE FROM user_favorite_recipes

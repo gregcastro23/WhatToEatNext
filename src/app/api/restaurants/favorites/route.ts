@@ -1,8 +1,11 @@
 /**
  * Restaurant Favorites API Route
  *
+ * Every method is for the signed-in user; signed-out visitors keep their
+ * favorites in the browser (`favoriteRestaurants.ts`).
+ *
  * GET /api/restaurants/favorites
- *   Fetches favorited restaurants and IDs for the current user/guest.
+ *   Fetches the signed-in user's favorited restaurants and IDs.
  *
  * POST /api/restaurants/favorites
  *   Toggles or saves a restaurant as a user favorite sanctuary with notes/dishes.
@@ -14,7 +17,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
+import { requireUserId } from "@/lib/auth/requireUserId";
 import { executeQuery } from "@/lib/database/connection";
 import { _logger } from "@/lib/logger";
 import {
@@ -40,15 +43,9 @@ export interface UserFavoriteRestaurantRow {
 
 export async function GET(request: NextRequest) {
   try {
-    const { searchParams } = new URL(request.url);
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId =
-      userIdFromAuth ||
-      searchParams.get("userId")?.trim() ||
-      searchParams.get("guestId")?.trim() ||
-      request.headers.get("x-user-id")?.trim() ||
-      request.headers.get("x-guest-user-id")?.trim() ||
-      "guest_default";
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
 
     const result = await executeQuery<UserFavoriteRestaurantRow>(
       `SELECT id, user_id, restaurant_id, restaurant_name, cuisine, source, notes, favorite_dishes, created_at
@@ -74,6 +71,10 @@ export async function GET(request: NextRequest) {
 
 export async function POST(request: NextRequest) {
   try {
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
+
     const raw: unknown = await request.json().catch(() => null);
     if (!raw) {
       return NextResponse.json(
@@ -95,12 +96,6 @@ export async function POST(request: NextRequest) {
     }
 
     const {data} = parseResult;
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId =
-      userIdFromAuth ||
-      request.headers.get("x-user-id")?.trim() ||
-      request.headers.get("x-guest-user-id")?.trim() ||
-      "guest_default";
 
     // 1. If explicit isFavorite === false, delete
     if (data.isFavorite === false) {
@@ -196,6 +191,10 @@ export async function POST(request: NextRequest) {
 
 export async function DELETE(request: NextRequest) {
   try {
+    const signedIn = await requireUserId(request);
+    if ("response" in signedIn) return signedIn.response;
+    const { userId } = signedIn;
+
     let restaurantId: string | null = null;
     const { searchParams } = new URL(request.url);
     const queryRestId = searchParams.get("restaurantId")?.trim();
@@ -218,13 +217,6 @@ export async function DELETE(request: NextRequest) {
         { status: 400 },
       );
     }
-
-    const userIdFromAuth = await getUserIdFromRequest(request);
-    const userId =
-      userIdFromAuth ||
-      request.headers.get("x-user-id")?.trim() ||
-      request.headers.get("x-guest-user-id")?.trim() ||
-      "guest_default";
 
     await executeQuery(
       `DELETE FROM user_favorite_restaurants WHERE user_id = $1 AND restaurant_id = $2`,
