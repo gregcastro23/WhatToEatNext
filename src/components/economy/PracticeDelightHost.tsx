@@ -10,7 +10,7 @@
  * the existing tokenEconomy event bus. No other UI acknowledges practices exist.
  */
 
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { z } from "zod";
@@ -45,6 +45,7 @@ function formatAmount(n: number): string {
 }
 
 export function PracticeDelightHost(): JSX.Element {
+  const router = useRouter();
   const { showToast } = useToast();
   const [splash, setSplash] = useState(false);
   const [splashCoin, setSplashCoin] = useState<TokenType[]>(["Spirit"]);
@@ -66,13 +67,13 @@ export function PracticeDelightHost(): JSX.Element {
           setTimeout(() => {
             showToast("Your earnings can live on-chain — claim them to a wallet of your own.", "info", {
               duration: 8000,
-              action: { label: "Open the vault", onClick: () => { window.location.href = "/account"; } },
+              action: { label: "Open the vault", onClick: () => { router.push("/account"); } },
             });
           }, 3200);
         }
       })
       .catch(() => {});
-  }, [showToast]);
+  }, [router, showToast]);
 
   const playNext = useCallback(() => {
     const reward = queue.current.shift();

@@ -1,3 +1,4 @@
+import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { isoWallClockToDatetimeLocal } from "@/utils/astrology/ianaZone";
@@ -66,6 +67,7 @@ async function handleOnboardingFlow(
   birthLocation: LocationData,
   birthDateTime: string,
   updateSession: () => Promise<unknown>,
+  navigate: (href: string) => void,
 ): Promise<{ success: boolean; message?: string }> {
   if (!session?.user?.email) {
     return { success: false, message: "Session missing user info. Please log out and log in again." };
@@ -84,7 +86,7 @@ async function handleOnboardingFlow(
   }));
   await updateSession();
   document.cookie = "onboarding_completed=1; path=/; max-age=2592000; SameSite=Lax";
-  window.location.href = "/profile";
+  navigate("/profile");
   return { success: true };
 }
 
@@ -101,6 +103,7 @@ function useBirthDataSubmission(
   setBirthLocation: React.Dispatch<React.SetStateAction<LocationData | null>>;
   handleBirthDataSubmit: (e: React.FormEvent) => Promise<void>;
 } {
+  const router = useRouter();
   const [birthDateTime, setBirthDateTime] = useState("");
   const [birthLocation, setBirthLocation] = useState<LocationData | null>(null);
   const prefilledProfileRef = useRef(false);
@@ -133,7 +136,16 @@ function useBirthDataSubmission(
 
     setIsLoading(true);
     try {
-      const res = await handleOnboardingFlow(session, birthLocation, birthDateTime, updateSession);
+      const res = await handleOnboardingFlow(
+        session,
+        birthLocation,
+        birthDateTime,
+        updateSession,
+        (href) => {
+          router.push(href);
+          router.refresh();
+        },
+      );
       if (!res.success && res.message) setError(res.message);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "An error occurred while calculating your chart");
