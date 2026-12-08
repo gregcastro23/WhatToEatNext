@@ -258,7 +258,7 @@ export function RecipeNutritionModal({
               </div>
 
               {/* Ingredient Contributions */}
-              {recipe.ingredients && recipe.ingredients.length > 0 && (
+              {recipe.ingredients.length > 0 && (
                 <div className="mb-4">
                   <h4 className="text-sm font-semibold text-gray-700 mb-2">
                     Ingredients ({recipe.ingredients.length})
@@ -279,19 +279,19 @@ export function RecipeNutritionModal({
                         ? (ingredientNutrition.calories *
                             Number(ing.amount) *
                             servings) /
-                          (masterIngredient?.servingSize ?? 1)
+                          (masterIngredient.servingSize ?? 1)
                         : 0;
                       const totalIngredientProtein = ingredientNutrition
                         ? (ingredientNutrition.protein *
                             Number(ing.amount) *
                             servings) /
-                          (masterIngredient?.servingSize ?? 1)
+                          (masterIngredient.servingSize ?? 1)
                         : 0;
                       const totalIngredientSodium = ingredientNutrition
                         ? (ingredientNutrition.sodium *
                             Number(ing.amount) *
                             servings) /
-                          (masterIngredient?.servingSize ?? 1)
+                          (masterIngredient.servingSize ?? 1)
                         : 0;
 
                       return (

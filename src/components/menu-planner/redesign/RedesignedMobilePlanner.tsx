@@ -86,7 +86,7 @@ export default function RedesignedMobilePlanner({
   const daysToRender = todayDayOfWeek !== null ? otherDays : ALL_DAYS;
 
   const isEmptyWeek = !ALL_DAYS.some((d) =>
-    (mealsByDay[d] ?? []).some((m) => m.recipe),
+    mealsByDay[d].some((m) => m.recipe),
   );
 
   return (
@@ -103,8 +103,8 @@ export default function RedesignedMobilePlanner({
           variant="hero"
           dayOfWeek={todayDayOfWeek}
           date={weekDates[todayDayOfWeek]}
-          meals={mealsByDay[todayDayOfWeek] ?? []}
-          {...(weeklyNutrition?.days?.[todayDayOfWeek] !== undefined
+          meals={mealsByDay[todayDayOfWeek]}
+          {...(weeklyNutrition?.days[todayDayOfWeek] !== undefined
             ? { dailyNutrition: weeklyNutrition.days[todayDayOfWeek] }
             : {})}
           {...(currentPlanetaryHour !== undefined
@@ -123,8 +123,8 @@ export default function RedesignedMobilePlanner({
           variant="day"
           dayOfWeek={day}
           date={weekDates[day]}
-          meals={mealsByDay[day] ?? []}
-          {...(weeklyNutrition?.days?.[day] !== undefined
+          meals={mealsByDay[day]}
+          {...(weeklyNutrition?.days[day] !== undefined
             ? { dailyNutrition: weeklyNutrition.days[day] }
             : {})}
         />

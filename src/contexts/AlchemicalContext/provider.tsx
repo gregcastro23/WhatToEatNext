@@ -152,6 +152,19 @@ function extractPositions(data: AstrologizeResponse | null): Record<string, Cele
 }
 
 // Provider component
+function readNumberRecord(value: unknown): Record<string, number> | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(value)) {
+    if (typeof v === "number") {
+      out[k] = v;
+    }
+  }
+  return out;
+}
+
 export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
   children,
 }) => {
@@ -163,9 +176,9 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
 
   // Helper function to get dominant element
   const getDominantElement = (): string => {
-    const elementalProps = state.astrologicalState?.elementalProperties as
-      | Record<string, number>
-      | undefined;
+    const elementalProps = readNumberRecord(
+      state.astrologicalState.elementalProperties,
+    );
     if (!elementalProps) return "Fire";
     const entries = Object.entries(elementalProps);
     if (entries.length === 0) return "Fire";
@@ -178,7 +191,7 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
 
   // Helper function to get current elemental balance
   const getCurrentElementalBalance = (): Record<string, number> => {
-    const props = state.astrologicalState?.elementalProperties as Record<string, number> | undefined;
+    const props = readNumberRecord(state.astrologicalState.elementalProperties);
     return props ?? {
       Fire: 0.25,
       Water: 0.25,
@@ -189,9 +202,9 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
 
   // Helper function to calculate alchemical harmony
   const getAlchemicalHarmony = (): number => {
-    const elementalProperties = state.astrologicalState?.elementalProperties as
-      | Record<string, number>
-      | undefined;
+    const elementalProperties = readNumberRecord(
+      state.astrologicalState.elementalProperties,
+    );
     if (!elementalProperties) return 0.5;
     const values = Object.values(elementalProperties);
     if (values.length === 0) return 0.5;
@@ -227,7 +240,9 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
 
   // Helper function to get thermodynamic state
   const getThermodynamicState = (): Record<string, number> => {
-    const props = state.astrologicalState?.thermodynamicProperties as Record<string, number> | undefined;
+    const props = readNumberRecord(
+      state.astrologicalState.thermodynamicProperties,
+    );
     return props ?? {
       temperature: 20,
       pressure: 1,
@@ -422,7 +437,10 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
     alchemicalValues: state.alchemicalValues,
     planetaryHour: state.planetaryHour,
     lunarPhase: state.lunarPhase,
-    zodiacSign: (state.astrologicalState?.zodiacSign as string | undefined) ?? "aries",
+    zodiacSign:
+      typeof state.astrologicalState.zodiacSign === "string"
+        ? state.astrologicalState.zodiacSign
+        : "aries",
     planetaryPositions,
     historicalPositions,
     normalizedPositions,

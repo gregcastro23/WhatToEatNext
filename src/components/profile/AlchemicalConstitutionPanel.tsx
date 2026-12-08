@@ -15,15 +15,15 @@ const ESMS_CONFIG = [
 ];
 
 export const AlchemicalConstitutionPanel: React.FC<AlchemicalConstitutionPanelProps> = ({ natalChart }) => {
-  const alch = natalChart.alchemicalProperties || { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
+  const alch = natalChart.alchemicalProperties;
   const total = alch.Spirit + alch.Essence + alch.Matter + alch.Substance;
   const norm = total > 0 ? total : 1;
 
   // Find dominant
   const [firstEsms] = ESMS_CONFIG;
   const dominant = ESMS_CONFIG.reduce<typeof firstEsms>((max, item) => {
-    const val = alch[item.key] ?? 0;
-    return max === undefined || val > (alch[max.key] ?? 0) ? item : max;
+    const val = alch[item.key];
+    return max === undefined || val > alch[max.key] ? item : max;
   }, firstEsms);
   if (!dominant) return null;
 
@@ -41,7 +41,7 @@ export const AlchemicalConstitutionPanel: React.FC<AlchemicalConstitutionPanelPr
 
       <div className="space-y-6">
         {ESMS_CONFIG.map((item) => {
-          const val = alch[item.key] ?? 0;
+          const val = alch[item.key];
           const pct = (val / norm) * 100;
           const isDominant = item.key === dominant.key;
           // Map to the premium gradients in globals.css (named by quantity).

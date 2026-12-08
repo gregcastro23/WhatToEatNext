@@ -268,11 +268,9 @@ function SettingsPanel({
           </button>
         </div>
         {chartDate && <p className="text-sm text-white/90 font-medium mb-1.5">{chartDate}</p>}
-        {natalChart.birthData ? (
-          <p className="text-[10px] text-white/30 font-mono tracking-tighter">
-            {natalChart.birthData.latitude.toFixed(4)}, {natalChart.birthData.longitude.toFixed(4)}
-          </p>
-        ) : null}
+        <p className="text-[10px] text-white/30 font-mono tracking-tighter">
+          {natalChart.birthData.latitude.toFixed(4)}, {natalChart.birthData.longitude.toFixed(4)}
+        </p>
       </div>
 
       <div className="glass-card-premium rounded-[2.5rem] p-8 border-white/10">
@@ -327,10 +325,10 @@ function BirthChartSection({ natalChart }: { natalChart: NatalChart }): React.Re
   const natalPositions = extractPlanetaryPositions(natalChart);
   const sunSign = natalPositions.Sun ?? '';
   const moonSign = natalPositions.Moon ?? '';
-  const rising = natalChart.ascendant ?? '';
+  const rising = natalChart.ascendant;
 
   const findPlanet = (name: string) =>
-    (natalChart.planets ?? []).find(p => p.name === name);
+    natalChart.planets.find(p => p.name === name);
 
   return (
     <Link href="/celestial-lab/standing-chart" className="block bg-gray-950 rounded-3xl p-6 border border-white/5 hover:border-purple-500/50 hover:shadow-lg hover:shadow-purple-900/20 transition-all cursor-pointer group">
@@ -370,7 +368,7 @@ function BirthChartSection({ natalChart }: { natalChart: NatalChart }): React.Re
       <div className="grid grid-cols-4 gap-2">
         {(['Mercury', 'Venus', 'Mars', 'Jupiter', 'Saturn', 'Uranus', 'Neptune', 'Pluto'] as const).map((planet) => {
           const sign = natalPositions[planet];
-          if (typeof sign !== 'string' || !sign) return null;
+          if (!sign) return null;
           const pos = formatDegreeMinute(findPlanet(planet)?.position);
           return (
             <div key={planet} className="text-center p-2 bg-white/[0.02] rounded-xl border border-white/5">

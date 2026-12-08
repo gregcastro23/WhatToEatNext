@@ -42,8 +42,7 @@ export const _getAstrologicalEffect = (
   method: CookingMethod,
   astroState: AstrologicalState,
 ): number => {
-  const methodData =
-    allCookingMethods[method as unknown as keyof typeof allCookingMethods];
+  const methodData = getCookingMethod(String(method));
   if (!methodData?.astrologicalInfluences) return 0.5;
   let effectScore = 0.5; // Neutral score as default
   // Check zodiac sign
@@ -86,8 +85,7 @@ export const _calculateModifiedElementalEffect = (
   _temperature?: number,
   _currentSeason?: Season,
 ): ElementalProperties => {
-  const methodData =
-    allCookingMethods[method as unknown as keyof typeof allCookingMethods];
+  const methodData = getCookingMethod(String(method));
   if (!methodData?.elementalEffect) {
     return { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
   }
@@ -228,8 +226,8 @@ export function getCookingMethodsBySustainability(
     })
     .sort((a, b) => {
       // Apply safe type casting for method property access
-      const aRating = a?.sustainabilityRating || 0;
-      const bRating = b?.sustainabilityRating || 0;
+      const aRating = a.sustainabilityRating || 0;
+      const bRating = b.sustainabilityRating || 0;
       return descending ? bRating - aRating : aRating - bRating;
     });
 }

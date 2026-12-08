@@ -126,7 +126,7 @@ function sortRestaurants(
     case "rating":
       out.sort(
         (a, b) =>
-          (b.business.rating ?? 0) - (a.business.rating ?? 0) || b.alchmScore - a.alchmScore,
+          b.business.rating - a.business.rating || b.alchmScore - a.alchmScore,
       );
       break;
     case "price":
@@ -138,7 +138,7 @@ function sortRestaurants(
       out.sort(
         (a, b) =>
           b.alchmScore - a.alchmScore ||
-          (b.business.rating ?? 0) - (a.business.rating ?? 0) ||
+          b.business.rating - a.business.rating ||
           distanceOf(a) - distanceOf(b),
       );
       break;
@@ -316,7 +316,7 @@ export function BestMatchExplorer({
           setStatus({ kind: "error", message: data.error });
           return;
         }
-        if (!data.restaurants || data.restaurants.length === 0) {
+        if (data.restaurants.length === 0) {
           setStatus({ kind: "empty", cosmicContext: data.cosmicContext });
           return;
         }

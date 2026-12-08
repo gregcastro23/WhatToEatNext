@@ -97,7 +97,7 @@ export async function generateMetadata({ params }: RecipePageProps): Promise<Met
   }
 
   const { recipe, canonicalId } = target;
-  const recipeName = String(recipe.name ?? "Recipe");
+  const recipeName = String(recipe.name);
   const description =
     typeof recipe.description === "string" && recipe.description.length > 0
       ? recipe.description.slice(0, 160)
@@ -247,10 +247,10 @@ export default async function RecipePage({ params }: RecipePageProps): Promise<R
     ReturnType<typeof _recipeRecommender.recommendSimilarRecipes>
   > = [];
   try {
-    const proteins = (recipe.ingredients || [])
+    const proteins = recipe.ingredients
       .filter((i) => i.category === "protein")
       .map((i) => i.name);
-    const vegetables = (recipe.ingredients || [])
+    const vegetables = recipe.ingredients
       .filter((i) => i.category === "vegetable")
       .map((i) => i.name);
 
@@ -298,8 +298,9 @@ export default async function RecipePage({ params }: RecipePageProps): Promise<R
   const ingredientList = Array.isArray(recipe.ingredients)
     ? recipe.ingredients
         .map((ing) => {
-          if (typeof ing === "string") return ing;
-          if (!ing || typeof ing !== "object" || !("name" in ing)) return "";
+          const rawIng: unknown = ing;
+          if (typeof rawIng === "string") return rawIng;
+          if (!rawIng || typeof rawIng !== "object" || !("name" in rawIng)) return "";
           const i = ing as {
             name?: unknown;
             amount?: unknown;

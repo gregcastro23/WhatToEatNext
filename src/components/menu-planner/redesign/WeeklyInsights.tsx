@@ -26,7 +26,7 @@ function balanceVerdict(
   totalMeals: number,
 ): string {
   if (!dist || totalMeals === 0) return "Plan meals to see balance";
-  const entries = ELEMENTS.map((e) => ({ key: e.key, v: dist[e.key] ?? 0 }));
+  const entries = ELEMENTS.map((e) => ({ key: e.key, v: dist[e.key] }));
   const max = entries.reduce((a, b) => (b.v > a.v ? b : a));
   const min = entries.reduce((a, b) => (b.v < a.v ? b : a));
   // Even distribution ≈ 0.25 each. Flag if the spread is wide.
@@ -47,7 +47,7 @@ export default function WeeklyInsights({ showSnacks = true }: { showSnacks?: boo
     null;
   const totalMeals = weeklyStats?.totalMeals ?? 0;
   const totalRecipes = weeklyStats?.totalRecipes ?? 0;
-  const emptySlots = weeklyStats?.missingMeals?.filter(
+  const emptySlots = weeklyStats?.missingMeals.filter(
     (slot) => showSnacks || slot.mealType !== "snack",
   ).length ?? 0;
 
@@ -58,7 +58,7 @@ export default function WeeklyInsights({ showSnacks = true }: { showSnacks?: boo
     [getSuggestions],
   );
 
-  const cost = Math.round(estimatedWeeklyCost ?? 0);
+  const cost = Math.round(estimatedWeeklyCost);
   const hasBudget = typeof weeklyBudget === "number" && weeklyBudget > 0;
   const budgetPct = hasBudget
     ? Math.min(100, Math.round((cost / (weeklyBudget)) * 100))
@@ -84,14 +84,14 @@ export default function WeeklyInsights({ showSnacks = true }: { showSnacks?: boo
           {ELEMENTS.map((e) => {
             const pct =
               dist && totalMeals > 0
-                ? Math.max(2, Math.round((dist[e.key] ?? 0) * 100))
+                ? Math.max(2, Math.round(dist[e.key] * 100))
                 : 25;
             return (
               <div
                 key={e.key}
                 className={`${e.bar} h-full ${dist && totalMeals > 0 ? "" : "opacity-30"}`}
                 style={{ width: `${pct}%` }}
-                title={`${e.label}: ${dist ? Math.round((dist[e.key] ?? 0) * 100) : 0}%`}
+                title={`${e.label}: ${dist ? Math.round(dist[e.key] * 100) : 0}%`}
               />
             );
           })}

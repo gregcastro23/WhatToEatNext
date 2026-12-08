@@ -46,8 +46,7 @@ function calcDominantModality(positions: Record<Planet, ZodiacSignType>): Modali
   const counts: Record<string, number> = { Cardinal: 0, Fixed: 0, Mutable: 0 };
   Object.values(positions).forEach((sign) => {
     const m = SIGN_TO_MODALITY[sign];
-    const modCount = m ? counts[m] : undefined;
-    if (m && modCount !== undefined) counts[m] = modCount + 1;
+    counts[m] = (counts[m] ?? 0) + 1;
   });
   return (Object.entries(counts).sort(([, a], [, b]) => b - a)[0]?.[0] ?? "Cardinal") as Modality;
 }
@@ -173,7 +172,7 @@ export const POST = withObservability(
       }
 
       // Log warnings but proceed
-      if (validation.warnings && validation.warnings.length > 0) {
+      if (validation.warnings.length > 0) {
         _logger.warn("[POST /api/onboarding] ⚠️ Position validation warnings:", validation.warnings);
       }
     } catch (error) {
@@ -263,7 +262,7 @@ export const POST = withObservability(
       user: {
         id: updatedUser?.id ?? userId,
         email: updatedUser?.email ?? user.email,
-        name: updatedUser?.profile?.name ?? name ?? "",
+        name: updatedUser?.profile.name ?? name ?? "",
       },
       profile: updatedUser?.profile ?? null,
       natalChart,

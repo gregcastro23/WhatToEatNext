@@ -30,7 +30,7 @@ export function RestaurantList({ restaurants, locationLabel }: Props) {
 
       <div className="grid sm:grid-cols-2 gap-4">
         {restaurants.map((place) => {
-          const cat = place.categories?.[0]?.name;
+          const cat = place.categories[0]?.name;
           const distanceKm =
             typeof place.distance === "number"
               ? (place.distance / 1000).toFixed(1)
@@ -42,9 +42,9 @@ export function RestaurantList({ restaurants, locationLabel }: Props) {
             >
               <h4 className="font-semibold text-purple-100">{place.name}</h4>
               <p className="text-xs text-gray-400 mt-1 line-clamp-2">
-                {place.location?.formatted_address ||
-                  place.location?.address ||
-                  [place.location?.locality, place.location?.region]
+                {place.location.formatted_address ||
+                  place.location.address ||
+                  [place.location.locality, place.location.region]
                     .filter(Boolean)
                     .join(", ") ||
                   "Location hidden"}

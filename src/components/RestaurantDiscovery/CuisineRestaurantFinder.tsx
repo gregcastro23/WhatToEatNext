@@ -217,7 +217,7 @@ export function CuisineRestaurantFinder({
   }, [userLatitude, userLongitude]);
 
   const requestLocation = useCallback(() => {
-    if (typeof navigator === "undefined" || !navigator.geolocation) {
+    if (typeof navigator === "undefined" || !Reflect.get(navigator, "geolocation")) {
       setLocationError("Location services are unavailable in this browser.");
       return;
     }
@@ -291,7 +291,7 @@ export function CuisineRestaurantFinder({
           setStatus({ kind: "error", message: data.error });
           return;
         }
-        if (!data.restaurants || data.restaurants.length === 0) {
+        if (data.restaurants.length === 0) {
           setStatus({ kind: "empty", cosmicContext: data.cosmicContext });
           return;
         }
@@ -466,9 +466,7 @@ export function CuisineRestaurantFinder({
             {displayedRestaurants.map((entry) => {
               const { business } = entry;
               const source = status.data.source ?? "yelp";
-              const isScored = !!entry.dominantElement;
-              const providerLabel = sourceLabel(source);
-              const decoration = isScored ? ELEMENT_DECORATION[entry.dominantElement] : null;
+              const decoration = ELEMENT_DECORATION[entry.dominantElement];
               const distance = metersToMiles(business.distance);
               const scorePct = Math.round(entry.alchmScore * 100);
               const reasons = entry.matchReasons.slice(0, 2);
@@ -489,27 +487,19 @@ export function CuisineRestaurantFinder({
                       : "border-white/10"
                   }`}
                 >
-                  {/* Score / source badge */}
+                  {/* Score badge */}
                   <div className="flex sm:flex-col items-center gap-2 sm:gap-1.5 shrink-0">
-                    {isScored ? (
-                      <>
-                        <div className="px-3 py-1.5 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs font-black shadow-lg shadow-purple-900/40">
-                          {scorePct}% <span aria-hidden>✦</span>
-                        </div>
-                        {decoration && (
-                          <span
-                            className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider ${decoration.chipClass}`}
-                            title={`${decoration.label} dominant`}
-                          >
-                            <span aria-hidden>{decoration.emoji}</span>
-                            {decoration.label}
-                          </span>
-                        )}
-                      </>
-                    ) : (
-                      <div className="px-2 py-1 rounded-md bg-purple-500/15 text-purple-200 text-[10px] font-bold border border-purple-400/30">
-                        {providerLabel}
-                      </div>
+                    <div className="px-3 py-1.5 rounded-lg bg-gradient-to-br from-purple-500 to-pink-500 text-white text-xs font-black shadow-lg shadow-purple-900/40">
+                      {scorePct}% <span aria-hidden>✦</span>
+                    </div>
+                    {decoration && (
+                      <span
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border text-[10px] font-black uppercase tracking-wider ${decoration.chipClass}`}
+                        title={`${decoration.label} dominant`}
+                      >
+                        <span aria-hidden>{decoration.emoji}</span>
+                        {decoration.label}
+                      </span>
                     )}
                   </div>
 
@@ -569,7 +559,7 @@ export function CuisineRestaurantFinder({
                       )}
                     </div>
 
-                    {isScored && reasons.length > 0 && (
+                    {reasons.length > 0 && (
                       <ul className="mt-2 space-y-1 border-l-2 border-purple-400/30 pl-3">
                         {reasons.map((reason, i) => (
                           <li

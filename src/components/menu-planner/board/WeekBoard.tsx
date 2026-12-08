@@ -250,7 +250,7 @@ export default function WeekBoard({
               {getDayName(activeDay)}
             </h2>
             <p className="text-xs text-on-surface-variant font-mono">
-              {weekDates[activeDay]?.toLocaleDateString("en-US", {
+              {weekDates[activeDay].toLocaleDateString("en-US", {
                 month: "short",
                 day: "numeric",
               })}
@@ -278,7 +278,7 @@ export default function WeekBoard({
           dayOfWeek={activeDay}
           date={weekDates[activeDay]}
           meals={dayMeals}
-          {...(weeklyNutrition?.days?.[activeDay]
+          {...(weeklyNutrition?.days[activeDay]
             ? { dailyNutrition: weeklyNutrition.days[activeDay] }
             : {})}
         />
@@ -337,12 +337,10 @@ export default function WeekBoard({
               const glyph = PLANET_GLYPHS[characteristics.planet] ?? "✶";
               const isToday = day === todayDayOfWeek;
               const date = weekDates[day];
-              const dateStr = date
-                ? date.toLocaleDateString("en-US", {
-                    month: "short",
-                    day: "numeric",
-                  })
-                : "";
+              const dateStr = date.toLocaleDateString("en-US", {
+                month: "short",
+                day: "numeric",
+              });
               const dayHarmony = dailyElementalMap.get(day);
 
               return (
@@ -558,10 +556,10 @@ export default function WeekBoard({
               Day Totals
             </div>
             {ALL_DAYS.map((day) => {
-              const dayNut = weeklyNutrition?.days?.[day];
+              const dayNut = weeklyNutrition?.days[day];
               const cal = dayNut?.coverage.planned
                 ? formatCoveredTotal(
-                    dayNut.totals.calories ?? 0,
+                    dayNut.totals.calories,
                     dayNut.coverage,
                   )
                 : null;

@@ -61,19 +61,19 @@ export async function GET(request: NextRequest) {
 
     // Compute basic daily summary from the returned entries
     const totalCalories = entries.reduce(
-      (sum, e) => sum + ((e.nutrition)?.calories ?? 0),
+      (sum, e) => sum + (e.nutrition.calories ?? 0),
       0,
     );
     const totalProtein = entries.reduce(
-      (sum, e) => sum + ((e.nutrition)?.protein ?? 0),
+      (sum, e) => sum + (e.nutrition.protein ?? 0),
       0,
     );
     const totalCarbs = entries.reduce(
-      (sum, e) => sum + ((e.nutrition)?.carbs ?? 0),
+      (sum, e) => sum + (e.nutrition.carbs ?? 0),
       0,
     );
     const totalFat = entries.reduce(
-      (sum, e) => sum + ((e.nutrition)?.fat ?? 0),
+      (sum, e) => sum + (e.nutrition.fat ?? 0),
       0,
     );
 

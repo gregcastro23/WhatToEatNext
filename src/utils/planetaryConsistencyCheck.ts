@@ -52,7 +52,7 @@ export function validatePlanetaryModifiers(): string[] {
   // Check that all modifier values are within a reasonable range (-1 to 1)
   for (const planet in planetaryModifiers) {
     for (const attr in planetaryModifiers[planet]) {
-      const value = planetaryModifiers[planet]?.[attr];
+      const value = planetaryModifiers[planet][attr];
       if (value !== undefined && (value < -1 || value > 1)) {
         issues.push(`Value out of range for ${planet}.${attr}: ${value}`);
       }
@@ -69,13 +69,9 @@ export function logPlanetaryConsistencyCheck(): void {
   const issues = validatePlanetaryModifiers();
 
   if (issues.length === 0) {
-    if (logger?.info) {
-      logger.info("✅ Planetary modifiers are consistent");
-    }
+    logger.info("✅ Planetary modifiers are consistent");
   } else {
-    if (logger?.error) {
-      logger.error("❌ Planetary modifier consistency issues found: ");
-      issues.forEach((issue) => logger.error(`- ${issue}`));
-    }
+    logger.error("❌ Planetary modifier consistency issues found: ");
+    issues.forEach((issue) => logger.error(`- ${issue}`));
   }
 }

@@ -265,21 +265,23 @@ export function calculateAlchemicalProperties(planetaryPositions: {
     Pluto: { Spirit: 0.5, Essence: 0.7, Matter: 0.9, Substance: 0.4 },
   };
 
+  const planetaryMappingMap = new Map<
+    string,
+    { Spirit: number; Essence: number; Matter: number; Substance: number }
+  >(Object.entries(planetaryMappings));
+
   // Process each planet
-  Object.entries(planetaryPositions || {}).forEach(([planet, position]) => {
+  Object.entries(planetaryPositions).forEach(([planet, position]) => {
     const planetKey =
       planet.charAt(0).toUpperCase() + planet.slice(1).toLowerCase();
-    const mapping =
-      planetaryMappings[planetKey as keyof typeof planetaryMappings];
+    const mapping = planetaryMappingMap.get(planetKey);
 
-    if (mapping && position) {
+    if (mapping) {
       // Base contribution
       let strength = 1.0;
 
-      // Apply dignity modifiers if available
-      if (position.sign) {
-        strength *= getDignityModifier(planet, position.sign);
-      }
+      // Apply dignity modifiers
+      strength *= getDignityModifier(planet, position.sign);
 
       // Add to properties
       properties.Spirit += (mapping.Spirit || 0) * strength;
@@ -331,7 +333,7 @@ export function calculateElementalValues(
   };
 
   // Process each planet's sign
-  Object.entries(planetaryPositions || {}).forEach(([planet, position]) => {
+  Object.entries(planetaryPositions).forEach(([planet, position]) => {
     if (position.sign) {
       const element = signElements[position.sign.toLowerCase()];
       if (element) {

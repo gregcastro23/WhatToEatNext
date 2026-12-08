@@ -30,13 +30,13 @@ interface ESMSVec {
 }
 
 function getElemental(r: Recipe): ElementalVec | null {
-  const e = r.elementalProperties;
-  if (!e) return null;
+  const e: unknown = r.elementalProperties;
+  if (typeof e !== "object" || e === null) return null;
   const v = {
-    Fire: e.Fire ?? 0,
-    Water: e.Water ?? 0,
-    Earth: e.Earth ?? 0,
-    Air: e.Air ?? 0,
+    Fire: Number(Reflect.get(e, "Fire")) || 0,
+    Water: Number(Reflect.get(e, "Water")) || 0,
+    Earth: Number(Reflect.get(e, "Earth")) || 0,
+    Air: Number(Reflect.get(e, "Air")) || 0,
   };
   if (v.Fire === 0 && v.Water === 0 && v.Earth === 0 && v.Air === 0) return null;
   return v;
