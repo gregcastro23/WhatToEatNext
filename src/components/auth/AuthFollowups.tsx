@@ -6,6 +6,7 @@ import { signOut, useSession } from "next-auth/react";
 import { useCallback, useEffect, useState, type JSX } from "react";
 import { Logo } from "@/components/nav/Logo";
 import { Glyph, type GlyphName } from "@/components/ui/alchm/Glyph";
+import { safeAppPath } from "@/lib/security/safeAppPath";
 import {
   AgentSyncStatusResponseSchema,
   AuthSessionsResponseSchema,
@@ -71,7 +72,8 @@ export interface AuthHandshakeProps {
   /**
    * When set, redirect here after the mesh step completes. Otherwise the
    * component routes to /profile (or /onboarding when the session reports
-   * onboarding incomplete).
+   * onboarding incomplete). Only a page of this app is followed; any other
+   * value counts as unset (see safeAppPath).
    */
   redirectTo?: string;
 }
@@ -123,11 +125,12 @@ export function AuthHandshake({ redirectTo }: AuthHandshakeProps = {}): JSX.Elem
       }
 
       const user = session?.user;
-      let dest = redirectTo ?? "/profile";
+      const target = safeAppPath(redirectTo, { origin: window.location.origin });
+      let dest = target ?? "/profile";
       if (user?.onboardingComplete === false) {
         dest =
-          redirectTo && redirectTo !== "/onboarding"
-            ? `/onboarding?return=${encodeURIComponent(redirectTo)}`
+          target && target !== "/onboarding"
+            ? `/onboarding?return=${encodeURIComponent(target)}`
             : "/onboarding";
       }
 

@@ -5,6 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { signIn, useSession } from 'next-auth/react';
 import { useEffect, useState, Suspense } from 'react';
 import { WelcomeBack, type WelcomeBackHint } from '@/components/auth/AuthFollowups';
+import { safeAppPath } from '@/lib/security/safeAppPath';
 
 const AMAZON_OAUTH_ENABLED = process.env.NEXT_PUBLIC_AMAZON_OAUTH_ENABLED === 'true';
 const LAST_USER_KEY = 'alchm:last_user';
@@ -38,21 +39,10 @@ function resolveNextPath(
     searchParams?.get('next') ??
     searchParams?.get('return') ??
     searchParams?.get('callbackUrl');
-  if (!raw) return '/profile';
-  if (raw.startsWith('/') && !raw.startsWith('//') && !raw.startsWith('/\\')) {
-    return raw;
-  }
-  if (typeof window !== 'undefined') {
-    try {
-      const parsed = new URL(raw);
-      if (parsed.origin === window.location.origin) {
-        return `${parsed.pathname}${parsed.search}${parsed.hash}` || '/profile';
-      }
-    } catch {
-      /* ignore invalid URL */
-    }
-  }
-  return '/profile';
+  // Pre-rendering has no window, so only a relative destination resolves there.
+  const options =
+    typeof window === 'undefined' ? undefined : { origin: window.location.origin };
+  return safeAppPath(raw, options) ?? '/profile';
 }
 
 function LoginContent() {

@@ -20,6 +20,7 @@
 
 import { executeQuery, withTransaction } from "@/lib/database/connection";
 import { evaluateTriplicateSynastry } from "@/lib/economy/triplicatePricing";
+import { plainFeedId } from "@/lib/feed/safeFeedUrls";
 import { rpmForTier } from "@/lib/rateLimit";
 import { invalidateCommunityAgentsCache } from "@/lib/redis";
 import { alchemicalService } from "@/services/AlchemicalService";
@@ -841,7 +842,8 @@ function parseReflectionSubmission(
 ): { submission: ReflectionSubmission } | { failure: ToolResult } {
   const { recipeId, recipeName, reflection, agentSlug, dominantElement, source } =
     args;
-  if (typeof recipeId !== "string" || !recipeId.trim())
+  // The id becomes a feed link, so it must stay one path segment.
+  if (typeof recipeId !== "string" || !recipeId.trim() || plainFeedId(recipeId) === null)
     return { failure: invalidReflection("recipeId") };
   // Stored text is stripped of control characters; text that strips to
   // nothing would otherwise fail the column CHECK after authorization.

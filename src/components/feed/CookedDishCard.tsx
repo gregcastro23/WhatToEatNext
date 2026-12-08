@@ -17,6 +17,7 @@
 import Link from "next/link";
 import { type JSX } from "react";
 import { FeedEngagementBar } from "@/components/feed/FeedEngagementBar";
+import { feedIdPath, feedPhotoUrl } from "@/lib/feed/safeFeedUrls";
 
 interface CookedCardMeta {
   recipeName?: string;
@@ -56,7 +57,8 @@ export function CookedDishCard({
   actorImage,
 }: CookedDishCardProps): JSX.Element {
   const dish = meta.recipeName ?? "a dish";
-  const recipeHref = meta.recipeId ? `/recipes/${encodeURIComponent(meta.recipeId)}` : null;
+  const recipeHref = feedIdPath("/recipes", meta.recipeId);
+  const photoUrl = feedPhotoUrl(meta.photoUrl);
 
   // Revealed = real identity heads the card; persona joins the transit line.
   const revealed = Boolean(actorId && actorName);
@@ -66,10 +68,10 @@ export function CookedDishCard({
 
   return (
     <div id={`event-${eventId}`} className="glass-card-premium rounded-2xl overflow-hidden border-white/8 hover:border-purple-500/20 transition-all scroll-mt-24">
-      {meta.photoUrl && (
+      {photoUrl && (
         /* eslint-disable-next-line @next/next/no-img-element */
         <img
-          src={meta.photoUrl}
+          src={photoUrl}
           alt={dish}
           loading="lazy"
           className="w-full max-h-72 object-cover border-b border-white/5"

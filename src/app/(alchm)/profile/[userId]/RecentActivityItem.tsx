@@ -3,6 +3,7 @@ import Link from "next/link";
 import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { narrateFeedEvent } from "@/lib/feed/eventNarration";
+import { feedIdPath, feedVersionPath } from "@/lib/feed/safeFeedUrls";
 import type { RecentActivity } from "./AgentProfile";
 
 function formatRelativeTime(iso: string): string {
@@ -20,17 +21,15 @@ function resolveActivityHref(
   meta: Record<string, unknown> | null,
   narrationHref?: string,
 ): string | undefined {
-  const versionPath = typeof meta?.versionPath === "string" ? meta.versionPath : undefined;
-  const versionId = typeof meta?.versionId === "string" ? meta.versionId : undefined;
-  if (versionPath) return versionPath;
-  if (versionId) return `/recipes/versions/${encodeURIComponent(versionId)}`;
+  const versionHref = feedVersionPath(meta?.versionPath, meta?.versionId);
+  if (versionHref) return versionHref;
   if (meta?.mcpCatalog === false) return undefined;
   if (narrationHref) return narrationHref;
   const recipeId =
     (typeof meta?.recipeId === "string" && meta.recipeId) ||
     (typeof meta?.recipe_id === "string" && meta.recipe_id) ||
     undefined;
-  return recipeId ? `/recipes/${recipeId}` : undefined;
+  return feedIdPath("/recipes", recipeId);
 }
 
 function resolveActivityTitle(

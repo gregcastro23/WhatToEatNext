@@ -538,6 +538,16 @@ describe("invokeTool", () => {
     expect(res2.errorCode).toBe("INVALID_ARGS");
   });
 
+  it.each(["../../api/x", "a/b", ".."])("submit_recipe_reflection refuses the recipe id %s", async (recipeId) => {
+    const result = await invokeTool("submit_recipe_reflection", {
+      recipeId,
+      reflection: "Tasty dish",
+      _meta: { apiKey: "test-key" },
+    });
+    expect(result.ok).toBe(false);
+    expect(result.errorCode).toBe("INVALID_ARGS");
+  });
+
   it("submit_recipe_reflection returns QUOTA when balance is insufficient", async () => {
     mockedDebit.mockResolvedValueOnce({
       applied: false,

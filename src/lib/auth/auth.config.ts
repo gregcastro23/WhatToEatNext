@@ -12,6 +12,7 @@
  */
 
 import Google from "next-auth/providers/google";
+import { safeAppPath } from "../security/safeAppPath";
 import { allowlistedRole } from "./adminEmails";
 import {
   SESSION_MAX_AGE_SECONDS,
@@ -123,24 +124,29 @@ export const authConfig = {
     /**
      * Custom redirect callback to support cross-subdomain SSO.
      * By default, NextAuth blocks redirects to origins other than baseUrl.
-     * This allows redirects back to agents.alchm.kitchen or other subdomains.
+     * This allows redirects back to agents.alchm.kitchen or other subdomains,
+     * over https. On this origin only a page of the app is allowed.
      */
     redirect({ url, baseUrl }): string {
-      // Allows relative callback URLs
-      if (url.startsWith("/")) return `${baseUrl}${url}`;
+      // Relative and same-origin callback URLs
+      const path = safeAppPath(url, { origin: baseUrl });
+      if (path !== null) return `${baseUrl}${path}`;
 
-      // Allows callback URLs on the same domain (including subdomains)
+      // Callback URLs on another alchm.kitchen host (including subdomains)
       try {
-        const urlObj = new URL(url);
-        if (urlObj.hostname.endsWith(".alchm.kitchen") || urlObj.hostname === "alchm.kitchen") {
-          return url;
+        const target = new URL(url);
+        const { hostname } = target;
+        if (
+          target.origin !== baseUrl &&
+          target.protocol === "https:" &&
+          (hostname.endsWith(".alchm.kitchen") || hostname === "alchm.kitchen")
+        ) {
+          // The parsed form, so the destination is exactly what was checked.
+          return target.href;
         }
       } catch {
         // Fallback for invalid URLs
       }
-
-      // Allows callback URLs on the same origin
-      if (new URL(url).origin === baseUrl) return url;
 
       return baseUrl;
     },
