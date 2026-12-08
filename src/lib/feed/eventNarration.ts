@@ -12,6 +12,8 @@
  * sensible title-cased fallback when none are present.
  */
 
+import { feedAudioUrl, feedIdPath, feedVersionPath } from "@/lib/feed/safeFeedUrls";
+
 export type FeedMetadata = Record<string, unknown> | null | undefined;
 
 export interface FeedNarration {
@@ -114,12 +116,9 @@ export function narrateFeedEvent(
         getString(metadata, "recipeId") ?? getString(metadata, "recipe_id");
       const isCatalog = getString(metadata, "source") === "catalog_review";
       const isUngrounded = metadata?.mcpCatalog === false;
-      const href =
-        recipeId && !isUngrounded
-          ? isCatalog
-            ? `/recipes/${recipeId}`
-            : `/generated-recipe/${recipeId}`
-          : undefined;
+      const href = isUngrounded
+        ? undefined
+        : feedIdPath(isCatalog ? "/recipes" : "/generated-recipe", recipeId);
       return narration(
         "🍽️",
         recipeName
@@ -133,13 +132,7 @@ export function narrateFeedEvent(
     case "recipe_adapted": {
       const original = getString(metadata, "recipeName");
       const versionName = getString(metadata, "versionName");
-      const versionId = getString(metadata, "versionId");
-      const versionPath = getString(metadata, "versionPath");
-      const href =
-        versionPath ??
-        (versionId
-          ? `/recipes/versions/${encodeURIComponent(versionId)}`
-          : undefined);
+      const href = feedVersionPath(metadata?.versionPath, metadata?.versionId);
       const displayLabel = versionName
         ? `Adapted: ${versionName}`
         : original
@@ -173,7 +166,7 @@ export function narrateFeedEvent(
         getString(metadata, "reflection");
       const ratingStr = rating ? ` (${rating}★)` : "";
       const reviewExcerpt = reviewText ? `: "${truncate(reviewText, 80)}"` : ".";
-      const href = recipeId ? `/recipes/${recipeId}` : undefined;
+      const href = feedIdPath("/recipes", recipeId);
       return narration(
         "📜",
         recipeName
@@ -216,7 +209,7 @@ export function narrateFeedEvent(
         "✅",
         rating ? `${base} and gave it ${rating} stars.` : `${base}.`,
         recipeName ? `Made: ${recipeName}` : "Made a community recipe",
-        recipeId ? `/recipes/${recipeId}` : undefined,
+        feedIdPath("/recipes", recipeId),
       );
     }
 
@@ -234,7 +227,7 @@ export function narrateFeedEvent(
           ? `closed the table on "${title}"${guestPhrase} — the memory is saved.`
           : "closed a table and saved the memory.",
         title ? `Table memory: ${title}` : "Table memory",
-        tableId ? `/tables/${tableId}` : undefined,
+        feedIdPath("/tables", tableId),
       );
     }
 
@@ -316,7 +309,7 @@ export function narrateFeedEvent(
         "🎙️",
         action,
         label,
-        audioUrl ?? (recipeId ? `/recipes/${recipeId}` : undefined),
+        feedAudioUrl(audioUrl) ?? feedIdPath("/recipes", recipeId),
       );
     }
 
@@ -339,7 +332,7 @@ export function narrateFeedEvent(
         : planet
           ? `Transit Insight · ${planet}`
           : "Voice Insight";
-      return narration("📻", action, label, audioUrl);
+      return narration("📻", action, label, feedAudioUrl(audioUrl) ?? undefined);
     }
 
     case "transit_discussion":
@@ -379,7 +372,7 @@ export function narrateFeedEvent(
         "👨‍🍳",
         action,
         label,
-        recipeId ? `/recipes/${recipeId}` : undefined,
+        feedIdPath("/recipes", recipeId),
       );
     }
 

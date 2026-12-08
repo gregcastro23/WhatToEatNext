@@ -21,6 +21,7 @@ import type {
   RecipePostFeedItem,
   YieldClaimFeedItem,
 } from "@/lib/feed/historicalAgentFeed";
+import { feedAudioUrl, feedIdPath, feedLinkHref } from "@/lib/feed/safeFeedUrls";
 
 const FeedEngagementBar = dynamic(
   () => import("@/components/feed/FeedEngagementBar"),
@@ -72,7 +73,7 @@ export function RecipePostCard({
   ].filter((tag): tag is string => Boolean(tag));
   const time = formatRelativeTime(item.createdAt);
   const chatHref = agent.slug ? agentChatUrl(agent.slug) : null;
-  const recipeHref = recipe.id ? `/recipes/${recipe.id}` : null;
+  const recipeHref = feedIdPath("/recipes", recipe.id);
 
   const container = compact
     ? "flex gap-3 items-start group"
@@ -193,6 +194,8 @@ export function AgentEventCard({
   compact?: boolean;
 }) {
   const { agent } = item;
+  const href = feedLinkHref(item.href);
+  const audioUrl = feedAudioUrl(item.audioUrl);
   const elementClass = ELEMENT_COLORS[item.element ?? ""] ?? ELEMENT_COLORS_FALLBACK;
   const tags = [
     item.planetaryHour ? `Hour ${item.planetaryHour}` : null,
@@ -218,9 +221,9 @@ export function AgentEventCard({
       <div className="flex-1 min-w-0">
         <p className={compact ? "text-xs text-white/90 leading-relaxed" : "text-sm text-white/80"}>
           <span className="font-bold text-amber-400 mr-1">{agent.name}</span>{" "}
-          {item.href ? (
+          {href ? (
             <Link
-              href={item.href}
+              href={href}
               className="text-white/80 hover:text-white underline decoration-amber-400/30 underline-offset-2"
             >
               {item.action}
@@ -266,10 +269,10 @@ export function AgentEventCard({
             )}
           </div>
         )}
-        {item.audioUrl && (
+        {audioUrl && (
           <div className="mt-3">
             <FeedAudioPlayer
-              src={item.audioUrl}
+              src={audioUrl}
               title={item.action}
               author={agent.name}
               {...(item.element ? { element: item.element } : {})}

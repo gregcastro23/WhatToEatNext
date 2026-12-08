@@ -12,12 +12,12 @@ import { createHash } from "crypto";
 import { PutObjectCommand, S3Client } from "@aws-sdk/client-s3";
 import { _logger } from "@/lib/logger";
 import { parseImageDataUrl } from "@/lib/media/imageDataUrl";
+import { PUBLIC_MEDIA_BASE } from "@/lib/media/publicMediaBase";
 
 const CF_ACCOUNT_ID = process.env.CLOUDFLARE_ACCOUNT_ID;
 const { R2_ACCESS_KEY_ID } = process.env;
 const { R2_SECRET_ACCESS_KEY } = process.env;
 const R2_BUCKET = process.env.R2_BUCKET_NAME ?? "alchm-assets";
-const R2_DOMAIN = (process.env.NEXT_PUBLIC_R2_DOMAIN ?? "https://assets.alchm.kitchen").replace(/\/$/, "");
 
 const MAX_BYTES = 5 * 1024 * 1024;
 const MIME_EXT: Record<string, string> = {
@@ -68,7 +68,7 @@ export async function storeCookPhoto(userId: string, dataUrl: string): Promise<s
         CacheControl: "public, max-age=31536000, immutable",
       }),
     );
-    return `${R2_DOMAIN}/${key}`;
+    return `${PUBLIC_MEDIA_BASE}/${key}`;
   } catch (err) {
     _logger.error("[cookPhotoStorage] R2 put failed:", err);
     return null;
@@ -103,7 +103,7 @@ export async function storeTablePhoto(tableId: string, dataUrl: string): Promise
         CacheControl: "public, max-age=31536000, immutable",
       }),
     );
-    return `${R2_DOMAIN}/${key}`;
+    return `${PUBLIC_MEDIA_BASE}/${key}`;
   } catch (err) {
     _logger.error("[cookPhotoStorage] R2 put failed (table photo):", err);
     return null;
@@ -137,7 +137,7 @@ export async function storeChatPhoto(userId: string, dataUrl: string): Promise<s
         CacheControl: "public, max-age=31536000, immutable",
       }),
     );
-    return `${R2_DOMAIN}/${key}`;
+    return `${PUBLIC_MEDIA_BASE}/${key}`;
   } catch (err) {
     _logger.error("[cookPhotoStorage] R2 put failed (chat photo):", err);
     return null;

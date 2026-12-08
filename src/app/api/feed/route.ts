@@ -24,6 +24,7 @@ import {
   canonicalizeAgentEmail,
 } from "@/lib/agents/canonicalizeAgentEmail";
 import { RetiredAgentAddressError } from "@/lib/agents/retiredAgentAddresses";
+import { sanitizeAgentFeedPayload } from "@/lib/feed/feedPayloadRules";
 import {
   buildDeliverySummary,
   claimInboundEvent,
@@ -227,8 +228,9 @@ export const POST = withObservability(
       agentEmail: incomingAgentEmail,
       eventType: incomingEventType,
       agentDisplayName: rawDisplayName,
-      metadataPayload,
+      metadataPayload: submittedPayload,
     } = parseResult.data;
+    const metadataPayload = sanitizeAgentFeedPayload(submittedPayload);
     const agentDisplayName = rawDisplayName?.slice(
       0,
       MAX_DISPLAY_NAME_LENGTH,

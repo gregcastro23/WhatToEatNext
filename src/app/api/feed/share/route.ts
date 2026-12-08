@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import { buildCookCardIdentity } from "@/lib/feed/cookCard";
 import { storeCookPhoto } from "@/lib/feed/cookPhotoStorage";
+import { FEED_SHARE_PAYLOADS } from "@/lib/feed/feedPayloadRules";
 import { nextLunarTable } from "@/lib/feed/lunarTables";
 import { _logger } from "@/lib/logger";
 import { rateLimit } from "@/lib/rateLimit";
@@ -49,6 +50,12 @@ export async function POST(request: NextRequest) {
     const { shareType, shareName, shareIdentity, payload } = parsed.data;
     if (isReservedAdaptation(typeof payload?.source === "string" ? payload.source : undefined, payload)) {
       return NextResponse.json({ success: false, message: "Saved adaptation provenance cannot be supplied by a generic share." }, { status: 400 });
+    }
+
+    // Only the fields this share type's composer sends are stored.
+    const fields = FEED_SHARE_PAYLOADS[shareType].safeParse(payload ?? {});
+    if (!fields.success) {
+      return NextResponse.json({ success: false, message: "Invalid share payload." }, { status: 400 });
     }
 
     // Per-post identity choice: `shareIdentity` is canonical, legacy
@@ -111,16 +118,10 @@ export async function POST(request: NextRequest) {
     // Build metadata payload. Identity is stamped by createEvent (v2 stamp +
     // legacy shareName mirror): cooked cards now join the default like every
     // other share (locked decision 4 — real identity by default; the per-post
-    // "Post anonymously" toggle restores pure chart-persona mode). Strip any
-    // client-supplied identity fields so they can't forge a stamp.
-    const {
-      photoDataUrl: _dropped,
-      shareName: _droppedShareName,
-      identity: _droppedIdentity,
-      ...safePayload
-    } = payload ?? {};
+    // "Post anonymously" toggle restores pure chart-persona mode). The parsed
+    // fields carry no identity, card or photo keys, so a client cannot forge them.
     const metadataPayload = {
-      ...safePayload,
+      ...fields.data,
       ...cardExtras,
     };
 

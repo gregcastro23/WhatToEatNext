@@ -14,6 +14,7 @@ import {
   type IgniteResponse,
 } from "@/lib/api/parsers/igniteWireParser";
 import { _logger } from "@/lib/logger";
+import { safeAppPath } from "@/lib/security/safeAppPath";
 import type { BirthData, NatalChart } from "@/types/natalChart";
 import type { Recipe } from "@/types/recipe";
 import { wallClockInputToIso } from "@/utils/astrology/ianaZone";
@@ -49,10 +50,7 @@ function formatWallClockDisplay(dateTime: string | undefined): string | null {
 }
 
 function sanitizeReturn(raw: string | null | undefined): string | null {
-  if (!raw) return null;
-  if (!raw.startsWith("/") || raw.startsWith("//")) return null;
-  if (raw.startsWith("/\\")) return null;
-  return raw;
+  return safeAppPath(raw);
 }
 
 /** POSTs the ignition; throws with the server's own message when it fails. */

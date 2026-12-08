@@ -20,6 +20,7 @@ import {
   type AvatarPerson,
 } from "@/components/tables/ui";
 import type { Element } from "@/components/tables/ui/elements";
+import { feedIdPath, feedPhotoUrl } from "@/lib/feed/safeFeedUrls";
 import type { TableMemoryPayload } from "@/types/table";
 import type { JSX } from "react";
 
@@ -60,7 +61,9 @@ export function TableMemoryCard({
   const dominant = isElement(meta.composite?.dominantElement)
     ? meta.composite?.dominantElement
     : undefined;
-  const photo = meta.photoUrls?.[0];
+  const photo = feedPhotoUrl(meta.photoUrls?.[0]);
+  const tableHref = feedIdPath("/tables", meta.tableId);
+  const titleClassName = "text-gradient-alchm text-2xl font-extrabold underline-offset-4";
 
   return (
     <GlassPanel
@@ -104,12 +107,13 @@ export function TableMemoryCard({
       )}
 
       <div className="p-5 pt-4">
-        <Link
-          href={`/tables/${meta.tableId}`}
-          className="text-gradient-alchm text-2xl font-extrabold underline-offset-4 hover:underline"
-        >
-          {meta.title}
-        </Link>
+        {tableHref ? (
+          <Link href={tableHref} className={`${titleClassName} hover:underline`}>
+            {meta.title}
+          </Link>
+        ) : (
+          <span className={titleClassName}>{meta.title}</span>
+        )}
 
         {guests.length > 0 && (
           <div className="mt-4 flex items-center justify-between">

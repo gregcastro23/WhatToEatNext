@@ -9,6 +9,7 @@ import { readJson } from "@/lib/api/json";
 import { narrateFeedEvent } from "@/lib/feed/eventNarration";
 import type { HistoricalAgentFeedItem } from "@/lib/feed/historicalAgentFeed";
 import { fetchHistoricalAgentFeed } from "@/lib/feed/historicalAgentFeedSource";
+import { feedIdPath } from "@/lib/feed/safeFeedUrls";
 import { _logger } from "@/lib/logger";
 
 const FeedEventSchema = z.object({
@@ -75,14 +76,8 @@ function getEventNarration(event: FeedEvent) {
           ? meta.recipe_id.trim()
           : undefined;
 
-    let href: string | undefined = undefined;
-    if (recipeId) {
-      if (event.eventType === "recipe_generation") {
-        href = `/generated-recipe/${recipeId}`;
-      } else {
-        href = `/recipes/${recipeId}`;
-      }
-    }
+    const base = event.eventType === "recipe_generation" ? "/generated-recipe" : "/recipes";
+    const href = feedIdPath(base, recipeId);
     return { icon: "✨", action: event.action, label: event.action, href };
   }
   return narrateFeedEvent(event.eventType, event.metadataPayload);
