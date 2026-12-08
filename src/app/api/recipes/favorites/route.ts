@@ -73,11 +73,11 @@ async function getAggregatedIngredients(userId: string): Promise<{
     );
 
     return {
-      topTrackedIngredients: (trackedRes.rows || []).map((r) => ({
+      topTrackedIngredients: trackedRes.rows.map((r) => ({
         name: r.name,
         count: Number(r.count),
       })),
-      topLikedIngredients: (likedRes.rows || []).map((r) => ({
+      topLikedIngredients: likedRes.rows.map((r) => ({
         name: r.name,
         count: Number(r.count),
       })),
@@ -106,8 +106,8 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      favorites: result.rows || [],
-      favoriteIds: (result.rows || []).map((r) => r.recipe_id),
+      favorites: result.rows,
+      favoriteIds: result.rows.map((r) => r.recipe_id),
       topTrackedIngredients,
       topLikedIngredients,
     });
@@ -184,8 +184,8 @@ export async function POST(request: NextRequest) {
           data.recipeId,
           data.recipeName,
           data.cuisine ?? null,
-          data.ingredients ?? [],
-          data.likedIngredients ?? [],
+          data.ingredients,
+          data.likedIngredients,
           data.elementalProfile ? JSON.stringify(data.elementalProfile) : null,
           data.notes ?? null,
         ],
@@ -195,7 +195,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({
         success: true,
         isFavorite: true,
-        favorite: result.rows?.[0] || null,
+        favorite: result.rows[0] ?? null,
         topTrackedIngredients,
         topLikedIngredients,
       });
@@ -207,7 +207,7 @@ export async function POST(request: NextRequest) {
       [userId, data.recipeId],
     );
 
-    if (existing.rows && existing.rows.length > 0) {
+    if (existing.rows.length > 0) {
       await executeQuery(
         `DELETE FROM user_favorite_recipes WHERE user_id = $1 AND recipe_id = $2`,
         [userId, data.recipeId],
@@ -232,8 +232,8 @@ export async function POST(request: NextRequest) {
         data.recipeId,
         data.recipeName,
         data.cuisine ?? null,
-        data.ingredients ?? [],
-        data.likedIngredients ?? [],
+        data.ingredients,
+        data.likedIngredients,
         data.elementalProfile ? JSON.stringify(data.elementalProfile) : null,
         data.notes ?? null,
       ],
@@ -243,7 +243,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({
       success: true,
       isFavorite: true,
-      favorite: inserted.rows?.[0] || null,
+      favorite: inserted.rows[0] ?? null,
       topTrackedIngredients,
       topLikedIngredients,
     });

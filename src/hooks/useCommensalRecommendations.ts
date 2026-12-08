@@ -161,13 +161,13 @@ export function useGuestRecommendations(): UseGuestRecommendationsApi {
 
       // The API may prepend the authenticated user as a `self` member; only
       // the commensals (non-self) should be offered for saving as companions.
-      const commensalMembers = (data.groupMembers ?? []).filter(
+      const commensalMembers = data.groupMembers.filter(
         (m: GroupMember) => m.relationship !== "self",
       );
       const savableGuests: SavableGuest[] = commensalMembers.map(
-        (m: GroupMember, i: number) => ({
-          name: m.name ?? guests[i]?.name ?? `Guest ${i + 1}`,
-          birthData: m.birthData ?? guests[i]?.birthData,
+        (m: GroupMember) => ({
+          name: m.name,
+          birthData: m.birthData,
           natalChart: m.natalChart,
         }),
       );
@@ -176,16 +176,16 @@ export function useGuestRecommendations(): UseGuestRecommendationsApi {
         type: "RECS_OK",
         payload: {
           composite: data.compositeChart,
-          recipes: data.recipes ?? [],
-          cookingMethods: data.cookingMethods ?? [],
-          cuisineRecs: data.cuisineRecs ?? [],
+          recipes: data.recipes,
+          cookingMethods: data.cookingMethods,
+          cuisineRecs: data.cuisineRecs,
           savableGuests,
         },
       });
 
       if (location) {
         dispatch({ type: "SEARCHING" });
-        const cuisineName = pickCuisineName(data.cuisineRecs?.[0]);
+        const cuisineName = pickCuisineName(data.cuisineRecs[0]);
         const restaurants = await searchNearbyRestaurants({
           query: cuisineName,
           latitude: location.latitude,

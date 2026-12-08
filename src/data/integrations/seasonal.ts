@@ -29,11 +29,11 @@ export function getSeasonalScore(
   season: Season = getCurrentSeason(),
 ): number {
   // Check if the ingredient exists in seasonal patterns
-  if (!seasonalPatterns[season]?.[ingredientName]) {
+  if (!seasonalPatterns[season][ingredientName]) {
     // If ingredient is not found in the specific season, check if it's marked as 'all' seasons
     if (
       season !== "all" &&
-      seasonalPatterns["all"]?.[ingredientName]
+      seasonalPatterns["all"][ingredientName]
     ) {
       return seasonalPatterns["all"][ingredientName] as number;
     }
@@ -51,20 +51,17 @@ export function getSeasonalData(
   season: Season = getCurrentSeason(),
 ): SeasonalData {
   const availability = getSeasonalScore(ingredientName, season);
-  // `Season` includes "fall", for which `seasonalUsage` has no key, so this is
-  // undefined at runtime however the object literal's own type reads.
-  const usageData: SeasonUsageData | undefined = seasonalUsage[season];
+  const usageData: SeasonUsageData = seasonalUsage[season];
   // An ingredient with no entry for this season has no recorded traditional use.
   // `growing` is the season's own crop list, not this ingredient's -- falling
   // back to it would attribute one constant list to every ingredient.
-  const usageEntry: unknown = usageData?.[ingredientName];
+  const usageEntry: unknown = usageData[ingredientName];
   const traditionalUse: string[] = Array.isArray(usageEntry)
     ? usageEntry.filter((v): v is string => typeof v === "string")
     : [];
 
   // Get complementary flavors for the season
-  // Add type assertion to handle the unknown type
-  const seasonalData = seasonalPatterns[season] || {};
+  const seasonalData = seasonalPatterns[season];
   const complementaryFlavors = Object.entries(seasonalData)
     .filter(
       ([_key, value]) =>
@@ -110,7 +107,7 @@ export const _unifiedSeasonalSystem = {
     season: Season = getCurrentSeason(),
     minScore = 0.6,
   ) => {
-    const seasonData = seasonalPatterns[season] || {};
+    const seasonData = seasonalPatterns[season];
     return Object.entries(seasonData)
       .filter(
         ([_key, value]) =>
@@ -125,8 +122,8 @@ export const _unifiedSeasonalSystem = {
     ["spring", "summer", "fall", "winter", "all"] as Season[],
 
   getSeasonalRecommendations: (season: Season = getCurrentSeason()) => {
-    const ingredients = seasonalPatterns[season] || {};
-    const usage = seasonalUsage[season] || {};
+    const ingredients = seasonalPatterns[season];
+    const usage = seasonalUsage[season];
 
     return {
       topIngredients: Object.entries(ingredients)

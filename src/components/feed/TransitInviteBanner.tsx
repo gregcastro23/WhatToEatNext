@@ -54,23 +54,28 @@ export function TransitInviteBanner(): JSX.Element | null {
 
   const hit = useMemo<TransitHit | null>(() => {
     const natalPlanets = currentUser?.natalChart?.planets;
-    const transits = state?.planetaryPositions as
-      | Record<string, { sign?: string; degree?: number; exactLongitude?: number }>
-      | undefined;
-    if (!Array.isArray(natalPlanets) || natalPlanets.length === 0 || !transits) return null;
+    const transits = state.planetaryPositions;
+    if (!Array.isArray(natalPlanets) || natalPlanets.length === 0) return null;
 
     let best: TransitHit | null = null;
     for (const [planetKey, pos] of Object.entries(transits)) {
-      const lon = typeof pos?.exactLongitude === "number" ? pos.exactLongitude : null;
-      if (lon === null || !pos?.sign) continue;
+      if (typeof pos !== "object" || pos === null) continue;
+      const lon =
+        "exactLongitude" in pos && typeof pos.exactLongitude === "number"
+          ? pos.exactLongitude
+          : null;
+      const sign = "sign" in pos && typeof pos.sign === "string" ? pos.sign : "";
+      if (lon === null || !sign) continue;
+      const rawDegree =
+        "degree" in pos && typeof pos.degree === "number" ? pos.degree : lon % 30;
       for (const natal of natalPlanets) {
-        if (typeof natal?.position !== "number" || !natal?.name) continue;
+        if (typeof natal.position !== "number") continue;
         const orb = angularDelta(lon, natal.position);
         if (orb <= ORB_DEGREES && (!best || orb < best.orb)) {
           best = {
             transitPlanet: planetKey,
-            transitSign: String(pos.sign),
-            transitDegree: Math.floor(typeof pos.degree === "number" ? pos.degree : lon % 30),
+            transitSign: sign,
+            transitDegree: Math.floor(rawDegree),
             natalPlanet: String(natal.name),
             orb,
           };
@@ -78,7 +83,7 @@ export function TransitInviteBanner(): JSX.Element | null {
       }
     }
     return best;
-  }, [state?.planetaryPositions, currentUser?.natalChart?.planets]);
+  }, [state.planetaryPositions, currentUser?.natalChart?.planets]);
 
   if (!hit) return null;
 

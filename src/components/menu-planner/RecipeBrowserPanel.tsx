@@ -146,12 +146,11 @@ interface RecipeBrowserPanelProps {
 }
 
 export function getPlanetaryResonance(recipe: Recipe, planet: string): number {
-  const props = recipe.elementalProperties || {};
-  // Handle casing variations
-  const fire = props.Fire ?? props.fire ?? 0.25;
-  const water = props.Water ?? props.water ?? 0.25;
-  const earth = props.Earth ?? props.earth ?? 0.25;
-  const air = props.Air ?? props.air ?? 0.25;
+  const props = recipe.elementalProperties;
+  const fire = props.Fire;
+  const water = props.Water;
+  const earth = props.Earth;
+  const air = props.Air;
 
   let baseScore = 70;
   const planetLower = planet.toLowerCase();
@@ -349,7 +348,7 @@ export default function RecipeBrowserPanel({
 
     if (activeElementFilter) {
       results = results.filter((recipe) => {
-        const props = recipe.elementalProperties || {};
+        const props = recipe.elementalProperties;
         const key = activeElementFilter.charAt(0).toUpperCase() + activeElementFilter.slice(1);
         const val = props[key] ?? props[activeElementFilter] ?? 0;
         return val > 0.2; // significant presence (>20%)

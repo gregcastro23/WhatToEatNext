@@ -317,10 +317,10 @@ export function getStatisticsForPeriod(
   }
 
   const aNumberSeries = samples.map(
-    (s) => (s.esms[0] ?? 0) + (s.esms[1] ?? 0) + (s.esms[2] ?? 0) + (s.esms[3] ?? 0),
+    (s) => s.esms[0] + s.esms[1] + s.esms[2] + s.esms[3],
   );
   const aNumberCurrent =
-    (current.esms[0] ?? 0) + (current.esms[1] ?? 0) + (current.esms[2] ?? 0) + (current.esms[3] ?? 0);
+    current.esms[0] + current.esms[1] + current.esms[2] + current.esms[3];
   const aNumberCtx = build(aNumberSeries, aNumberCurrent);
 
   const planets = detectPlanets(samples);
