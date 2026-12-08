@@ -276,11 +276,14 @@ export function buildIngredientKeyResolver(
 
   const env: ResolverEnv = { exactForms, pluralForms, validKeys, resolveSingle };
   const memo = new Map<string, readonly ResolvedIngredientKey[]>();
-  return (text) => {
+  const resolve = (text: string): readonly ResolvedIngredientKey[] => {
     const cached = memo.get(text);
     if (cached !== undefined) return cached;
     const result = resolveWithParens(text, env);
     memo.set(text, result);
     return result;
   };
+  return Object.assign(resolve, {
+    isExact: (text: string): boolean => lookupExact(exactForms, text) !== null,
+  });
 }

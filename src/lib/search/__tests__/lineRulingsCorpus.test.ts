@@ -13,6 +13,7 @@ import {
   stripParentheses,
 } from "../lineRulings";
 import { buildIndexForRecipes } from "../loader";
+import { PREP_NOTE_LEADS, matchPrepNoteLead } from "../prepNotes";
 import { keysForLine, splitOutsideParens, type IngredientKeyResolver } from "../recipeIngredientIndex";
 import type { SearchIndex } from "../searchIndex";
 import type { IngredientRecord } from "../types";
@@ -140,6 +141,55 @@ describe("Step 4 curated rulings over the real corpus (Rulings 5, 6, 7, 8, 15)",
         return matchMeatCut(side)?.cut === row.cut && resolved.keys.includes(row.target);
       });
       expect(hasDecidingHit).toBe(true);
+    }
+  });
+});
+
+describe("Step 3 list split + prep-note guard over the real corpus (Rulings 9–11, 17, 21)", () => {
+  it.each([
+    // Ruling 21 required fixtures
+    ["thyme, rosemary", ["thyme", "rosemary"], false, []],
+    ["garlic, minced", ["garlic"], false, []],
+    ["onion, cut into rings", ["onion"], false, []],
+    ["chicken, marinated in yogurt", ["chicken"], false, []],
+    ["salt, fresh thyme", ["salt", "fresh_thyme"], false, []],
+    ["thyme, rosemary, chopped", ["thyme", "rosemary"], false, []],
+    ["mixed firm and flaky fish", ["mixed_firm_and_flaky_fish"], false, []],
+    // Real corpus multi-item lists, Oxford comma, '&', '/', and/or, and Ruling 10/19 guards
+    ["allspice, clove, cumin", ["allspice", "cloves", "cumin"], false, []],
+    ["almonds, pecans, and sesame seeds", ["almonds", "pecans", "sesame_seeds"], false, []],
+    ["cinnamon stick & star anise", ["cinnamon", "star_anise"], false, []],
+    ["cilantro and diced onions", ["cilantro", "onion"], false, []],
+    ["salt and freshly ground black pepper", ["salt", "black_pepper"], false, []],
+    ["beef and anchovy stock", ["beef", "anchovies"], false, ["anchovies"]],
+    ["tomato sauce/vinegar", ["tomato_sauce", "vinegar"], true, []],
+    ["ginger/onion", ["ginger", "onion"], true, []],
+    ["leftover/dry injera", ["leftover_dry_injera"], false, []],
+    ["s&b curry powder", ["curry_powder"], false, []],
+    ["rind of 1/2 lemon and juice", ["lemon"], false, []],
+    ["juice from 1/4 cup peeled and grated ginger", ["ginger"], false, []],
+    ["aged napa cabbage kimchi, with juice", ["kimchi"], false, []],
+  ])("%s → %j (alt=%s, derived=%j)", (line, keys, alternative, derived) => {
+    expect(keysForLine(line, keyOf)).toEqual({ keys, alternative, derived });
+  });
+
+  it("Ruling 17: PREP_NOTE_LEADS has bases, excludes 'fresh'/'dried', and corpus-scoped rows hit live lines", () => {
+    const leads = PREP_NOTE_LEADS.map((entry) => entry.lead);
+    expect(new Set(leads).size).toBe(PREP_NOTE_LEADS.length);
+    expect(leads).not.toContain("fresh");
+    expect(leads).not.toContain("dried");
+
+    const trailingCommaSegments = distinctLines.flatMap((line) => {
+      const segs = splitOutsideParens(line, /^,\s*/);
+      return segs.length > 1 ? segs.slice(1) : [];
+    });
+
+    for (const entry of PREP_NOTE_LEADS) {
+      expect(entry.lead).toBe(entry.lead.trim().toLowerCase());
+      expect(entry.basis.trim().length).toBeGreaterThan(10);
+      if (entry.scope === "corpus") {
+        expect(trailingCommaSegments.some((seg) => matchPrepNoteLead(seg)?.lead === entry.lead)).toBe(true);
+      }
     }
   });
 });
