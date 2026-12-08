@@ -10,6 +10,34 @@ import type {
 } from "@/types/alchemy";
 import type { CelestialPosition } from "@/types/celestial";
 
+const ACTIVE_PLANET_BY_NAME = new Map<string, PlanetName>([
+  ["Sun", "Sun"],
+  ["Moon", "Moon"],
+  ["Mercury", "Mercury"],
+  ["Venus", "Venus"],
+  ["Mars", "Mars"],
+  ["Jupiter", "Jupiter"],
+  ["Saturn", "Saturn"],
+  ["Uranus", "Uranus"],
+  ["Neptune", "Neptune"],
+  ["Pluto", "Pluto"],
+]);
+
+const ZODIAC_SIGN_BY_NAME = new Map<string, ZodiacSignType>([
+  ["aries", "aries"],
+  ["taurus", "taurus"],
+  ["gemini", "gemini"],
+  ["cancer", "cancer"],
+  ["leo", "leo"],
+  ["virgo", "virgo"],
+  ["libra", "libra"],
+  ["scorpio", "scorpio"],
+  ["sagittarius", "sagittarius"],
+  ["capricorn", "capricorn"],
+  ["aquarius", "aquarius"],
+  ["pisces", "pisces"],
+]);
+
 /**
  * A utility function for logging debug information
  * This is a safe replacement for _logger.info that can be disabled in production
@@ -417,18 +445,18 @@ export function getCurrentAstrologicalState(): AstrologicalState {
     const dominantElement = getDominantElement(elementCounts) as Element;
 
     // Map planets to names
-    const activePlanets = Object.keys(positions || {}).filter(
-      (p) =>
-        !["northNode", "southNode", "Chiron", "Ascendant", "MC"].includes(p),
-    ) as PlanetName[];
+    const activePlanets = Object.keys(positions).flatMap((p) => {
+      const planet = ACTIVE_PLANET_BY_NAME.get(p);
+      return planet ? [planet] : [];
+    });
 
     // Format lunar phase
     const phase = calculateLunarPhase();
     const lunarPhase = getLunarPhaseName(phase) as LunarPhase;
 
     // Provide Sun and Moon signs
-    const sunSign = (positions.Sun?.sign as ZodiacSignType) || "aries";
-    const moonSign = (positions.moon?.sign as ZodiacSignType) || "cancer";
+    const sunSign = ZODIAC_SIGN_BY_NAME.get((positions.Sun?.sign ?? "").toLowerCase()) ?? "aries";
+    const moonSign = ZODIAC_SIGN_BY_NAME.get((positions.moon?.sign ?? "").toLowerCase()) ?? "cancer";
 
     // Return formatted state
     return {
@@ -547,8 +575,8 @@ export function validatePlanetaryPositions(
   positions: { [key: string]: unknown },
   _date: Date = new Date(),
 ): { [key: string]: CelestialPosition } {
-  // If positions are missing or empty, use reliable positions
-  if (!positions || Object.keys(positions || {}).length === 0) {
+  // If positions are empty, use reliable positions
+  if (Object.keys(positions).length === 0) {
     return getReliablePlanetaryPositions();
   }
 

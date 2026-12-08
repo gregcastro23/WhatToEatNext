@@ -76,7 +76,7 @@ function resolveMethodKey(slug: string): string | null {
 
 function displayName(key: string, method: CookingMethodData): string {
   const profile = getAlchemicalProfile(key);
-  return (profile?.displayName ?? method.name ?? key).replace(/_/g, " ");
+  return (profile?.displayName ?? method.name).replace(/_/g, " ");
 }
 
 function fallbackProfile(
@@ -88,7 +88,7 @@ function fallbackProfile(
   return {
     epithet: method.culinaryArchetype ?? "The Transmutation",
     classification: "TRANSMUTATION",
-    tagline: method.shortDescription ?? method.description ?? "",
+    tagline: method.shortDescription ?? method.description,
     accent: "plasma",
   };
 }
@@ -109,7 +109,7 @@ export async function generateMetadata({
   if (!method) return { title: "Cooking method not found" };
   const profile = getAlchemicalProfile(key);
   const name = displayName(key, method);
-  const description = (profile?.tagline ?? method.description ?? "").slice(0, 158);
+  const description = (profile?.tagline ?? method.description).slice(0, 158);
   return {
     title: `${name.charAt(0).toUpperCase()}${name.slice(1)} — ${profile?.epithet ?? "Cooking Method"}`,
     description,
@@ -182,7 +182,7 @@ export default async function CookingMethodPage({
   const display = profile ?? fallbackProfile(method);
   const name = displayName(key, method);
   const signature = elementalSignature(method.elementalEffect);
-  const dominant = (signature.dominant ?? "Fire");
+  const { dominant } = signature;
   const reference = METHOD_PHYSICAL_REFERENCE[key];
 
   const benefits = asStringArray(method.benefits);

@@ -49,7 +49,7 @@ export type GlobalPropertyAverages = typeof CUISINE_GLOBAL_AVERAGES;
  * generator treats it as a single word.
  */
 export function normalizeCuisineName(value: string): string {
-  const trimmed = value?.trim?.() ?? "";
+  const trimmed = value.trim();
   if (!trimmed) return trimmed;
   if (/middle\s*eastern/i.test(trimmed)) return "Middle Eastern";
   return trimmed
@@ -72,7 +72,7 @@ function buildIndex(): Map<string, CuisineIndexEntry> {
     map.set(key, {
       ...entry,
       cuisine: key,
-      signatures: [...(entry.signatures ?? [])],
+      signatures: [...entry.signatures],
       ...(entry.planetaryPatterns
         ? { planetaryPatterns: [...entry.planetaryPatterns] }
         : {}),
@@ -138,7 +138,7 @@ export function getDominantElementForCuisine(
   let dominant: ClassicalElement = "Fire";
   let highest = -Infinity;
   for (const element of order) {
-    const value = Number(averages[element] ?? 0);
+    const value = Number(averages[element]);
     if (value > highest) {
       highest = value;
       dominant = element;

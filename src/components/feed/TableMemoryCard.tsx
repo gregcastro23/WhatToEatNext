@@ -54,14 +54,13 @@ export function TableMemoryCard({
   viewerKinds,
   commentCount,
 }: TableMemoryCardProps): JSX.Element {
-  const guests: AvatarPerson[] = (meta.guests ?? []).map((guest, index) => ({
+  const guests: AvatarPerson[] = meta.guests.map((guest, index) => ({
     name: guest.name,
     element: ELEMENT_CYCLE[index % ELEMENT_CYCLE.length],
   }));
-  const dominant = isElement(meta.composite?.dominantElement)
-    ? meta.composite?.dominantElement
-    : undefined;
-  const photo = feedPhotoUrl(meta.photoUrls?.[0]);
+  const dominantRaw = meta.composite?.dominantElement;
+  const dominant = isElement(dominantRaw) ? dominantRaw : undefined;
+  const photo = feedPhotoUrl(meta.photoUrls[0]);
   const tableHref = feedIdPath("/tables", meta.tableId);
   const titleClassName = "text-gradient-alchm text-2xl font-extrabold underline-offset-4";
 
@@ -77,7 +76,7 @@ export function TableMemoryCard({
           <p className="mt-1 text-sm text-alchm-fg">
             <span className="font-bold">{actorName}</span> gathered{" "}
             {meta.guestCount === 1 ? "a table" : `${meta.guestCount} at the table`}
-            {meta.venue?.name ? ` at ${meta.venue.name}` : ""}
+            {meta.venue.name ? ` at ${meta.venue.name}` : ""}
           </p>
         </div>
         <span className="shrink-0 text-[10px] font-mono text-alchm-fg-mute">
@@ -122,7 +121,7 @@ export function TableMemoryCard({
           </div>
         )}
 
-        {meta.menu?.length > 0 && (
+        {meta.menu.length > 0 && (
           <p className="mt-3 truncate text-xs text-alchm-fg-mute">
             {meta.menu.map((item) => item.name).join(" · ")}
           </p>

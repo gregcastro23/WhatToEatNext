@@ -85,7 +85,7 @@ function chainMeta() {
     chainName: chain.name,
     testnet: chain.testnet ?? false,
     contractAddress: esmsOnchainConfigured() ? esmsContractAddress() : null,
-    explorerBaseUrl: chain.blockExplorers?.default?.url ?? null,
+    explorerBaseUrl: chain.blockExplorers.default.url,
   };
 }
 
@@ -145,8 +145,7 @@ function claimToResponse(claim: EsmsOnchainClaim): EsmsClaimResponse {
     amounts: claim.amounts,
     status: claim.status,
     txHash: claim.txHash,
-    explorerUrl:
-      claim.txHash && meta.explorerBaseUrl ? `${meta.explorerBaseUrl}/tx/${claim.txHash}` : null,
+    explorerUrl: claim.txHash ? `${meta.explorerBaseUrl}/tx/${claim.txHash}` : null,
   };
 }
 

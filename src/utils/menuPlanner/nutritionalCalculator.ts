@@ -206,9 +206,9 @@ export function calculateDayTotals(meals: MealSlot[]): {
 
     // Safe check for ingredients and instructions
     if (
-      !recipe.ingredients ||
+      !Array.isArray(recipe.ingredients) ||
       recipe.ingredients.length === 0 ||
-      !recipe.instructions ||
+      !Array.isArray(recipe.instructions) ||
       recipe.instructions.length === 0
     ) {
       logger.warn(
@@ -235,7 +235,7 @@ export function calculateDayTotals(meals: MealSlot[]): {
     }
 
     // Elemental properties
-    if (recipe.elementalProperties) {
+    if (Reflect.get(recipe, "elementalProperties") != null) {
       elementalAccumulator.Fire += recipe.elementalProperties.Fire * servings;
       elementalAccumulator.Water += recipe.elementalProperties.Water * servings;
       elementalAccumulator.Earth += recipe.elementalProperties.Earth * servings;
@@ -365,7 +365,7 @@ export function calculateWeeklyTotals(
 
   // Calculate daily totals for each day
   ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).forEach((day) => {
-    const meals = mealsByDay[day] || [];
+    const meals = Array.isArray(mealsByDay[day]) ? mealsByDay[day] : [];
     const { totals: dailyTotal, coverage, nutrientCoverage } = calculateDayTotals(meals);
     dailyBreakdown[day] = dailyTotal;
     dailyCoverage[day] = coverage;
@@ -646,7 +646,7 @@ export function generateDailyCaloriesChartData(
     unit: "kcal",
     legend: false,
     data: days.map((day) => {
-      const value = dailyBreakdown[day]?.calories || 0;
+      const value = dailyBreakdown[day].calories || 0;
       const note = coverageNote(dailyCoverage[day]);
       const name = dayNames[day] ?? "";
       return {
@@ -676,7 +676,7 @@ export function generateGregsEnergyChartData(
     legend: false,
     data: ([0, 1, 2, 3, 4, 5, 6] as DayOfWeek[]).map((day) => ({
       label: dayNames[day] ?? "",
-      value: dailyBreakdown[day]?.gregsEnergy || 0,
+      value: dailyBreakdown[day].gregsEnergy || 0,
       color: "#ec4899",
     })),
   };

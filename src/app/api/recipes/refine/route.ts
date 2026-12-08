@@ -50,8 +50,8 @@ export async function POST(request: NextRequest) {
     // it through the same chart × current-sky multiplier so the economy stays
     // self-consistent. A user the universe says Substance is hard to come by
     // for right now feels that friction here too.
-    const baseSubstance = OPERATION_COSTS.refine_oracle.substance ?? 0;
-    const natalPositions = getCapitalizedNatalPositions(user.profile?.natalChart);
+    const baseSubstance = OPERATION_COSTS.refine_oracle.substance;
+    const natalPositions = getCapitalizedNatalPositions(user.profile.natalChart);
     const pricing = await getPersonalizedPricingContext(natalPositions);
     const { substance: liveSubstance } = applyPersonalizedPricing(
       { spirit: 0, essence: 0, matter: 0, substance: baseSubstance },
@@ -109,7 +109,7 @@ export async function POST(request: NextRequest) {
       })
     );
 
-    scoredRecipes.sort((a, b) => (b.score ?? 0) - (a.score ?? 0));
+    scoredRecipes.sort((a, b) => b.score - a.score);
 
     const newBalances = await tokenEconomy.getBalances(user.id);
 

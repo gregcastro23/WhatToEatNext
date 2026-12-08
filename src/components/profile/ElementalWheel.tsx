@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { useAlchemical } from '@/contexts/AlchemicalContext/hooks';
 import type { NatalChart } from '@/types/natalChart';
 
 interface ElementalWheelProps {
@@ -28,9 +27,8 @@ function describeArc(cx: number, cy: number, r: number, startAngle: number, endA
 }
 
 export const ElementalWheel: React.FC<ElementalWheelProps> = ({ natalChart }) => {
-  const { getDominantElement } = useAlchemical();
-  const natal = natalChart.elementalBalance || { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
-  const dominantElement = natalChart.dominantElement || getDominantElement();
+  const natal = natalChart.elementalBalance;
+  const { dominantElement } = natalChart;
   const dominantConfig = ELEMENTS.find(e => e.name === dominantElement) ?? ELEMENTS[0];
   if (!dominantConfig) return null;
 
@@ -71,7 +69,7 @@ export const ElementalWheel: React.FC<ElementalWheelProps> = ({ natalChart }) =>
 
             {/* Elemental arcs */}
             {ELEMENTS.map((elem, i) => {
-              const val = natal[elem.name] ?? 0;
+              const val = natal[elem.name];
               const startAngle = elem.angle;
               const sweep = Math.max(val * 86, 4);
               return (
@@ -103,7 +101,7 @@ export const ElementalWheel: React.FC<ElementalWheelProps> = ({ natalChart }) =>
         {/* Legend */}
         <div className="flex-1 space-y-4">
           {ELEMENTS.map((elem) => {
-            const val = natal[elem.name] ?? 0;
+            const val = natal[elem.name];
             const pct = Math.round(val * 100);
             const isDominant = elem.name === dominantElement;
             return (

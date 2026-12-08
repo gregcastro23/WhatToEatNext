@@ -53,10 +53,10 @@ function extractNutritionValues(recipe: Recipe, servings: number) {
   const n = recipe.nutrition;
   if (!n) return null;
 
-  const calories = (n.calories ?? 0) * servings;
-  const protein = (n.protein ?? 0) * servings;
-  const carbs = (n.carbs ?? 0) * servings;
-  const fat = (n.fat ?? 0) * servings;
+  const calories = n.calories * servings;
+  const protein = n.protein * servings;
+  const carbs = n.carbs * servings;
+  const fat = n.fat * servings;
   const fiber = (n.fiber ?? 0) * servings;
   const sodium = (n.sodium ?? 0) * servings;
 

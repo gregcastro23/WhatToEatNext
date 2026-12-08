@@ -177,7 +177,7 @@ function useRecommendedIngredients(limit = 8): IngredientCardData[] | null {
             return {
               id: it.id,
               name: it.name,
-              category: (it.category ?? "other").toUpperCase(),
+              category: it.category.toUpperCase(),
               element: it.elemental_affinity,
               match: it.match_score,
               properties: it.thermo,
@@ -386,12 +386,12 @@ export default function LaboratoryDashboardPage(): JSX.Element {
 
   const planetaryHour = alch?.planetaryHour ?? "Sun";
   const astroRows = alch
-    ? buildAstroRows(alch.planetaryPositions ?? {}, planetaryHour)
+    ? buildAstroRows(alch.planetaryPositions, planetaryHour)
     : [];
 
   const sunSign =
-    currentUser?.natalChart?.planets?.find((p) => p.name === "Sun")?.sign ?? null;
-  const birthDate = currentUser?.birthData?.dateTime?.split("T")[0] ?? null;
+    currentUser?.natalChart?.planets.find((p) => p.name === "Sun")?.sign ?? null;
+  const birthDate = currentUser?.birthData?.dateTime.split("T")[0] ?? null;
 
   // A signed-in user with no natal profile hasn't entered birth data yet — the
   // old "Sign in to populate" copy was wrong for them. Branch the prompt: guests
