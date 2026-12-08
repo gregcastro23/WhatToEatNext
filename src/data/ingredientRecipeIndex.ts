@@ -12,6 +12,7 @@
  * measurement pulled verbatim from the recipe.
  */
 
+import { INGREDIENT_SYNONYMS } from "@/lib/search/synonyms";
 import { isInternalCuisineCode } from "@/utils/internalCuisineCodes";
 import rawIndex from "./generated/ingredientRecipeIndex.json";
 import { containmentDetailMatcher, type ContainmentMatch, type SlugFilter } from "./ingredientContainment";
@@ -99,18 +100,12 @@ function assertIndexPayload(payload: unknown): IngredientRecipeIndex {
 const INDEX = assertIndexPayload(rawIndex);
 const INDEX_KEYS = new Set(Object.keys(INDEX));
 
-/** "cherries" → "cherry", "tomatoes" → "tomato", "lemons" → "lemon". */
+/** "cherries" → "cherry", "tomatoes" → "tomato", "lemons" → "lemon", "bay leaves" → "bay leaf". */
 function singularForm(norm: string): string {
+  if (norm.endsWith("leaves") && norm.length > 6) return `${norm.slice(0, -6)}leaf`;
   if (norm.endsWith("ies") && norm.length > 4) return `${norm.slice(0, -3)}y`;
   if (norm.endsWith("es") && norm.length > 3) return norm.slice(0, -2);
   return norm.endsWith("s") && norm.length > 2 ? norm.slice(0, -1) : norm;
-}
-
-const ALIAS_TO_SLUG = new Map<string, string>();
-for (const slug of INDEX_KEYS) {
-  const norm = normalizeIngredientInput(slug);
-  ALIAS_TO_SLUG.set(norm, slug);
-  ALIAS_TO_SLUG.set(singularForm(norm), slug);
 }
 
 /**
@@ -125,15 +120,6 @@ const CONTAINMENT_STOPWORDS = new Set([
 ]);
 
 const CLAUSE_CAPTURE = /([,;()/])/;
-
-/** Containment over every alias of 4+ characters that is not a bare descriptor. */
-const containedMatch = containmentDetailMatcher(
-  new Map(
-    Array.from(ALIAS_TO_SLUG.entries()).filter(
-      ([alias]) => alias.length >= 4 && !CONTAINMENT_STOPWORDS.has(alias),
-    ),
-  ),
-);
 const ANY_SLUG: SlugFilter = () => true;
 
 interface CandidateText {
@@ -167,14 +153,60 @@ function buildCandidates(input: string): CandidateText[] {
   return candidates;
 }
 
-function slugMatchFor({ plain, claused }: CandidateText, accepts: SlugFilter): ContainmentMatch | null {
-  const exact = toSlug(plain);
-  if (INDEX_KEYS.has(exact) && accepts(exact)) return { slug: exact, derived: false };
-  const byAlias = ALIAS_TO_SLUG.get(plain);
-  if (byAlias !== undefined && accepts(byAlias)) return { slug: byAlias, derived: false };
-  // Containment fallback for prefixed names and derived products.
-  return containedMatch(claused, accepts);
+function buildAliasTable(keySet: ReadonlySet<string>): Map<string, string> {
+  const aliases = new Map<string, string>();
+  for (const slug of keySet) {
+    const norm = normalizeIngredientInput(slug);
+    aliases.set(norm, slug);
+    aliases.set(singularForm(norm), slug);
+    if (norm.endsWith(" leaf")) aliases.set(`${norm.slice(0, -5)} leaves`, slug);
+  }
+  for (const { term, canonical } of INGREDIENT_SYNONYMS) {
+    if (!keySet.has(canonical)) continue;
+    const norm = normalizeIngredientInput(term);
+    if (norm && !aliases.has(norm)) aliases.set(norm, canonical);
+  }
+  return aliases;
 }
+
+/**
+ * Build an ingredient slug/alias/containment matcher scoped to `keys`. Used both
+ * at runtime over `INDEX_KEYS` and by `scripts/buildIngredientRecipeIndex.ts`
+ * over the union catalog keys so index generation is non-circular.
+ */
+export function buildSlugMatcherForKeys(
+  keys: Iterable<string>,
+): (input: string, accepts?: SlugFilter) => ContainmentMatch | null {
+  const keySet = new Set(keys);
+  const aliasToSlug = buildAliasTable(keySet);
+  const containedMatch = containmentDetailMatcher(
+    new Map(
+      Array.from(aliasToSlug.entries()).filter(
+        ([alias]) => alias.length >= 4 && !CONTAINMENT_STOPWORDS.has(alias),
+      ),
+    ),
+  );
+
+  const matchCandidate = ({ plain, claused }: CandidateText, accepts: SlugFilter): ContainmentMatch | null => {
+    const exact = toSlug(plain);
+    if (keySet.has(exact) && accepts(exact)) return { slug: exact, derived: false };
+    const byAlias = aliasToSlug.get(plain);
+    if (byAlias !== undefined && accepts(byAlias)) return { slug: byAlias, derived: false };
+    // Containment fallback for prefixed names and derived products.
+    return containedMatch(claused, accepts);
+  };
+
+  return (input: string, accepts: SlugFilter = ANY_SLUG): ContainmentMatch | null => {
+    if (!input) return null;
+    for (const candidate of buildCandidates(input)) {
+      const match = matchCandidate(candidate, accepts);
+      if (match !== null) return match;
+    }
+    return null;
+  };
+}
+
+const resolveIndexSlugMatch = buildSlugMatcherForKeys(INDEX_KEYS);
 
 /**
  * Resolve a canonical index slug and derived-product attribution from a
@@ -184,12 +216,7 @@ export function resolveIngredientSlugMatch(
   input: string,
   accepts: SlugFilter = ANY_SLUG,
 ): ContainmentMatch | null {
-  if (!input) return null;
-  for (const candidate of buildCandidates(input)) {
-    const match = slugMatchFor(candidate, accepts);
-    if (match !== null) return match;
-  }
-  return null;
+  return resolveIndexSlugMatch(input, accepts);
 }
 
 /**

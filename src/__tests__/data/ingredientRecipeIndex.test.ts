@@ -57,12 +57,13 @@ describe("ingredientRecipeIndex", () => {
   });
 
   describe("accepts: slugs a caller cannot use", () => {
-    it("by default every slug is usable, so the drawer keeps its answer", () => {
-      expect(resolveIngredientSlug("ground beef")).toBe("ground_beef");
+    it("aligns ground beef with the catalog beef card (Rulings 7 & 18)", () => {
+      expect(resolveIngredientSlug("ground beef")).toBe("beef");
     });
 
-    it("a rejected slug is skipped at every step, reaching the name inside it", () => {
-      expect(resolveIngredientSlug("ground beef", (slug) => slug !== "ground_beef")).toBe("beef");
+    it("by default every card slug is usable, and a rejected slug is skipped to reach the head", () => {
+      expect(resolveIngredientSlug("beef flank steak")).toBe("flank_steak");
+      expect(resolveIngredientSlug("beef flank steak", (slug) => slug !== "flank_steak")).toBe("beef");
     });
   });
 
@@ -71,6 +72,8 @@ describe("ingredientRecipeIndex", () => {
     ["navel oranges", "orange"],
     ["-2 jalapeño peppers", "jalapenos"],
     ["crème fraîche", "creme_fraiche"],
+    ["large eggs", "chicken_egg"],
+    ["sachet of 2 bay leaves", "bay_leaf"],
   ])("plurals and accents fold: %s → %s", (input, slug) => {
     expect(resolveIngredientSlug(input)).toBe(slug);
   });

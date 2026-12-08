@@ -220,10 +220,14 @@ describe("reverse index: a recipe line is filed under its head ingredient", () =
     // 2,675 distinct lines: unit-word 0, generic 4, modifier 13, unruled 0, stale 0,
     // unresolved 236, derived 78 (57 multi-item list lines & '/' alternatives expanded across
     // 33 ingredients with 0 diet flips).
+    // [MEASURED 2026-12-08] step 5 (drawer index rebuild via shared Step 3 resolver,
+    // Rulings 18 & 22) over 2,675 distinct lines: unit-word 0, generic 4, modifier 13,
+    // unruled 0, stale 0, unresolved 236 → 190 (-46 from 1,002 union catalog keys +
+    // eggs/bay leaves alias alignment), derived 78, vegan 412, vegetarian 676.
     expect(summary.flagged["unit-word"]).toBe(0);
     expect(summary.flagged.generic).toBeLessThanOrEqual(4);
     expect(summary.flagged.modifier).toBeLessThanOrEqual(13);
-    expect(summary.unresolved).toBeLessThanOrEqual(236);
+    expect(summary.unresolved).toBeLessThanOrEqual(190);
     expect(summary.derived).toBeGreaterThanOrEqual(75);
   });
 
