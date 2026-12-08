@@ -6,7 +6,6 @@ import {
   _TAROT_CARDS,
 } from "@/constants/tarotCards";
 import { getDecanAlchemy, type DecanAlchemyEntry } from "@/data/tarot/decanAlchemyMap";
-import { _logger } from "@/lib/logger";
 import { log } from "@/services/LoggingService";
 
 // Type definitions for the imported constants to improve type safety
@@ -14,6 +13,16 @@ type DecanKey = keyof typeof _DECAN_TO_TAROT;
 type TarotCardKey = keyof typeof _TAROT_CARDS;
 type PlanetKey = keyof typeof _PLANET_TO_MAJOR_ARCANA;
 type MajorArcanaKey = keyof typeof _MAJOR_ARCANA;
+
+function isMajorArcanaKey(value: string): value is MajorArcanaKey {
+  return value in _MAJOR_ARCANA;
+}
+
+const MAJOR_ARCANA_BY_PLANET: ReadonlyMap<string, MajorArcanaKey> = new Map(
+  Object.entries(_PLANET_TO_MAJOR_ARCANA).filter((entry): entry is [string, MajorArcanaKey] =>
+    isMajorArcanaKey(entry[1]),
+  ),
+);
 
 export function getCurrentDecan(
   date: Date,
@@ -71,7 +80,7 @@ export function getCurrentDecan(
 export function getTarotCardForDate(date: Date) {
   const decan = getCurrentDecan(date);
   const cardKey = _DECAN_TO_TAROT[decan] as TarotCardKey;
-  return _TAROT_CARDS[cardKey] || _TAROT_CARDS["10_of_cups"];
+  return _TAROT_CARDS[cardKey];
 }
 
 export function getRecipesForTarotCard(card: unknown): string[] {
@@ -291,20 +300,15 @@ export const getTarotCardsForDate = (
   // Get minor arcana card key from the decan mapping
   const minorArcanaKey = _DECAN_TO_TAROT[decan] as TarotCardKey;
 
-  if (!minorArcanaKey) {
-    _logger.warn(`No tarot card found for decan ${decan}, using default`);
-  }
-
   // Log the decan, sun position, and selected card for debugging
   log.info(
     `Tarot Card Debug - Decan: ${decan}, Sun Position: `,
     sunPosition,
-    `Selected Card: ${minorArcanaKey || "10_of_cups"}`,
+    `Selected Card: ${minorArcanaKey}`,
   );
 
   // Get the minor arcana card details
-  const cardKey = minorArcanaKey || ("10_of_cups"); // Default if not found
-  const tarotCard = _TAROT_CARDS[cardKey];
+  const tarotCard = _TAROT_CARDS[minorArcanaKey];
 
   // Extract suit and number from the card name
   const nameParts = tarotCard.name.split(" of ");
@@ -342,14 +346,12 @@ export const getTarotCardsForDate = (
   const decanRuler = _DECAN_RULERS[decan] as PlanetKey;
 
   // Map the planet to corresponding major arcana card
-  const majorArcanaName =
-    (_PLANET_TO_MAJOR_ARCANA[decanRuler] as MajorArcanaKey) ||
-    ("The Fool"); // Default
+  const majorArcanaName = MAJOR_ARCANA_BY_PLANET.get(decanRuler) ?? "The Fool";
 
   // Create the major card object
   const majorCard: MajorArcanaCard = {
     name: majorArcanaName,
-    planet: decanRuler || "Sun", // Default to Sun if no planet found
+    planet: decanRuler,
     keywords: majorArcanaKeywords[majorArcanaName] ?? [],
     element: _MAJOR_ARCANA[majorArcanaName].element || "", // Extract element from _MAJOR_ARCANA
   };
@@ -419,25 +421,23 @@ export function getRecipeFiltersFromTarot(tarotCards: {
     associatedRecipes: [] as string[],
   };
 
-  if (tarotCards.minorCard) {
-    // Only add element if it exists
-    if (tarotCards.minorCard.element) {
-      filters.elementalProperties[tarotCards.minorCard.element] = 1;
-    }
-
-    // Add keywords safely
-    filters.keywords.push(...(tarotCards.minorCard.keywords ?? []));
-
-    // Add associated recipes only if they exist
-    if (
-      tarotCards.minorCard.associatedRecipes &&
-      Array.isArray(tarotCards.minorCard.associatedRecipes)
-    ) {
-      filters.associatedRecipes.push(...tarotCards.minorCard.associatedRecipes);
-    }
+  // Only add element if it exists
+  if (tarotCards.minorCard.element) {
+    filters.elementalProperties[tarotCards.minorCard.element] = 1;
   }
 
-  if (tarotCards.majorCard?.element) {
+  // Add keywords safely
+  filters.keywords.push(...(tarotCards.minorCard.keywords ?? []));
+
+  // Add associated recipes only if they exist
+  if (
+    tarotCards.minorCard.associatedRecipes &&
+    Array.isArray(tarotCards.minorCard.associatedRecipes)
+  ) {
+    filters.associatedRecipes.push(...tarotCards.minorCard.associatedRecipes);
+  }
+
+  if (tarotCards.majorCard.element) {
     filters.elementalProperties[tarotCards.majorCard.element] =
       (filters.elementalProperties[tarotCards.majorCard.element] ?? 0) + 0.5;
   }
@@ -488,22 +488,18 @@ export const _getTarotFoodRecommendations = (
 
   // Get card details for flavor insights
   const cardName = tarotCards.minorCard.name;
-  const cardNameAsKey = Object.keys(_TAROT_CARDS).find(
-    (key) => _TAROT_CARDS[key as TarotCardKey].name === cardName,
-  ) as TarotCardKey;
-
-  const tarotCard: TarotCardBase = cardNameAsKey
-    ? _TAROT_CARDS[cardNameAsKey]
-    : {
-        id: "",
-        name: tarotCards.minorCard.name,
-        element: tarotCards.minorCard.element,
-        energyState: "balanced",
-        quantum: 1,
-        description: "",
-        keywords: [],
-        associatedRecipes: [],
-      };
+  const tarotCard: TarotCardBase = Object.values(_TAROT_CARDS).find(
+    (card) => card.name === cardName,
+  ) ?? {
+    id: "",
+    name: tarotCards.minorCard.name,
+    element: tarotCards.minorCard.element,
+    energyState: "balanced",
+    quantum: 1,
+    description: "",
+    keywords: [],
+    associatedRecipes: [],
+  };
 
   const recommendedRecipes = tarotCard.associatedRecipes ?? [];
 

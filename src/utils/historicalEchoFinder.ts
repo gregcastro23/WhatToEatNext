@@ -502,10 +502,10 @@ export function calculateSolarCuisineMatches(
   const returnReactivity = alchemical.thermodynamicProperties.reactivity;
 
   const returnPlanets = {
-    moon: positions.Moon?.sign?.toLowerCase() ?? "",
-    mars: positions.Mars?.sign?.toLowerCase() ?? "",
-    jupiter: positions.Jupiter?.sign?.toLowerCase() ?? "",
-    venus: positions.Venus?.sign?.toLowerCase() ?? "",
+    moon: positions.Moon?.sign.toLowerCase() ?? "",
+    mars: positions.Mars?.sign.toLowerCase() ?? "",
+    jupiter: positions.Jupiter?.sign.toLowerCase() ?? "",
+    venus: positions.Venus?.sign.toLowerCase() ?? "",
   };
 
   const { element: dominantElement, percentage: dominantPct } = findDominantElement(elem);
@@ -517,7 +517,7 @@ export function calculateSolarCuisineMatches(
     const elemHarmony = computeElementalHarmony(c.elementalAlignment, elem);
     const rulerResonance = computeRulerResonance(c.planetaryResonance);
 
-    const cuisineHeat = (c.flavorProfiles.spicy ?? 0) * 0.6 + (c.flavorProfiles.salty ?? 0) * 0.4;
+    const cuisineHeat = c.flavorProfiles.spicy * 0.6 + c.flavorProfiles.salty * 0.4;
     const thermoHarmony = 1 - Math.abs(cuisineHeat - Math.min(1, returnHeat * 5 + returnReactivity * 0.05));
     const seasonMatch = c.seasonalPreference.includes(season);
 

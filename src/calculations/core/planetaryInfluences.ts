@@ -139,8 +139,7 @@ export function calculatePlanetaryDignity(
 } {
   const planetKey = planet.toLowerCase();
   const signKey = sign.toLowerCase();
-  const dignities =
-    PLANETARY_DIGNITIES[planetKey as keyof typeof PLANETARY_DIGNITIES];
+  const dignities = new Map(Object.entries(PLANETARY_DIGNITIES)).get(planetKey);
 
   if (!dignities) {
     return { type: "neutral", modifier: 1.0 };
@@ -194,10 +193,8 @@ export function calculatePlanetaryStrength(
   let strength = 1.0;
 
   // Base strength from dignity
-  if (position.sign) {
-    const dignity = calculatePlanetaryDignity(planet, position.sign);
-    strength *= dignity.modifier;
-  }
+  const dignity = calculatePlanetaryDignity(planet, position.sign);
+  strength *= dignity.modifier;
 
   // Adjust for retrograde motion
   if (position.isRetrograde) {
@@ -206,7 +203,7 @@ export function calculatePlanetaryStrength(
 
   // Adjust for aspects (if provided)
   if (aspects) {
-    const planetAspects = (aspects || []).filter(
+    const planetAspects = aspects.filter(
       (aspect) =>
         aspect.planet1.toLowerCase() === planet.toLowerCase() ||
         aspect.planet2.toLowerCase() === planet.toLowerCase(),
@@ -253,9 +250,9 @@ export function getPlanetaryElementalInfluence(
   const timeKey = isDaytime ? "diurnal" : "nocturnal";
 
   return (
-    (PLANETARY_ELEMENTAL_MAPPINGS[timeKey][
-      planetKey as keyof typeof PLANETARY_ELEMENTAL_MAPPINGS.diurnal
-    ]) || "Fire"
+    new Map<string, Element>(
+      Object.entries(PLANETARY_ELEMENTAL_MAPPINGS[timeKey]),
+    ).get(planetKey) ?? "Fire"
   );
 }
 
@@ -369,12 +366,11 @@ export function calculatePlanetaryInfluences(
   }> = [];
 
   // Process each planet
-  Object.entries(planetaryPositions || {}).forEach(([planet, position]) => {
+  Object.entries(planetaryPositions).forEach(([planet, position]) => {
     const planetKey = planet.toLowerCase();
-    const mapping =
-      PLANETARY_ALCHEMICAL_MAPPINGS[
-        planetKey as keyof typeof PLANETARY_ALCHEMICAL_MAPPINGS
-      ];
+    const mapping = new Map(Object.entries(PLANETARY_ALCHEMICAL_MAPPINGS)).get(
+      planetKey,
+    );
 
     if (mapping) {
       // Calculate planetary strength
@@ -441,7 +437,7 @@ export function getPlanetaryCulinaryRecommendations(
   // Get top 3 dominant planets
   const topPlanets = dominantPlanets.slice(0, 3);
 
-  (topPlanets || []).forEach(({ planet, element: _element }) => {
+  topPlanets.forEach(({ planet, element: _element }) => {
     const planetKey = planet.toLowerCase();
 
     // Planetary ingredient associations

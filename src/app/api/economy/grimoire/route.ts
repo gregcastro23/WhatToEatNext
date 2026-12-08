@@ -61,7 +61,7 @@ export async function GET(request: NextRequest) {
     });
 
     const nextMilestone =
-      STREAK_MILESTONE_BONUSES.find((m) => m.days > (streak?.currentStreak ?? 0)) ?? null;
+      STREAK_MILESTONE_BONUSES.find((m) => m.days > streak.currentStreak) ?? null;
 
     return NextResponse.json({
       success: true,
@@ -84,8 +84,8 @@ export async function GET(request: NextRequest) {
       practices,
       discoveredSurfaces: discovered,
       streak: {
-        current: streak?.currentStreak ?? 0,
-        longest: streak?.longestStreak ?? 0,
+        current: streak.currentStreak,
+        longest: streak.longestStreak,
         nextMilestone,
         milestones: STREAK_MILESTONE_BONUSES,
       },

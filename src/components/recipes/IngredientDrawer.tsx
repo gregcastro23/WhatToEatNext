@@ -181,7 +181,7 @@ export function IngredientDrawer({
         const json = await readJson(res, parseIngredientDrawerResponse);
         setData(json);
       } catch (err) {
-        if ((err as { name?: string })?.name === "AbortError") return;
+        if (typeof err === "object" && err !== null && "name" in err && err.name === "AbortError") return;
         setError("Couldn't load ingredient details");
         setData(null);
       } finally {
@@ -373,7 +373,7 @@ export function IngredientDrawer({
             )}
 
             {/* Elemental Signature */}
-            {hasElemental && elemental && (
+            {hasElemental && (
               <Section title="Elemental Signature">
                 <div className="space-y-2">
                   {(["Fire", "Water", "Earth", "Air"] as const).map((el) => (
@@ -391,7 +391,7 @@ export function IngredientDrawer({
             )}
 
             {/* Alchemical (ESMS) */}
-            {hasAlch && alch && (
+            {hasAlch && (
               <Section title="Alchemical Properties">
                 <div className="grid grid-cols-2 gap-2">
                   {(["Spirit", "Essence", "Matter", "Substance"] as const).map((key) => {
@@ -418,9 +418,9 @@ export function IngredientDrawer({
                     );
                   })}
                 </div>
-                {(ingredient?.kalchm != null || ingredient?.monica != null) && (
+                {(ingredient.kalchm != null || ingredient.monica != null) && (
                   <div className="flex gap-4 mt-3 text-xs text-white/50">
-                    {ingredient?.kalchm != null && (
+                    {ingredient.kalchm != null && (
                       <span>
                         K<sub>alchm</sub>:{" "}
                         <span className="text-amber-300 font-semibold tabular-nums">
@@ -428,7 +428,7 @@ export function IngredientDrawer({
                         </span>
                       </span>
                     )}
-                    {ingredient?.monica != null && (
+                    {ingredient.monica != null && (
                       <span>
                         Monica:{" "}
                         <span className="text-indigo-300 font-semibold tabular-nums">

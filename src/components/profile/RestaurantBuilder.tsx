@@ -69,7 +69,7 @@ export const RestaurantBuilder: React.FC<RestaurantBuilderProps> = ({
       dietaryTags: [...newItemTags],
     };
 
-    onUpdate({ ...restaurant, menuItems: [...(restaurant.menuItems || []), newItem] });
+    onUpdate({ ...restaurant, menuItems: [...restaurant.menuItems, newItem] });
     setNewItemName('');
     setNewItemDesc('');
     setNewItemPrice('');
@@ -79,7 +79,7 @@ export const RestaurantBuilder: React.FC<RestaurantBuilderProps> = ({
   const handleRemoveMenuItem = (restaurantId: string, itemId: string) => {
     const restaurant = savedRestaurants.find(r => r.id === restaurantId);
     if (!restaurant) return;
-    onUpdate({ ...restaurant, menuItems: (restaurant.menuItems || []).filter(i => i.id !== itemId) });
+    onUpdate({ ...restaurant, menuItems: restaurant.menuItems.filter(i => i.id !== itemId) });
   };
 
   const toggleTag = (tag: DietaryTag) => {
@@ -152,14 +152,14 @@ export const RestaurantBuilder: React.FC<RestaurantBuilderProps> = ({
       )}
 
       {/* Favorite Dishes Overview */}
-      {savedRestaurants.some(r => r.menuItems && r.menuItems.length > 0) && (
+      {savedRestaurants.some(r => r.menuItems.length > 0) && (
         <div className="bg-white/5 border border-white/10 rounded-xl p-5 shadow-sm">
           <h4 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
             <span>⭐</span> My Favorite Dishes
           </h4>
           <div className="flex flex-wrap gap-3">
             {savedRestaurants.flatMap(r => 
-              (r.menuItems || []).map(item => (
+              r.menuItems.map(item => (
                 <div key={item.id} className="bg-black/30 border border-white/10 rounded-lg px-3 py-2 flex flex-col gap-1 hover:border-purple-500/30 transition-colors group cursor-default">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-bold text-purple-300 group-hover:text-purple-200 transition-colors">{item.name}</span>
@@ -184,7 +184,7 @@ export const RestaurantBuilder: React.FC<RestaurantBuilderProps> = ({
 
           {savedRestaurants.map((restaurant) => {
             const isEditing = editingRestaurantId === restaurant.id;
-            const items = restaurant.menuItems || [];
+            const items = restaurant.menuItems;
             const totalItems = items.length;
             const toggleRestaurantEditor = () => {
               if (isEditing) {
@@ -305,7 +305,7 @@ export const RestaurantBuilder: React.FC<RestaurantBuilderProps> = ({
                                 <div className="pr-4 flex-1">
                                   <div className="flex items-center gap-2 flex-wrap">
                                     <h6 className="font-semibold text-white text-sm">{item.name}</h6>
-                                    {item.dietaryTags?.map(tag => {
+                                    {item.dietaryTags.map(tag => {
                                       const tagMeta = DIETARY_TAGS.find(t => t.key === tag);
                                       return tagMeta ? (
                                         <span key={tag} className={`px-1.5 py-0.5 rounded text-[10px] font-semibold border ${tagMeta.color} bg-black/40`} title={tagMeta.label}>

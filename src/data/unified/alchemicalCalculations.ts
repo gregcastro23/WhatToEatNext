@@ -413,8 +413,8 @@ const ELEMENTS = ["Fire", "Water", "Earth", "Air"] as const;
  * of surfacing as a silent zero via the `Number.isFinite` guard below.
  */
 function assertThermodynamicInput(
-  alchemicalProps: AlchemicalProperties,
-  elementalProps: ElementalProperties,
+  alchemicalProps: unknown,
+  elementalProps: unknown,
   caller: string,
 ): void {
   if (!alchemicalProps || typeof alchemicalProps !== "object") {
@@ -430,7 +430,7 @@ function assertThermodynamicInput(
     );
   }
   for (const axis of ESMS_AXES) {
-    const v = (alchemicalProps as Record<string, unknown>)[axis];
+    const v: unknown = Reflect.get(alchemicalProps, axis);
     if (typeof v !== "number" || !Number.isFinite(v)) {
       throw new TypeError(
         `${caller}: alchemicalProps.${axis} is ${String(v)} (expected a finite number). ` +
@@ -439,7 +439,7 @@ function assertThermodynamicInput(
     }
   }
   for (const element of ELEMENTS) {
-    const v = (elementalProps as Record<string, unknown>)[element];
+    const v: unknown = Reflect.get(elementalProps, element);
     if (typeof v !== "number" || !Number.isFinite(v)) {
       throw new TypeError(
         `${caller}: elementalProps.${element} is ${String(v)} (expected a finite number). ` +
@@ -659,14 +659,14 @@ export function calculateCuisineKalchm(
   ingredients: AlchemicalIngredient[],
   weights?: number[],
 ): number {
-  if ((ingredients || []).length === 0) return 1.0;
+  if (ingredients.length === 0) return 1.0;
 
   const effectiveWeights =
-    weights ?? (ingredients || []).map(() => 1 / (ingredients || []).length);
+    weights ?? ingredients.map(() => 1 / ingredients.length);
   let weightedKalchmSum = 0;
   let totalWeight = 0;
 
-  for (const [i, ingredient] of (ingredients || []).entries()) {
+  for (const [i, ingredient] of ingredients.entries()) {
     const weight = effectiveWeights[i] || 0;
     weightedKalchmSum += ingredient.kalchm * weight;
     totalWeight += weight;
@@ -683,7 +683,7 @@ export function findKalchmSimilarIngredients(
   ingredientPool: AlchemicalIngredient[],
   tolerance = 0.2,
 ): AlchemicalIngredient[] {
-  return (ingredientPool || []).filter((ingredient) => {
+  return ingredientPool.filter((ingredient) => {
     const compatibility = calculateKalchmCompatibility(
       targetKalchm,
       ingredient.kalchm,
