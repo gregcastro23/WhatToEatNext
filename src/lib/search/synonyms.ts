@@ -33,4 +33,5 @@ export const INGREDIENT_SYNONYMS: readonly IngredientSynonym[] = [
   { term: "bhindi", canonical: "okra", basis: "Hindi name for okra" },
   { term: "ladies finger", canonical: "okra", basis: "Indian English name for okra" },
   { term: "egg", canonical: "chicken_egg", basis: "a recipe's unqualified egg is a hen's egg; duck, quail and goose eggs are named" },
+  { term: "eggs", canonical: "chicken_egg", basis: "plural of egg" },
 ];
