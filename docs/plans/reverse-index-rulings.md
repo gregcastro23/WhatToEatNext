@@ -1,6 +1,6 @@
 # Ingredient Reverse-Index Rulings (2026-09-24)
 
-**Status:** Steps 1 (`#883`), 2 (`#1062`), 4, and 6 (curated tables + parentheses + allowlist ratchet) and Ruling 16 (`#882`) are **DONE**; Steps 3, 5, and 7 remain **OPEN** (blocked on owner/architecture rulings).
+**Status:** Steps 1 (`#883`), 2 (`#1062`), 4, and 6 (curated tables + parentheses + allowlist ratchet) and Ruling 16 (`#882`) are **DONE**. Steps 3, 5, and 7 are **RULED (2026-12-08)** and ready to build in order 3 -> 5 -> 7 (see [Step 3 / 5 / 7 Rulings](#step-3--5--7-rulings-2026-12-08)); none is coded yet.
 **Provenance:** Owner rulings answered 2026-09-24 after PR `#882` (omnibar recipe-line mapping). Transcribed into the repository from operator session notes so the decisions and build sequence are versioned alongside `docs/plans/omnibar-search-plan.md`.
 
 ---
@@ -15,20 +15,21 @@
    - Replaced `PRODUCT_HEADS = {"butter"}` exclusion with clause-preserving `containmentDetailMatcher` (`src/data/ingredientContainment.ts`), `resolveIngredientSlugMatch` (`src/data/ingredientRecipeIndex.ts`), plural-only catalog derived fallback & Ruling 11 hyphen compound splitting (`src/lib/search/ingredientKeys.ts`).
    - Added `derived: boolean` to `RecipeUse` / `keysForLine` / `rankRecipeUses` (`src/lib/search/recipeIngredientIndex.ts`), `coverage.ts`, `ContainingRecipeRow`, `OmnibarResponseSchema` (`.default(false)` for cached payloads), `DossierRecipe`, `omnibarRows.ts`, `SearchResultsView.tsx`, `DossierDetailPanels.tsx`, `lineAudit.ts`, and `scripts/probeRecipeLineKeys.ts`.
    - Measured over `1,113` static recipes / `2,675` distinct lines (`2026-11-22`): `unit-word: 0 -> 0`, `generic: 5 -> 2` (`corn`/`garbanzo`/`oat flour` resolved; `date sugar` & `ice water` left), `modifier: 44 -> 19`, `unresolved: 248 -> 243` (`peanut`/`coconut butter`, `white miso paste`), `derived: 80`; hero recipeCount deltas (`peanuts` `-> 26`, `oats` `-> 11`, `ginger` `-> 121`, `miso` `0 -> 1`, `fig` `0 -> 1`); before/after diet diff across all `1,113` recipes: `vegan 412 -> 412`, `vegetarian 676 -> 676` (`0` regressions, verified with plant-derived positive and animal-derived negative controls).
-3. **Step 3 — List split + exact-name guard (Rulings 9–11 `"and"` / `"&"` / comma lists)** — **OPEN (blocked)**
-   - Blocked on an unruled disambiguation rule: distinguishing a comma **list** (`"thyme, rosemary"`) from a comma **prep note** (`"garlic, minced"`).
+3. **Step 3 — List split + exact-name guard (Rulings 9–11 `"and"` / `"&"` / comma lists)** — **RULED, NEXT TO BUILD**
+   - The list vs. prep-note disambiguation is settled by Ruling 21 (2026-12-08): split only when every ingredient piece resolves to a card.
+   - Merge gate: before/after `scripts/probeRecipeLineKeys.ts` with `unruled: 0`, `stale: 0`, and zero diet regressions.
 4. **Step 4 — Curated tables (class heads, compounds, meat cuts) + parentheses (Rulings 5, 7, 8, 15, 17; Part words Ruling 6)** ✅ **DONE**
    - Added curated typed tables with explicit `basis` strings in `src/lib/search/lineRulings.ts`: `FALSE_COMPOUND_ALIASES` (5 rows: `brown turkey figs`, `mustard greens -> null`, `water spinach -> null`, `white bread flour`, `pomegranate molasses`), `CLASS_HEAD_RULES` (13 rows covering `jalapeño pepper`, `parmesan cheese`, `semolina flour`, `pistachio nuts`, `potato/tapioca starch flour`, `strong espresso coffee`, `grape tomatoes`, `napa cabbage kimchi`, `lemongrass pork`, `honey-mustard yogurt`, `whole-milk yogurt`, `barley miso`), and `MEAT_CUT_RULES` (4 rows: `ribeye`, `ox`, `cooked ham`, `salmon`).
    - Wired Ruling 15 parentheses handling in `src/lib/search/recipeIngredientIndex.ts` (`splitOutsideParens`) and `src/lib/search/ingredientKeys.ts` (whole-line `lookupExact` first including apostrophe slugs like `tvorog (farmer's cheese)`, else outside text decides, consulting parenthetical glosses only when the outside neither resolves nor is suppressed by a false-compound exclusion).
    - Pinned Ruling 6 part words (`zest`, `peel`, `rind`, `sprigs`, `stick`, `root`, `pods`, `fat`, `bones`, `blood`) and Ruling 17 stale-row + valid-card checks across all static corpus lines in `src/lib/search/__tests__/lineRulingsCorpus.test.ts`.
-5. **Step 5 — Drawer index rebuild (Ruling 18)** — **OPEN (blocked on architecture)**
-   - Blocked on architecture choices: regenerate the 4.7 MB static drawer JSON (`public/data/...`) vs retire it, which recipe set is authoritative, and which of the 3 recipe ID forms is emitted.
+5. **Step 5 — Drawer index rebuild (Ruling 18)** — **RULED, BLOCKED ON STEP 3 MERGE**
+   - Ruling 22 (2026-12-08): regenerate the 4.7 MB drawer JSON (`src/data/generated/ingredientRecipeIndex.json`, `4,705,602` B) through the shared line resolver. Retire it for a cached API lookup only if a bundle check proves it ships to the client. Authoritative set and ID form are fixed by Ruling 22.
    - Do **not** blindly run `scripts/buildIngredientRecipeIndex.ts` as a "refresh" before Step 3 lands (a 2026-10-03 measurement showed regenerating on `c27e4136` removed `1,697` committed matches, added `220`, dropped slugs `1,014 -> 945`, and missed `36` HSCA-restored recipes added surgically in `#900` / `#921`). Rebuild only after Step 3 using the shared line resolver.
 6. **Step 6 — Ratchet allowlist (Ruling 20)** ✅ **DONE**
    - Added `AUDIT_FLAG_ALLOWLIST` (17 rows: 4 intentional `generic`, 13 intentional `modifier`, each with exact `flags`, `keys`, and `basis`) and `auditAllowlistGaps` in `src/lib/search/lineAuditAllowlist.ts` without weakening the independent `lineAudit.ts` witness.
    - Measured over `1,113` static recipes / `2,675` distinct lines (`2026-11-22`): `unit-word: 0`, `generic: 2 -> 4` (white bread flour moved from wrong `white_bread` modifier to `flour`), `modifier: 19 -> 13`, `unruled: 0`, `stale: 0`, `unresolved: 243 -> 236`, `derived: 80 -> 78` (`semolina flour` corrected to non-derived); before/after diet diff `vegan 412 -> 412`, `vegetarian 676 -> 676` (`0` regressions). Updated `scripts/probeRecipeLineKeys.ts`, `corpus.test.ts`, and `lineRulingsCorpus.test.ts`.
-7. **Step 7 — New ingredient cards (Ruling 3)** — **OPEN (blocked on owner data threshold)**
-   - Blocked on owner ruling for the usage threshold and sourced values per the defensible-values standard.
+7. **Step 7 — New ingredient cards (Ruling 3)** — **RULED, AFTER STEPS 3 & 5**
+   - Ruling 23 (2026-12-08): gate new cards at `>= 3` static-recipe occurrences with USDA FoodData Central values. Run the count first; scope is only the lines that clear the bar.
 
 *(Process note: non-phase PRs require `bun run verify` and owner review before merge.)*
 
@@ -65,3 +66,37 @@
 18. **Single resolver for drawer and omnibar:** `scripts/buildIngredientRecipeIndex.ts` must rebuild the drawer's index through the **same** line resolver so the drawer and omnibar agree, preserving raw text, amount, and unit.
 19. **Generic cards:** Generic cards (`juice`, `oil`, …) stay heroes over bare lines only; no category roll-up.
 20. **Zero-unruled-flag ratchet:** Every flagged line in the corpus audit must either be fixed or carried in a ruled allowlist with an explicit `basis`; any unruled flag fails CI (`= 0`).
+
+---
+
+## Step 3 / 5 / 7 Rulings (2026-12-08)
+
+**Provenance:** Owner approved 2026-12-08 ("approve 3/5/7 as written") after the post-lint-burndown planning session. Numbered 21–23 to continue the 2026-09-24 list; they refine Rulings 3, 9–11, and 18 and do not override them.
+
+### 21. List vs. prep-note disambiguation (Step 3)
+
+Applies to `,`, `" and "`, and `" & "` outside parentheses, **after** the Ruling 10 exact-name guard (whole line or a side that is an exact card/alias does not split) and Ruling 11 separators (`/` alternatives, `-` compound).
+
+1. **Every piece must resolve.** Cut the line into segments. It counts as a multi-item list (Ruling 9: every item a required use) only if **every** ingredient segment resolves to at least one catalog card or alias key through the same shared line resolver the omnibar uses. Otherwise the line is one ingredient and keeps today's resolution.
+2. **Trailing prep notes are dropped first.** A trailing segment is a prep note, not an ingredient, when it resolves to no card (`"garlic, minced"`, `"onion, cut into rings"`, `"tomatoes, peeled and seeded"`) **or** it starts with a prep word from a short curated stoplist (`minced`, `chopped`, `diced`, `sliced`, `grated`, `crushed`, `softened`, `melted`, `cut`, `peeled`, `juiced`, `marinated`, `to taste`, …). The stoplist is only a tie-breaker. It exists for prep notes that mention another food (`"chicken, marinated in yogurt"` -> `chicken` only).
+3. **`fresh` / `dried` are modifiers, not prep markers.** They do not mark a segment as a prep note (`"salt, fresh thyme"` is a two-item list), because they lead real ingredient names.
+4. **No partial splits.** If a leading or middle segment fails to resolve (`"thyme, xyz, rosemary"`), the line does not split.
+5. **Stoplist governance.** The stoplist is a typed curated table under `src/lib/search/` with a `basis` per row, covered by the Ruling 17 stale-row check.
+
+**Required fixtures:** `"thyme, rosemary"` -> 2; `"garlic, minced"` -> 1; `"onion, cut into rings"` -> 1; `"chicken, marinated in yogurt"` -> 1 (`chicken`); `"salt, fresh thyme"` -> 2; `"thyme, rosemary, chopped"` -> 2; `"mixed firm and flaky fish"` -> no split (Ruling 10).
+
+**Merge gate:** before/after `scripts/probeRecipeLineKeys.ts` over the `1,113`-recipe / `2,675`-line static corpus must show `unruled: 0`, `stale: 0`, and zero diet regressions (`vegan 412`, `vegetarian 676` unchanged, or every change explicitly listed and justified). Report the `unresolved` and per-hero `recipeCount` deltas in the PR body.
+
+### 22. Drawer index rebuild architecture (Step 5)
+
+1. **Order.** Do not run `scripts/buildIngredientRecipeIndex.ts` until Step 3 is merged. Then rebuild through the same line resolver (Ruling 18), keeping raw text, amount, and unit.
+2. **Regenerate by default; retire only on evidence.** First check the bundle: is `src/data/generated/ingredientRecipeIndex.json` (importers today: `src/data/ingredientRecipeIndex.ts`, `src/lib/recipes/recipeIdentity.ts`) reachable from any `"use client"` module or present in a client chunk of `bun run build`? If **yes**, retire the static JSON for a cached server/API lookup. If **no** (server-only), regenerate it in place. Do not build an API replacement without that proof.
+3. **Authoritative recipe set.** Use the same static corpus `scripts/probeRecipeLineKeys.ts` measures (`1,113` recipes). The rebuild must keep the `36` HSCA-restored recipes added surgically in `#900` / `#921`. If any is missing, stop and report.
+4. **Canonical ID form.** Emit the ID form the committed JSON and its consumers already use. Changing ID forms is out of scope for this rebuild.
+5. **Diff discipline.** The PR must report matches removed and added and the slug count before and after. Every removal must trace to a ruling (most to Ruling 21), not to drift. The 2026-10-03 blind regeneration (`-1,697` / `+220` matches, slugs `1,014 -> 945`) is the failure mode to avoid.
+
+### 23. New ingredient card threshold & sourcing (Step 7)
+
+1. **Count first.** After Steps 3 and 5, count how many of the still-unresolved lines (`236` before Step 3) name a food that appears in `>= 3` distinct static recipes. Record that number before writing any card.
+2. **Threshold.** Only foods at `>= 3` static-recipe occurrences get a new card. Below-threshold lines stay unresolved and remain tracked by the Ruling 20 ratchet. That is acceptable, not debt.
+3. **Sourcing.** Card nutrition values come from USDA FoodData Central with the FDC ID cited per card, the same standard as Butcher Shop and Baking Lab. No fabricated nutrition or alchemical defaults (Ruling 3). A food with no defensible FDC record does not get a card.
