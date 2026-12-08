@@ -1,5 +1,5 @@
 {
-  "trackedTotal": 724,
+  "trackedTotal": 617,
   "casts": {
     "total": 84,
     "asAny": 0,
@@ -8,11 +8,11 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2408,
+    "total": 2402,
     "asAny": 0,
     "chained": 84,
-    "single": 2324,
-    "production": 1836,
+    "single": 2318,
+    "production": 1830,
     "test": 572,
     "asConst": 618,
     "nonNull": 545
@@ -41,7 +41,7 @@
   },
   "subBaselines": {
     "preferNullishCoalescing": {
-      "total": 262,
+      "total": 239,
       "verifiedSafe": 0,
       "semantic": 290,
       "unclassified": 5,
@@ -49,9 +49,9 @@
     }
   },
   "declined": {
-    "total": 4508,
+    "total": 4501,
     "rules": {
-      "@typescript-eslint/explicit-function-return-type": 1204,
+      "@typescript-eslint/explicit-function-return-type": 1202,
       "@typescript-eslint/explicit-module-boundary-types": 542,
       "complexity": 299,
       "max-depth": 73,
@@ -79,7 +79,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 724,
+      "count": 617,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-argument": {
@@ -103,7 +103,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 262,
+      "count": 239,
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-optional-chain": {

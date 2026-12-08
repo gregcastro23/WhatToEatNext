@@ -134,11 +134,9 @@ function scoreElementalMatch(
   recipe: Recipe,
   gap: ElementKey | undefined,
 ): number {
-  const { elementalProperties } = (recipe as Recipe & {
-    elementalProperties?: ElementalProperties;
-  });
-  if (!gap || !elementalProperties) return 0.5;
-  const share = elementalProperties[gap] ?? 0.25;
+  const { elementalProperties } = recipe;
+  if (!gap) return 0.5;
+  const share = elementalProperties[gap];
   // Max share per element is ~1.0 (summed to 1). 0.4+ is notable dominance.
   return Math.max(0, Math.min(1, (share - 0.25) / 0.5 + 0.5));
 }
@@ -177,7 +175,7 @@ function scoreFavoriteBoost(
   favoriteNames: Set<string>,
   highRatedCuisines: Set<string>,
 ): number {
-  const name = recipe.name?.toLowerCase() ?? "";
+  const name = recipe.name.toLowerCase();
   if (favoriteNames.has(name)) return 1;
   const cuisine = (recipe.cuisine ?? "").toLowerCase();
   if (cuisine && highRatedCuisines.has(cuisine)) return 0.7;
@@ -191,7 +189,7 @@ function scoreDiversity(
   recipe: Recipe,
   recentNames: Map<string, number>,
 ): number {
-  const name = recipe.name?.toLowerCase() ?? "";
+  const name = recipe.name.toLowerCase();
   const recentCount = recentNames.get(name) ?? 0;
   if (recentCount === 0) return 1;
   if (recentCount === 1) return 0.65;
@@ -209,15 +207,10 @@ function scoreAstrologicalAlignment(
   elementalState: ElementalProperties | undefined,
 ): number {
   if (!elementalState) return 0.5;
-  const { elementalProperties } = (recipe as Recipe & {
-    elementalProperties?: ElementalProperties;
-  });
-  if (!elementalProperties) return 0.5;
+  const { elementalProperties } = recipe;
   let diff = 0;
   for (const el of ELEMENTS) {
-    diff += Math.abs(
-      (elementalProperties[el] ?? 0.25) - (elementalState[el] ?? 0.25),
-    );
+    diff += Math.abs(elementalProperties[el] - elementalState[el]);
   }
   // Average element diff is in [0, 0.5]; invert so closer = higher score.
   const avgDiff = diff / ELEMENTS.length;
@@ -721,7 +714,7 @@ export class EnhancedRecommendationService {
     for (const e of today) {
       if (!e.elementalProperties) continue;
       for (const el of ELEMENTS) {
-        balance[el] += e.elementalProperties[el] ?? 0;
+        balance[el] += e.elementalProperties[el];
       }
       count++;
     }

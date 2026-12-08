@@ -1,6 +1,5 @@
 import SunCalc from "suncalc";
 import { FOREST_HILLS_COORDINATES } from "@/config/locationConfig";
-import { _logger } from "@/lib/logger";
 import type { Planet } from "@/types/celestial";
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -228,11 +227,11 @@ export class PlanetaryHourCalculator {
    */
   getPlanetaryDay(date: Date): Planet {
     const { sunrise } = this.sunTimesFor(date);
-    const sunriseAt = sunrise?.getTime();
+    const sunriseAt = sunrise.getTime();
     // The instant the planetary day began; with no sunrise to begin one, the
     // instant itself.
     let begun = date.getTime();
-    if (sunriseAt !== undefined && !Number.isNaN(sunriseAt)) {
+    if (!Number.isNaN(sunriseAt)) {
       begun = begun < sunriseAt ? sunriseAt - DAY_MS : sunriseAt;
     }
     const dayOfWeek = this.localMeanSolarWeekday(begun);
@@ -351,16 +350,7 @@ export class PlanetaryHourCalculator {
     isDaytime: boolean;
   } {
     // Get sun times for the day
-    const times = this.sunTimesFor(date);
-
-    const { sunrise } = times;
-    const { sunset } = times;
-
-    if (!sunrise || !sunset) {
-      _logger.warn("Could not calculate sunrise or sunset times");
-      // Fallback to approximate calculation
-      return this.getFallbackPlanetaryHour(date);
-    }
+    const { sunrise, sunset } = this.sunTimesFor(date);
 
     const { isDaytime, hourIndex, dayStart } = this.locateHour(
       date,
@@ -460,13 +450,7 @@ export class PlanetaryHourCalculator {
    * Get the next transition time to the following planetary hour
    */
   getNextPlanetaryHourTransition(date: Date = new Date()): Date {
-    const times = this.sunTimesFor(date);
-    const { sunrise, sunset } = times;
-    if (!sunrise || !sunset) {
-      const nextHour = new Date(date);
-      nextHour.setHours(date.getHours() + 1, 0, 0, 0);
-      return nextHour;
-    }
+    const { sunrise, sunset } = this.sunTimesFor(date);
 
     // The same place in the planetary day that `getPlanetaryHour` finds: one
     // function, not two copies of the pre-dawn arithmetic.
@@ -494,9 +478,8 @@ export class PlanetaryHourCalculator {
     const nextTransition = this.getNextPlanetaryHourTransition(date);
     const nextPlanetHour = this.getPlanetaryHour(new Date(nextTransition.getTime() + 60000));
 
-    const times = this.sunTimesFor(date);
-    const { sunrise, sunset } = times;
-    const dayLength = sunrise && sunset ? sunset.getTime() - sunrise.getTime() : 12 * 60 * 60 * 1000;
+    const { sunrise, sunset } = this.sunTimesFor(date);
+    const dayLength = sunset.getTime() - sunrise.getTime();
     const nightLength = 24 * 60 * 60 * 1000 - dayLength;
     const hourLength = hourInfo.isDaytime ? dayLength / 12 : nightLength / 12;
     const start = new Date(nextTransition.getTime() - hourLength);
@@ -506,34 +489,6 @@ export class PlanetaryHourCalculator {
       start,
       end: nextTransition,
       nextPlanet: nextPlanetHour.planet,
-    };
-  }
-
-  // Fallback calculation in case SunCalc fails
-  private getFallbackPlanetaryHour(date: Date): {
-    planet: Planet;
-    hourNumber: number;
-    isDaytime: boolean;
-  } {
-    const hour = date.getHours();
-    const dayOfWeek = date.getDay();
-
-    // Approximate planetary hour based on 24-hour day divided into 12 day and 12 night hours;
-    let hourIndex;
-    if (hour >= 6 && hour < 18) {
-      // Daytime hour
-      hourIndex = Math.floor(((hour - 6) / 12) * 12);
-    } else {
-      // Nighttime hour
-      hourIndex = Math.floor((((hour < 6 ? hour + 24 : hour) - 18) / 12) * 12);
-    }
-
-    const continuousHourIndex = this.isDaytime(date) ? hourIndex : hourIndex + 12;
-
-    return {
-      planet: PlanetaryHourCalculator.rulerFor(dayOfWeek, continuousHourIndex),
-      hourNumber: hourIndex,
-      isDaytime: this.isDaytime(date),
     };
   }
 }

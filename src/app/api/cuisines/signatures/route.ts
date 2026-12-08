@@ -70,7 +70,7 @@ function loadCuisines(): Map<string, RawCuisine> {
   // on normalized name and prefer the canonical lowercase id when present.
   const byName = new Map<string, RawCuisine>();
   for (const entry of Object.values(parsed)) {
-    const name = (entry?.name ?? "").toString().trim();
+    const name = (entry.name ?? "").toString().trim();
     if (!name) continue;
     const key = name.toLowerCase();
     const existing = byName.get(key);
@@ -92,12 +92,7 @@ function regionFor(id: string, name: string): string {
 }
 
 function dot(a: ElementalProperties, b: ElementalProperties): number {
-  return (
-    (a.Fire ?? 0) * (b.Fire ?? 0) +
-    (a.Water ?? 0) * (b.Water ?? 0) +
-    (a.Earth ?? 0) * (b.Earth ?? 0) +
-    (a.Air ?? 0) * (b.Air ?? 0)
-  );
+  return a.Fire * b.Fire + a.Water * b.Water + a.Earth * b.Earth + a.Air * b.Air;
 }
 
 export async function GET(request: Request) {
@@ -115,7 +110,6 @@ export async function GET(request: Request) {
     const positions = getAccuratePlanetaryPositions(now);
     const alignment: Record<string, { sign: string; degree: number }> = {};
     for (const [planet, data] of Object.entries(positions)) {
-      if (!data) continue;
       alignment[planet] = {
         sign: String((data as { sign?: string }).sign ?? "aries"),
         degree: Number((data as { degree?: number }).degree ?? 0),

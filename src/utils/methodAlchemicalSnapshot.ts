@@ -136,10 +136,10 @@ export function computeMethodSnapshot(
       isCurrentSkyDiurnal(moment.date ?? new Date()),
     );
   const baseESMS: AlchemicalQuantities = {
-    Spirit: live?.Spirit ?? 4,
-    Essence: live?.Essence ?? 4,
-    Matter: live?.Matter ?? 4,
-    Substance: live?.Substance ?? 2,
+    Spirit: live.Spirit,
+    Essence: live.Essence,
+    Matter: live.Matter,
+    Substance: live.Substance,
   };
 
   const pillar = getCookingMethodPillar(id);
@@ -214,7 +214,7 @@ export function computeMethodSnapshot(
       gregsEnergy,
       kalchm,
       monica,
-      ...(method.duration !== undefined ? { duration: method.duration } : {}),
+      duration: method.duration,
       ...(kinetics?.power !== undefined ? { kineticPower: kinetics.power } : {}),
     },
     moment.userIntent ?? null,

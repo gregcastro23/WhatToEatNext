@@ -29,12 +29,12 @@ function formatDeg(position: number | undefined): string {
 }
 
 function CosmicSigil({ natalChart }: { natalChart: NatalChart }) {
-  const el = natalChart.elementalBalance || { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
+  const el = natalChart.elementalBalance;
   const elements = [
-    { name: 'Fire', value: el.Fire ?? 0, color: '#ef4444', angle: -90 },
-    { name: 'Air', value: el.Air ?? 0, color: '#a78bfa', angle: 0 },
-    { name: 'Water', value: el.Water ?? 0, color: '#60a5fa', angle: 90 },
-    { name: 'Earth', value: el.Earth ?? 0, color: '#34d399', angle: 180 },
+    { name: 'Fire', value: el.Fire, color: '#ef4444', angle: -90 },
+    { name: 'Air', value: el.Air, color: '#a78bfa', angle: 0 },
+    { name: 'Water', value: el.Water, color: '#60a5fa', angle: 90 },
+    { name: 'Earth', value: el.Earth, color: '#34d399', angle: 180 },
   ];
   const r = 32;
   const cx = 44;
@@ -82,11 +82,11 @@ export const ProfileHeroCard: React.FC<ProfileHeroCardProps> = ({
   const natalPositions = extractPlanetaryPositions(natalChart);
   const sunSign = (natalPositions.Sun ?? '') as string;
   const moonSign = (natalPositions.Moon ?? '') as string;
-  const ascendant = (natalChart.ascendant || '') as string;
+  const { ascendant } = natalChart;
 
-  const sunPlanet = natalChart.planets?.find(p => p.name === 'Sun');
-  const moonPlanet = natalChart.planets?.find(p => p.name === 'Moon');
-  const ascPlanet = natalChart.planets?.find(p => p.name === 'Ascendant');
+  const sunPlanet = natalChart.planets.find(p => p.name === 'Sun');
+  const moonPlanet = natalChart.planets.find(p => p.name === 'Moon');
+  const ascPlanet = natalChart.planets.find(p => p.name === 'Ascendant');
 
   return (
     <div className="glass-card-premium rounded-[3.5rem] overflow-hidden border-white/10 shadow-3xl group">
@@ -174,16 +174,12 @@ export const ProfileHeroCard: React.FC<ProfileHeroCardProps> = ({
 
           {/* Bottom tags */}
           <div className="flex flex-wrap gap-4 mt-12 pt-8 border-t border-white/5">
-            {natalChart.dominantElement && (
-              <span className="text-[9px] font-black px-5 py-2 rounded-full glass-base text-white/40 border border-white/10 uppercase tracking-[0.3em] hover:bg-white/10 hover:text-white transition-all cursor-default">
-                ELEMENT: {natalChart.dominantElement}-DOMINANT
-              </span>
-            )}
-            {natalChart.dominantModality && (
-              <span className="text-[9px] font-black px-5 py-2 rounded-full glass-base text-white/40 border border-white/10 uppercase tracking-[0.3em] hover:bg-white/10 hover:text-white transition-all cursor-default">
-                MODALITY: {natalChart.dominantModality.toUpperCase()}
-              </span>
-            )}
+            <span className="text-[9px] font-black px-5 py-2 rounded-full glass-base text-white/40 border border-white/10 uppercase tracking-[0.3em] hover:bg-white/10 hover:text-white transition-all cursor-default">
+              ELEMENT: {natalChart.dominantElement}-DOMINANT
+            </span>
+            <span className="text-[9px] font-black px-5 py-2 rounded-full glass-base text-white/40 border border-white/10 uppercase tracking-[0.3em] hover:bg-white/10 hover:text-white transition-all cursor-default">
+              MODALITY: {natalChart.dominantModality.toUpperCase()}
+            </span>
           </div>
         </div>
       </div>

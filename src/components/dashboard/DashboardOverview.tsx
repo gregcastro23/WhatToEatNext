@@ -38,12 +38,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   natalChart,
   email,
 }) => {
-  const { state, getDominantElement, getAlchemicalHarmony, getThermodynamicState } = useAlchemical();
+  const { state, getAlchemicalHarmony, getThermodynamicState } = useAlchemical();
   const [personalData, setPersonalData] = useState<PersonalizedData | null>(null);
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    if (!email || !natalChart) {
+    if (!email) {
       setIsLoading(false);
       return;
     }
@@ -75,11 +75,11 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
   }, [email, natalChart]);
 
   // Normalize ESMS from natal chart
-  const alch = natalChart.alchemicalProperties || { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
+  const alch = natalChart.alchemicalProperties;
   const esmsTotal = alch.Spirit + alch.Essence + alch.Matter + alch.Substance;
   const esmsNorm = esmsTotal > 0 ? esmsTotal : 1;
 
-  const elemental = natalChart.elementalBalance || { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
+  const elemental = natalChart.elementalBalance;
 
   const thermodynamic = getThermodynamicState();
 
@@ -177,12 +177,12 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
           <div className="flex justify-between items-center mb-6">
             <h3 className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em]">Elemental Balance</h3>
             <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-blue-500/10 text-blue-400 border border-blue-500/20 uppercase tracking-widest">
-              {natalChart.dominantElement || getDominantElement()}
+              {natalChart.dominantElement}
             </span>
           </div>
           <div className="space-y-5">
             {(['Fire', 'Water', 'Earth', 'Air'] as const).map((el) => {
-              const val = elemental[el] ?? 0;
+              const val = elemental[el];
               const pct = Math.min(val * 100, 100);
               const colors = ELEMENT_COLORS[el] ?? FIRE_COLORS;
               return (
@@ -264,29 +264,27 @@ export const DashboardOverview: React.FC<DashboardOverviewProps> = ({
       )}
 
       {/* Thermodynamic State */}
-      {thermodynamic && (
-        <div className="alchm-card rounded-[2.5rem] shadow-2xl p-7 border-white/5">
-          <h3 className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mb-6">Thermodynamic State</h3>
-          <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
-            {[
-              { label: 'Heat', key: 'heat', color: 'text-red-400', bgColor: 'bg-red-500/5', border: 'border-red-500/10' },
-              { label: 'Entropy', key: 'entropy', color: 'text-blue-400', bgColor: 'bg-blue-500/5', border: 'border-blue-500/10' },
-              { label: 'Reactivity', key: 'reactivity', color: 'text-orange-400', bgColor: 'bg-orange-500/5', border: 'border-orange-500/10' },
-              { label: "Greg's Energy", key: 'gregsEnergy', color: 'text-purple-400', bgColor: 'bg-purple-500/5', border: 'border-purple-500/10' },
-            ].map((item) => {
-              const val = thermodynamic[item.key] ?? 0;
-              return (
-                <div key={item.key} className={`${item.bgColor} rounded-3xl p-5 text-center border ${item.border} backdrop-blur-sm`}>
-                  <div className={`text-xl font-mono font-bold ${item.color}`}>
-                    {typeof val === 'number' ? val.toFixed(3) : '—'}
-                  </div>
-                  <div className="text-[10px] font-bold text-white/30 mt-2 uppercase tracking-widest">{item.label}</div>
+      <div className="alchm-card rounded-[2.5rem] shadow-2xl p-7 border-white/5">
+        <h3 className="text-[10px] font-bold text-white/40 uppercase tracking-[0.2em] mb-6">Thermodynamic State</h3>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+          {[
+            { label: 'Heat', key: 'heat', color: 'text-red-400', bgColor: 'bg-red-500/5', border: 'border-red-500/10' },
+            { label: 'Entropy', key: 'entropy', color: 'text-blue-400', bgColor: 'bg-blue-500/5', border: 'border-blue-500/10' },
+            { label: 'Reactivity', key: 'reactivity', color: 'text-orange-400', bgColor: 'bg-orange-500/5', border: 'border-orange-500/10' },
+            { label: "Greg's Energy", key: 'gregsEnergy', color: 'text-purple-400', bgColor: 'bg-purple-500/5', border: 'border-purple-500/10' },
+          ].map((item) => {
+            const val = thermodynamic[item.key] ?? 0;
+            return (
+              <div key={item.key} className={`${item.bgColor} rounded-3xl p-5 text-center border ${item.border} backdrop-blur-sm`}>
+                <div className={`text-xl font-mono font-bold ${item.color}`}>
+                  {typeof val === 'number' ? val.toFixed(3) : '—'}
                 </div>
-              );
-            })}
-          </div>
+                <div className="text-[10px] font-bold text-white/30 mt-2 uppercase tracking-widest">{item.label}</div>
+              </div>
+            );
+          })}
         </div>
-      )}
+      </div>
 
       {/* Quick Suggestions */}
       {personalData && (
@@ -347,10 +345,10 @@ function HarmonyGauge({
   value: number;
   color: string;
 }) {
-  const pct = Math.round((value ?? 0) * 100);
+  const pct = Math.round(value * 100);
   const r = 30;
   const circumference = 2 * Math.PI * r;
-  const dashOffset = circumference * (1 - (value ?? 0));
+  const dashOffset = circumference * (1 - value);
 
   return (
     <div className="flex flex-col items-center p-2 group">
