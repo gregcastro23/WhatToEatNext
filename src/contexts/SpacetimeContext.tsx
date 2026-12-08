@@ -28,7 +28,7 @@ import {
   getSpacetimeConfig,
   SPACETIME_TOKEN_STORAGE_KEY,
 } from "@/lib/spacetime/config";
-import { DbConnection } from "@/lib/spacetime/generated";
+import type { DbConnection } from "@/lib/spacetime/generated";
 import { createLogger } from "@/utils/logger";
 
 
@@ -78,6 +78,42 @@ function storeToken(token: string) {
   }
 }
 
+type DbConnectionModule = typeof import("@/lib/spacetime/generated");
+
+function createConfiguredConnection(
+  DbConnectionClass: DbConnectionModule["DbConnection"],
+  params: {
+    uri: string;
+    moduleName: string;
+    token: string | undefined;
+    isDisposed: () => boolean;
+    onConnected: (
+      conn: DbConnection,
+      identityHex: string,
+      token: string,
+    ) => void;
+    onDisconnected: (isInitialFailure: boolean, message?: string) => void;
+  },
+): DbConnection {
+  return DbConnectionClass.builder()
+    .withUri(params.uri)
+    .withDatabaseName(params.moduleName)
+    .withToken(params.token)
+    .onConnect((c, identity, token) => {
+      if (params.isDisposed()) return;
+      params.onConnected(c, identity.toHexString(), token);
+    })
+    .onConnectError((_ctx, error) => {
+      if (params.isDisposed()) return;
+      params.onDisconnected(true, error.message);
+    })
+    .onDisconnect(() => {
+      if (params.isDisposed()) return;
+      params.onDisconnected(false);
+    })
+    .build();
+}
+
 export function SpacetimeProvider({ children }: { children: ReactNode }) {
   const config = useMemo(() => getSpacetimeConfig(), []);
   const [status, setStatus] = useState<SpacetimeStatus>(
@@ -89,13 +125,15 @@ export function SpacetimeProvider({ children }: { children: ReactNode }) {
   const failuresRef = useRef(0);
   const retryTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const disposedRef = useRef(false);
+  const connectingRef = useRef(false);
   const activeConnRef = useRef<DbConnection | null>(null);
 
   useEffect(() => {
     if (!config) return;
     disposedRef.current = false;
+    connectingRef.current = false;
 
-    const scheduleReconnect = (connect: () => void) => {
+    const scheduleReconnect = (reconnect: () => void): void => {
       if (disposedRef.current) return;
       failuresRef.current += 1;
       if (failuresRef.current >= DEGRADED_AFTER_FAILURES) {
@@ -111,57 +149,72 @@ export function SpacetimeProvider({ children }: { children: ReactNode }) {
         BACKOFF_CAP_MS,
         BACKOFF_BASE_MS * 2 ** Math.min(failuresRef.current - 1, 5),
       );
-      retryTimerRef.current = setTimeout(connect, delay);
+      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      retryTimerRef.current = setTimeout(reconnect, delay);
     };
 
-    const connect = () => {
-      if (disposedRef.current) return;
+    const connect = (): void => {
+      if (disposedRef.current || connectingRef.current) return;
+      connectingRef.current = true;
       if (failuresRef.current === 0) setStatus("connecting");
-      try {
-        const conn = DbConnection.builder()
-          .withUri(config.uri)
-          .withDatabaseName(config.moduleName)
-          .withToken(readStoredToken())
-          .onConnect((c, identity, token) => {
-            if (disposedRef.current) return;
-            failuresRef.current = 0;
-            storeToken(token);
-            setIdentityHex(identity.toHexString());
-            setConnection(c);
-            setStatus("connected");
-          })
-          .onConnectError((_ctx, error) => {
-            if (disposedRef.current) return;
-            // Log only the first error of a disconnect episode; the reconnect
-            // loop retries on a backoff and would otherwise spam the console.
-            if (failuresRef.current === 0) {
-              logger.warn("[spacetime] connect error:", error.message);
+
+      // Lazy-load the codegen module inside the client effect so the heavy
+      // `spacetimedb` SDK is kept out of the root layout's initial first-load JS
+      // bundle on every route.
+      import("@/lib/spacetime/generated")
+        .then(({ DbConnection: DbConnectionClass }): void => {
+          connectingRef.current = false;
+          if (disposedRef.current) return;
+          if (activeConnRef.current) {
+            try {
+              activeConnRef.current.disconnect();
+            } catch {
+              // Already closed.
             }
-            setConnection(null);
-            setStatus("connecting");
-            scheduleReconnect(connect);
-          })
-          .onDisconnect(() => {
-            if (disposedRef.current) return;
-            setConnection(null);
-            setStatus("connecting");
-            scheduleReconnect(connect);
-          })
-          .build();
-        activeConnRef.current = conn;
-      } catch (error) {
-        logger.warn("[spacetime] failed to build connection:", error);
-        scheduleReconnect(connect);
-      }
+            activeConnRef.current = null;
+          }
+          activeConnRef.current = createConfiguredConnection(DbConnectionClass, {
+            uri: config.uri,
+            moduleName: config.moduleName,
+            token: readStoredToken(),
+            isDisposed: () => disposedRef.current,
+            onConnected: (c, hex, token) => {
+              failuresRef.current = 0;
+              storeToken(token);
+              setIdentityHex(hex);
+              setConnection(c);
+              setStatus("connected");
+            },
+            onDisconnected: (isInitialFailure, message) => {
+              // Log only the first error of a disconnect episode; the reconnect
+              // loop retries on a backoff and would otherwise spam the console.
+              if (isInitialFailure && failuresRef.current === 0 && message) {
+                logger.warn("[spacetime] connect error:", message);
+              }
+              setConnection(null);
+              setStatus("connecting");
+              scheduleReconnect(connect);
+            },
+          });
+        })
+        .catch((error: unknown): void => {
+          connectingRef.current = false;
+          if (disposedRef.current) return;
+          logger.warn("[spacetime] failed to build connection:", error);
+          scheduleReconnect(connect);
+        });
     };
 
-    const handleRecovery = () => {
+    const handleRecovery = (): void => {
       if (disposedRef.current) return;
       // Only reconnect if we don't have a live connection
-      if (activeConnRef.current === null) {
+      if (activeConnRef.current === null && !connectingRef.current) {
         logger.info("[spacetime] triggering recovery reconnect (network/focus restored)");
         failuresRef.current = 0;
-        if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+        if (retryTimerRef.current) {
+          clearTimeout(retryTimerRef.current);
+          retryTimerRef.current = null;
+        }
         connect();
       }
     };
@@ -175,7 +228,11 @@ export function SpacetimeProvider({ children }: { children: ReactNode }) {
 
     return () => {
       disposedRef.current = true;
-      if (retryTimerRef.current) clearTimeout(retryTimerRef.current);
+      connectingRef.current = false;
+      if (retryTimerRef.current) {
+        clearTimeout(retryTimerRef.current);
+        retryTimerRef.current = null;
+      }
       if (typeof window !== "undefined") {
         window.removeEventListener("online", handleRecovery);
         window.removeEventListener("focus", handleRecovery);
