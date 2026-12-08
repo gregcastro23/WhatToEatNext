@@ -135,7 +135,7 @@ describe("reverse index: a recipe line is filed under its head ingredient", () =
     ["ice water", ["water"], false, []],
     ["anchovies in oil", ["anchovies"], false, []],
     ["oil-cured black olives", ["black_olives"], false, []],
-    ["tomato sauce/vinegar", ["tomato_sauce"], false, []],
+    ["tomato sauce/vinegar", ["tomato_sauce", "vinegar"], true, []],
     ["potato starch flour", ["potato_starch"], false, []],
     ["lamb or mutton", ["lamb", "mutton"], true, []],
     ["lamb, beef, or chicken", ["lamb", "beef", "chicken"], true, []],
@@ -216,6 +216,10 @@ describe("reverse index: a recipe line is filed under its head ingredient", () =
     // allowlist) over 2,675 distinct lines: unit-word 0, generic 2 → 4 (white bread flour x2
     // moved from wrong white_bread modifier to flour generic, all 4 ruled), modifier 19 → 13
     // (all 13 ruled), unruled 0, stale 0, unresolved 243 → 236, derived 80 → 78.
+    // [MEASURED 2026-12-08] step 3 (list split + prep-note guard, Rulings 9–11 & 21) over
+    // 2,675 distinct lines: unit-word 0, generic 4, modifier 13, unruled 0, stale 0,
+    // unresolved 236, derived 78 (57 multi-item list lines & '/' alternatives expanded across
+    // 33 ingredients with 0 diet flips).
     expect(summary.flagged["unit-word"]).toBe(0);
     expect(summary.flagged.generic).toBeLessThanOrEqual(4);
     expect(summary.flagged.modifier).toBeLessThanOrEqual(13);

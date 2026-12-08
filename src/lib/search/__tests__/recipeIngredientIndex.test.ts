@@ -14,6 +14,26 @@ const KEYS: Record<string, string | ResolvedIngredientKey | readonly ResolvedIng
   lamb: "lamb",
   beef: "beef",
   chicken: "chicken",
+  thyme: "thyme",
+  "fresh thyme": "thyme",
+  rosemary: "rosemary",
+  onion: "onion",
+  salt: "salt",
+  yogurt: "yogurt",
+  almonds: "almonds",
+  pecans: "pecans",
+  "sesame seeds": "sesame_seeds",
+  "tomato sauce": "tomato_sauce",
+  vinegar: "vinegar",
+  "leftover/dry injera": "leftover_dry_injera",
+  "mixed firm and flaky fish": "mixed_firm_and_flaky_fish",
+  "s&b curry powder": "curry_powder",
+  "lime juice": "lime",
+  "rind of 1/2 lemon": "lemon",
+  "juice from 1/4 cup peeled": "juice",
+  "grated ginger": "ginger",
+  juice: "juice",
+  lemon: "lemon",
   peanuts: "peanuts",
   "peanut butter": { key: "peanuts", derived: true },
   "shrimp stock": { key: "shrimp", derived: true },
@@ -23,7 +43,11 @@ const KEYS: Record<string, string | ResolvedIngredientKey | readonly ResolvedIng
     { key: "garlic", derived: true },
   ],
 };
-const keyOf: IngredientKeyResolver = (text) => KEYS[text.toLowerCase()] ?? null;
+const EXACT_KEYS = new Set(["mixed firm and flaky fish", "leftover/dry injera"]);
+const keyOf: IngredientKeyResolver = Object.assign(
+  (text: string) => KEYS[text.toLowerCase()] ?? null,
+  { isExact: (text: string): boolean => EXACT_KEYS.has(text.toLowerCase()) },
+);
 const nameOf = (key: string): string => key.replace(/_/g, " ");
 
 function recipe(id: string, name: string, lines: string[]): RecipeRecord {
@@ -55,10 +79,103 @@ describe("keysForLine", () => {
     });
   });
 
-  it("hands a required line to the resolver whole, commas included", () => {
-    // The stub knows "garlic" but not "garlic, minced": a comma split would find garlic.
+  it("applies Ruling 21 list splitting, trailing prep-note stripping, and Ruling 10 exact guard", () => {
+    expect(keysForLine("thyme, rosemary", keyOf)).toEqual({
+      keys: ["thyme", "rosemary"],
+      alternative: false,
+      derived: [],
+    });
     expect(keysForLine("garlic, minced", keyOf)).toEqual({
+      keys: ["garlic"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("onion, cut into rings", keyOf)).toEqual({
+      keys: ["onion"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("chicken, marinated in yogurt", keyOf)).toEqual({
+      keys: ["chicken"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("salt, fresh thyme", keyOf)).toEqual({
+      keys: ["salt", "thyme"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("thyme, rosemary, chopped", keyOf)).toEqual({
+      keys: ["thyme", "rosemary"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("mixed firm and flaky fish", keyOf)).toEqual({
+      keys: ["mixed_firm_and_flaky_fish"],
+      alternative: false,
+      derived: [],
+    });
+  });
+
+  it("refuses partial splits and splits Oxford comma lists and spaced '&' lists", () => {
+    expect(keysForLine("thyme, xyz, rosemary", keyOf)).toEqual({
       keys: [],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("almonds, pecans, and sesame seeds", keyOf)).toEqual({
+      keys: ["almonds", "pecans", "sesame_seeds"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("thyme & rosemary", keyOf)).toEqual({
+      keys: ["thyme", "rosemary"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("s&b curry powder", keyOf)).toEqual({
+      keys: ["curry_powder"],
+      alternative: false,
+      derived: [],
+    });
+  });
+
+  it("splits '/' and 'and/or' alternatives while keeping numeric fractions and exact '/' cards intact", () => {
+    expect(keysForLine("tomato sauce/vinegar", keyOf)).toEqual({
+      keys: ["tomato_sauce", "vinegar"],
+      alternative: true,
+      derived: [],
+    });
+    expect(keysForLine("spinach and/or garlic", keyOf)).toEqual({
+      keys: ["spinach", "garlic"],
+      alternative: true,
+      derived: [],
+    });
+    expect(keysForLine("rind of 1/2 lemon", keyOf)).toEqual({
+      keys: ["lemon"],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("leftover/dry injera", keyOf)).toEqual({
+      keys: ["leftover_dry_injera"],
+      alternative: false,
+      derived: [],
+    });
+  });
+
+  it("blocks list splits that would emit generic 'juice' while keeping compound juice items", () => {
+    expect(keysForLine("rind of 1/2 lemon and juice", keyOf)).toEqual({
+      keys: [],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("juice from 1/4 cup peeled and grated ginger", keyOf)).toEqual({
+      keys: [],
+      alternative: false,
+      derived: [],
+    });
+    expect(keysForLine("lime juice and salt", keyOf)).toEqual({
+      keys: ["lime", "salt"],
       alternative: false,
       derived: [],
     });
