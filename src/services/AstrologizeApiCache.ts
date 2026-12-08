@@ -7,7 +7,7 @@ import { createLogger } from "@/utils/logger";
 
 const logger = createLogger("AstrologizeApiCache");
 
-interface AlchemicalResultInput extends StandardizedAlchemicalResult {
+interface AlchemicalResultInput extends Partial<StandardizedAlchemicalResult> {
   elementalBalance?: Record<string, number>;
   heat?: number;
   entropy?: number;
@@ -110,11 +110,11 @@ class AstrologizeApiCache {
     alchemicalResult: StandardizedAlchemicalResult,
   ) {
     const resultData = alchemicalResult as AlchemicalResultInput;
-    const elementalBalance = resultData.elementalBalance ?? resultData.elementalProperties ?? {};
-    const Fire = Number(elementalBalance.Fire) || 0;
-    const Water = Number(elementalBalance.Water) || 0;
-    const Earth = Number(elementalBalance.Earth) || 0;
-    const Air = Number(elementalBalance.Air) || 0;
+    const elementalBalance = resultData.elementalBalance ?? resultData.elementalProperties;
+    const Fire = Number(elementalBalance?.Fire) || 0;
+    const Water = Number(elementalBalance?.Water) || 0;
+    const Earth = Number(elementalBalance?.Earth) || 0;
+    const Air = Number(elementalBalance?.Air) || 0;
 
     // Absolute values (direct from alchemical result)
     const elementalAbsolutes = {
@@ -279,7 +279,7 @@ class AstrologizeApiCache {
       baseData.planetaryPositions,
     )) {
       predictedPositions[planet] = {
-        sign: position.sign || "aries",
+        sign: position.sign,
         degree: typeof position.degree === "number" ? position.degree : 0,
         isRetrograde: Boolean(position.isRetrograde),
       };

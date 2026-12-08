@@ -163,8 +163,8 @@ export async function loadUserChartMember(userId: string): Promise<GroupMember |
     const [legacyRow] = result.rows;
     if (legacyRow) {
       const profile = readJsonColumn<Record<string, unknown>>(legacyRow.profile, {});
-      const natalChart = profile?.natalChart ?? profile?.natal_chart;
-      const birthData = profile?.birthData ?? profile?.birth_data;
+      const natalChart = profile.natalChart ?? profile.natal_chart;
+      const birthData = profile.birthData ?? profile.birth_data;
       const member = buildMemberFromColumns(userId, natalChart, birthData, legacyRow.name);
       if (member) return member;
     }
@@ -295,18 +295,14 @@ export async function computeAndStoreTableComposite(
         bundle.compositeChart,
         5,
       );
-      topRecipes = recipeResult.recommendations.map((r) => {
-        const recipeId = (r.recipe as { id?: string })?.id;
-        const recipeName = (r.recipe as { name?: string })?.name;
-        return {
-          recipe: {
-            ...(recipeId !== undefined ? { id: recipeId } : {}),
-            ...(recipeName !== undefined ? { name: recipeName } : {}),
-          },
-          score: r.score,
-          reason: r.reason,
-        };
-      });
+      topRecipes = recipeResult.recommendations.map((r) => ({
+        recipe: {
+          id: r.recipe.id,
+          name: r.recipe.name,
+        },
+        score: r.score,
+        reason: r.reason,
+      }));
     } catch (error) {
       _logger.warn(
         `computeAndStoreTableComposite: recipe scoring failed for table ${tableId}, persisting without topRecipes:`,

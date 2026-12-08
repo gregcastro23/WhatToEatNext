@@ -189,7 +189,6 @@ export class IngredientService implements IngredientServiceInterface {
     // Apply elemental filters
     if (filter.elemental) {
       filteredIngredients = filteredIngredients.filter((ingredient) => {
-        if (!ingredient.elementalProperties) return false;
         const elem = filter.elemental!;
         const props = ingredient.elementalProperties;
         if (elem.minfire !== undefined && props.Fire < elem.minfire)
@@ -251,10 +250,6 @@ export class IngredientService implements IngredientServiceInterface {
   ): UnifiedIngredient[] {
     // Get all ingredients
     const allIngredients = this.getAllIngredientsFlat();
-    // If no flavor profile provided, return all ingredients
-    if (!flavorProfile) {
-      return allIngredients;
-    }
     try {
       // Calculate flavor match score for each ingredient using imported function
       const ingredientsWithScores = allIngredients
@@ -396,13 +391,10 @@ export class IngredientService implements IngredientServiceInterface {
       };
     }
     // Elemental compatibility
-    const elementalCompatibility =
-      ing1.elementalProperties && ing2.elementalProperties
-        ? this.calculateElementalCompatibility(
-            ing1.elementalProperties,
-            ing2.elementalProperties,
-          )
-        : 0;
+    const elementalCompatibility = this.calculateElementalCompatibility(
+      ing1.elementalProperties,
+      ing2.elementalProperties,
+    );
     // Calculate flavor compatibility using available flavor profiles
     let flavorCompatibility = 0.7; // Default value
     try {
@@ -593,12 +585,7 @@ export class IngredientService implements IngredientServiceInterface {
       return [];
     }
     return this.getRecommendedIngredients(
-      baseIngredient.elementalProperties || {
-        Fire: 0.25,
-        Water: 0.25,
-        Earth: 0.25,
-        Air: 0.25,
-      },
+      baseIngredient.elementalProperties,
       { limit: maxResults },
     );
   }
@@ -625,16 +612,6 @@ export class IngredientService implements IngredientServiceInterface {
     ingredient: UnifiedIngredient,
   ): ThermodynamicMetrics {
     // Simplified thermodynamic calculation
-    if (!ingredient.elementalProperties) {
-      return {
-        heat: 0.5,
-        entropy: 0.5,
-        reactivity: 0.5,
-        gregsEnergy: 0,
-        kalchm: ingredient.kalchm ?? 0,
-        monica: ingredient.monica ?? 0,
-      };
-    }
     const {
       Fire = 0,
       Water = 0,

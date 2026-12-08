@@ -64,11 +64,10 @@ export function normalizeElementalProperties(
 export function averageElementalProperties(
   list: Array<Partial<ElementalProperties>>,
 ): ElementalProperties {
-  if (!list || list.length === 0) return { ...DEFAULT_ELEMENTS };
+  if (list.length === 0) return { ...DEFAULT_ELEMENTS };
   const acc: ElementalProperties = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
   let count = 0;
   for (const item of list) {
-    if (!item) continue;
     acc.Fire += isFiniteNumber(item.Fire) ? item.Fire : 0;
     acc.Water += isFiniteNumber(item.Water) ? item.Water : 0;
     acc.Earth += isFiniteNumber(item.Earth) ? item.Earth : 0;
@@ -111,7 +110,7 @@ export function deriveElementalProperties(
 
   if (Array.isArray(recipe.ingredients) && recipe.ingredients.length > 0) {
     const ingredientElements = recipe.ingredients
-      .map((i) => i?.elementalProperties)
+      .map((i) => i.elementalProperties)
       .filter((e): e is Partial<ElementalProperties> => !!e);
     if (ingredientElements.length > 0) {
       return averageElementalProperties(ingredientElements);
@@ -121,7 +120,7 @@ export function deriveElementalProperties(
   if (Array.isArray(recipe.zodiacInfluences) && recipe.zodiacInfluences.length > 0) {
     const acc: ElementalProperties = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
     for (const sign of recipe.zodiacInfluences) {
-      const el = ZODIAC_ELEMENT[sign?.toLowerCase?.() ?? ""];
+      const el = ZODIAC_ELEMENT[sign.toLowerCase()];
       if (el && acc[el] !== undefined) acc[el] += 1;
     }
     const total = acc.Fire + acc.Water + acc.Earth + acc.Air;

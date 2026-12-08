@@ -272,7 +272,7 @@ export const PlanetaryAgentsView: React.FC<PlanetaryAgentsViewProps> = ({
     return activations.filter((a) => {
       if (
         f.searchTerm &&
-        !`${a.agent?.name ?? ''} ${a.agent?.id ?? ''}`
+        !`${a.agent.name} ${a.agent.id}`
           .toLowerCase()
           .includes(f.searchTerm.toLowerCase())
       )
@@ -280,12 +280,12 @@ export const PlanetaryAgentsView: React.FC<PlanetaryAgentsViewProps> = ({
       if (f.elements.length > 0 && !f.elements.includes(a.element)) return false
       if (f.dignities.length > 0 && !f.dignities.includes(a.dignity)) return false
       if (f.modalities.length > 0) {
-        const m = a.modality ?? modalityFromAgentId(a.agent?.id)
+        const m = a.modality ?? modalityFromAgentId(a.agent.id)
         if (!m || !f.modalities.includes(m)) return false
       }
       if (
         f.consciousnessLevels.length > 0 &&
-        !f.consciousnessLevels.includes(a.consciousness?.level)
+        !f.consciousnessLevels.includes(a.consciousness.level)
       )
         return false
       const pct = (a.strength || 0) * 100

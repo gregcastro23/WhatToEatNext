@@ -92,15 +92,15 @@ export const RestaurantSearch: React.FC<RestaurantSearchProps> = ({
       dietaryTags: [],
     }] : [];
 
-    const locationStr = place.location?.locality
+    const locationStr = place.location.locality
       ? `${place.location.locality}${place.location.region ? `, ${place.location.region}` : ''}`
       : undefined;
-    const addressStr = place.location?.formatted_address ?? place.location?.address;
+    const addressStr = place.location.formatted_address ?? place.location.address;
 
     const restaurant: SavedRestaurant = {
       id: `fsq_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`,
       name: place.name,
-      cuisine: place.categories?.[0]?.name || 'Restaurant',
+      cuisine: place.categories[0]?.name || 'Restaurant',
       ...(locationStr ? { location: locationStr } : {}),
       ...(addressStr ? { address: addressStr } : {}),
       menuItems,
@@ -219,10 +219,10 @@ export const RestaurantSearch: React.FC<RestaurantSearchProps> = ({
                   <div className="flex-1 min-w-0">
                     <h5 className="font-semibold text-white text-sm truncate">{place.name}</h5>
                     <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-white/60 mt-0.5">
-                      {place.categories?.[0]?.name && (
+                      {place.categories[0]?.name && (
                         <span className="font-medium text-purple-300">{place.categories[0].name}</span>
                       )}
-                      {place.location?.formatted_address && (
+                      {place.location.formatted_address && (
                         <span className="truncate max-w-[200px]">{place.location.formatted_address}</span>
                       )}
                       {dist && <span className="text-white/40">• {dist}</span>}

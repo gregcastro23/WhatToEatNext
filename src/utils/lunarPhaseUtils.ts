@@ -93,7 +93,6 @@ export function applyLunarInfluence(
   const phase = getLunarPhaseFromDate(date);
   const phaseKey = getLunarPhaseKey(phase);
   const influence = SIMPLE_LUNAR_INFLUENCES[phaseKey];
-  if (!influence) return baseBalance;
   return {
     Fire:
       baseBalance.Fire *
@@ -116,14 +115,7 @@ export function getLunarElementalModifiers(
   phase: LunarPhase,
 ): Record<string, number> {
   const phaseKey = getLunarPhaseKey(phase);
-  return (
-    SIMPLE_LUNAR_INFLUENCES[phaseKey].elements || {
-      Fire: 0,
-      Water: 0,
-      Air: 0,
-      Earth: 0,
-    }
-  );
+  return SIMPLE_LUNAR_INFLUENCES[phaseKey].elements;
 }
 
 /**
@@ -241,19 +233,20 @@ export const _FOOD_TO_ALCHEMY_LUNAR_PHASE_MAP: Record<
 /**
  * Normalizes a lunar phase to the underscore format for use in object lookups
  */
+const PHASE_KEY_BY_NAME: ReadonlyMap<string, LunarPhaseKey> = new Map(
+  Object.entries(LUNAR_PHASE_MAP),
+);
+const PHASE_NAME_BY_KEY: ReadonlyMap<string, LunarPhase> = new Map(
+  Object.entries(REVERSE_LUNAR_PHASE_MAP),
+);
+
 export const getLunarPhaseKey = (phase: string): LunarPhaseKey => {
   if (!phase) return "new_moon";
   if (phase.includes("_")) {
-    return (Object.keys(REVERSE_LUNAR_PHASE_MAP) as LunarPhaseKey[]).includes(
-      phase as LunarPhaseKey,
-    )
-      ? (phase as LunarPhaseKey)
-      : "new_moon";
+    const name = PHASE_NAME_BY_KEY.get(phase);
+    return name ? LUNAR_PHASE_MAP[name] : "new_moon";
   }
-  return (
-    LUNAR_PHASE_MAP[(phase as LunarPhase) || "new moon"] ||
-    (phase.replace(/\s+/g, "_") as LunarPhaseKey)
-  );
+  return PHASE_KEY_BY_NAME.get(phase) ?? "new_moon";
 };
 
 /**
@@ -262,16 +255,10 @@ export const getLunarPhaseKey = (phase: string): LunarPhaseKey => {
 export const formatLunarPhase = (phase: string): LunarPhase => {
   if (!phase) return "new moon";
   if (!phase.includes("_")) {
-    return (Object.keys(LUNAR_PHASE_MAP) as LunarPhase[]).includes(
-      phase as LunarPhase,
-    )
-      ? (phase as LunarPhase)
-      : "new moon";
+    const key = PHASE_KEY_BY_NAME.get(phase);
+    return key ? REVERSE_LUNAR_PHASE_MAP[key] : "new moon";
   }
-  return (
-    REVERSE_LUNAR_PHASE_MAP[(phase as LunarPhaseKey) || "new_moon"] ||
-    (phase.replace(/_/g, " ") as LunarPhase)
-  );
+  return PHASE_NAME_BY_KEY.get(phase) ?? "new moon";
 };
 
 /**
@@ -358,7 +345,7 @@ export function normalizeLunarPhase(
   ) {
     return cleanPhase as LunarPhase;
   }
-  const spacesFormat = REVERSE_LUNAR_PHASE_MAP[cleanPhase as LunarPhaseKey];
+  const spacesFormat = PHASE_NAME_BY_KEY.get(cleanPhase);
   if (spacesFormat) return spacesFormat;
   const phases = Object.keys(LUNAR_PHASE_MAP) as LunarPhase[];
   const match = phases.find(
@@ -530,7 +517,7 @@ export function calculateLunarKineticsMetrics(
     const powerEfficiency = (kinetics.power || 0) / 100;
     const thermalAlignment = calculateThermalAlignment(
       phase,
-      String(kinetics.thermalDirection || "neutral"),
+      String(kinetics.thermalDirection),
     );
     return {
       phaseVelocity,

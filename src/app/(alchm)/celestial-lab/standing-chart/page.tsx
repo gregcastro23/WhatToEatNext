@@ -21,8 +21,7 @@ import { isSectDiurnalForBirth } from '@/utils/planetaryAlchemyMapping';
  */
 function buildNatalFBDs(natalChart: NatalChart): PlanetFBD[] | null {
   const fbdPositions: Record<string, FBDPositionInput> = {};
-  for (const planet of natalChart.planets ?? []) {
-    if (!planet?.name || !planet.sign) continue;
+  for (const planet of natalChart.planets) {
     if (typeof planet.position !== 'number' || planet.position <= 0) continue;
     const degreeInSign = planet.position % 30;
     fbdPositions[planet.name] = {
@@ -38,7 +37,7 @@ function buildNatalFBDs(natalChart: NatalChart): PlanetFBD[] | null {
 
   // Whole birthData when we have it: sect is the Sun's altitude at the
   // birthplace, and a bare Date falls back to the location-less clock proxy.
-  const sectInput = natalChart.birthData?.dateTime
+  const sectInput = natalChart.birthData.dateTime
     ? natalChart.birthData
     : new Date(natalChart.calculatedAt);
   return buildFreeBodyDiagrams({
@@ -64,7 +63,7 @@ export default async function BirthChartPage() {
     null,
     'birth-chart getUserByEmail',
   );
-  if (!profile?.profile?.natalChart) {
+  if (!profile?.profile.natalChart) {
     redirect('/profile'); // Go to onboarding
   }
 
@@ -72,7 +71,7 @@ export default async function BirthChartPage() {
   const natalFBDs = buildNatalFBDs(natalChart);
 
   // Format the birth date string if available
-  const chartDate = natalChart.birthData?.dateTime
+  const chartDate = natalChart.birthData.dateTime
     ? new Date(natalChart.birthData.dateTime).toLocaleDateString('en-US', {
         year: 'numeric',
         month: 'long',

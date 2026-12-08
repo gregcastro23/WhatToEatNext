@@ -187,7 +187,7 @@ export default function PlannerHeader({
         <nav aria-label="Week" className="flex items-center gap-1">
           <button
             type="button"
-            onClick={() => navigation?.goToPreviousWeek?.()}
+            onClick={() => navigation.goToPreviousWeek()}
             aria-label="Previous week"
             disabled={actions.busy !== null}
             className="rounded-full p-1.5 text-on-surface-variant hover:bg-on-surface/5 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-active-violet"
@@ -199,7 +199,7 @@ export default function PlannerHeader({
           </span>
           <button
             type="button"
-            onClick={() => navigation?.goToNextWeek?.()}
+            onClick={() => navigation.goToNextWeek()}
             aria-label="Next week"
             disabled={actions.busy !== null}
             className="rounded-full p-1.5 text-on-surface-variant hover:bg-on-surface/5 hover:text-primary focus:outline-none focus-visible:ring-2 focus-visible:ring-active-violet"
@@ -210,7 +210,7 @@ export default function PlannerHeader({
             <button
               type="button"
               disabled={actions.busy !== null}
-              onClick={() => navigation?.goToCurrentWeek?.()}
+              onClick={() => navigation.goToCurrentWeek()}
               className="ml-1 rounded-full border border-muted px-2.5 py-0.5 text-xs text-active-violet hover:border-active-violet/50"
             >
               This week

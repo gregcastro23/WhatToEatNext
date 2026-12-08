@@ -1,5 +1,5 @@
 {
-  "trackedTotal": 617,
+  "trackedTotal": 510,
   "casts": {
     "total": 84,
     "asAny": 0,
@@ -8,11 +8,11 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2402,
+    "total": 2380,
     "asAny": 0,
     "chained": 84,
-    "single": 2318,
-    "production": 1830,
+    "single": 2296,
+    "production": 1808,
     "test": 572,
     "asConst": 618,
     "nonNull": 545
@@ -49,7 +49,7 @@
     }
   },
   "declined": {
-    "total": 4501,
+    "total": 4500,
     "rules": {
       "@typescript-eslint/explicit-function-return-type": 1202,
       "@typescript-eslint/explicit-module-boundary-types": 542,
@@ -79,7 +79,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 617,
+      "count": 510,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-argument": {
