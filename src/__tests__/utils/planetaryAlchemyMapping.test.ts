@@ -81,10 +81,13 @@ describe("ZODIAC_ELEMENTS constant", () => {
 
 describe("calculateAlchemicalFromPlanets", () => {
   it("derives dignity and aspects from longitude-bearing positions on the inertial mass scale", () => {
-    const result = calculateAlchemicalFromPlanets({
-      Sun: { sign: "aries", degree: 0, exactLongitude: 0 },
-      Moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
-    });
+    const result = calculateAlchemicalFromPlanets(
+      {
+        Sun: { sign: "aries", degree: 0, exactLongitude: 0 },
+        Moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
+      },
+      true,
+    );
 
     // 5-fold dignity, diurnal:
     //   Sun 0° aries  — exaltation +4, Fire day triplicity +3 = +7 → ×1.14
@@ -107,14 +110,20 @@ describe("calculateAlchemicalFromPlanets", () => {
   });
 
   it("canonicalizes lowercase body keys from astronomy adapters", () => {
-    const capitalized = calculateAlchemicalFromPlanets({
-      Sun: { sign: "aries", degree: 0, exactLongitude: 0 },
-      Moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
-    });
-    const lowercase = calculateAlchemicalFromPlanets({
-      sun: { sign: "aries", degree: 0, exactLongitude: 0 },
-      moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
-    });
+    const capitalized = calculateAlchemicalFromPlanets(
+      {
+        Sun: { sign: "aries", degree: 0, exactLongitude: 0 },
+        Moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
+      },
+      true,
+    );
+    const lowercase = calculateAlchemicalFromPlanets(
+      {
+        sun: { sign: "aries", degree: 0, exactLongitude: 0 },
+        moon: { sign: "cancer", degree: 0, exactLongitude: 90 },
+      },
+      true,
+    );
 
     expect(lowercase).toEqual(capitalized);
   });
@@ -125,7 +134,7 @@ describe("calculateAlchemicalFromPlanets", () => {
       Moon: "Leo",
       Mercury: "Taurus",
     };
-    const result = calculateAlchemicalFromPlanets(positions);
+    const result = calculateAlchemicalFromPlanets(positions, true);
     expect(result.Spirit).toBeGreaterThanOrEqual(0);
     expect(result.Essence).toBeGreaterThanOrEqual(0);
     expect(result.Matter).toBeGreaterThanOrEqual(0);
@@ -133,13 +142,13 @@ describe("calculateAlchemicalFromPlanets", () => {
   });
 
   it("returns zeroes for an empty positions object", () => {
-    const result = calculateAlchemicalFromPlanets({});
+    const result = calculateAlchemicalFromPlanets({}, true);
     expect(result).toEqual({ Spirit: 0, Essence: 0, Matter: 0, Substance: 0 });
   });
 
   it("skips unknown planet names without crashing", () => {
     const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
-    const result = calculateAlchemicalFromPlanets({ Vulcan: "Aries" });
+    const result = calculateAlchemicalFromPlanets({ Vulcan: "Aries" }, true);
     expect(result).toEqual({ Spirit: 0, Essence: 0, Matter: 0, Substance: 0 });
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Vulcan"), "");
     errorSpy.mockRestore();
@@ -147,14 +156,14 @@ describe("calculateAlchemicalFromPlanets", () => {
 
   it("produces higher Spirit from Sun-heavy charts", () => {
     // Sun contributes Spirit=1; Moon contributes Essence+Matter
-    const sunOnly = calculateAlchemicalFromPlanets({ Sun: "Aries" });
-    const moonOnly = calculateAlchemicalFromPlanets({ Moon: "Cancer" });
+    const sunOnly = calculateAlchemicalFromPlanets({ Sun: "Aries" }, true);
+    const moonOnly = calculateAlchemicalFromPlanets({ Moon: "Cancer" }, true);
     expect(sunOnly.Spirit).toBeGreaterThan(moonOnly.Spirit);
   });
 
   it("accumulates contributions from multiple planets", () => {
-    const onePlanet = calculateAlchemicalFromPlanets({ Sun: "Leo" });
-    const twoPlanets = calculateAlchemicalFromPlanets({ Sun: "Leo", Jupiter: "Sagittarius" });
+    const onePlanet = calculateAlchemicalFromPlanets({ Sun: "Leo" }, true);
+    const twoPlanets = calculateAlchemicalFromPlanets({ Sun: "Leo", Jupiter: "Sagittarius" }, true);
     // Jupiter diurnal adds Spirit, so Spirit should be higher
     expect(twoPlanets.Spirit).toBeGreaterThan(onePlanet.Spirit);
 

@@ -1,18 +1,18 @@
 {
-  "trackedTotal": 384,
+  "trackedTotal": 383,
   "casts": {
-    "total": 81,
+    "total": 73,
     "asAny": 0,
-    "asUnknownAs": 81,
-    "production": 61,
+    "asUnknownAs": 73,
+    "production": 53,
     "test": 20
   },
   "assertionSites": {
-    "total": 2361,
+    "total": 2352,
     "asAny": 0,
-    "chained": 81,
-    "single": 2280,
-    "production": 1789,
+    "chained": 73,
+    "single": 2279,
+    "production": 1780,
     "test": 572,
     "asConst": 618,
     "nonNull": 542
@@ -49,7 +49,7 @@
     }
   },
   "declined": {
-    "total": 4461,
+    "total": 4458,
     "rules": {
       "@typescript-eslint/explicit-function-return-type": 1187,
       "@typescript-eslint/explicit-module-boundary-types": 536,
@@ -79,7 +79,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 384,
+      "count": 383,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-argument": {

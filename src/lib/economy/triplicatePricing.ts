@@ -22,7 +22,14 @@ import {
 } from "@/lib/economy/transmutationMarket";
 import { TOKEN_TYPES, type TokenType } from "@/types/economy";
 import { signDegreeToLongitude } from "@/utils/aspectCalculator";
-import { getAccuratePlanetaryPositionsWithMeta } from "@/utils/astrology/positions";
+import {
+  resolveNatalSect,
+  UNATTESTED_NATAL_SECT_DIURNAL,
+} from "@/utils/astrology/natalSectResolver";
+import {
+  getAccuratePlanetaryPositionsWithMeta,
+  isCurrentSkyDiurnal,
+} from "@/utils/astrology/positions";
 import {
   calculateAlchemicalFromPlanetsDetailed,
   type AlchemicalPlanetPositions,
@@ -106,16 +113,33 @@ export function orbTightness(orb: number, maxOrb: number): number {
 
 function toNatalPlacement(val: unknown): NatalPlacement | null {
   if (!isRecord(val)) return null;
-  const planet = typeof val.planet === "string" ? val.planet : undefined;
+  const planet =
+    typeof val.planet === "string"
+      ? val.planet
+      : typeof val.name === "string"
+        ? val.name
+        : undefined;
   const sign = typeof val.sign === "string" ? val.sign : undefined;
   const degree = typeof val.degree === "number" ? val.degree : undefined;
-  const exactLongitude = typeof val.exactLongitude === "number" ? val.exactLongitude : undefined;
+  const exactLongitude =
+    typeof val.exactLongitude === "number"
+      ? val.exactLongitude
+      : typeof val.position === "number"
+        ? val.position
+        : undefined;
   return {
     ...(planet ? { planet } : {}),
     ...(sign ? { sign } : {}),
     ...(degree !== undefined ? { degree } : {}),
     ...(exactLongitude !== undefined ? { exactLongitude } : {}),
   };
+}
+
+function unwrapNatalContainer(positions: unknown): unknown {
+  if (!isRecord(positions)) return positions;
+  if (Array.isArray(positions.natalPositions)) return positions.natalPositions;
+  if (Array.isArray(positions.planets)) return positions.planets;
+  return positions;
 }
 
 /** Normalise arbitrary natal records into a map of absolute longitudes. */
@@ -126,13 +150,14 @@ export function extractLongitudes(
   if (!positions) return result;
 
   const entries: NatalPlacement[] = [];
-  if (Array.isArray(positions)) {
-    for (const item of positions) {
+  const unwrapped = unwrapNatalContainer(positions);
+  if (Array.isArray(unwrapped)) {
+    for (const item of unwrapped) {
       const placement = toNatalPlacement(item);
       if (placement) entries.push(placement);
     }
-  } else if (isRecord(positions)) {
-    for (const [planet, p] of Object.entries(positions)) {
+  } else if (isRecord(unwrapped)) {
+    for (const [planet, p] of Object.entries(unwrapped)) {
       const placement = toNatalPlacement(p);
       if (placement) {
         entries.push({
@@ -254,6 +279,11 @@ export function evaluateTriplicateSynastry(args: {
   takerId: string;
   makerNatal: unknown;
   takerNatal: unknown;
+  makerBirthData?: unknown;
+  takerBirthData?: unknown;
+  makerDiurnal?: boolean;
+  takerDiurnal?: boolean;
+  transitDiurnal?: boolean;
   giveToken: TokenType;
   giveAmount: number;
   wantToken: TokenType;
@@ -371,9 +401,35 @@ export function evaluateTriplicateSynastry(args: {
   const hHarmonious = Math.min(1.0, rawHarmonious / 2.0);
 
   // 5. Compute Elemental Triplicate Activation on the Traded Axes
-  const esmsA = calculateAlchemicalFromPlanetsDetailed(toAlchemicalPositions(lonsA)).totals;
-  const esmsB = calculateAlchemicalFromPlanetsDetailed(toAlchemicalPositions(lonsB)).totals;
-  const esmsT = calculateAlchemicalFromPlanetsDetailed(toAlchemicalPositions(lonsT)).totals;
+  // Transit sky sect comes from real solar altitude at `date`; natal charts
+  // resolve attested birth sect (`birthData` / chart boolean) and fall back to
+  // the time-invariant `UNATTESTED_NATAL_SECT_DIURNAL` convention only for
+  // position-only historical agents lacking birth timestamps (§18n).
+  const transitDiurnal = args.transitDiurnal ?? isCurrentSkyDiurnal(date);
+  const makerDiurnal = resolveNatalSect({
+    natal: args.makerNatal,
+    birthData: args.makerBirthData,
+    ...(args.makerDiurnal !== undefined ? { explicitDiurnal: args.makerDiurnal } : {}),
+    fallbackDiurnal: UNATTESTED_NATAL_SECT_DIURNAL,
+  });
+  const takerDiurnal = resolveNatalSect({
+    natal: args.takerNatal,
+    birthData: args.takerBirthData,
+    ...(args.takerDiurnal !== undefined ? { explicitDiurnal: args.takerDiurnal } : {}),
+    fallbackDiurnal: UNATTESTED_NATAL_SECT_DIURNAL,
+  });
+  const esmsA = calculateAlchemicalFromPlanetsDetailed(
+    toAlchemicalPositions(lonsA),
+    makerDiurnal,
+  ).totals;
+  const esmsB = calculateAlchemicalFromPlanetsDetailed(
+    toAlchemicalPositions(lonsB),
+    takerDiurnal,
+  ).totals;
+  const esmsT = calculateAlchemicalFromPlanetsDetailed(
+    toAlchemicalPositions(lonsT),
+    transitDiurnal,
+  ).totals;
 
   const esmsTriplicate = {
     Spirit: esmsA.Spirit + esmsB.Spirit + esmsT.Spirit,

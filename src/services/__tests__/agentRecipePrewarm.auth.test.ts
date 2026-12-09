@@ -21,6 +21,7 @@ jest.mock("@/utils/ingredient/ingredientIndex", () => ({
 }));
 jest.mock("@/utils/planetaryAlchemyMapping", () => ({
   calculateAlchemicalFromPlanets: (): unknown => ({}),
+  isSectDiurnalForBirth: (): boolean => true,
 }));
 jest.mock("@/lib/serviceUrls", () => ({
   getServiceUrl: (): string => "https://pa.test",

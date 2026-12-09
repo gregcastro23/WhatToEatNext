@@ -25,6 +25,9 @@ export interface CircuitData {
   potentialDifference: number;
   currentFlow: number;
   power: number;
+  /** Canonical kinetic transformation resistance (`src/app/api/alchm-quantities/route.ts:665`). */
+  kineticResistance?: number;
+  /** @deprecated Legacy v1 wire alias for {@link kineticResistance}; dual-emitted during v1 deprecation. */
   inertia: number;
   forceMagnitude: number;
   forceClassification: string;
@@ -69,6 +72,7 @@ function parseCircuit(raw: unknown): CircuitData | null {
   const potentialDifference = readFiniteNumber(raw.potentialDifference);
   const currentFlow = readFiniteNumber(raw.currentFlow);
   const power = readFiniteNumber(raw.power);
+  const kineticResistance = readFiniteNumber(raw.kineticResistance);
   const inertia = readFiniteNumber(raw.inertia);
   const forceMagnitude = readFiniteNumber(raw.forceMagnitude);
   const forceClassification = readString(raw.forceClassification);
@@ -90,6 +94,7 @@ function parseCircuit(raw: unknown): CircuitData | null {
     potentialDifference,
     currentFlow,
     power,
+    ...(kineticResistance !== undefined ? { kineticResistance } : {}),
     inertia,
     forceMagnitude,
     forceClassification,

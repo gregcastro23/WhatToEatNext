@@ -31,6 +31,7 @@ import type {
   TokenType,
 } from "@/types/economy";
 import { getStreakMilestone, PROTOCOL_BAND } from "@/types/economy";
+import { UNATTESTED_NATAL_SECT_DIURNAL } from "@/utils/astrology/natalSectResolver";
 import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import { createLogger } from "@/utils/logger";
 import {
@@ -57,6 +58,8 @@ export interface NatalFaucetInput {
   positions: AlchemicalPlanetPositions;
   /** Birth-chart ESMS, when the stored chart already carries its measured sect. */
   alchemicalProperties?: AlchemicalProperties;
+  /** Attested natal sect when `alchemicalProperties` is absent on older human charts. */
+  isDiurnal?: boolean;
 }
 
 const isServerWithDB = (): boolean =>
@@ -247,17 +250,19 @@ class DailyYieldService {
     userId: string,
     natalPositions: AlchemicalPlanetPositions,
     measuredAlchemy?: AlchemicalProperties,
+    isDiurnal?: boolean,
   ): Promise<{ spirit: number; essence: number; matter: number; substance: number }> {
     const chartHash = await hashNatalChart(natalPositions);
     const db = await getDbModule();
 
-    // Prefer the birth-chart ESMS already measured with the user's natal sect.
-    // Legacy rows without measured sect keep the historical diurnal convention,
-    // but must not invent an Aries Ascendant. The faucet's explicit per-axis
-    // floor guarantees gas even when natal weights contain a zero axis.
+    // Prefer measured natal sect ESMS or attested `isDiurnal`; position-only
+    // historical-agent rows (§18n) use time-invariant `UNATTESTED_NATAL_SECT_DIURNAL`.
     const natalESMS = hasUsableAlchemy(measuredAlchemy)
       ? measuredAlchemy
-      : calculateAlchemicalFromPlanetsDetailed(natalPositions, true).totals;
+      : calculateAlchemicalFromPlanetsDetailed(
+          natalPositions,
+          isDiurnal ?? UNATTESTED_NATAL_SECT_DIURNAL,
+        ).totals;
     const weights = normalizeESMS(natalESMS);
 
     // Cache the weights
@@ -385,6 +390,7 @@ class DailyYieldService {
       userId,
       natal.positions,
       natal.alchemicalProperties,
+      natal.isDiurnal,
     );
     const chartBaseline = await this.getChartBaseline(userId, natal.positions, claimedAt);
 

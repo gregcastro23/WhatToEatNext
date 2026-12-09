@@ -489,21 +489,20 @@ export function calculateMethodSpecificKinetics(
     velocity[element] = emphasis * profile.velocityFactor * planetaryBoost * velocityMultiplier;
   }
 
-  // ── 6. Thermodynamic Resistance ─────────────────────────────────────
+  // ── 6. Kinetic Resistance (Decision 17) ─────────────────────────────
   // Method transformation resistance from ESMS Matter/Substance + Earth element
   const earthEmphasis = elementalEffect.Earth ?? 0;
-  const thermodynamicResistance = Math.max(
+  const kineticResistance = Math.max(
     0.5,
     1 + (transformedESMS.Matter + earthEmphasis + transformedESMS.Substance / 2) * 0.1,
   );
-  const inertia = thermodynamicResistance;
 
   // ── 7. Momentum per element ─────────────────────────────────────────
-  // p = thermodynamicResistance × velocity × momentum retention factor
+  // p = kineticResistance × velocity × momentum retention factor
   const momentum: Record<Element, number> = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
 
   for (const element of elements) {
-    momentum[element] = thermodynamicResistance * velocity[element] * profile.momentumRetention;
+    momentum[element] = kineticResistance * velocity[element] * profile.momentumRetention;
   }
 
   // ── 8. Force per element ────────────────────────────────────────────
@@ -584,7 +583,8 @@ export function calculateMethodSpecificKinetics(
     currentFlow,
     power,
     potential: potentialDifference,
-    inertia,
+    kineticResistance,
+    inertia: kineticResistance,
     force,
     forceMagnitude,
     forceClassification,

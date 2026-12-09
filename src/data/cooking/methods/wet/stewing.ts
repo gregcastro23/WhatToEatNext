@@ -1,4 +1,4 @@
-import type { ThermodynamicProperties, ZodiacSign } from "@/types/alchemy";
+import type { ZodiacSign } from "@/types/alchemy";
 import type { CookingMethodData } from "@/types/cookingMethod";
 
 /**
@@ -23,27 +23,13 @@ export const stewing: CookingMethodData = {
     max: 480, // 8 hours
   },
   suitable_for: [
-    "tough meat cuts",
-    "root vegetables",
-    "legumes",
-    "fibrous vegetables",
-    "large cuts of poultry",
-    "game meats",
-    "fruit compotes",
-    "whole spices",
-    "dense seafood",
-    "hearty grains",
+    "tough meat cuts", "root vegetables", "legumes", "fibrous vegetables", "large cuts of poultry",
+    "game meats", "fruit compotes", "whole spices", "dense seafood", "hearty grains",
   ],
   benefits: [
-    "flavor concentration",
-    "tenderizes tough ingredients",
-    "nutrient retention in cooking liquid",
-    "develops complex flavors",
-    "economical cooking method",
-    "minimal attention required",
-    "one-pot meal preparation",
-    "improves with reheating",
-    "enzymatic transformation of proteins",
+    "flavor concentration", "tenderizes tough ingredients", "nutrient retention in cooking liquid",
+    "develops complex flavors", "economical cooking method", "minimal attention required",
+    "one-pot meal preparation", "improves with reheating", "enzymatic transformation of proteins",
     "extracts flavor from aromatics",
   ],
 
@@ -59,46 +45,20 @@ export const stewing: CookingMethodData = {
     },
   },
   toolsRequired: [
-    "Heavy-bottomed pot with lid",
-    "Wooden or silicone spoon",
-    "Sharp knife",
-    "Cutting board",
-    "Measuring cups/spoons",
-    "Heat diffuser (optional)",
-    "Slow cooker (alternative)",
-    "Dutch oven",
-    "Ladle",
-    "Fine mesh strainer",
-    "Fat separator (optional)",
-    "Kitchen timer",
+    "Heavy-bottomed pot with lid", "Wooden or silicone spoon", "Sharp knife", "Cutting board",
+    "Measuring cups/spoons", "Heat diffuser (optional)", "Slow cooker (alternative)",
+    "Dutch oven", "Ladle", "Fine mesh strainer", "Fat separator (optional)", "Kitchen timer",
   ],
-
   commonMistakes: [
-    "cooking temperature too high",
-    "insufficient liquid",
-    "overcrowding the pot",
-    "ingredients cut irregularly",
-    "adding all ingredients simultaneously",
-    "insufficient initial browning",
-    "lifting lid too frequently",
-    "inadequate seasoning layering",
-    "not skimming surface impurities",
-    "using lean cuts for meat stews",
-    "adding delicate ingredients too early",
-    "improper thickening technique",
+    "cooking temperature too high", "insufficient liquid", "overcrowding the pot",
+    "ingredients cut irregularly", "adding all ingredients simultaneously", "insufficient initial browning",
+    "lifting lid too frequently", "inadequate seasoning layering", "not skimming surface impurities",
+    "using lean cuts for meat stews", "adding delicate ingredients too early", "improper thickening technique",
   ],
-
   pairingSuggestions: [
-    "Crusty bread or dumplings",
-    "Fresh herb garnishes",
-    "Acid components (vinegar, citrus)",
-    "Pickled vegetables for contrast",
-    "Root vegetable purées",
-    "Polenta or creamy grains",
-    "Full-bodied red wines",
-    "Mashed potatoes",
-    "Fresh green salad for contrast",
-    "Aromatic rice varieties",
+    "Crusty bread or dumplings", "Fresh herb garnishes", "Acid components (vinegar, citrus)",
+    "Pickled vegetables for contrast", "Root vegetable purées", "Polenta or creamy grains",
+    "Full-bodied red wines", "Mashed potatoes", "Fresh green salad for contrast", "Aromatic rice varieties",
   ],
 
   nutrientRetention: {
@@ -132,38 +92,24 @@ export const stewing: CookingMethodData = {
     north_american: ["brunswick stew", "burgoo", "chili"],
   },
   chemicalChanges: {
-    protein_denaturation: true,
-    collagen_conversion: true,
-    maillard_reactions: true,
-    caramelization: true,
-    gelatinization: true,
-    emulsification: true,
-    flavor_compound_extraction: true,
-    enzymatic_browning: true,
-    lipid_oxidation: false,
-    starch_gelatinization: true,
-    acid_hydrolysis: true,
-    pectin_breakdown: true,
+    protein_denaturation: true, collagen_conversion: true, maillard_reactions: true,
+    caramelization: true, gelatinization: true, emulsification: true,
+    flavor_compound_extraction: true, enzymatic_browning: true, lipid_oxidation: false,
+    starch_gelatinization: true, acid_hydrolysis: true, pectin_breakdown: true,
   },
   safetyFeatures: [
-    "consistent heat distribution",
-    "pathogen elimination through time-temperature combination",
-    "natural preservation through reduction",
-    "acid development inhibits bacterial growth",
-    "reduced risk of burning or scorching",
-    "clear visual monitoring of cooking state",
-    "reduced splatter compared to high-heat methods",
-    "minimal fire risk due to low temperature",
-    "ease of maintaining food above danger zone",
-    "ability to cool safely in cooking vessel",
+    "consistent heat distribution", "pathogen elimination through time-temperature combination",
+    "natural preservation through reduction", "acid development inhibits bacterial growth",
+    "reduced risk of burning or scorching", "clear visual monitoring of cooking state",
+    "reduced splatter compared to high-heat methods", "minimal fire risk due to low temperature",
+    "ease of maintaining food above danger zone", "ability to cool safely in cooking vessel",
   ],
-
   thermodynamicProperties: {
     heat: 0.35, // Low to moderate heat
     entropy: 0.6, // Significant transformation over time
     reactivity: 0.45, // Moderate chemical reactions
     gregsEnergy: -0.55, // Calculated using heat - (entropy * reactivity)
-  } as unknown as ThermodynamicProperties,
+  },
 
   kineticProfile: {
     voltage: 0.42,            // 190-210°F — between simmering and boiling
@@ -179,18 +125,12 @@ export const stewing: CookingMethodData = {
     "Stewing has ancient origins dating back to the earliest pottery, approximately 10,000 BCE, when humans first could sustain long cooking periods in liquid. Archaeological evidence shows stewing was common in Mesopotamian, Egyptian, Roman, and Chinese ancient cuisines. Medieval European peasant cooking relied heavily on stewing to tenderize tough meats and extend limited resources. Indigenous cultures worldwide developed stewing techniques using available materials—from earth ovens to clay pots. During the 18th century, advances in cookware and controlled heating improved stewing precision. The industrial revolution introduced dedicated stewing and slow-cooking appliances. In the 20th century, the development of electric slow cookers revolutionized stewing for busy households. Throughout history, stewing has remained a fundamental technique for resource maximization and flavor development, with regional variations reflecting local ingredients and cultural preferences.",
 
   scientificPrinciples: [
-    "Slow hydrolysis of collagen into gelatin tenderizes tough cuts",
-    "Osmosis gradually equalizes concentration of flavor compounds",
-    "Convection currents in liquid distribute heat evenly",
-    "Solubility of compounds increases with time and temperature",
-    "Enzymatic breakdown occurs in early stages before denaturation",
-    "Maillard reactions develop complex flavors through amino acid-sugar interactions",
-    "Selective diffusion allows flavors to meld while maintaining structural integrity",
-    "Low temperature prevents rapid moisture loss from proteins",
-    "Phase transitions in fats enhance mouthfeel and flavor distribution",
-    "Acid development through prolonged cooking helps tenderize tough fibers",
-    "Thermal degradation of cell structures releases bound flavors",
-    "Pectin solubilization creates desirable texture in plant materials",
+    "Slow hydrolysis of collagen into gelatin tenderizes tough cuts", "Osmosis gradually equalizes concentration of flavor compounds",
+    "Convection currents in liquid distribute heat evenly", "Solubility of compounds increases with time and temperature",
+    "Enzymatic breakdown occurs in early stages before denaturation", "Maillard reactions develop complex flavors through amino acid-sugar interactions",
+    "Selective diffusion allows flavors to meld while maintaining structural integrity", "Low temperature prevents rapid moisture loss from proteins",
+    "Phase transitions in fats enhance mouthfeel and flavor distribution", "Acid development through prolonged cooking helps tenderize tough fibers",
+    "Thermal degradation of cell structures releases bound flavors", "Pectin solubilization creates desirable texture in plant materials",
   ],
 
   modernVariations: [
@@ -353,4 +293,4 @@ export const stewing: CookingMethodData = {
         "Strategic addition timing creates intentional texture gradient from soft to firm. Cellular structure transformation follows predictable timeline for each vegetable type. Perfect stewed vegetables maintain identity while integrating with surrounding flavors. Dense root vegetables develop external tenderness while maintaining slight firmness at center. Gradient cooking creates multiple texture experiences within single vegetable piece. Stewing creates tendency toward uniform texture unless strategically managed through addition timing.",
     },
   },
-} as unknown as CookingMethodData;
+};

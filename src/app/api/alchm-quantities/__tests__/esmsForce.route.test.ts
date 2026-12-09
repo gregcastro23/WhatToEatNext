@@ -1,18 +1,14 @@
 /**
  * @jest-environment node
  *
- * End-to-end witness for the `esmsForce` coupling in /api/alchm-quantities
- * (residual 1 of the ESMS 2.0 list: the Moon's clamped regime had no test).
+ * End-to-end witness for the dimensionless `(r̄_k / max(|r_k|, 1e-9))^2`
+ * `esmsForce` coupling in `/api/alchm-quantities`
+ * (`docs/physics/UNIFIED_PHYSICS_MODEL.md`, Track A ruling 2026-12-09).
  *
  * `geocentricVectors.test.ts` pins the gain function. This file pins that the
  * ROUTE uses it: only one body is given a speed, so every other body's velocity
  * is exactly zero and the response's `esmsForce` must equal `gain * esmsField`
- * for that body, component by component. Nothing here re-implements the route's
- * summation loop, and the expected gains are literals / the measured range table,
- * never the route's own helper.
- *
- * CHARACTERIZATION of the current behaviour, not a ruling: the 0.01 AU^2 floor
- * has no recorded basis (see `ESMS_COUPLING_R2_FLOOR_AU2`).
+ * for that body, component by component.
  */
 import { describe, expect, jest, test, beforeEach } from "@jest/globals";
 import { z } from "zod";
@@ -65,10 +61,19 @@ const buildRequest = () =>
     headers: { "x-real-ip": `esms-force-test-${counter++}` },
   });
 
-/** Respond with the stationary sky, except `mover` which gets a real speed. */
-async function respondWithOnlyMoving(mover: "Sun" | "Moon", degPerDay: number) {
+/** Respond with the stationary sky, except `mover` which gets a real speed (and optional distance). */
+async function respondWithOnlyMoving(
+  mover: "Sun" | "Moon",
+  degPerDay: number,
+  distance?: number,
+) {
   // Longitude 0 puts the whole tangential speed on +y, the largest rounded signal.
-  const moving = { ...SKY[mover], exactLongitude: 0, longitudeSpeed: degPerDay };
+  const moving = {
+    ...SKY[mover],
+    exactLongitude: 0,
+    longitudeSpeed: degPerDay,
+    ...(distance !== undefined ? { distance } : {}),
+  };
   mockWithMeta.mockResolvedValue({ positions: { ...SKY, [mover]: moving }, degraded: null });
   const { vectorCircuit } = Body.parse(await (await GET(buildRequest())).json());
   return vectorCircuit;
@@ -103,19 +108,25 @@ describe("/api/alchm-quantities esmsForce coupling", () => {
     delete process.env.CROSS_BACKEND_RECTIFICATION_ENABLED;
   });
 
-  test("a moving Moon is amplified by the flat, clamped gain of 100", async () => {
-    // BASIS: sidereal month 27.321661 d -> deg/day. The Moon's mean range is
-    // ~0.00257 AU, far under the 0.1 AU floor, so 1/r^2 (~1.5e5) is clamped.
-    const circuit = await respondWithOnlyMoving("Moon", 360 / 27.321661);
-    expectForceIsGainTimesField(circuit, 100);
+  test("a moving Moon or Sun at mean geocentric distance has dimensionless gain 1.0", async () => {
+    const moonCircuit = await respondWithOnlyMoving("Moon", 360 / 27.321661);
+    expectForceIsGainTimesField(moonCircuit, 1);
+
+    const sunCircuit = await respondWithOnlyMoving("Sun", 360 / 365.24219);
+    expectForceIsGainTimesField(sunCircuit, 1);
   });
 
-  test("a moving Sun sits in the plain inverse-square regime", async () => {
-    // BASIS: tropical year 365.24219 d -> deg/day; gain = 1 / r̄^2 at the measured
-    // mean range, which is ~1 AU and so well above the floor.
-    const circuit = await respondWithOnlyMoving("Sun", 360 / 365.24219);
-    const sunAu = PLANET_MEAN_GEOCENTRIC_AU.Sun;
-    if (sunAu === undefined) throw new Error("no mean geocentric range for Sun");
-    expectForceIsGainTimesField(circuit, 1 / sunAu ** 2);
+  test("a moving Moon modulates across perigee (~1.163) and apogee (~0.895)", async () => {
+    const moonMean = PLANET_MEAN_GEOCENTRIC_AU.Moon;
+    if (moonMean === undefined) throw new Error("no mean geocentric range for Moon");
+
+    const perigeeAu = 0.002384073736896684;
+    const apogeeAu = 0.002718;
+
+    const perigeeCircuit = await respondWithOnlyMoving("Moon", 360 / 27.321661, perigeeAu);
+    expectForceIsGainTimesField(perigeeCircuit, (moonMean / perigeeAu) ** 2);
+
+    const apogeeCircuit = await respondWithOnlyMoving("Moon", 360 / 27.321661, apogeeAu);
+    expectForceIsGainTimesField(apogeeCircuit, (moonMean / apogeeAu) ** 2);
   });
 });

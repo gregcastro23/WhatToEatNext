@@ -1,4 +1,4 @@
-import type { ThermodynamicProperties, ZodiacSignType } from "@/types/alchemy";
+import type { ZodiacSignType } from "@/types/alchemy";
 import type { CookingMethodData } from "@/types/cookingMethod";
 
 /**
@@ -163,7 +163,7 @@ export const _sousVide: CookingMethodData = {
     entropy: 0.35, // Slow, controlled breakdown of structures
     reactivity: 0.2, // Minimal reactivity (no Maillard)
     gregsEnergy: -6.35, // Calculated using heat - (entropy * reactivity)
-  } as unknown as ThermodynamicProperties,
+  },
 
   kineticProfile: {
     voltage: 0.15,            // Very low temp differential (130-185°F, precise)
@@ -280,7 +280,7 @@ export const _sousVide: CookingMethodData = {
       "Water displacement method as alternative to vacuum sealing",
     ],
   },
-} as unknown as CookingMethodData;
+};
 
 // Export without underscore for compatibility
 export const sousVide = _sousVide;

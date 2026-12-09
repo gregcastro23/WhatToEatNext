@@ -117,6 +117,8 @@ function evaluateRowResonance(
     takerId: viewerId,
     makerNatal: row.maker_natal,
     takerNatal: row.viewer_natal,
+    makerBirthData: row.maker_birth_data,
+    takerBirthData: row.viewer_birth_data,
     giveToken,
     giveAmount: Number(row.give_amount) || 1,
     wantToken,

@@ -748,7 +748,7 @@ function compactBodyKey(body: string): string {
  */
 export function calculateAlchemicalFromPlanetsDetailed(
   planetaryPositions: AlchemicalPlanetPositions,
-  diurnal = true,
+  diurnal: boolean,
   options: AlchemicalCalculationOptions = {},
 ): EnhancedAlchemicalDetail {
   const totals: AlchemicalProperties = {
@@ -882,7 +882,7 @@ export function calculateAlchemicalFromPlanetsDetailed(
  */
 export function calculateAlchemicalFromPlanets(
   planetaryPositions: AlchemicalPlanetPositions,
-  diurnal = true,
+  diurnal: boolean,
 ): AlchemicalProperties {
   return calculateAlchemicalFromPlanetsDetailed(planetaryPositions, diurnal)
     .totals;
@@ -957,7 +957,7 @@ export function aggregateZodiacElementals(planetaryPositions: {
  */
 export function aggregateEnhancedZodiacElementals(
   planetaryPositions: Record<string, string>,
-  isDiurnal = true
+  isDiurnal: boolean,
 ): ElementalProperties {
   const totals: Record<AlchemicalElement, number> = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
   let count = 0;

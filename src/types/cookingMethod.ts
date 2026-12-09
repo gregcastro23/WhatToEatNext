@@ -61,7 +61,13 @@ export interface MethodAlchemicalAspects {
  * Interface defining the structure of cooking method data
  */
 export interface CookingMethodData {
-  name: CookingMethod;
+  name:
+    | CookingMethod
+    | "braising"
+    | "sous_vide"
+    | "stewing"
+    | "smoking"
+    | "Smoking";
   description: string;
   /** 1-sentence "Alchemist's Hook" for quick visual scanning */
   shortDescription?: string;
@@ -90,7 +96,7 @@ export interface CookingMethodData {
   toolsRequired?: string[];
   commonMistakes?: string[];
   pairingSuggestions?: string[];
-  chemicalChanges?: Record<string, boolean>;
+  chemicalChanges?: Record<string, boolean | string>;
   optimalTemperatures?: Record<string, number>;
   nutrientRetention?: Record<string, number>;
   regionalVariations?: Record<string, string[]>;
@@ -110,14 +116,27 @@ export interface CookingMethodData {
 
   // Additional metadata
   history?: string;
+  science?: string;
   modernVariations?: string[];
   scientificPrinciples?: string[];
+  advancedTechniques?: string[];
+  culturalSignificance?: string[];
   sustainabilityRating?: number;
   equipmentComplexity?: number;
   healthConsiderations?: string[];
+  famous_dishes?: string[];
+  health_benefits?: string[];
+  health_considerations?: string[];
+  temperature_range?: Record<string, { min: number; max: number }>;
+  alchemical_properties?: {
+    element: string;
+    planetary_influence: string;
+    effect_on_ingredients: string;
+  };
 
   // Detailed cooking technique information
   expertTips?: string[];
+  extendedNotes?: Record<string, string[]>;
   ingredientPreparation?: Record<string, string>;
   timingConsiderations?: Record<string, string>;
   doneness_indicators?: Record<string, string>;

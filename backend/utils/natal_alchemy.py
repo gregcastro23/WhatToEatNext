@@ -19,7 +19,7 @@ from backend.utils.planetary_alchemy import (
 
 def calculate_natal_alchemical_quantities(
     planetary_positions: Dict[str, Any],
-    is_diurnal: bool = True
+    is_diurnal: bool,
 ) -> Dict[str, Any]:
     """
     Calculates authoritatively unified Alchemical Quantities (Spirit, Essence, Matter, Substance)

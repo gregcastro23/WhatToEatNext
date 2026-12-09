@@ -95,14 +95,12 @@ export function calculateKinetics(
         : 0;
   });
 
-  // 3. Thermodynamic Resistance (Kinetic transformation resistance)
-  const thermodynamicResistance =
+  // 3. Kinetic Resistance (thermodynamic transformation resistance — Decision 17)
+  const kineticResistance =
     Math.max(
       1,
       currentTotals.Matter + currentTotals.Earth + currentTotals.Substance / 2,
-    ) * modifiers.inertia;
-
-  const inertia = thermodynamicResistance;
+    ) * modifiers.kineticResistance;
 
   // 4. Momentum per element
   const momentum: Record<Element, number> = {
@@ -113,7 +111,7 @@ export function calculateKinetics(
   };
 
   (Object.keys(momentum) as Element[]).forEach((element) => {
-    momentum[element] = inertia * velocity[element];
+    momentum[element] = kineticResistance * velocity[element];
   });
 
   // 5. Potential Difference (V) = Greg's Energy / Q
@@ -192,7 +190,8 @@ export function calculateKinetics(
     potentialDifference,
     currentFlow,
     power,
-    inertia,
+    kineticResistance,
+    inertia: kineticResistance,
     force,
     forceMagnitude,
     forceClassification,
@@ -237,7 +236,7 @@ function aggregateAlchemicalProperties(
 
     // Sum mass-weighted elemental properties from sign
     const signElement = getElementFromSign(sign);
-    if (signElement && totals[signElement] !== undefined) {
+    if (signElement) {
       totals[signElement] += w;
     }
   }
@@ -273,10 +272,10 @@ function getElementFromSign(sign: string): Element | null {
  * mass (stored in PLANET_WEIGHTS) normalized via log₁₀ to [0, 1].
  *
  * Each modifier uses a role-specific sensitivity constant:
- *   force    × 0.25  — mass most directly maps to gravitational force
- *   inertia  × 0.20  — heavier bodies are harder to accelerate / decelerate
- *   velocity × 0.15  — faster internal alchemical flow for massive planets
- *   current  × 0.15  — stronger energetic current from massive bodies
+ *   force             × 0.25  — mass most directly maps to gravitational force
+ *   kineticResistance × 0.20  — heavier bodies are harder to accelerate / decelerate
+ *   velocity          × 0.15  — faster internal alchemical flow for massive planets
+ *   current           × 0.15  — stronger energetic current from massive bodies
  *
  * Result range: ~1.03 (Pluto, w≈0.109) to ~1.25 (Sun, w=1.0) for force.
  * ADR-009: was ~1.01 at the bottom, when Pluto's weight was exactly 0.
@@ -286,9 +285,9 @@ function getPlanetaryModifiers(planet: string) {
 
   return {
     velocity: 1.0 + w * 0.15,
-    inertia:  1.0 + w * 0.20,
-    current:  1.0 + w * 0.15,
-    force:    1.0 + w * 0.25,
+    kineticResistance: 1.0 + w * 0.20,
+    current: 1.0 + w * 0.15,
+    force: 1.0 + w * 0.25,
   };
 }
 

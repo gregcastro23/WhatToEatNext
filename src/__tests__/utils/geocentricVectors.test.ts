@@ -14,7 +14,7 @@
 import { describe, expect, it } from "@jest/globals";
 
 import {
-  ESMS_COUPLING_R2_FLOOR_AU2,
+  ESMS_COUPLING_MIN_RANGE_AU,
   esmsCouplingGain,
   magnitude,
   positionVec,
@@ -88,17 +88,12 @@ describe("positionVec", () => {
     expect(new Set(radii.map((v) => v.toFixed(6))).size).toBe(radii.length);
   });
 
-  it("scales the 1/r^2 coupling by the corrected range", () => {
-    // The route's own gain, imported — not a re-typed copy of its expression,
-    // which would keep passing if the route's clamp changed. Pluto's coupling
-    // must be ~1/35.53^2, not the 1.0 a unit radius produced.
+  it("normalizes coupling to 1.0 when a body sits at its mean fallback range", () => {
     const coupling = (planet: string): number =>
-      esmsCouplingGain(positionVec(planet, NO_DISTANCE).r);
-    expect(coupling("Pluto")).toBeCloseTo(
-      1 / PLANET_MEAN_GEOCENTRIC_AU.Pluto ** 2,
-      12,
-    );
-    expect(coupling("Pluto")).toBeLessThan(coupling("Sun") / 1000);
+      esmsCouplingGain(planet, positionVec(planet, NO_DISTANCE).r);
+    expect(coupling("Pluto")).toBeCloseTo(1, 12);
+    expect(coupling("Sun")).toBeCloseTo(1, 12);
+    expect(coupling("Moon")).toBeCloseTo(1, 12);
   });
 
   it("scales the chain-rule velocity by the corrected range too", () => {
@@ -121,86 +116,66 @@ describe("positionVec", () => {
 });
 
 /**
- * The 1/r^2 coupling floor behind `esmsForce` (residual 1 of the ESMS 2.0 list).
- *
- * Every test here is a CHARACTERIZATION of the current behaviour. The 0.01 AU^2
- * floor has no recorded basis and no ruling, so nothing below asserts that 0.1 AU
- * is the right number — only that the code does what this file says, so a change
- * to it is deliberate. The literals 0.01 and 100 are pinned directly and NOT read
- * back from the export: a test that derives its expectation from the constant it
- * checks passes under any mutation of that constant.
+ * Dimensionless inverse-square relative-distance coupling `(r̄_k / max(|r_k|, 1e-9))^2`
+ * (`docs/physics/UNIFIED_PHYSICS_MODEL.md`, Track A ruling 2026-12-09).
  */
 describe("esmsCouplingGain", () => {
   const MEAN = PLANET_MEAN_GEOCENTRIC_AU;
-  // The table is `Record<string, number>`, so a bare lookup is `number | undefined`;
-  // a missing body should fail loudly here, not become NaN in an expectation.
   const meanAu = (planet: string): number => {
     const au = MEAN[planet];
     if (au === undefined) throw new Error(`no mean geocentric range for ${planet}`);
     return au;
   };
   const gainAtMean = (planet: string): number =>
-    esmsCouplingGain(positionVec(planet, NO_DISTANCE).r);
-  const atRange = (au: number): number => esmsCouplingGain({ x: au, y: 0, z: 0 });
+    esmsCouplingGain(planet, positionVec(planet, NO_DISTANCE).r);
 
-  it("pins the floor at 0.01 AU^2, so the gain tops out at exactly 100", () => {
-    expect(ESMS_COUPLING_R2_FLOOR_AU2).toBe(0.01);
-    expect(atRange(0)).toBe(100); // a collapsed vector is capped, never Infinity
-  });
-
-  it("clamps the Moon and no other body", () => {
-    // Read from the measured table, so adding a body that also lands under 0.1 AU
-    // fails here instead of silently joining the clamped regime.
-    const clamped = Object.entries(MEAN)
-      .filter(([, au]) => au * au < 0.01)
-      .map(([planet]) => planet);
-    expect(clamped).toEqual(["Moon"]);
-  });
-
-  it("is plain inverse-square for every body above the floor", () => {
-    for (const [planet, au] of Object.entries(MEAN)) {
-      if (planet === "Moon") continue;
-      expect(gainAtMean(planet)).toBeCloseTo(1 / (au * au), 12);
+  it("evaluates to exactly 1.0 at every body's mean geocentric distance", () => {
+    for (const planet of Object.keys(MEAN)) {
+      expect(gainAtMean(planet)).toBeCloseTo(1, 12);
     }
+    expect(esmsCouplingGain("Ascendant", { x: 1, y: 0, z: 0 })).toBe(1);
+    expect(esmsCouplingGain("NotABody", { x: 0, y: 0, z: 0 })).toBe(1);
   });
 
-  it("holds the Moon flat at 100, blind to its real distance", () => {
-    // Anything under 0.1 AU gives the same gain, so the Moon's perigee-to-apogee
-    // swing (and any distance error) cannot reach esmsForce through the coupling.
-    for (const scale of [0.1, 0.5, 1, 2, 10]) {
-      const r = positionVec("Moon", { exactLongitude: 10, distance: meanAu("Moon") * scale }).r;
-      expect(esmsCouplingGain(r)).toBe(100);
-    }
+  it("modulates the Moon naturally across perigee and apogee (~0.79–1.16) instead of clamping at 100", () => {
+    // 2026 perigee from esms_conformance.json (0.002384073736896684 AU) and
+    // extreme lunar apogee (~0.002718 AU / 406,700 km).
+    const perigeeAu = 0.002384073736896684;
+    const apogeeAu = 0.002718;
+    const rBar = meanAu("Moon");
+
+    const perigeeGain = esmsCouplingGain(
+      "Moon",
+      positionVec("Moon", { exactLongitude: 10, distance: perigeeAu }).r,
+    );
+    const apogeeGain = esmsCouplingGain(
+      "Moon",
+      positionVec("Moon", { exactLongitude: 10, distance: apogeeAu }).r,
+    );
+
+    expect(perigeeGain).toBeCloseTo((rBar / perigeeAu) ** 2, 12);
+    expect(apogeeGain).toBeCloseTo((rBar / apogeeAu) ** 2, 12);
+    expect(perigeeGain).toBeGreaterThan(1);
+    expect(perigeeGain).toBeLessThan(1.17);
+    expect(apogeeGain).toBeLessThan(1);
+    expect(apogeeGain).toBeGreaterThan(0.79);
   });
 
-  it("switches regime at 0.1 AU without a jump", () => {
-    expect(atRange(0.05)).toBe(100);
-    expect(atRange(0.1)).toBeCloseTo(100, 9);
-    expect(atRange(0.2)).toBeCloseTo(25, 9);
-    expect(atRange(0.05)).toBeGreaterThanOrEqual(atRange(0.1));
-    expect(atRange(0.1)).toBeGreaterThanOrEqual(atRange(0.2));
+  it("scales inverse-square relative to each body's own mean range", () => {
+    // Venus at 2026 inferior conjunction (0.27280624709386586 AU) amplifies ~13.88x.
+    const venusMinAu = 0.27280624709386586;
+    const venusGain = esmsCouplingGain(
+      "Venus",
+      positionVec("Venus", { exactLongitude: 45, distance: venusMinAu }).r,
+    );
+    expect(venusGain).toBeCloseTo((meanAu("Venus") / venusMinAu) ** 2, 10);
+    expect(venusGain).toBeGreaterThan(13.8);
   });
 
-  it("discards over three orders of magnitude of the Moon's unclamped coupling", () => {
-    const unclamped = 1 / (meanAu("Moon") * meanAu("Moon")); // ~1.5e5 at the mean range
-    expect(unclamped / gainAtMean("Moon")).toBeGreaterThan(1000);
-  });
-
-  it("is what keeps the Moon's force within an order of magnitude of the Sun's", () => {
-    // Speeds from mean motion. BASIS: sidereal month 27.321661 d and tropical
-    // year 365.24219 d, converted to deg/day. Force per unit ESMS weight is
-    // |v| * gain, as the route sums it.
-    const speed = (planet: string, degPerDay: number): number =>
-      magnitude(positionVec(planet, { exactLongitude: 100, longitudeSpeed: degPerDay }).v);
-    const moonSpeed = speed("Moon", 360 / 27.321661);
-    const sunForce = speed("Sun", 360 / 365.24219) * gainAtMean("Sun");
-
-    const clampedRatio = (moonSpeed * gainAtMean("Moon")) / sunForce;
-    const unclampedRatio = moonSpeed / (meanAu("Moon") * meanAu("Moon")) / sunForce;
-
-    expect(clampedRatio).toBeLessThan(10);
-    // The counterfactual: without the floor the Moon would swamp the Sun
-    // thousands of times over. The floor, not physics, sets the Moon's share.
-    expect(unclampedRatio).toBeGreaterThan(1000);
+  it("guards a collapsed zero-length vector at 1e-9 AU without returning Infinity or NaN", () => {
+    expect(ESMS_COUPLING_MIN_RANGE_AU).toBe(1e-9);
+    const zeroGain = esmsCouplingGain("Moon", { x: 0, y: 0, z: 0 });
+    expect(Number.isFinite(zeroGain)).toBe(true);
+    expect(zeroGain).toBeCloseTo((meanAu("Moon") / 1e-9) ** 2, 4);
   });
 });

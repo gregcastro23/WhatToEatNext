@@ -14,7 +14,10 @@ jest.mock("@/lib/database", () => ({
 }));
 jest.mock("@/services/RealAlchemizeService", () => ({ alchemize: (): unknown => ({ thermodynamicProperties: {} }) }));
 jest.mock("@/utils/ingredient/ingredientIndex", () => ({ findTopIngredientsForElement: (): unknown[] => [] }));
-jest.mock("@/utils/planetaryAlchemyMapping", () => ({ calculateAlchemicalFromPlanets: (): unknown => ({}) }));
+jest.mock("@/utils/planetaryAlchemyMapping", () => ({
+  calculateAlchemicalFromPlanets: (): unknown => ({}),
+  isSectDiurnalForBirth: (): boolean => true,
+}));
 jest.mock("@/lib/serviceUrls", () => ({ getServiceUrl: (): string => "https://pa.test" }));
 
 import { CacheService } from "@/lib/database";

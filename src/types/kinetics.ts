@@ -137,14 +137,20 @@ export interface AspectPhase {
 }
 export interface KineticMetrics {
   velocity: Record<Element, number>; // Per-element d(element)/dt
-  momentum: Record<Element, number>; // p = inertia × velocity
+  momentum: Record<Element, number>; // p = kineticResistance × velocity
   charge: number; // Q = Matter + Substance
   potentialDifference: number; // V = Greg's Energy / Q
   currentFlow: number; // I = Reactivity × (dQ/dt)
   power: number; // P = I × V
   potential?: number; // Additional potential energy
   base?: number; // Base kinetic value
-  inertia: number; // 1 + (Matter + Earth + Substance/2) × modifier
+  /** Canonical kinetic transformation resistance (Decision 17: 1 + (Matter + Earth + Substance/2) × modifier). */
+  kineticResistance?: number;
+  /**
+   * @deprecated Legacy v1 wire alias for {@link kineticResistance}; dual-emitted during v1
+   * deprecation so `alchmKineticsWireParser.ts` and v1 callers remain unbroken.
+   */
+  inertia: number;
   force: Record<Element, number>; // Per-element F (kinetic + electromagnetic)
   forceMagnitude: number; // sqrt(sum(F²))
   forceClassification: "accelerating" | "decelerating" | "balanced";
