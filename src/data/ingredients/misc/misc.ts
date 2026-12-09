@@ -4133,6 +4133,148 @@ const rawMisc: Record<string, Partial<IngredientMapping>> = {
       pairingRecommendations: { complementary: ["eggs", "coconut oil", "almond flour", "tapioca starch"], contrasting: [], toAvoid: [] },
       storage: { pantry: "Airtight, cool dry.", notes: "1-2 years sealed." }
 },
+  hazelnuts: {
+    name: "Hazelnuts",
+    description:
+      "Spherical tree nuts (*Corylus avellana*) encased in a thin, tannic brown skin that blisters away easily after dry-roasting. Prized across Piedmontese pastry, Catalan romesco, and savory autumn salads for their sweet, buttery crunch and warm, woodsy aroma.",
+    origin: ["Mediterranean", "Anatolia", "Pacific Northwest"],
+    season: ["fall"],
+    elementalProperties: { Earth: 0.45, Fire: 0.25, Air: 0.15, Water: 0.15 },
+    qualities: ["buttery", "nutty", "crunchy", "sweet", "woodsy"],
+    category: "nut_seed",
+    subCategory: "nut",
+    astrologicalProfile: {
+      rulingPlanets: ["Mercury", "Sun"],
+      favorableZodiac: ["virgo", "gemini", "taurus"],
+      seasonalAffinity: ["fall"],
+    },
+    nutritionalProfile: {
+      composition: {
+        water: 0.0531,
+        protein: 0.15,
+        fat: 0.608,
+        carbohydrate: 0.167,
+        ash: 0.0229,
+        basis: "usda-fdc",
+        fdcId: 170581,
+        fdcDescription: "Nuts, hazelnuts or filberts",
+        retrieved: "2026-12-08",
+      },
+      serving_size: "1 oz (28g)",
+      calories: 176,
+      macros: {
+        protein: 4.2,
+        carbs: 4.7,
+        fat: 17.0,
+        fiber: 2.7,
+        saturatedFat: 1.2,
+        sugar: 1.2,
+        potassium: 190,
+        sodium: 0,
+      },
+      vitamins: { E: 0.28, B1: 0.15, B6: 0.09, folate: 0.08, K: 0.03, C: 0.02 },
+      minerals: { manganese: 0.75, copper: 0.54, magnesium: 0.11, phosphorus: 0.07, iron: 0.07, zinc: 0.06 },
+      source: "USDA FoodData Central (FDC 170581)",
+    },
+    sensoryProfile: {
+      taste: { sweet: 0.35, salty: 0.0, sour: 0.0, bitter: 0.15, umami: 0.15, spicy: 0.0 },
+      aroma: { woody: 0.7, earthy: 0.45, sweet: 0.4 },
+      texture: { crunchy: 0.85, crisp: 0.65, tender: 0.2 },
+    },
+    culinaryProfile: {
+      flavorProfile: {
+        primary: ["nutty", "buttery"],
+        secondary: ["sweet", "woodsy"],
+        notes: "Roasting at 350F for 10-12 minutes concentrates sweet lactones and loosens the papery tannic skins.",
+      },
+      cookingMethods: ["toast", "roast", "grind", "chop", "bake"],
+      cuisineAffinity: ["Italian", "Spanish", "French", "Mediterranean"],
+      preparationTips: [
+        "Rub warm roasted hazelnuts inside a clean kitchen towel to flake off the bitter brown skins.",
+        "Pulse cooled roasted kernels with garlic and tomato for Catalan romesco, or chop coarsely for flounder and root-vegetable toppings.",
+      ],
+    },
+    pairingRecommendations: {
+      complementary: ["dark chocolate", "coffee", "roasted red pepper", "flounder", "brown butter", "pear", "celeriac"],
+      contrasting: ["sherry vinegar", "orange zest", "sea salt"],
+      toAvoid: ["overpowering raw alliums"],
+    },
+    storage: {
+      pantry: "Airtight container in a cool, dark spot for up to 3 months.",
+      notes: "Freeze shelled kernels in a sealed jar up to 12 months to protect high monounsaturated oils.",
+    },
+  },
+  sunflower_seeds: {
+    name: "Sunflower Seeds",
+    description:
+      "Hulled teardrop kernels of *Helianthus annuus* with a mild, buttery-nutty flavor and tender crunch. Rich in vitamin E and unsaturated oils, they toast quickly in a dry skillet and grind cleanly into plant-based pâtés, grain burgers, seed crusts, and bakery loaves.",
+    origin: ["North America", "Eastern Europe"],
+    season: ["fall"],
+    elementalProperties: { Fire: 0.35, Earth: 0.40, Air: 0.15, Water: 0.10 },
+    qualities: ["nutty", "crunchy", "mild", "oil-rich", "wholesome"],
+    category: "nut_seed",
+    subCategory: "seed",
+    astrologicalProfile: {
+      rulingPlanets: ["Sun", "Mercury"],
+      favorableZodiac: ["leo", "virgo"],
+      seasonalAffinity: ["summer", "fall"],
+    },
+    nutritionalProfile: {
+      composition: {
+        water: 0.0473,
+        protein: 0.2078,
+        fat: 0.5146,
+        carbohydrate: 0.2,
+        ash: 0.0302,
+        basis: "usda-fdc",
+        fdcId: 170562,
+        fdcDescription: "Seeds, sunflower seed kernels, dried",
+        retrieved: "2026-12-08",
+      },
+      serving_size: "1 oz (28g)",
+      calories: 164,
+      macros: {
+        protein: 5.8,
+        carbs: 5.6,
+        fat: 14.4,
+        fiber: 2.4,
+        saturatedFat: 1.2,
+        sugar: 0.7,
+        potassium: 181,
+        sodium: 2.5,
+      },
+      vitamins: { E: 0.66, B1: 0.35, B6: 0.22, folate: 0.16, B3: 0.15 },
+      minerals: { copper: 0.56, selenium: 0.27, manganese: 0.24, magnesium: 0.22, phosphorus: 0.15, zinc: 0.13, iron: 0.08 },
+      source: "USDA FoodData Central (FDC 170562)",
+    },
+    sensoryProfile: {
+      taste: { sweet: 0.2, salty: 0.0, sour: 0.0, bitter: 0.1, umami: 0.15, spicy: 0.0 },
+      aroma: { earthy: 0.5, woody: 0.35, sweet: 0.2 },
+      texture: { crunchy: 0.75, tender: 0.45, crisp: 0.4 },
+    },
+    culinaryProfile: {
+      flavorProfile: {
+        primary: ["nutty", "toasty"],
+        secondary: ["earthy", "mild"],
+        notes: "Dry-toasting unlocks savory roasted notes for seed pâtés, lentil burgers, and cracker doughs.",
+      },
+      cookingMethods: ["toast", "grind", "bake", "sprinkle", "blend"],
+      cuisineAffinity: ["American", "Eastern European", "macrobiotic", "plant-based"],
+      preparationTips: [
+        "Toast in a dry skillet over medium heat, stirring often until golden, and cool before grinding into meal.",
+        "Chlorogenic acid in sunflower seeds reacts with alkaline baking soda to tint cooled crumbs green; use acid or baking powder when clean color matters.",
+      ],
+    },
+    pairingRecommendations: {
+      complementary: ["sun-dried tomatoes", "red lentils", "oats", "millet", "rosemary", "rye", "lemon"],
+      contrasting: ["umeboshi", "apple cider vinegar", "smoked paprika"],
+      toAvoid: ["excess baking soda without an acid"],
+    },
+    storage: {
+      pantry: "Airtight container in a cool pantry up to 3 months; refrigerate up to 6 months.",
+      notes: "High polyunsaturated fat turns rancid in warm light.",
+    },
+  },
 };
 
 function mergeIngredientRecords(

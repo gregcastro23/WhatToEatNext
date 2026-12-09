@@ -1,95 +1,5 @@
 [
   {
-    "name": "shoyu",
-    "occurrences": 33,
-    "sampleRecipes": [
-      "hsca / ARAME STRUDEL",
-      "hsca / ARAME WITH VEGETABLES",
-      "hsca / ASIAN FLAVORS MARINADE"
-    ]
-  },
-  {
-    "name": "dry yeast",
-    "occurrences": 16,
-    "sampleRecipes": [
-      "hsca / APPLE RING",
-      "hsca / BAGELS",
-      "hsca / BULGUR RAISIN BREAD"
-    ]
-  },
-  {
-    "name": "currants",
-    "occurrences": 10,
-    "sampleRecipes": [
-      "hsca / CURRANT SCONES",
-      "hsca / MEDITERRANEAN-INSPIRED PASTA SALAD",
-      "hsca / RICE PUDDING"
-    ]
-  },
-  {
-    "name": "arrowroot",
-    "occurrences": 9,
-    "sampleRecipes": [
-      "hsca / APPLE RING",
-      "hsca / LEMON WAFER COOKIES",
-      "hsca / Mushroom-Walnut Pâté"
-    ]
-  },
-  {
-    "name": "parmigiano reggiano",
-    "occurrences": 8,
-    "sampleRecipes": [
-      "american / Spring Pea Risotto with Grilled Lamb Chops",
-      "italian / Authentic Gnocchi alla Sorrentina",
-      "italian / Authentic Lasagna al Forno"
-    ]
-  },
-  {
-    "name": "large egg",
-    "occurrences": 7,
-    "sampleRecipes": [
-      "hsca / BLACK AND WHITE COOKIES",
-      "hsca / CELERIAC WITH GRILLED ASPARAGUS AND EGGS",
-      "hsca / GLUTEN-FREE BANANA BREAD"
-    ]
-  },
-  {
-    "name": "bird eye chilies",
-    "occurrences": 6,
-    "sampleRecipes": [
-      "thai / Khao Pad Kra Pao Moo",
-      "thai / Pad Kra Pao",
-      "thai / Som Tam Thai"
-    ]
-  },
-  {
-    "name": "agave",
-    "occurrences": 5,
-    "sampleRecipes": [
-      "hsca / BABY BOK CHOY AND RED CABBAGE SLAW (FOR SEAFOOD SAUSAGE)",
-      "hsca / Cucumber Agua Fresca",
-      "hsca / Hibiscus-Mint Cooler"
-    ]
-  },
-  {
-    "name": "garni",
-    "occurrences": 5,
-    "sampleRecipes": [
-      "french / Authentic Boeuf Bourguignon",
-      "french / Authentic Cassoulet de Castelnaudary",
-      "french / Authentic Choucroute Garnie"
-    ]
-  },
-  {
-    "name": "ancho chilies",
-    "occurrences": 4,
-    "sampleRecipes": [
-      "mexican / Birria",
-      "mexican / Birria de Res",
-      "mexican / Mole Poblano"
-    ]
-  },
-  {
     "name": "bamboo skewers",
     "occurrences": 4,
     "sampleRecipes": [
@@ -108,110 +18,12 @@
     ]
   },
   {
-    "name": "hazelnuts",
-    "occurrences": 4,
-    "sampleRecipes": [
-      "hsca / CELERIAC WITH GRILLED ASPARAGUS AND EGGS",
-      "hsca / HAZELNUT-CRUSTED FLOUNDER",
-      "hsca / ROASTED ROOT VEGETABLES WITH TOASTED HAZELNUTS, CILANTRO, AND GARLIC"
-    ]
-  },
-  {
-    "name": "soba noodles",
-    "occurrences": 4,
-    "sampleRecipes": [
-      "hsca / BOILED NOODLES – SHOCK METHOD",
-      "hsca / Refried Soba with Vegetables",
-      "hsca / SHIITAKE BROTH WITH SHRIMP, SOBA, AND BABY BOK CHOY"
-    ]
-  },
-  {
-    "name": "sunflower seeds",
-    "occurrences": 4,
-    "sampleRecipes": [
-      "hsca / BAKED MILLET CROQUETTES",
-      "hsca / OATMEAL DULSE CRACKERS",
-      "hsca / Sun-Dried Tomato and Sunflower Seed Pâté"
-    ]
-  },
-  {
-    "name": "white beans",
-    "occurrences": 4,
-    "sampleRecipes": [
-      "greek / Authentic Fasolada",
-      "hsca / BROWN VEGETABLE STOCK",
-      "hsca / BUTTERNUT MINESTRONE"
-    ]
-  },
-  {
-    "name": "chopped tarragon",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "hsca / BLACK BEAN SALAD",
-      "hsca / BRAISED CHICKEN WITH VEGETABLES AND TARRAGON",
-      "hsca / MUSHROOMS A LA GRECQUE"
-    ]
-  },
-  {
-    "name": "frisee",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "hsca / FRISEE SALAD WITH GRILLED BABY CARROTS, CUCUMBER, AND RADISHES WITH AVOCADO DRESSING",
-      "hsca / GOAT CHEESE, BEET, AND WALNUT SALAD",
-      "hsca / SAUTÉED CHICKEN LIVERS WITH ONION, APPLE, AND FRISÉE"
-    ]
-  },
-  {
-    "name": "guajillo chilies",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "mexican / Birria",
-      "mexican / Birria de Res",
-      "mexican / Pozole Rojo"
-    ]
-  },
-  {
     "name": "no taste oil",
     "occurrences": 3,
     "sampleRecipes": [
       "hsca / PAN-FRIED MILLET CROQUETTES",
       "hsca / PAN-FRIED POLENTA CAKES",
       "hsca / Spelt Bread (for Tempeh Reuben Sandwich)"
-    ]
-  },
-  {
-    "name": "pasilla chilies",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "mexican / Birria de Res",
-      "mexican / Mole Negro",
-      "mexican / Mole Poblano"
-    ]
-  },
-  {
-    "name": "peppercorns",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "hsca / Curry Marinade",
-      "hsca / VEGETARIAN BORDELAISE",
-      "hsca / Whole Poached Norwegian Salmon"
-    ]
-  },
-  {
-    "name": "soft tofu",
-    "occurrences": 3,
-    "sampleRecipes": [
-      "chinese / Authentic Sichuan Mapo Tofu",
-      "hsca / TOFU \"SOUR CREAM\"",
-      "korean / Budae Jjigae"
-    ]
-  },
-  {
-    "name": "birds eye chili",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "thai / Authentic Tom Kha Gai (Coconut Chicken Soup)",
-      "vietnamese / Authentic Phở Bò (Vietnamese Beef Noodle Soup)"
     ]
   },
   {
@@ -228,14 +40,6 @@
     "sampleRecipes": [
       "thai / Tom Kha Gai",
       "thai / Tom Yum Goong"
-    ]
-  },
-  {
-    "name": "fresh tarragon",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "french / Authentic Oeufs en Cocotte (Baked Eggs)",
-      "hsca / HERBED QUINOA"
     ]
   },
   {
@@ -294,22 +98,6 @@
     ]
   },
   {
-    "name": "sheet nori",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "hsca / Tapenade",
-      "hsca / VEGAN CAESAR SALAD"
-    ]
-  },
-  {
-    "name": "sheets nori",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "hsca / FISH CONGEE",
-      "hsca / NORI ROLLS"
-    ]
-  },
-  {
     "name": "skewers",
     "occurrences": 2,
     "sampleRecipes": [
@@ -326,35 +114,11 @@
     ]
   },
   {
-    "name": "tofu",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "hsca / Miso-Marinated Tofu",
-      "vietnamese / Lẩu Thái"
-    ]
-  },
-  {
     "name": "tvorog farmers cheese",
     "occurrences": 2,
     "sampleRecipes": [
       "russian / Pashka",
       "russian / Sochnik"
-    ]
-  },
-  {
-    "name": "whole wheat bread crumbs",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "hsca / GREEN LENTIL TERRINE",
-      "hsca / RED LENTIL PÂTÉ"
-    ]
-  },
-  {
-    "name": "yeast",
-    "occurrences": 2,
-    "sampleRecipes": [
-      "hsca / Challah",
-      "hsca / Spelt Bread (for Tempeh Reuben Sandwich)"
     ]
   },
   {
@@ -369,13 +133,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "korean / Haemul Pajeon"
-    ]
-  },
-  {
-    "name": "ancho chili",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / ROMESCO SAUCE"
     ]
   },
   {
@@ -421,13 +178,6 @@
     ]
   },
   {
-    "name": "block tofu",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Tofu Ricotta"
-    ]
-  },
-  {
     "name": "boiled",
     "occurrences": 1,
     "sampleRecipes": [
@@ -453,13 +203,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "hsca / FISH FUMET"
-    ]
-  },
-  {
-    "name": "bread crumbs",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Ravioli with Beet Stuffing"
     ]
   },
   {
@@ -575,34 +318,6 @@
     ]
   },
   {
-    "name": "dried soybeans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "korean / Kong Guksu"
-    ]
-  },
-  {
-    "name": "dried yellow soybeans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "chinese / Authentic Sweet/Savory Soy Milk Soup (Dou Jiang)"
-    ]
-  },
-  {
-    "name": "dry active yeast",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Pizza Dough #2"
-    ]
-  },
-  {
-    "name": "egg for breading",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "japanese / Katsudon (Breaded Pork Cutlet Rice Bowl)"
-    ]
-  },
-  {
     "name": "egg noodles",
     "occurrences": 1,
     "sampleRecipes": [
@@ -614,20 +329,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "mexican / Authentic Chilaquiles Verdes"
-    ]
-  },
-  {
-    "name": "extra soft tofu",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "korean / Authentic Sundubu Jjigae"
-    ]
-  },
-  {
-    "name": "extra soft tofu sundubu",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "korean / Sundubu Jjigae"
     ]
   },
   {
@@ -750,13 +451,6 @@
     ]
   },
   {
-    "name": "gluten free bread crumbs",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Flounder Roulades"
-    ]
-  },
-  {
     "name": "gluten free or whole wheat fusilli",
     "occurrences": 1,
     "sampleRecipes": [
@@ -775,13 +469,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "hsca / Brown Basmati Rice Variation #3"
-    ]
-  },
-  {
-    "name": "heaping tablespoon arrowroot",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / SWISS BURNT PECAN TART"
     ]
   },
   {
@@ -897,27 +584,6 @@
     ]
   },
   {
-    "name": "mung bean paste",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "vietnamese / Authentic Chè Trôi Nước"
-    ]
-  },
-  {
-    "name": "nori",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "japanese / Miso Ramen"
-    ]
-  },
-  {
-    "name": "nori sheets",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / TOASTED NORI"
-    ]
-  },
-  {
     "name": "oil for frying",
     "occurrences": 1,
     "sampleRecipes": [
@@ -929,20 +595,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "hsca / FRITTATA"
-    ]
-  },
-  {
-    "name": "parmigiano reggiano freshly grated",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "fusion / Chorizo Bolognese"
-    ]
-  },
-  {
-    "name": "parmigiano reggiano grated",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "fusion / Miso Brown Butter Carbonara"
     ]
   },
   {
@@ -964,13 +616,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "vietnamese / Bánh Mì Ốp La"
-    ]
-  },
-  {
-    "name": "peeled split mung beans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "vietnamese / Authentic Xôi Xéo"
     ]
   },
   {
@@ -1072,13 +717,6 @@
     ]
   },
   {
-    "name": "roasted hazelnuts",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / HAZELNUT-MOCHA AND ALMOND PARFAIT"
-    ]
-  },
-  {
     "name": "romaine hearts",
     "occurrences": 1,
     "sampleRecipes": [
@@ -1128,13 +766,6 @@
     ]
   },
   {
-    "name": "silken or soft tofu",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "chinese / Mapo Tofu"
-    ]
-  },
-  {
     "name": "skewers for kebobs",
     "occurrences": 1,
     "sampleRecipes": [
@@ -1170,27 +801,6 @@
     ]
   },
   {
-    "name": "soybean sprouts",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "korean / Authentic Bibimbap"
-    ]
-  },
-  {
-    "name": "soybeans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Homemade Tofu"
-    ]
-  },
-  {
-    "name": "split mung beans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "vietnamese / Che Ba Mau"
-    ]
-  },
-  {
     "name": "stale tuscan bread",
     "occurrences": 1,
     "sampleRecipes": [
@@ -1212,13 +822,6 @@
     ]
   },
   {
-    "name": "sunflower seeds toasted and ground in food processor",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Red Lentil and Toasted Sunflower Burger"
-    ]
-  },
-  {
     "name": "sweet ground cocoa",
     "occurrences": 1,
     "sampleRecipes": [
@@ -1226,31 +829,10 @@
     ]
   },
   {
-    "name": "szechwan peppercorns",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / SHIITAKE BROTH WITH SHRIMP, SOBA, AND BABY BOK CHOY"
-    ]
-  },
-  {
     "name": "tenkasu",
     "occurrences": 1,
     "sampleRecipes": [
       "japanese / Okonomiyaki"
-    ]
-  },
-  {
-    "name": "toasted and ground sunflower seeds",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / Seitan Croquettes"
-    ]
-  },
-  {
-    "name": "toasted mung beans",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "thai / Khao Niao Mamuang"
     ]
   },
   {
@@ -1324,13 +906,6 @@
     ]
   },
   {
-    "name": "whole egg",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "hsca / BLENDER MAYONNAISE"
-    ]
-  },
-  {
     "name": "whole wheat berries",
     "occurrences": 1,
     "sampleRecipes": [
@@ -1363,13 +938,6 @@
     "occurrences": 1,
     "sampleRecipes": [
       "hsca / SWEET POTATO PECAN PIE"
-    ]
-  },
-  {
-    "name": "yellow soybean paste huangdoujiang",
-    "occurrences": 1,
-    "sampleRecipes": [
-      "chinese / Zhajiangmian"
     ]
   }
 ]

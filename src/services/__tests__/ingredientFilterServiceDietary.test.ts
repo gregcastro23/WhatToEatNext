@@ -50,7 +50,10 @@ const lowerNames = (c: Catalog): Set<string> =>
   new Set(flatten(c).map((r) => r.name.toLowerCase()));
 
 const CATALOG_CATEGORIES = 6;
-const CATALOG_SIZE = 372;
+// [MEASURED 2026-12-08] Step 7 added +4 vegan proteins (soft_tofu, tofu,
+// mung_beans, soybeans) and +1 culinary herb (tarragon) across the 6 filter
+// categories: 372 → 377 (proteins 76 → 80, herbs 51 → 52).
+const CATALOG_SIZE = 377;
 
 describe("the catalog this filter runs against", () => {
   it("returns every category with no filter applied", () => {
@@ -117,7 +120,7 @@ describe("vegan filtering returns a real, non-empty subset", () => {
     expect(Object.keys(vegan)).toHaveLength(CATALOG_CATEGORIES);
     expect(flatten(vegan).length).toBeGreaterThan(0);
     expect(flatten(vegan).length).toBeLessThan(CATALOG_SIZE);
-    expect(flatten(vegan)).toHaveLength(314);
+    expect(flatten(vegan)).toHaveLength(319);
   });
 
   it("thins the protein category without emptying it", () => {
@@ -126,8 +129,8 @@ describe("vegan filtering returns a real, non-empty subset", () => {
       INGREDIENT_GROUPS.PROTEINS
     ];
     expect(proteins).toBeDefined();
-    expect(proteins).toHaveLength(20);
-    expect(filter({})[INGREDIENT_GROUPS.PROTEINS]).toHaveLength(76);
+    expect(proteins).toHaveLength(24);
+    expect(filter({})[INGREDIENT_GROUPS.PROTEINS]).toHaveLength(80);
   });
 
   it("leaves the all-plant categories untouched", () => {
@@ -216,14 +219,14 @@ describe("vegan filtering returns a real, non-empty subset", () => {
     }
     // The comparison above passes vacuously if the classifier calls nothing
     // compliant; it does not.
-    expect(compliantCount).toBe(314);
+    expect(compliantCount).toBe(319);
     // Equal to compliantCount, not merely close to it: a category+name key
     // collapses duplicate records, so any divergence here means the catalog
     // has grown a duplicate entry. Fruits carried four - "Passion Fruit",
     // "Quince" and "Loquat" defined twice each in fruits/, and "apples"
     // alongside the richer "apple" card - all since removed.
     expect(returned.size).toBe(compliantCount);
-    expect(returned.size).toBe(314);
+    expect(returned.size).toBe(319);
   });
 });
 
@@ -253,7 +256,7 @@ describe("vegetarian is a strict superset of vegan", () => {
     for (const name of vegan) expect(vegetarian.has(name)).toBe(true);
     expect(vegetarian.size).toBeGreaterThan(vegan.size);
     expect(flatten(filter({ dietary: { isVegetarian: true } }))).toHaveLength(
-      345,
+      350,
     );
   });
 });
@@ -307,7 +310,7 @@ describe("dietary filtering composes with the other filters", () => {
       categories: [INGREDIENT_GROUPS.PROTEINS],
     });
     expect(Object.keys(veganProteins)).toEqual([INGREDIENT_GROUPS.PROTEINS]);
-    expect(veganProteins[INGREDIENT_GROUPS.PROTEINS]).toHaveLength(20);
+    expect(veganProteins[INGREDIENT_GROUPS.PROTEINS]).toHaveLength(24);
   });
 
   it("intersects with a search query", () => {

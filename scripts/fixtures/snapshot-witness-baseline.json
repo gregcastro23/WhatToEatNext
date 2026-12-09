@@ -1223,17 +1223,17 @@
       "dairy": 45,
       "fruits": 77,
       "grains": 51,
-      "herbs": 51,
-      "misc": 475,
+      "herbs": 52,
+      "misc": 477,
       "oils": 48,
-      "proteins": 76,
-      "seasonings": 106,
+      "proteins": 80,
+      "seasonings": 107,
       "spices": 42,
       "staples": 69,
       "vegetables": 75,
       "vinegars": 11
     },
-    "totalIngredients": 1140,
+    "totalIngredients": 1148,
     "samples": [
       {
         "name": "garlic",
@@ -1837,7 +1837,7 @@
   },
   "recommenderFiltering": {
     "springVegetableCount": 75,
-    "springHerbCount": 51,
+    "springHerbCount": 52,
     "fireSpiceCount": 29,
     "fireProteinCount": 15
   },

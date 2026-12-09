@@ -1,5 +1,6 @@
 import { getServerRecipes } from "@/actions/recipes";
 import { resolveIngredientSlugMatch } from "@/data/ingredientRecipeIndex";
+import { catalogRecord, getIngredientCatalog } from "@/lib/ingredients/ingredientCatalog";
 import { buildIngredientKeyResolver } from "../ingredientKeys";
 import { createLineAuditor } from "../lineAudit";
 import { AUDIT_FLAG_ALLOWLIST, auditAllowlistGaps } from "../lineAuditAllowlist";
@@ -209,5 +210,79 @@ describe("Step 6 zero-unruled-flag allowlist ratchet (Rulings 17 & 20)", () => {
     const { unruled, stale } = auditAllowlistGaps(audits, AUDIT_FLAG_ALLOWLIST);
     expect(unruled).toEqual([]);
     expect(stale).toEqual([]);
+  });
+});
+
+describe("Step 7 USDA FDC cards & synonym coverage over the real corpus (Ruling 23)", () => {
+  it.each([
+    // 7 new USDA FoodData Central cards
+    ["hazelnuts", ["hazelnuts"], false, []],
+    ["roasted hazelnuts", ["hazelnuts"], false, []],
+    ["hazelnut butter", ["hazelnuts"], false, ["hazelnuts"]],
+    ["sunflower seeds", ["sunflower_seeds"], false, []],
+    ["toasted and ground sunflower seeds", ["sunflower_seeds"], false, []],
+    ["chopped tarragon", ["tarragon"], false, []],
+    ["fresh tarragon", ["tarragon"], false, []],
+    ["soft tofu", ["soft_tofu"], false, []],
+    ["Extra-soft tofu (Sundubu)", ["soft_tofu"], false, []],
+    ["tofu", ["tofu"], false, []],
+    ["block tofu", ["tofu"], false, []],
+    ["peeled, split mung beans", ["mung_beans"], false, []],
+    ["Mung bean paste", ["mung_beans"], false, ["mung_beans"]],
+    ["dried yellow soybeans", ["soybeans"], false, []],
+    ["Yellow soybean paste (huangdoujiang)", ["soybeans"], false, ["soybeans"]],
+    // Bucket 1 aliases to existing cards
+    ["frisée", ["endive"], false, []],
+    ["white beans", ["white_haricot_beans"], false, []],
+    // Bucket 2 existing-card synonym & spelling gaps
+    ["shoyu", ["soy_sauce"], false, []],
+    ["dry yeast", ["active_dry_yeast"], false, []],
+    ["currants", ["dried_currants"], false, []],
+    ["arrowroot", ["arrowroot_powder"], false, []],
+    ["Parmigiano-Reggiano", ["parmesan"], false, []],
+    ["large egg", ["chicken_egg"], false, []],
+    ["whole egg", ["chicken_egg"], false, []],
+    ["bird eye chilies", ["bird_s_eye_chilies"], false, []],
+    ["agave", ["agave_nectar"], false, []],
+    ["garni", ["bouquet_garni"], false, []],
+    ["Ancho chilies", ["ancho_chiles"], false, []],
+    ["Guajillo chilies", ["guajillo_chiles"], false, []],
+    ["Pasilla chilies", ["pasilla_chiles"], false, []],
+    ["soba noodles", ["dried_soba_noodles"], false, []],
+    ["peppercorns", ["black_peppercorns"], false, []],
+    ["szechwan peppercorns", ["sichuan_peppercorns"], false, []],
+    ["sheet nori", ["nori_seaweed"], false, []],
+    ["whole wheat bread crumbs", ["breadcrumbs"], false, []],
+    // Ruling 23 & Bucket 3 intentional exclusions remain unresolved
+    ["galangal", [], false, []],
+    ["pickled mustard greens", [], false, []],
+    ["white fish", [], false, []],
+    ["bamboo skewers", [], false, []],
+    ["no-taste oil", [], false, []],
+  ])("%s → %j (alt=%s, derived=%j)", (line, keys, alternative, derived) => {
+    expect(keysForLine(line, keyOf)).toEqual({ keys, alternative, derived });
+  });
+
+  it("every Step 7 card carries cited USDA FDC proximate composition", () => {
+    const catalog = getIngredientCatalog();
+    for (const [slug, fdcId] of [
+      ["hazelnuts", 170581],
+      ["sunflower-seeds", 170562],
+      ["tarragon", 170937],
+      ["soft-tofu", 172449],
+      ["tofu", 172476],
+      ["mung-beans", 174257],
+      ["soybeans", 174271],
+    ] as const) {
+      const entry = catalog.bySlug.get(slug);
+      if (!entry) throw new Error(`missing Step 7 catalog entry: ${slug}`);
+      const record = catalogRecord(entry);
+      const profile = record.nutritionalProfile;
+      const composition =
+        typeof profile === "object" && profile !== null
+          ? Reflect.get(profile, "composition")
+          : undefined;
+      expect(composition).toMatchObject({ basis: "usda-fdc", fdcId });
+    }
   });
 });

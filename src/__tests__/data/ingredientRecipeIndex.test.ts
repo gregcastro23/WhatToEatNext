@@ -73,7 +73,12 @@ describe("ingredientRecipeIndex", () => {
     ["-2 jalapeño peppers", "jalapenos"],
     ["crème fraîche", "creme_fraiche"],
     ["large eggs", "chicken_egg"],
+    ["large egg", "chicken_egg"],
     ["sachet of 2 bay leaves", "bay_leaf"],
+    ["roasted hazelnuts", "hazelnuts"],
+    ["chopped tarragon", "tarragon"],
+    ["shoyu", "soy_sauce"],
+    ["sheet nori", "nori_seaweed"],
   ])("plurals and accents fold: %s → %s", (input, slug) => {
     expect(resolveIngredientSlug(input)).toBe(slug);
   });

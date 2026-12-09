@@ -157,12 +157,164 @@
       "unit": "tsp"
     },
     {
+      "recipeId": "hsca-spelt-bread-for-tempeh-reuben-sandwich",
+      "recipeName": "Spelt Bread (for Tempeh Reuben Sandwich)",
+      "cuisine": "hsca",
+      "rawIngredientName": "yeast",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-challah",
+      "recipeName": "Challah",
+      "cuisine": "hsca",
+      "rawIngredientName": "yeast",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-herbed-dinner-rolls",
+      "recipeName": "HERBED DINNER ROLLS",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-bagels",
+      "recipeName": "BAGELS",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-whole-wheat-bread",
+      "recipeName": "WHOLE WHEAT BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-semolina-bread",
+      "recipeName": "SEMOLINA BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-pita",
+      "recipeName": "PITA",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 4,
+      "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-spelt-bread",
+      "recipeName": "Spelt Bread",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 2,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-gluten-free-mini-pizzas",
+      "recipeName": "GLUTEN-FREE MINI PIZZAS",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 2.25,
+      "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-bulgur-raisin-bread",
+      "recipeName": "BULGUR RAISIN BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-whole-wheat-poppyseed-bread",
+      "recipeName": "WHOLE WHEAT POPPYSEED BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-olive-bread",
+      "recipeName": "Olive Bread",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1.5,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-pizza-dough-2",
+      "recipeName": "Pizza Dough #2",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry active yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-spelt-pizza-dough",
+      "recipeName": "Spelt Pizza Dough",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
       "recipeId": "hsca-gluten-free-egg-free-mini-pizzas",
       "recipeName": "Gluten-Free, Egg-Free Mini Pizzas",
       "cuisine": "hsca",
       "rawIngredientName": "active dry yeast",
       "amount": 2.25,
       "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-whole-wheat-pizza",
+      "recipeName": "Whole Wheat Pizza",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-focaccia-with-herbs",
+      "recipeName": "FOCACCIA WITH HERBS",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-focaccia",
+      "recipeName": "FOCACCIA",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-apple-ring",
+      "recipeName": "APPLE RING",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-sticky-buns",
+      "recipeName": "Sticky Buns",
+      "cuisine": "hsca",
+      "rawIngredientName": "dry yeast",
+      "amount": 1.5,
+      "unit": "tablespoons"
     }
   ],
   "active_lieveto_madre_stiff_sourdough_starter": [
@@ -406,6 +558,38 @@
   ],
   "agave_nectar": [
     {
+      "recipeId": "hsca-cucumber-agua-fresca",
+      "recipeName": "Cucumber Agua Fresca",
+      "cuisine": "hsca",
+      "rawIngredientName": "agave",
+      "amount": 0.3125,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-hibiscus-mint-cooler",
+      "recipeName": "Hibiscus-Mint Cooler",
+      "cuisine": "hsca",
+      "rawIngredientName": "agave",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-pomegranate-blueberry-and-ginger-elixir",
+      "recipeName": "Pomegranate, Blueberry, and Ginger Elixir",
+      "cuisine": "hsca",
+      "rawIngredientName": "agave",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-baby-bok-choy-and-red-cabbage-slaw-for-seafood-sausage",
+      "recipeName": "BABY BOK CHOY AND RED CABBAGE SLAW (FOR SEAFOOD SAUSAGE)",
+      "cuisine": "hsca",
+      "rawIngredientName": "agave",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
       "recipeId": "hsca-blueberry-puree",
       "recipeName": "BLUEBERRY PUREE",
       "cuisine": "hsca",
@@ -420,6 +604,14 @@
       "rawIngredientName": "agave nectar",
       "amount": 1,
       "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-meringue-frosting",
+      "recipeName": "Meringue Frosting",
+      "cuisine": "hsca",
+      "rawIngredientName": "agave",
+      "amount": 1,
+      "unit": "cup"
     },
     {
       "recipeId": "hsca-raw-cheesecake",
@@ -2520,6 +2712,22 @@
   ],
   "ancho_chiles": [
     {
+      "recipeId": "mexican-birria-de-res",
+      "recipeName": "Birria de Res",
+      "cuisine": "mexican",
+      "rawIngredientName": "ancho chilies",
+      "amount": 4,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-pozole-rojo",
+      "recipeName": "Pozole Rojo",
+      "cuisine": "mexican",
+      "rawIngredientName": "ancho chilies",
+      "amount": 5,
+      "unit": "whole"
+    },
+    {
       "recipeId": "mexican-authentic-tacos-al-pastor",
       "recipeName": "Authentic Tacos al Pastor",
       "cuisine": "mexican",
@@ -2534,6 +2742,30 @@
       "rawIngredientName": "ancho chiles",
       "amount": 4,
       "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-mole-poblano",
+      "recipeName": "Mole Poblano",
+      "cuisine": "mexican",
+      "rawIngredientName": "ancho chilies",
+      "amount": 6,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-birria",
+      "recipeName": "Birria",
+      "cuisine": "mexican",
+      "rawIngredientName": "ancho chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "hsca-romesco-sauce",
+      "recipeName": "ROMESCO SAUCE",
+      "cuisine": "hsca",
+      "rawIngredientName": "ancho chili",
+      "amount": 0.3333333333333333,
+      "unit": "ounce"
     }
   ],
   "anchovies": [
@@ -3524,12 +3756,132 @@
   "argan_oil": [],
   "arrowroot_powder": [
     {
+      "recipeId": "hsca-white-bean-spread-with-sundried-tomato-kalamata-tapenade-on-rosemary-garlic-pizzelle",
+      "recipeName": "WHITE BEAN SPREAD WITH SUNDRIED TOMATO/KALAMATA TAPENADE ON ROSEMARY-GARLIC PIZZELLE",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-scallion-edamame-and-leek-dumplings",
+      "recipeName": "SCALLION, EDAMAME, AND LEEK DUMPLINGS",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-sweet-potato-latkes-with-pear-fennel-marmalade",
+      "recipeName": "SWEET POTATO LATKES WITH PEAR-FENNEL MARMALADE",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-rosemary-squash-and-leek-dumplings",
+      "recipeName": "ROSEMARY, SQUASH, AND LEEK DUMPLINGS",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-mushroom-walnut-p-t",
+      "recipeName": "Mushroom-Walnut Pâté",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-glazed-seitan-stir-fry",
+      "recipeName": "GLAZED SEITAN STIR FRY",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot dissolved in 2 tablespoons cold water",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-tempeh-vegetable-kebobs",
+      "recipeName": "TEMPEH VEGETABLE KEBOBS",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-apple-ring",
+      "recipeName": "APPLE RING",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-lemon-wafer-cookies",
+      "recipeName": "LEMON WAFER COOKIES",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-cranberry-pear-pie",
+      "recipeName": "CRANBERRY PEAR PIE",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot dissolved in 2 tablespoons water",
+      "amount": 1.5,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-swiss-burnt-pecan-tart",
+      "recipeName": "SWISS BURNT PECAN TART",
+      "cuisine": "hsca",
+      "rawIngredientName": "heaping tablespoon arrowroot",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-french-walnut-tart",
+      "recipeName": "FRENCH WALNUT TART",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot dissolved in 2 tablespoons cold water",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-shepherd-s-pie",
+      "recipeName": "SHEPHERD’S PIE",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot dissolved in 3 teaspoons cold water",
+      "amount": 1,
+      "unit": "teaspoon"
+    },
+    {
+      "recipeId": "hsca-raspberry-shortbread-linzer-cookies",
+      "recipeName": "Raspberry Shortbread Linzer Cookies",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
       "recipeId": "hsca-pecan-tuiles",
       "recipeName": "Pecan Tuiles",
       "cuisine": "hsca",
       "rawIngredientName": "arrowroot powder",
       "amount": 2,
       "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-gluten-free-crisp-ginger-cookie",
+      "recipeName": "GLUTEN-FREE CRISP GINGER COOKIE",
+      "cuisine": "hsca",
+      "rawIngredientName": "arrowroot flour",
+      "amount": 1,
+      "unit": "tablespoon"
     },
     {
       "recipeId": "hsca-apple-oat-crumble",
@@ -7435,11 +7787,59 @@
   ],
   "bird_s_eye_chilies": [
     {
+      "recipeId": "thai-som-tam-thai",
+      "recipeName": "Som Tam Thai",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 6,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "thai-tom-kha-gai",
+      "recipeName": "Tom Kha Gai",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "thai-pad-kra-pao",
+      "recipeName": "Pad Kra Pao",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 4,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "thai-tom-yum-goong",
+      "recipeName": "Tom Yum Goong",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "thai-yum-woon-sen",
+      "recipeName": "Yum Woon Sen",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 4,
+      "unit": "whole"
+    },
+    {
       "recipeId": "thai-authentic-pad-krapow-moo-stir-fried-basil-pork",
       "recipeName": "Authentic Pad Krapow Moo (Stir-Fried Basil Pork)",
       "cuisine": "thai",
       "rawIngredientName": "bird's eye chilies",
       "amount": 2,
+      "unit": "fresh"
+    },
+    {
+      "recipeId": "thai-authentic-tom-kha-gai-coconut-chicken-soup",
+      "recipeName": "Authentic Tom Kha Gai (Coconut Chicken Soup)",
+      "cuisine": "thai",
+      "rawIngredientName": "bird's eye chili",
+      "amount": 1,
       "unit": "fresh"
     },
     {
@@ -7472,6 +7872,30 @@
       "cuisine": "thai",
       "rawIngredientName": "bird's eye chilies",
       "amount": 5,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "thai-khao-pad-kra-pao-moo",
+      "recipeName": "Khao Pad Kra Pao Moo",
+      "cuisine": "thai",
+      "rawIngredientName": "bird eye chilies",
+      "amount": 4,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "vietnamese-authentic-ph-b-vietnamese-beef-noodle-soup",
+      "recipeName": "Authentic Phở Bò (Vietnamese Beef Noodle Soup)",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "bird's eye chili",
+      "amount": 1,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "vietnamese-authentic-banh-mi-thit-nguoi",
+      "recipeName": "Authentic Banh Mi (Thit Nguoi)",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "jalapeño or bird's eye chili",
+      "amount": 1,
       "unit": "whole"
     }
   ],
@@ -9261,12 +9685,36 @@
       "unit": "teaspoons"
     },
     {
+      "recipeId": "hsca-curry-marinade",
+      "recipeName": "Curry Marinade",
+      "cuisine": "hsca",
+      "rawIngredientName": "peppercorns",
+      "amount": 0.125,
+      "unit": "teaspoon"
+    },
+    {
       "recipeId": "hsca-porcini-mushroom-stock",
       "recipeName": "PORCINI MUSHROOM STOCK",
       "cuisine": "hsca",
       "rawIngredientName": "black peppercorns",
       "amount": 4,
       "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-vegetarian-bordelaise",
+      "recipeName": "VEGETARIAN BORDELAISE",
+      "cuisine": "hsca",
+      "rawIngredientName": "peppercorns",
+      "amount": 3,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-whole-poached-norwegian-salmon",
+      "recipeName": "Whole Poached Norwegian Salmon",
+      "cuisine": "hsca",
+      "rawIngredientName": "peppercorns",
+      "amount": 2,
+      "unit": "tablespoons"
     }
   ],
   "black_radish": [],
@@ -9586,12 +10034,52 @@
   ],
   "bouquet_garni": [
     {
+      "recipeId": "french-authentic-boeuf-bourguignon",
+      "recipeName": "Authentic Boeuf Bourguignon",
+      "cuisine": "french",
+      "rawIngredientName": "garni",
+      "amount": 1,
+      "unit": "bouquet"
+    },
+    {
+      "recipeId": "french-authentic-choucroute-garnie",
+      "recipeName": "Authentic Choucroute Garnie",
+      "cuisine": "french",
+      "rawIngredientName": "garni",
+      "amount": 1,
+      "unit": "bouquet"
+    },
+    {
+      "recipeId": "french-authentic-pot-au-feu",
+      "recipeName": "Authentic Pot-au-Feu",
+      "cuisine": "french",
+      "rawIngredientName": "garni",
+      "amount": 1,
+      "unit": "bouquet"
+    },
+    {
+      "recipeId": "french-authentic-coq-au-vin",
+      "recipeName": "Authentic Coq au Vin",
+      "cuisine": "french",
+      "rawIngredientName": "garni",
+      "amount": 1,
+      "unit": "bouquet"
+    },
+    {
       "recipeId": "french-authentic-cassoulet",
       "recipeName": "Authentic Cassoulet",
       "cuisine": "french",
       "rawIngredientName": "bouquet garni",
       "amount": 1,
       "unit": "whole"
+    },
+    {
+      "recipeId": "french-authentic-cassoulet-de-castelnaudary",
+      "recipeName": "Authentic Cassoulet de Castelnaudary",
+      "cuisine": "french",
+      "rawIngredientName": "garni",
+      "amount": 1,
+      "unit": "bouquet"
     },
     {
       "recipeId": "hsca-carrot-onion-stock",
@@ -9778,10 +10266,26 @@
       "unit": "cup"
     },
     {
+      "recipeId": "hsca-green-lentil-terrine",
+      "recipeName": "GREEN LENTIL TERRINE",
+      "cuisine": "hsca",
+      "rawIngredientName": "whole wheat bread crumbs",
+      "amount": 1,
+      "unit": "cups"
+    },
+    {
       "recipeId": "hsca-polenta-goat-cheese-and-black-bean-terrine",
       "recipeName": "Polenta, Goat Cheese, and Black Bean Terrine",
       "cuisine": "hsca",
       "rawIngredientName": "whole wheat breadcrumbs",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-red-lentil-p-t",
+      "recipeName": "RED LENTIL PÂTÉ",
+      "cuisine": "hsca",
+      "rawIngredientName": "whole-wheat bread crumbs",
       "amount": 0.25,
       "unit": "cup"
     },
@@ -9802,6 +10306,22 @@
       "unit": "cup"
     },
     {
+      "recipeId": "hsca-ravioli-with-beet-stuffing",
+      "recipeName": "Ravioli with Beet Stuffing",
+      "cuisine": "hsca",
+      "rawIngredientName": "bread crumbs",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-tofu-burgers",
+      "recipeName": "TOFU BURGERS",
+      "cuisine": "hsca",
+      "rawIngredientName": "cooked millet or rice or bread crumbs",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
       "recipeId": "hsca-chicken-kotletky-chicken-burgers",
       "recipeName": "CHICKEN KOTLETKY (CHICKEN BURGERS)",
       "cuisine": "hsca",
@@ -9818,12 +10338,28 @@
       "unit": "cups"
     },
     {
+      "recipeId": "hsca-horseradish-crusted-salmon",
+      "recipeName": "HORSERADISH-CRUSTED SALMON",
+      "cuisine": "hsca",
+      "rawIngredientName": "panko bread crumbs",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
       "recipeId": "hsca-hazelnut-crusted-flounder",
       "recipeName": "HAZELNUT-CRUSTED FLOUNDER",
       "cuisine": "hsca",
       "rawIngredientName": "panko breadcrumbs",
       "amount": 0.5,
       "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-flounder-roulades",
+      "recipeName": "Flounder Roulades",
+      "cuisine": "hsca",
+      "rawIngredientName": "gluten-free bread crumbs",
+      "amount": 2,
+      "unit": "tablespoons"
     },
     {
       "recipeId": "hsca-pan-fried-millet-croquettes",
@@ -9840,6 +10376,14 @@
       "rawIngredientName": "panko breadcrumbs",
       "amount": 1.75,
       "unit": "cups"
+    },
+    {
+      "recipeId": "hsca-cassoulet",
+      "recipeName": "CASSOULET",
+      "cuisine": "hsca",
+      "rawIngredientName": "whole wheat bread crumbs mixed with 3 tablespoons olive oil",
+      "amount": 0.75,
+      "unit": "cup"
     }
   ],
   "breadfruit": [],
@@ -11158,14 +11702,6 @@
       "cuisine": "hsca",
       "rawIngredientName": "cold sweet butter",
       "amount": 8,
-      "unit": "tablespoons"
-    },
-    {
-      "recipeId": "hsca-hazelnut-mocha-and-almond-parfait",
-      "recipeName": "HAZELNUT-MOCHA AND ALMOND PARFAIT",
-      "cuisine": "hsca",
-      "rawIngredientName": "hazelnut butter",
-      "amount": 2,
       "unit": "tablespoons"
     },
     {
@@ -15753,6 +16289,14 @@
       "unit": "large"
     },
     {
+      "recipeId": "japanese-authentic-natto-gohan",
+      "recipeName": "Authentic Natto Gohan",
+      "cuisine": "japanese",
+      "rawIngredientName": "egg yolk or raw egg",
+      "amount": 1,
+      "unit": "large"
+    },
+    {
       "recipeId": "japanese-authentic-hiyashi-chuka-cold-ramen",
       "recipeName": "Authentic Hiyashi Chuka (Cold Ramen)",
       "cuisine": "japanese",
@@ -15799,6 +16343,14 @@
       "rawIngredientName": "soft-boiled eggs",
       "amount": 2,
       "unit": "whole"
+    },
+    {
+      "recipeId": "japanese-katsudon-breaded-pork-cutlet-rice-bowl",
+      "recipeName": "Katsudon (Breaded Pork Cutlet Rice Bowl)",
+      "cuisine": "japanese",
+      "rawIngredientName": "egg for breading",
+      "amount": 1,
+      "unit": "large"
     },
     {
       "recipeId": "japanese-katsudon-breaded-pork-cutlet-rice-bowl",
@@ -16337,6 +16889,14 @@
       "unit": "piece"
     },
     {
+      "recipeId": "hsca-kasha-varnishkes-kasha-with-bowties",
+      "recipeName": "KASHA VARNISHKES (KASHA WITH BOWTIES)",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
       "recipeId": "hsca-challah",
       "recipeName": "Challah",
       "cuisine": "hsca",
@@ -16385,6 +16945,14 @@
       "unit": "piece"
     },
     {
+      "recipeId": "hsca-gluten-free-pear-cardamom-quick-bread",
+      "recipeName": "GLUTEN-FREE PEAR-CARDAMOM QUICK BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
       "recipeId": "hsca-gluten-free-irish-soda-bread",
       "recipeName": "GLUTEN-FREE IRISH SODA BREAD",
       "cuisine": "hsca",
@@ -16417,10 +16985,34 @@
       "unit": "piece"
     },
     {
+      "recipeId": "hsca-celeriac-with-grilled-asparagus-and-eggs",
+      "recipeName": "CELERIAC WITH GRILLED ASPARAGUS AND EGGS",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
       "recipeId": "hsca-deviled-eggs-with-beet-chips",
       "recipeName": "Deviled Eggs with Beet Chips",
       "cuisine": "hsca",
       "rawIngredientName": "dozen large eggs",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-zucchini-latkes-with-cr-me-fra-che-and-herbs",
+      "recipeName": "ZUCCHINI LATKES WITH CRÈME FRAÎCHE AND HERBS",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-blender-mayonnaise",
+      "recipeName": "BLENDER MAYONNAISE",
+      "cuisine": "hsca",
+      "rawIngredientName": "whole egg",
       "amount": 1,
       "unit": "piece"
     },
@@ -16454,6 +17046,14 @@
       "cuisine": "hsca",
       "rawIngredientName": "eggs",
       "amount": 2,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-gluten-free-banana-bread",
+      "recipeName": "GLUTEN-FREE BANANA BREAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
       "unit": "piece"
     },
     {
@@ -16601,6 +17201,14 @@
       "unit": "piece"
     },
     {
+      "recipeId": "hsca-black-and-white-cookies",
+      "recipeName": "BLACK AND WHITE COOKIES",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
       "recipeId": "hsca-ghirardelli-award-winning-chocolate-brownies",
       "recipeName": "GHIRARDELLI AWARD WINNING CHOCOLATE BROWNIES",
       "cuisine": "hsca",
@@ -16681,6 +17289,14 @@
       "unit": "piece"
     },
     {
+      "recipeId": "hsca-french-vanilla-ice-cream",
+      "recipeName": "FRENCH VANILLA ICE CREAM",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg yolk",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
       "recipeId": "hsca-flourless-chocolate-cake",
       "recipeName": "Flourless Chocolate Cake",
       "cuisine": "hsca",
@@ -16702,6 +17318,14 @@
       "cuisine": "hsca",
       "rawIngredientName": "large eggs",
       "amount": 2,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-gluten-free-chocolate-chip-cookies",
+      "recipeName": "Gluten-Free Chocolate Chip Cookies",
+      "cuisine": "hsca",
+      "rawIngredientName": "large egg",
+      "amount": 1,
       "unit": "piece"
     },
     {
@@ -23787,14 +24411,6 @@
       "rawIngredientName": "fresh dill",
       "amount": 15,
       "unit": "sprigs"
-    },
-    {
-      "recipeId": "hsca-flounder-en-papillote",
-      "recipeName": "Flounder en Papillote",
-      "cuisine": "hsca",
-      "rawIngredientName": "stemmed and chopped fresh dill and tarragon",
-      "amount": 2,
-      "unit": "tablespoons"
     }
   ],
   "ditalini": [
@@ -24029,6 +24645,94 @@
       "cuisine": "greek",
       "rawIngredientName": "dried currants",
       "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "greek-dolmades",
+      "recipeName": "Dolmades",
+      "cuisine": "greek",
+      "rawIngredientName": "currants or raisins",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "russian-authentic-vischanka-kulich-or-easter-bread",
+      "recipeName": "Authentic Vischanka (Kulich or Easter Bread)",
+      "cuisine": "russian",
+      "rawIngredientName": "currants",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-vegan-scones",
+      "recipeName": "VEGAN SCONES",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-mediterranean-inspired-pasta-salad",
+      "recipeName": "MEDITERRANEAN-INSPIRED PASTA SALAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-wilted-bitter-greens-with-cipollini-onions",
+      "recipeName": "WILTED BITTER GREENS WITH CIPOLLINI ONIONS",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-stuffed-squid-sicilian-style",
+      "recipeName": "Stuffed Squid, Sicilian Style",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-wild-and-long-grain-rice-salad",
+      "recipeName": "Wild and Long Grain Rice Salad",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-currant-scones",
+      "recipeName": "CURRANT SCONES",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-sweet-cranberry-tart",
+      "recipeName": "SWEET CRANBERRY TART",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-rugelach",
+      "recipeName": "RUGELACH",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-rice-pudding",
+      "recipeName": "RICE PUDDING",
+      "cuisine": "hsca",
+      "rawIngredientName": "currants",
+      "amount": 0.3333333333333333,
       "unit": "cup"
     }
   ],
@@ -24281,6 +24985,38 @@
       "rawIngredientName": "dried soba noodles",
       "amount": 200,
       "unit": "g"
+    },
+    {
+      "recipeId": "hsca-refried-soba-with-vegetables",
+      "recipeName": "Refried Soba with Vegetables",
+      "cuisine": "hsca",
+      "rawIngredientName": "soba noodles",
+      "amount": 0.5,
+      "unit": "pound"
+    },
+    {
+      "recipeId": "hsca-shiitake-broth-with-shrimp-soba-and-baby-bok-choy",
+      "recipeName": "SHIITAKE BROTH WITH SHRIMP, SOBA, AND BABY BOK CHOY",
+      "cuisine": "hsca",
+      "rawIngredientName": "soba noodles",
+      "amount": 3,
+      "unit": "ounces"
+    },
+    {
+      "recipeId": "hsca-boiled-noodles-shock-method",
+      "recipeName": "BOILED NOODLES – SHOCK METHOD",
+      "cuisine": "hsca",
+      "rawIngredientName": "soba noodles",
+      "amount": 8,
+      "unit": "ounces"
+    },
+    {
+      "recipeId": "hsca-stir-fried-arame-and-ginger-with-soba-noodles",
+      "recipeName": "STIR-FRIED ARAME AND GINGER WITH SOBA NOODLES",
+      "cuisine": "hsca",
+      "rawIngredientName": "soba noodles",
+      "amount": 2,
+      "unit": "ounces"
     }
   ],
   "dried_summer_savory": [],
@@ -24919,14 +25655,6 @@
       "unit": "piece"
     },
     {
-      "recipeId": "hsca-french-vanilla-ice-cream",
-      "recipeName": "FRENCH VANILLA ICE CREAM",
-      "cuisine": "hsca",
-      "rawIngredientName": "large egg yolk",
-      "amount": 1,
-      "unit": "piece"
-    },
-    {
       "recipeId": "hsca-chocolate-gelato",
       "recipeName": "CHOCOLATE GELATO",
       "cuisine": "hsca",
@@ -25118,9 +25846,25 @@
       "recipeId": "hsca-goat-cheese-beet-and-walnut-salad",
       "recipeName": "GOAT CHEESE, BEET, AND WALNUT SALAD",
       "cuisine": "hsca",
+      "rawIngredientName": "frisee",
+      "amount": 2,
+      "unit": "heads"
+    },
+    {
+      "recipeId": "hsca-goat-cheese-beet-and-walnut-salad",
+      "recipeName": "GOAT CHEESE, BEET, AND WALNUT SALAD",
+      "cuisine": "hsca",
       "rawIngredientName": "endive",
       "amount": 4,
       "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-frisee-salad-with-grilled-baby-carrots-cucumber-and-radishes-with-avocado-dressing",
+      "recipeName": "FRISEE SALAD WITH GRILLED BABY CARROTS, CUCUMBER, AND RADISHES WITH AVOCADO DRESSING",
+      "cuisine": "hsca",
+      "rawIngredientName": "frisee",
+      "amount": 4,
+      "unit": "ounces"
     },
     {
       "recipeId": "hsca-poached-chicken-and-roasted-asparagus",
@@ -25137,6 +25881,14 @@
       "rawIngredientName": "red belgian endive",
       "amount": 1,
       "unit": "head"
+    },
+    {
+      "recipeId": "hsca-saut-ed-chicken-livers-with-onion-apple-and-fris-e",
+      "recipeName": "SAUTÉED CHICKEN LIVERS WITH ONION, APPLE, AND FRISÉE",
+      "cuisine": "hsca",
+      "rawIngredientName": "frisée",
+      "amount": 1,
+      "unit": "pound"
     }
   ],
   "eomuk_fish_cakes": [
@@ -26495,14 +27247,6 @@
       "unit": "cup"
     },
     {
-      "recipeId": "chinese-authentic-jianbing-chinese-crepe",
-      "recipeName": "Authentic Jianbing (Chinese Crepe)",
-      "cuisine": "chinese",
-      "rawIngredientName": "mung bean flour",
-      "amount": 0.5,
-      "unit": "cup"
-    },
-    {
       "recipeId": "chinese-authentic-biang-biang-noodles",
       "recipeName": "Authentic Biang Biang Noodles",
       "cuisine": "chinese",
@@ -27597,14 +28341,6 @@
       "rawIngredientName": "sorghum flour",
       "amount": 3,
       "unit": "tablespoons"
-    },
-    {
-      "recipeId": "hsca-gluten-free-crisp-ginger-cookie",
-      "recipeName": "GLUTEN-FREE CRISP GINGER COOKIE",
-      "cuisine": "hsca",
-      "rawIngredientName": "arrowroot flour",
-      "amount": 1,
-      "unit": "tablespoon"
     },
     {
       "recipeId": "hsca-golden-turmeric-panna-cotta-with-ginger-pepper-lace-cookies",
@@ -33807,11 +34543,35 @@
   ],
   "guajillo_chiles": [
     {
+      "recipeId": "mexican-birria-de-res",
+      "recipeName": "Birria de Res",
+      "cuisine": "mexican",
+      "rawIngredientName": "guajillo chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-pozole-rojo",
+      "recipeName": "Pozole Rojo",
+      "cuisine": "mexican",
+      "rawIngredientName": "guajillo chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
       "recipeId": "mexican-authentic-tacos-al-pastor",
       "recipeName": "Authentic Tacos al Pastor",
       "cuisine": "mexican",
       "rawIngredientName": "guajillo chiles",
       "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-birria",
+      "recipeName": "Birria",
+      "cuisine": "mexican",
+      "rawIngredientName": "guajillo chilies",
+      "amount": 5,
       "unit": "whole"
     }
   ],
@@ -34002,6 +34762,56 @@
     }
   ],
   "hazelnut_oil": [],
+  "hazelnuts": [
+    {
+      "recipeId": "hsca-celeriac-with-grilled-asparagus-and-eggs",
+      "recipeName": "CELERIAC WITH GRILLED ASPARAGUS AND EGGS",
+      "cuisine": "hsca",
+      "rawIngredientName": "hazelnuts",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-romesco-sauce",
+      "recipeName": "ROMESCO SAUCE",
+      "cuisine": "hsca",
+      "rawIngredientName": "hazelnuts",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-roasted-root-vegetables-with-toasted-hazelnuts-cilantro-and-garlic",
+      "recipeName": "ROASTED ROOT VEGETABLES WITH TOASTED HAZELNUTS, CILANTRO, AND GARLIC",
+      "cuisine": "hsca",
+      "rawIngredientName": "hazelnuts",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-hazelnut-crusted-flounder",
+      "recipeName": "HAZELNUT-CRUSTED FLOUNDER",
+      "cuisine": "hsca",
+      "rawIngredientName": "hazelnuts",
+      "amount": 2,
+      "unit": "cups"
+    },
+    {
+      "recipeId": "hsca-hazelnut-mocha-and-almond-parfait",
+      "recipeName": "HAZELNUT-MOCHA AND ALMOND PARFAIT",
+      "cuisine": "hsca",
+      "rawIngredientName": "hazelnut butter",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-hazelnut-mocha-and-almond-parfait",
+      "recipeName": "HAZELNUT-MOCHA AND ALMOND PARFAIT",
+      "cuisine": "hsca",
+      "rawIngredientName": "roasted hazelnuts",
+      "amount": 0.25,
+      "unit": "cup"
+    }
+  ],
   "heavy_cream": [
     {
       "recipeId": "african-authentic-south-african-malva-pudding",
@@ -43047,6 +43857,48 @@
     }
   ],
   "mulberry": [],
+  "mung_beans": [
+    {
+      "recipeId": "chinese-authentic-jianbing-chinese-crepe",
+      "recipeName": "Authentic Jianbing (Chinese Crepe)",
+      "cuisine": "chinese",
+      "rawIngredientName": "mung bean flour",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "thai-khao-niao-mamuang",
+      "recipeName": "Khao Niao Mamuang",
+      "cuisine": "thai",
+      "rawIngredientName": "toasted mung beans",
+      "amount": 2,
+      "unit": "tbsp"
+    },
+    {
+      "recipeId": "vietnamese-authentic-x-i-x-o",
+      "recipeName": "Authentic Xôi Xéo",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "peeled, split mung beans",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "vietnamese-authentic-ch-tr-i-n-c",
+      "recipeName": "Authentic Chè Trôi Nước",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "mung bean paste",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "vietnamese-che-ba-mau",
+      "recipeName": "Che Ba Mau",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "split mung beans",
+      "amount": 1,
+      "unit": "cup"
+    }
+  ],
   "mushrooms": [
     {
       "recipeId": "chinese-authentic-hot-and-sour-soup",
@@ -44327,6 +45179,14 @@
       "unit": "sheets"
     },
     {
+      "recipeId": "japanese-miso-ramen",
+      "recipeName": "Miso Ramen",
+      "cuisine": "japanese",
+      "rawIngredientName": "nori",
+      "amount": 2,
+      "unit": "sheets"
+    },
+    {
       "recipeId": "japanese-zaru-soba-cold-buckwheat-noodles",
       "recipeName": "Zaru Soba (Cold Buckwheat Noodles)",
       "cuisine": "japanese",
@@ -44346,8 +45206,48 @@
       "recipeId": "hsca-vegan-caesar-salad",
       "recipeName": "VEGAN CAESAR SALAD",
       "cuisine": "hsca",
+      "rawIngredientName": "sheet nori",
+      "amount": 0.25,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-vegan-caesar-salad",
+      "recipeName": "VEGAN CAESAR SALAD",
+      "cuisine": "hsca",
       "rawIngredientName": "sheet nori seaweed",
       "amount": 0.5,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-tapenade",
+      "recipeName": "Tapenade",
+      "cuisine": "hsca",
+      "rawIngredientName": "sheet nori",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-toasted-nori",
+      "recipeName": "TOASTED NORI",
+      "cuisine": "hsca",
+      "rawIngredientName": "nori sheets",
+      "amount": 7,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-nori-rolls",
+      "recipeName": "NORI ROLLS",
+      "cuisine": "hsca",
+      "rawIngredientName": "sheets nori",
+      "amount": 6,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-fish-congee",
+      "recipeName": "FISH CONGEE",
+      "cuisine": "hsca",
+      "rawIngredientName": "sheets nori",
+      "amount": 2,
       "unit": "piece"
     }
   ],
@@ -47386,14 +48286,6 @@
       "unit": "tablespoons"
     },
     {
-      "recipeId": "hsca-cassoulet",
-      "recipeName": "CASSOULET",
-      "cuisine": "hsca",
-      "rawIngredientName": "whole wheat bread crumbs mixed with 3 tablespoons olive oil",
-      "amount": 0.75,
-      "unit": "cup"
-    },
-    {
       "recipeId": "hsca-caramelized-onion-tart",
       "recipeName": "CARAMELIZED ONION TART",
       "cuisine": "hsca",
@@ -50308,16 +51200,7 @@
       "unit": "tbsp"
     }
   ],
-  "panko": [
-    {
-      "recipeId": "hsca-horseradish-crusted-salmon",
-      "recipeName": "HORSERADISH-CRUSTED SALMON",
-      "cuisine": "hsca",
-      "rawIngredientName": "panko bread crumbs",
-      "amount": 0.75,
-      "unit": "cup"
-    }
-  ],
+  "panko": [],
   "papadam": [
     {
       "recipeId": "hsca-curried-chicken-salad-on-papadam-with-yogurt-raita",
@@ -50590,6 +51473,14 @@
   ],
   "parmesan": [
     {
+      "recipeId": "american-spring-pea-risotto-with-grilled-lamb-chops",
+      "recipeName": "Spring Pea Risotto with Grilled Lamb Chops",
+      "cuisine": "american",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
       "recipeId": "greek-authentic-moussaka",
       "recipeName": "Authentic Moussaka",
       "cuisine": "greek",
@@ -50612,6 +51503,78 @@
       "rawIngredientName": "parmesan rind",
       "amount": 1,
       "unit": "piece"
+    },
+    {
+      "recipeId": "italian-authentic-pasta-al-pomodoro",
+      "recipeName": "Authentic Pasta al Pomodoro",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "italian-cacio-e-pepe",
+      "recipeName": "Cacio e Pepe",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 50,
+      "unit": "g"
+    },
+    {
+      "recipeId": "italian-authentic-pesto-alla-genovese",
+      "recipeName": "Authentic Pesto alla Genovese",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 50,
+      "unit": "g"
+    },
+    {
+      "recipeId": "italian-authentic-lasagna-al-forno",
+      "recipeName": "Authentic Lasagna al Forno",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "italian-authentic-risotto-alla-milanese",
+      "recipeName": "Authentic Risotto alla Milanese",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 60,
+      "unit": "g"
+    },
+    {
+      "recipeId": "italian-authentic-risotto-ai-funghi-mushroom-risotto",
+      "recipeName": "Authentic Risotto ai Funghi (Mushroom Risotto)",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "italian-authentic-gnocchi-alla-sorrentina",
+      "recipeName": "Authentic Gnocchi alla Sorrentina",
+      "cuisine": "italian",
+      "rawIngredientName": "parmigiano-reggiano",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "fusion-miso-brown-butter-carbonara",
+      "recipeName": "Miso Brown Butter Carbonara",
+      "cuisine": "fusion",
+      "rawIngredientName": "parmigiano-reggiano, grated",
+      "amount": 40,
+      "unit": "g"
+    },
+    {
+      "recipeId": "fusion-chorizo-bolognese",
+      "recipeName": "Chorizo Bolognese",
+      "cuisine": "fusion",
+      "rawIngredientName": "parmigiano-reggiano, freshly grated",
+      "amount": 45,
+      "unit": "g"
     },
     {
       "recipeId": "hsca-saut-ed-mushrooms-with-herbs",
@@ -51276,10 +52239,34 @@
   ],
   "pasilla_chiles": [
     {
+      "recipeId": "mexican-mole-negro",
+      "recipeName": "Mole Negro",
+      "cuisine": "mexican",
+      "rawIngredientName": "pasilla chilies",
+      "amount": 3,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-birria-de-res",
+      "recipeName": "Birria de Res",
+      "cuisine": "mexican",
+      "rawIngredientName": "pasilla chilies",
+      "amount": 2,
+      "unit": "whole"
+    },
+    {
       "recipeId": "mexican-authentic-mole-poblano",
       "recipeName": "Authentic Mole Poblano",
       "cuisine": "mexican",
       "rawIngredientName": "pasilla chiles",
+      "amount": 4,
+      "unit": "whole"
+    },
+    {
+      "recipeId": "mexican-mole-poblano",
+      "recipeName": "Mole Poblano",
+      "cuisine": "mexican",
+      "rawIngredientName": "pasilla chilies",
       "amount": 4,
       "unit": "whole"
     }
@@ -66627,6 +67614,14 @@
       "rawIngredientName": "sichuan peppercorns",
       "amount": 1,
       "unit": "tsp"
+    },
+    {
+      "recipeId": "hsca-shiitake-broth-with-shrimp-soba-and-baby-bok-choy",
+      "recipeName": "SHIITAKE BROTH WITH SHRIMP, SOBA, AND BABY BOK CHOY",
+      "cuisine": "hsca",
+      "rawIngredientName": "szechwan peppercorns",
+      "amount": 1,
+      "unit": "teaspoon"
     }
   ],
   "silken_tofu": [
@@ -66711,6 +67706,56 @@
       "rawIngredientName": "snakehead fish or catfish",
       "amount": 1,
       "unit": "lb"
+    }
+  ],
+  "soft_tofu": [
+    {
+      "recipeId": "chinese-authentic-sichuan-mapo-tofu",
+      "recipeName": "Authentic Sichuan Mapo Tofu",
+      "cuisine": "chinese",
+      "rawIngredientName": "soft tofu",
+      "amount": 450,
+      "unit": "g"
+    },
+    {
+      "recipeId": "chinese-mapo-tofu",
+      "recipeName": "Mapo Tofu",
+      "cuisine": "chinese",
+      "rawIngredientName": "silken or soft tofu",
+      "amount": 1,
+      "unit": "block"
+    },
+    {
+      "recipeId": "korean-budae-jjigae",
+      "recipeName": "Budae Jjigae",
+      "cuisine": "korean",
+      "rawIngredientName": "soft tofu",
+      "amount": 0.5,
+      "unit": "block"
+    },
+    {
+      "recipeId": "korean-authentic-sundubu-jjigae",
+      "recipeName": "Authentic Sundubu Jjigae",
+      "cuisine": "korean",
+      "rawIngredientName": "extra-soft tofu",
+      "amount": 1,
+      "unit": "tube"
+    },
+    {
+      "recipeId": "korean-sundubu-jjigae",
+      "recipeName": "Sundubu Jjigae",
+      "cuisine": "korean",
+      "rawIngredientName": "extra-soft tofu (sundubu)",
+      "amount": 1,
+      "unit": "tube"
+    },
+    {
+      "recipeId": "hsca-tofu-sour-cream",
+      "recipeName": "TOFU \"SOUR CREAM\"",
+      "cuisine": "hsca",
+      "rawIngredientName": "soft tofu",
+      "amount": 0.5,
+      "unit": "pound"
     }
   ],
   "sole_fillets": [],
@@ -67658,9 +68703,331 @@
       "rawIngredientName": "soy sauce",
       "amount": 2,
       "unit": "tbsp"
+    },
+    {
+      "recipeId": "hsca-fried-tempeh-for-tempeh-reuben-sandwich",
+      "recipeName": "Fried Tempeh (for Tempeh Reuben Sandwich)",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-warm-pinto-bean-salad-with-shiitake",
+      "recipeName": "Warm Pinto Bean Salad with Shiitake",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2.5,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-teriyaki-sauce",
+      "recipeName": "TERIYAKI SAUCE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-glazed-seitan-stir-fry",
+      "recipeName": "GLAZED SEITAN STIR FRY",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-sweet-and-sour-sauce",
+      "recipeName": "Sweet and Sour Sauce",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1,
+      "unit": "teaspoon"
+    },
+    {
+      "recipeId": "hsca-ginger-marinade",
+      "recipeName": "Ginger Marinade",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-basic-marinade",
+      "recipeName": "Basic Marinade",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-asian-flavors-marinade",
+      "recipeName": "ASIAN FLAVORS MARINADE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-refried-soba-with-vegetables",
+      "recipeName": "Refried Soba with Vegetables",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-kasha-potato-loaf",
+      "recipeName": "Kasha-Potato Loaf",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-baked-millet-croquettes",
+      "recipeName": "BAKED MILLET CROQUETTES",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-nori-condiment",
+      "recipeName": "NORI CONDIMENT",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-wakame-cucumber-salad-with-orange",
+      "recipeName": "WAKAME CUCUMBER SALAD WITH ORANGE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-hiziki-caviar",
+      "recipeName": "HIZIKI CAVIAR",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-sea-palm-wakame-and-dulse-seaweed-salad-with-creamy-carrot-dressing",
+      "recipeName": "SEA PALM, WAKAME AND DULSE SEAWEED SALAD WITH CREAMY CARROT DRESSING",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-hiziki-with-carrots-onions-and-ag-tofu",
+      "recipeName": "HIZIKI WITH CARROTS, ONIONS, AND AGÉ TOFU",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-arame-with-vegetables",
+      "recipeName": "ARAME WITH VEGETABLES",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-arame-strudel",
+      "recipeName": "ARAME STRUDEL",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-hiziki-with-fresh-lemon",
+      "recipeName": "HIZIKI WITH FRESH LEMON",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-tempeh-vegetable-kebobs",
+      "recipeName": "TEMPEH VEGETABLE KEBOBS",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-tempeh-vegetable-kebobs",
+      "recipeName": "TEMPEH VEGETABLE KEBOBS",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-tempeh-scaloppini",
+      "recipeName": "TEMPEH SCALOPPINI",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-quick-tofu-teriyaki",
+      "recipeName": "QUICK TOFU TERIYAKI",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1.5,
+      "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-pan-fried-tempeh",
+      "recipeName": "Pan-Fried Tempeh",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-basic-tempeh",
+      "recipeName": "Basic Tempeh",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 3,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-family-style-bean-curd",
+      "recipeName": "Family Style Bean Curd",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu or tamari",
+      "amount": 2,
+      "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-family-style-bean-curd",
+      "recipeName": "Family Style Bean Curd",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu or tamari",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-tofu-burgers",
+      "recipeName": "TOFU BURGERS",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-basic-seitan-recipe",
+      "recipeName": "BASIC SEITAN RECIPE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-seitan-kebabs-with-yellow-rice",
+      "recipeName": "Seitan Kebabs with Yellow Rice",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-miso-glazed-white-fish",
+      "recipeName": "MISO-GLAZED WHITE FISH",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 0.3333333333333333,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-pan-fried-millet-croquettes",
+      "recipeName": "PAN-FRIED MILLET CROQUETTES",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 1.5,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-brown-vegetable-stock",
+      "recipeName": "BROWN VEGETABLE STOCK",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-wakame-seitan-and-toasted-walnut-casserole",
+      "recipeName": "WAKAME, SEITAN, AND TOASTED WALNUT CASSEROLE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 2.5,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-wakame-seitan-and-toasted-walnut-casserole",
+      "recipeName": "WAKAME, SEITAN, AND TOASTED WALNUT CASSEROLE",
+      "cuisine": "hsca",
+      "rawIngredientName": "shoyu",
+      "amount": 5,
+      "unit": "tablespoons"
     }
   ],
   "soybean_oil": [],
+  "soybeans": [
+    {
+      "recipeId": "chinese-authentic-sweet-savory-soy-milk-soup-dou-jiang",
+      "recipeName": "Authentic Sweet/Savory Soy Milk Soup (Dou Jiang)",
+      "cuisine": "chinese",
+      "rawIngredientName": "dried yellow soybeans",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "chinese-zhajiangmian",
+      "recipeName": "Zhajiangmian",
+      "cuisine": "chinese",
+      "rawIngredientName": "yellow soybean paste (huangdoujiang)",
+      "amount": 3,
+      "unit": "tbsp"
+    },
+    {
+      "recipeId": "korean-kong-guksu",
+      "recipeName": "Kong Guksu",
+      "cuisine": "korean",
+      "rawIngredientName": "dried soybeans",
+      "amount": 1.5,
+      "unit": "cups"
+    },
+    {
+      "recipeId": "korean-authentic-bibimbap",
+      "recipeName": "Authentic Bibimbap",
+      "cuisine": "korean",
+      "rawIngredientName": "soybean sprouts",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-homemade-tofu",
+      "recipeName": "Homemade Tofu",
+      "cuisine": "hsca",
+      "rawIngredientName": "soybeans",
+      "amount": 2,
+      "unit": "cups"
+    }
+  ],
   "spaghetti": [
     {
       "recipeId": "italian-authentic-pasta-al-pomodoro",
@@ -69382,6 +70749,56 @@
     }
   ],
   "sunflower_seed_butter": [],
+  "sunflower_seeds": [
+    {
+      "recipeId": "hsca-sun-dried-tomato-and-sunflower-seed-p-t",
+      "recipeName": "Sun-Dried Tomato and Sunflower Seed Pâté",
+      "cuisine": "hsca",
+      "rawIngredientName": "sunflower seeds",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-oatmeal-dulse-crackers",
+      "recipeName": "OATMEAL DULSE CRACKERS",
+      "cuisine": "hsca",
+      "rawIngredientName": "sunflower seeds",
+      "amount": 0.25,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-baked-millet-croquettes",
+      "recipeName": "BAKED MILLET CROQUETTES",
+      "cuisine": "hsca",
+      "rawIngredientName": "sunflower seeds",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-red-lentil-and-toasted-sunflower-burger",
+      "recipeName": "Red Lentil and Toasted Sunflower Burger",
+      "cuisine": "hsca",
+      "rawIngredientName": "sunflower seeds toasted and ground in food processor",
+      "amount": 0.75,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-tofu-burgers",
+      "recipeName": "TOFU BURGERS",
+      "cuisine": "hsca",
+      "rawIngredientName": "sunflower seeds",
+      "amount": 0.5,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-seitan-croquettes",
+      "recipeName": "Seitan Croquettes",
+      "cuisine": "hsca",
+      "rawIngredientName": "toasted and ground sunflower seeds",
+      "amount": 0.5,
+      "unit": "cup"
+    }
+  ],
   "supreme_broth_gao_tang": [
     {
       "recipeId": "chinese-authentic-cantonese-wonton-soup",
@@ -70114,6 +71531,56 @@
       "unit": "cup"
     }
   ],
+  "tarragon": [
+    {
+      "recipeId": "french-authentic-oeufs-en-cocotte-baked-eggs",
+      "recipeName": "Authentic Oeufs en Cocotte (Baked Eggs)",
+      "cuisine": "french",
+      "rawIngredientName": "fresh tarragon",
+      "amount": 1,
+      "unit": "tbsp"
+    },
+    {
+      "recipeId": "hsca-mushrooms-a-la-grecque",
+      "recipeName": "MUSHROOMS A LA GRECQUE",
+      "cuisine": "hsca",
+      "rawIngredientName": "chopped tarragon",
+      "amount": 2,
+      "unit": "teaspoons"
+    },
+    {
+      "recipeId": "hsca-black-bean-salad",
+      "recipeName": "BLACK BEAN SALAD",
+      "cuisine": "hsca",
+      "rawIngredientName": "chopped tarragon",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-herbed-quinoa",
+      "recipeName": "HERBED QUINOA",
+      "cuisine": "hsca",
+      "rawIngredientName": "fresh tarragon",
+      "amount": 1,
+      "unit": "tablespoon"
+    },
+    {
+      "recipeId": "hsca-braised-chicken-with-vegetables-and-tarragon",
+      "recipeName": "BRAISED CHICKEN WITH VEGETABLES AND TARRAGON",
+      "cuisine": "hsca",
+      "rawIngredientName": "chopped tarragon",
+      "amount": 2,
+      "unit": "tablespoons"
+    },
+    {
+      "recipeId": "hsca-flounder-en-papillote",
+      "recipeName": "Flounder en Papillote",
+      "cuisine": "hsca",
+      "rawIngredientName": "stemmed and chopped fresh dill and tarragon",
+      "amount": 2,
+      "unit": "tablespoons"
+    }
+  ],
   "tea_bags": [
     {
       "recipeId": "hsca-sweet-brew-with-citrus-fruit",
@@ -70544,6 +72011,32 @@
       "rawIngredientName": "sheets toasted nori",
       "amount": 7,
       "unit": "piece"
+    }
+  ],
+  "tofu": [
+    {
+      "recipeId": "vietnamese-l-u-th-i",
+      "recipeName": "Lẩu Thái",
+      "cuisine": "vietnamese",
+      "rawIngredientName": "tofu",
+      "amount": 12,
+      "unit": "oz"
+    },
+    {
+      "recipeId": "hsca-tofu-ricotta",
+      "recipeName": "Tofu Ricotta",
+      "cuisine": "hsca",
+      "rawIngredientName": "block tofu",
+      "amount": 1,
+      "unit": "piece"
+    },
+    {
+      "recipeId": "hsca-miso-marinated-tofu",
+      "recipeName": "Miso-Marinated Tofu",
+      "cuisine": "hsca",
+      "rawIngredientName": "tofu",
+      "amount": 14,
+      "unit": "ounces"
     }
   ],
   "tofu_varieties": [],
@@ -77051,14 +78544,6 @@
       "unit": "cup"
     },
     {
-      "recipeId": "hsca-glazed-seitan-stir-fry",
-      "recipeName": "GLAZED SEITAN STIR FRY",
-      "cuisine": "hsca",
-      "rawIngredientName": "arrowroot dissolved in 2 tablespoons cold water",
-      "amount": 1,
-      "unit": "tablespoon"
-    },
-    {
       "recipeId": "hsca-red-cabbage-caraway-sauerkraut",
       "recipeName": "Red Cabbage-Caraway Sauerkraut",
       "cuisine": "hsca",
@@ -77931,26 +79416,10 @@
       "unit": "cup"
     },
     {
-      "recipeId": "hsca-cranberry-pear-pie",
-      "recipeName": "CRANBERRY PEAR PIE",
-      "cuisine": "hsca",
-      "rawIngredientName": "arrowroot dissolved in 2 tablespoons water",
-      "amount": 1.5,
-      "unit": "tablespoon"
-    },
-    {
       "recipeId": "hsca-poached-pear-tart-with-cornmeal-crust",
       "recipeName": "POACHED PEAR TART WITH CORNMEAL CRUST",
       "cuisine": "hsca",
       "rawIngredientName": "kuzu dissolved in 1/2 cup water",
-      "amount": 1,
-      "unit": "tablespoon"
-    },
-    {
-      "recipeId": "hsca-french-walnut-tart",
-      "recipeName": "FRENCH WALNUT TART",
-      "cuisine": "hsca",
-      "rawIngredientName": "arrowroot dissolved in 2 tablespoons cold water",
       "amount": 1,
       "unit": "tablespoon"
     },
@@ -77961,14 +79430,6 @@
       "rawIngredientName": "cold water",
       "amount": 1.5,
       "unit": "cups"
-    },
-    {
-      "recipeId": "hsca-shepherd-s-pie",
-      "recipeName": "SHEPHERD’S PIE",
-      "cuisine": "hsca",
-      "rawIngredientName": "arrowroot dissolved in 3 teaspoons cold water",
-      "amount": 1,
-      "unit": "teaspoon"
     },
     {
       "recipeId": "hsca-gluten-free-sweet-potato-pecan-tart",
@@ -78328,6 +79789,38 @@
       "rawIngredientName": "white haricot beans",
       "amount": 500,
       "unit": "g"
+    },
+    {
+      "recipeId": "greek-authentic-fasolada",
+      "recipeName": "Authentic Fasolada",
+      "cuisine": "greek",
+      "rawIngredientName": "white beans",
+      "amount": 500,
+      "unit": "g"
+    },
+    {
+      "recipeId": "hsca-butternut-minestrone",
+      "recipeName": "BUTTERNUT MINESTRONE",
+      "cuisine": "hsca",
+      "rawIngredientName": "white beans",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-white-bean-with-garlic-rosemary-and-tomatoes",
+      "recipeName": "White Bean with Garlic, Rosemary, and Tomatoes",
+      "cuisine": "hsca",
+      "rawIngredientName": "white beans",
+      "amount": 1,
+      "unit": "cup"
+    },
+    {
+      "recipeId": "hsca-brown-vegetable-stock",
+      "recipeName": "BROWN VEGETABLE STOCK",
+      "cuisine": "hsca",
+      "rawIngredientName": "white beans",
+      "amount": 1,
+      "unit": "cup"
     }
   ],
   "white_miso_paste_shiro_miso": [
