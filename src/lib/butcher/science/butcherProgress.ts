@@ -1,4 +1,4 @@
-import { z } from "zod";
+import { isPlainObject } from "@/lib/api/parsers/wirePrimitives";
 import type {
   ButcherOrderScore,
   ButcherOrderTier,
@@ -8,8 +8,8 @@ import type {
 } from "@/lib/butcher/types";
 
 /**
- * Zod-validated localStorage persistence for The Butcher's Block progress,
- * with the per-species mastery tracker.
+ * Pure runtime-validated localStorage persistence for The Butcher's Block
+ * progress, with the per-species mastery tracker (zero client Zod footprint).
  *
  * v1 (`alchm.butcher.progress.v1`) had no species dimension. Reading falls back
  * to v1 and migrates it (totals kept, mastery starts at zero — v1 never recorded
@@ -32,24 +32,83 @@ export type MasteryRank = "Unranked" | "Initiate" | "Journeyman" | "Master";
 /** Passes needed for each rank; "Master" also requires one Master-tier pass for that species. */
 export const MASTERY_THRESHOLDS = { initiate: 1, journeyman: 3, master: 6 } as const;
 
-const count = z.number().int().nonnegative();
+interface ProgressV1Shape {
+  completedOrders: number;
+  currentStreak: number;
+  bestStreak: number;
+  bestScore: number;
+  tierCompleted: { apprentice: number; journeyman: number; master: number };
+}
 
-const ProgressV1Schema = z.object({
-  completedOrders: count,
-  currentStreak: count,
-  bestStreak: count,
-  bestScore: z.number().min(0).max(100),
-  tierCompleted: z.object({ apprentice: count, journeyman: count, master: count }),
-});
+function readCount(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isInteger(value) && value >= 0
+    ? value
+    : undefined;
+}
 
-const MasterySchema = z.object({ passed: count, masterPassed: count, bestScore: z.number().min(0).max(100) });
+function readScore0To100(value: unknown): number | undefined {
+  return typeof value === "number" && Number.isFinite(value) && value >= 0 && value <= 100
+    ? value
+    : undefined;
+}
 
-const ProgressV2Schema = ProgressV1Schema.extend({
-  version: z.literal(2),
-  speciesMastery: z.object({
-    beef: MasterySchema, pork: MasterySchema, lamb: MasterySchema, poultry: MasterySchema, finfish: MasterySchema,
-  }),
-});
+function parseProgressV1(raw: unknown): ProgressV1Shape | null {
+  if (!isPlainObject(raw) || !isPlainObject(raw.tierCompleted)) return null;
+  const completedOrders = readCount(raw.completedOrders);
+  const currentStreak = readCount(raw.currentStreak);
+  const bestStreak = readCount(raw.bestStreak);
+  const bestScore = readScore0To100(raw.bestScore);
+  const apprentice = readCount(raw.tierCompleted.apprentice);
+  const journeyman = readCount(raw.tierCompleted.journeyman);
+  const master = readCount(raw.tierCompleted.master);
+  if (
+    completedOrders === undefined ||
+    currentStreak === undefined ||
+    bestStreak === undefined ||
+    bestScore === undefined ||
+    apprentice === undefined ||
+    journeyman === undefined ||
+    master === undefined
+  ) {
+    return null;
+  }
+  return {
+    completedOrders,
+    currentStreak,
+    bestStreak,
+    bestScore,
+    tierCompleted: { apprentice, journeyman, master },
+  };
+}
+
+function parseSpeciesMasteryStats(raw: unknown): SpeciesMasteryStats | null {
+  if (!isPlainObject(raw)) return null;
+  const passed = readCount(raw.passed);
+  const masterPassed = readCount(raw.masterPassed);
+  const bestScore = readScore0To100(raw.bestScore);
+  if (passed === undefined || masterPassed === undefined || bestScore === undefined) {
+    return null;
+  }
+  return { passed, masterPassed, bestScore };
+}
+
+function parseProgressV2(raw: unknown): ButcherProgressStats | null {
+  if (!isPlainObject(raw) || raw.version !== 2 || !isPlainObject(raw.speciesMastery)) {
+    return null;
+  }
+  const base = parseProgressV1(raw);
+  if (!base) return null;
+  const beef = parseSpeciesMasteryStats(raw.speciesMastery.beef);
+  const pork = parseSpeciesMasteryStats(raw.speciesMastery.pork);
+  const lamb = parseSpeciesMasteryStats(raw.speciesMastery.lamb);
+  const poultry = parseSpeciesMasteryStats(raw.speciesMastery.poultry);
+  const finfish = parseSpeciesMasteryStats(raw.speciesMastery.finfish);
+  if (!beef || !pork || !lamb || !poultry || !finfish) return null;
+  return {
+    ...base,
+    speciesMastery: { beef, pork, lamb, poultry, finfish },
+  };
+}
 
 function emptyMastery(): Record<SpeciesId, SpeciesMasteryStats> {
   return {
@@ -108,8 +167,8 @@ function parseJson(raw: string | null): unknown {
 
 /** Pure migration: a valid v1 record becomes v2 with zeroed species mastery. */
 export function migrateProgressV1(raw: unknown): ButcherProgressStats | null {
-  const v1 = ProgressV1Schema.safeParse(raw);
-  return v1.success ? { ...v1.data, speciesMastery: emptyMastery() } : null;
+  const v1 = parseProgressV1(raw);
+  return v1 ? { ...v1, speciesMastery: emptyMastery() } : null;
 }
 
 /**
@@ -124,11 +183,8 @@ export function readButcherProgress(): ButcherProgressStats {
   try {
     const rawV2 = store.getItem(BUTCHER_PROGRESS_STORAGE_KEY);
     if (rawV2 !== null) {
-      const v2 = ProgressV2Schema.safeParse(parseJson(rawV2));
-      if (v2.success) {
-        const { version: _version, ...progress } = v2.data;
-        return progress;
-      }
+      const v2 = parseProgressV2(parseJson(rawV2));
+      if (v2) return v2;
       store.setItem(BUTCHER_PROGRESS_INVALID_KEY, rawV2);
       return defaultButcherProgress();
     }
@@ -163,8 +219,8 @@ export function recordButcherResult(
     speciesMastery: {
       ...prev.speciesMastery,
       [speciesId]: {
-        passed: mastery.passed + (score.passed ? 1 : 0),
-        masterPassed: mastery.masterPassed + (score.passed && tier === "master" ? 1 : 0),
+        passed: score.passed ? mastery.passed + 1 : mastery.passed,
+        masterPassed: score.passed && tier === "master" ? mastery.masterPassed + 1 : mastery.masterPassed,
         bestScore: Math.max(mastery.bestScore, score.totalScore),
       },
     },

@@ -7,6 +7,7 @@ import { useQuiz } from "./QuizProvider";
 const QuizStage = dynamic(
   () => import("./QuizStage").then((module) => module.QuizStage),
   {
+    ssr: false,
     loading: () => (
       <div className={styles.stage} role="status">
         Preparing your kitchen…

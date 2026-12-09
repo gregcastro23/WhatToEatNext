@@ -15,7 +15,6 @@ import {
   PlannerUIProvider,
   usePlannerUI,
 } from "@/components/menu-planner/shell/PlannerUIContext";
-import ResponsivePlannerRail from "@/components/menu-planner/shell/ResponsivePlannerRail";
 import { ALL_MEAL_TYPES, MAIN_MEAL_TYPES, usePlanActions } from "@/components/menu-planner/shell/usePlanActions";
 import {
   MenuPlannerProvider,
@@ -52,32 +51,44 @@ const WeeklyCalendar = dynamic(
     loading: () => <div className="h-96 rounded-xl bg-gray-100/50 animate-pulse my-4" />,
   },
 );
+const ResponsivePlannerRail = dynamic(
+  () => import("@/components/menu-planner/shell/ResponsivePlannerRail"),
+  { ssr: false },
+);
 const GroceryListModal = dynamic(
   () => import("@/components/menu-planner/GroceryListModal"),
+  { ssr: false },
 );
 const NutritionalDashboard = dynamic(
   () => import("@/components/menu-planner/NutritionalDashboard"),
+  { ssr: false },
 );
 const RecipeDetailModal = dynamic(
   () => import("@/components/menu-planner/RecipeDetailModal"),
+  { ssr: false },
 );
 const SaveTemplateModal = dynamic(
   () => import("@/components/menu-planner/modals/SaveTemplateModal"),
+  { ssr: false },
 );
 const ShareMenuModal = dynamic(
   () => import("@/components/menu-planner/modals/ShareMenuModal"),
+  { ssr: false },
 );
 const ElementalHarmonyModal = dynamic(
   () => import("@/components/menu-planner/modals/ElementalHarmonyModal"),
+  { ssr: false },
 );
 const PlanSettingsDrawer = dynamic(
   () => import("@/components/menu-planner/shell/PlanSettingsDrawer"),
+  { ssr: false },
 );
 const WeekSummaryStrip = dynamic(
   () => import("@/components/menu-planner/shell/WeekSummaryStrip"),
 );
 const PlannerUndoToast = dynamic(
   () => import("@/components/menu-planner/shell/PlannerUndoToast"),
+  { ssr: false },
 );
 
 /**

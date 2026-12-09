@@ -11,12 +11,12 @@
  * @file src/app/admin/traffic/page.tsx
  */
 
+import dynamic from "next/dynamic";
 import React, { useCallback, useEffect, useState } from "react";
 import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/admin/live/primitives";
 import { useAdminResource } from "@/components/admin/live/useAdminResource";
 import { TrafficSummarySchema, type TrafficSummaryView } from "@/lib/admin/schemas/traffic";
 import { TRAFFIC_POLL_MS } from "@/lib/admin/trafficPoll";
-import { RecentVisits, type DiagnosticPreset } from "./_components/RecentVisits";
 import {
   ActivationStickinessStrip,
   ConversionFunnelsSection,
@@ -30,6 +30,12 @@ import {
   TrafficKpis,
   TrafficStatusNotice,
 } from "./_components/TrafficSections";
+import type { DiagnosticPreset } from "./_components/RecentVisits";
+
+const RecentVisits = dynamic(
+  () => import("./_components/RecentVisits").then((mod) => mod.RecentVisits),
+  { ssr: false },
+);
 
 type Range = TrafficSummaryView["range"];
 const RANGES: Range[] = ["24h", "7d", "30d"];

@@ -12,9 +12,9 @@ import React, {
 } from "react";
 import { readJson } from "@/lib/api/json";
 import {
-  ServerProfileResponseSchema,
-  type ServerProfileDataWire,
-} from "@/lib/validation/userProfileResponseSchemas";
+  parseUserProfileResponse,
+  type UserProfileDataWire,
+} from "@/lib/api/parsers/userProfileWireParser";
 import type {
   BirthData,
   NatalChart,
@@ -115,7 +115,7 @@ function deriveAlchemicalStats(
 
 /** Parse a server profile response into our UserProfile shape */
 function parseServerProfile(
-  data: ServerProfileDataWire | Record<string, unknown>,
+  data: UserProfileDataWire | Record<string, unknown>,
   fallbackUserId?: string,
 ): UserProfile {
   const natalChart = data.natalChart as Partial<NatalChart> | undefined;
@@ -258,9 +258,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
           });
 
           if (response.ok) {
-            const data = await readJson(response, {
-              parse: (x) => ServerProfileResponseSchema.parse(x),
-            });
+            const data = await readJson(response, parseUserProfileResponse);
             if (data.success && data.profile) {
               const profile = parseServerProfile(data.profile);
               setCurrentUser(profile);
@@ -309,9 +307,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
       }
 
       if (response.ok) {
-        const data = await readJson(response, {
-          parse: (x) => ServerProfileResponseSchema.parse(x),
-        });
+        const data = await readJson(response, parseUserProfileResponse);
         if (data.success && data.profile) {
           const profile = parseServerProfile(
             data.profile,
@@ -368,9 +364,7 @@ export const UserProvider: React.FC<UserProviderProps> = ({ children }) => {
         }
 
         if (response.ok) {
-          const result = await readJson(response, {
-            parse: (x) => ServerProfileResponseSchema.parse(x),
-          });
+          const result = await readJson(response, parseUserProfileResponse);
           if (result.success && result.profile) {
             const serverProfile = parseServerProfile(
               result.profile,

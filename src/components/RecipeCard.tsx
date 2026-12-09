@@ -5,11 +5,17 @@
  * Modern alchemical recipe display with glassmorphism and elemental metadata
  */
 
+import dynamic from "next/dynamic";
 import Image from "next/image";
 import React, { useState } from "react";
 import type { Recipe } from "@/types/recipe";
 import { getAssetUrl } from "@/utils/urlUtils";
-import { AddToDiaryModal } from "./food-diary/AddToDiaryModal";
+
+const AddToDiaryModal = dynamic(
+  () =>
+    import("./food-diary/AddToDiaryModal").then((mod) => mod.AddToDiaryModal),
+  { ssr: false },
+);
 
 interface ExtendedRecipeCardData extends Partial<Recipe> {
   cookingTime?: string | number;
