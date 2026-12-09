@@ -7,10 +7,6 @@
  * in a bounded 64-entry LRU map keyed by 5-minute sky bucket + params.
  */
 
-import {
-  getCurrentCulinarySeason,
-  getPlanetaryDayRuler,
-} from "@/lib/ingredients/seasonalityScoring";
 import type { EsmsQuantities } from "@/lib/recipes/alchemicalMatch";
 import {
   getAccuratePlanetaryPositions,
@@ -43,6 +39,48 @@ const CHALDEAN_ORDER: readonly string[] = [
 const CACHE_WINDOW_MS = 300_000;
 const MAX_CACHE_ENTRIES = 64;
 const responseCache = new Map<string, CuisineOverhaulWireResponse>();
+
+const OBSERVER_FORMATTER = new Intl.DateTimeFormat("en-US", {
+  timeZone: "America/New_York",
+  weekday: "short",
+  month: "numeric",
+  hour: "numeric",
+  hourCycle: "h23",
+});
+
+const WEEKDAY_TO_PLANET: Readonly<Record<string, string>> = {
+  Sun: "Sun",
+  Mon: "Moon",
+  Tue: "Mars",
+  Wed: "Mercury",
+  Thu: "Jupiter",
+  Fri: "Venus",
+  Sat: "Saturn",
+};
+
+function seasonFromMonth(month1Based: number): "spring" | "summer" | "autumn" | "winter" {
+  if (month1Based >= 3 && month1Based <= 5) return "spring";
+  if (month1Based >= 6 && month1Based <= 8) return "summer";
+  if (month1Based >= 9 && month1Based <= 11) return "autumn";
+  return "winter";
+}
+
+/** Extract New York observer hour, planetary day, and culinary season independent of host TZ. */
+export function extractObserverCalendar(now: Date): {
+  hour: number;
+  planetaryDay: string;
+  season: "spring" | "summer" | "autumn" | "winter";
+} {
+  const parts = OBSERVER_FORMATTER.formatToParts(now);
+  const weekday = parts.find((p) => p.type === "weekday")?.value ?? "Sun";
+  const month = Number(parts.find((p) => p.type === "month")?.value ?? "1");
+  const rawHour = Number(parts.find((p) => p.type === "hour")?.value ?? "12");
+  return {
+    hour: Number.isFinite(rawHour) ? ((rawHour % 24) + 24) % 24 : 12,
+    planetaryDay: WEEKDAY_TO_PLANET[weekday] ?? "Sun",
+    season: seasonFromMonth(Number.isFinite(month) ? month : 1),
+  };
+}
 
 function parseQuad(raw: string | null): readonly [number, number, number, number] | null {
   if (!raw) return null;
@@ -108,8 +146,8 @@ function resolvePlanetaryHour(dayRuler: string, hour: number): string {
   return CHALDEAN_ORDER[(start + hour) % CHALDEAN_ORDER.length] ?? "Sun";
 }
 
-function normalizeSeasonParam(raw: string | null, now: Date): string {
-  if (!raw) return getCurrentCulinarySeason(now);
+function normalizeSeasonParam(raw: string | null, fallbackSeason: string): string {
+  if (!raw) return fallbackSeason;
   const lower = raw.trim().toLowerCase();
   if (lower === "fall") return "autumn";
   if (
@@ -120,7 +158,7 @@ function normalizeSeasonParam(raw: string | null, now: Date): string {
   ) {
     return lower;
   }
-  return getCurrentCulinarySeason(now);
+  return fallbackSeason;
 }
 
 function extractSkyPositions(now: Date): {
@@ -168,18 +206,17 @@ function buildSkyContext(
       }
     : { spirit: 0.25, essence: 0.25, matter: 0.25, substance: 0.25 };
 
-  const planetaryDay = getPlanetaryDayRuler(now);
-  const hour = now.getHours();
+  const calendar = extractObserverCalendar(now);
 
   return {
     skyElementals,
     skyEsms,
     planetaryPositions,
-    planetaryHour: resolvePlanetaryHour(planetaryDay, hour),
-    planetaryDay,
-    season: normalizeSeasonParam(params.get("season"), now),
+    planetaryHour: resolvePlanetaryHour(calendar.planetaryDay, calendar.hour),
+    planetaryDay: calendar.planetaryDay,
+    season: normalizeSeasonParam(params.get("season"), calendar.season),
     isDiurnal,
-    hour,
+    hour: calendar.hour,
     userElementalBias: parseUserBias(params.get("bias")),
     userNatalEsms: parseUserEsms(params.get("esms")),
   };

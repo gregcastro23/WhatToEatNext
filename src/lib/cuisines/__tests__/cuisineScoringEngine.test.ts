@@ -2,7 +2,10 @@
 
 import type { EsmsQuantities } from "@/lib/recipes/alchemicalMatch";
 import { getCuisineCatalogSnapshot } from "../cuisineCatalogSnapshot";
-import { getCuisineOverhaulRecommendations } from "../cuisineRecommendationService";
+import {
+  extractObserverCalendar,
+  getCuisineOverhaulRecommendations,
+} from "../cuisineRecommendationService";
 import { scoreCuisineOverhaul } from "../cuisineScoringEngine";
 import { diversifyRecipesMmr, type MmrRecipeCandidate } from "../mmrDiversify";
 import { EMPTY_CUISINE_FILTERS } from "../scoreScale";
@@ -173,5 +176,26 @@ describe("cuisineScoringEngine overhaul", () => {
 
     const selected = diversifyRecipesMmr(pool, 3, 0.78, false);
     expect(selected.map((r) => r.id)).toEqual(["1", "3", "4"]);
+  });
+
+  it("resolves observer calendar deterministically and maintains wide unpersonalized spread across UTC hours", async () => {
+    expect(extractObserverCalendar(FIXED_DATE)).toEqual({
+      hour: 14,
+      planetaryDay: "Venus",
+      season: "spring",
+    });
+
+    const instants = [
+      "2026-05-15T06:00:00.000Z",
+      "2026-05-15T12:00:00.000Z",
+      "2026-05-15T18:00:00.000Z",
+      "2026-05-16T00:00:00.000Z",
+    ];
+    for (const iso of instants) {
+      const res = await getCuisineOverhaulRecommendations(new URLSearchParams("v=2"), new Date(iso));
+      const scores = res.scoredCuisines.map((c) => c.overallScore);
+      const spread = Math.max(...scores) - Math.min(...scores);
+      expect(spread).toBeGreaterThanOrEqual(18);
+    }
   });
 });

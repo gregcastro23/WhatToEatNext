@@ -149,10 +149,12 @@ function buildScoredCuisineWire(
   const { tradition } = record;
   const n = eligible.length;
   const topRecipes = diversifyRecipesMmr(eligible, 6, 0.78, false).map(toWireRecipe);
+  const corpusMean = n === 0 ? 0 : eligible.reduce((sum, rec) => sum + rec.overallScore, 0) / n;
+  const rawEmpirical = 0.58 * computeDecayedMean(topRecipes) + 0.42 * corpusMean;
   const empiricalRecipeScore =
-    n === 0 ? 0 : roundScore1((n / (n + 4)) * computeDecayedMean(topRecipes) + (1 - n / (n + 4)) * 38);
+    n === 0 ? 0 : roundScore1((n / (n + 4)) * rawEmpirical + (1 - n / (n + 4)) * 38);
   const overallScore =
-    n === 0 ? roundScore1(0.18 * intrinsic.score) : roundScore1(0.45 * intrinsic.score + 0.55 * empiricalRecipeScore);
+    n === 0 ? roundScore1(0.18 * intrinsic.score) : roundScore1(0.52 * intrinsic.score + 0.48 * empiricalRecipeScore);
   const { tier, label } = classifyScoreTier(overallScore);
   const domEl = dominantElementKey(record.elementalSignature);
   const sign = ctx.planetaryPositions[tradition.primaryPlanet]?.sign ?? "";
