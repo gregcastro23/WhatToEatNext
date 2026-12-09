@@ -6,6 +6,7 @@ import {
   evaluateTechReasons,
   inspectPublicRaster,
   isExternalUrl,
+  normalizeAssetRelPath,
   pickClassification,
   type AuditedAsset,
 } from "./visualAssetAuditHelpers";
@@ -39,7 +40,11 @@ export const CUISINE_VISUAL_FLAGS: Record<string, string> = {
   HSCA: "bright_daylight_near_duplicate_of_japanese",
 };
 
-export async function auditRecipes(publicRoot: string): Promise<{
+export async function auditRecipes(
+  publicRoot: string,
+  r2Sizes: ReadonlyMap<string, number>,
+  r2Reachable: boolean,
+): Promise<{
   publicRecipes: AuditedAsset[];
   allRecipesTotal: number;
   allRecipesWithImage: number;
@@ -56,11 +61,20 @@ export async function auditRecipes(publicRoot: string): Promise<{
   for (const r of rows) {
     const ref = r.imageUrl ?? null;
     const isDup = ref !== null && (refFreq.get(ref) ?? 0) > 1;
-    const tech =
-      ref && !isExternalUrl(ref) && !ref.startsWith("/api/assets/")
-        ? await inspectPublicRaster(publicRoot, ref)
-        : undefined;
-    const techReasons = tech && ref ? evaluateTechReasons(tech, ref) : [];
+    let techReasons: string[] = [];
+    if (ref && !isExternalUrl(ref)) {
+      if (ref.startsWith("/api/assets/")) {
+        const key = normalizeAssetRelPath(ref);
+        if (r2Reachable) {
+          const size = r2Sizes.get(key);
+          if (size === undefined) techReasons = ["missing_in_r2_bucket"];
+          else if (size < 10_240) techReasons = [`r2_small_stub_${size}B`];
+        }
+      } else {
+        const tech = await inspectPublicRaster(publicRoot, ref);
+        techReasons = evaluateTechReasons(tech, ref);
+      }
+    }
     const { classification, reasons } = pickClassification(ref, isDup, techReasons, null);
     publicRecipes.push({
       id: r.id,

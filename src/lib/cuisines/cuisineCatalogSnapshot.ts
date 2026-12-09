@@ -7,6 +7,7 @@
 
 import { getServerRecipes } from "@/actions/recipes";
 import { readRecipeEsms } from "@/components/menu-planner/redesign/elementUtils";
+import publicRecipeImageMap from "@/data/generated/publicRecipeImageMap.json";
 import type { EsmsQuantities } from "@/lib/recipes/alchemicalMatch";
 import type { Recipe } from "@/types/recipe";
 import {
@@ -72,6 +73,21 @@ export interface CuisineCatalogSnapshot {
   esmsShareStats: AxisStats4;
 }
 
+function resolvePublicRecipeImageUrl(id: string): string | undefined {
+  if (!Object.prototype.hasOwnProperty.call(publicRecipeImageMap, id)) {
+    return undefined;
+  }
+  const value: unknown = Reflect.get(publicRecipeImageMap, id);
+  return typeof value === "string" && value.length > 0 ? value : undefined;
+}
+
+function readNonEmptyList(value: unknown, lowercase = false): string[] {
+  const arr = Array.isArray(value) ? value : typeof value === "string" ? [value] : [];
+  return arr
+    .filter((item): item is string => typeof item === "string" && item.length > 0)
+    .map((item) => (lowercase ? item.toLowerCase() : item));
+}
+
 function readRecipeRecord(
   recipe: Recipe,
   canonicalCuisine: string,
@@ -80,35 +96,19 @@ function readRecipeRecord(
   const { vector, isStub } = normalizeElemental(recipe.elementalProperties);
   const rawEsms = readRecipeEsms(recipe);
   const esms: EsmsQuantities | null = rawEsms
-    ? {
-        spirit: rawEsms.Spirit,
-        essence: rawEsms.Essence,
-        matter: rawEsms.Matter,
-        substance: rawEsms.Substance,
-      }
+    ? { spirit: rawEsms.Spirit, essence: rawEsms.Essence, matter: rawEsms.Matter, substance: rawEsms.Substance }
     : null;
-  const ingredientNames = recipe.ingredients
-    .map((ing) => ing.name.trim())
-    .filter((name) => name.length > 0);
-  const seasons = (Array.isArray(recipe.season) ? recipe.season : [recipe.season])
-    .filter((s): s is string => typeof s === "string" && s.length > 0)
-    .map((s) => s.toLowerCase());
-  const methods = (
-    Array.isArray(recipe.cookingMethod)
-      ? recipe.cookingMethod
-      : typeof recipe.cookingMethod === "string"
-        ? [recipe.cookingMethod]
-        : []
-  ).filter((m): m is string => typeof m === "string" && m.length > 0);
-  const imageUrl = recipe.imageUrl ?? recipe.image;
-
+  const ingredientNames = recipe.ingredients.map((ing) => ing.name.trim()).filter((n) => n.length > 0);
+  const seasons = readNonEmptyList(recipe.season, true);
+  const id = String(recipe.id);
+  const imageUrl = recipe.imageUrl ?? recipe.image ?? resolvePublicRecipeImageUrl(id);
   const regionalVariant =
     typeof recipe.regionalVariant === "string" && recipe.regionalVariant.length > 0
       ? recipe.regionalVariant
       : undefined;
 
   return {
-    id: String(recipe.id),
+    id,
     name: recipe.name,
     cuisine: canonicalCuisine,
     ...(regionalVariant ? { regionalVariant } : {}),
@@ -116,7 +116,7 @@ function readRecipeRecord(
     isUniformElementalStub: isStub,
     esms,
     seasons: seasons.length > 0 ? seasons : ["all"],
-    cookingMethods: methods,
+    cookingMethods: readNonEmptyList(recipe.cookingMethod),
     primaryProtein: classifyPrimaryProtein(ingredientNames, recipe.name),
     totalMinutes: parseMinutes(recipe),
     nutrition: verifyRecipeNutrition(recipe),

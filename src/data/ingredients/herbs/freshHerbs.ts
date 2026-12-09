@@ -739,6 +739,7 @@ const rawFreshHerbs = {
       storage: { refrigerated: "Wrap in damp paper towel, bag loosely — 5-7 days.", notes: "Hardy herbs (rosemary, thyme) freeze well; tender herbs (basil, cilantro) wilt fast." }
 },
   tarragon: {
+    image_url: "ingredients/tarragon.webp",
     name: "Tarragon",
     description:
       "Slender, glossy green leaves of French tarragon (*Artemisia dracunculus* var. *sativa*), prized as one of the four classic *fines herbes*. Driven by estragole, its bittersweet anise, fennel, and faint vanilla aroma defines Béarnaise sauce, braised chicken, egg dishes, and pickled mushrooms.",

@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import React, { useState, type JSX } from "react";
@@ -149,38 +150,66 @@ function CardActionFooter({ recipe }: { recipe: ScoredCuisineRecipeWire }): JSX.
   );
 }
 
+function RecipeThumbnail({
+  name,
+  imageUrl,
+}: {
+  name: string;
+  imageUrl: string;
+}): JSX.Element {
+  return (
+    <div className="relative aspect-[16/10] w-full overflow-hidden bg-[#0c0c14]">
+      <Image
+        src={imageUrl}
+        alt={name}
+        fill
+        sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
+        className="object-cover transition-transform duration-500 group-hover:scale-105"
+      />
+      <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#0b0b14] via-[#0b0b14]/20 to-transparent" />
+    </div>
+  );
+}
+
 export function MatchedRecipeCard({ recipe }: { recipe: ScoredCuisineRecipeWire }): JSX.Element {
   const href = `/recipes/${encodeURIComponent(recipe.id)}`;
   return (
-    <article className="flex flex-col justify-between gap-2.5 rounded-xl border border-white/10 bg-[#0b0b14]/90 p-3.5 transition-colors hover:border-purple-400/40">
-      <div className="space-y-2">
-        <div className="flex items-start justify-between gap-2">
-          <div className="min-w-0">
-            <Link
-              href={href}
-              className="line-clamp-2 text-sm font-bold text-white hover:text-purple-200 hover:underline"
-            >
-              {recipe.name}
-            </Link>
-            <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/50">
-              <span>{recipe.cuisine}</span>
-              {recipe.regionalVariant && <span>· {recipe.regionalVariant}</span>}
-              <span>· {recipe.primaryProtein}</span>
-              {recipe.totalMinutes !== null && <span>· {recipe.totalMinutes} min</span>}
+    <article className="group flex flex-col justify-between gap-2.5 overflow-hidden rounded-xl border border-white/10 bg-[#0b0b14]/90 transition-colors hover:border-purple-400/40">
+      <div>
+        {recipe.imageUrl && (
+          <RecipeThumbnail name={recipe.name} imageUrl={recipe.imageUrl} />
+        )}
+        <div className="space-y-2 p-3.5 pb-0">
+          <div className="flex items-start justify-between gap-2">
+            <div className="min-w-0">
+              <Link
+                href={href}
+                className="line-clamp-2 text-sm font-bold text-white hover:text-purple-200 hover:underline"
+              >
+                {recipe.name}
+              </Link>
+              <div className="mt-0.5 flex flex-wrap items-center gap-1.5 text-[11px] text-white/50">
+                <span>{recipe.cuisine}</span>
+                {recipe.regionalVariant && <span>· {recipe.regionalVariant}</span>}
+                <span>· {recipe.primaryProtein}</span>
+                {recipe.totalMinutes !== null && <span>· {recipe.totalMinutes} min</span>}
+              </div>
             </div>
+            <OverallScoreBadge
+              score={recipe.overallScore}
+              tier={recipe.tier}
+              tierLabel={recipe.tierLabel}
+              compact
+            />
           </div>
-          <OverallScoreBadge
-            score={recipe.overallScore}
-            tier={recipe.tier}
-            tierLabel={recipe.tierLabel}
-            compact
-          />
+          <SubScoreBreakdownPanel breakdown={recipe.breakdown} compact />
+          <NutritionBadges recipe={recipe} />
+          <DietTags recipe={recipe} />
         </div>
-        <SubScoreBreakdownPanel breakdown={recipe.breakdown} compact />
-        <NutritionBadges recipe={recipe} />
-        <DietTags recipe={recipe} />
       </div>
-      <CardActionFooter recipe={recipe} />
+      <div className="px-3.5 pb-3.5">
+        <CardActionFooter recipe={recipe} />
+      </div>
     </article>
   );
 }

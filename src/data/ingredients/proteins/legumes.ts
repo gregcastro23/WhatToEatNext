@@ -712,6 +712,7 @@ const rawLegumes: Record<string, Partial<IngredientMapping>> = {
   },
 
   mung_beans: {
+    image_url: "ingredients/mung_beans.webp",
     name: "Mung Beans",
     description:
       "Small olive-green legumes (*Vigna radiata*) with a sweet, clean, chestnut-like interior when hulled and split. Central to Vietnamese xôi xéo, chè ba màu, and chè trôi nước, Thai mango sticky rice toppings, and South Asian dals, cooking rapidly into either fluffy golden mash or crisp toasted garnishes.",
@@ -814,6 +815,7 @@ const rawLegumes: Record<string, Partial<IngredientMapping>> = {
   },
 
   soybeans: {
+    image_url: "ingredients/soybeans.webp",
     name: "Soybeans",
     description:
       "Mature dried seeds of *Glycine max*, one of East Asia's foundational protein and oil crops. Soaked and ground fresh for savory Chinese doujiang soy milk, Korean kongguksu cold noodle broth, and scratch-made tofu, or slow-braised and fermented into miso, shoyu, douchi, and tempeh.",

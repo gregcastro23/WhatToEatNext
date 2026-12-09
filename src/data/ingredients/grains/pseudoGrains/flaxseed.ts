@@ -3,7 +3,7 @@ import { fixIngredientMappings } from "@/utils/elementalUtils";
 
 const rawFlaxseed = {
   flaxseed: {
-      image_url: "ingredients/flaxseed.png",
+      image_url: "ingredients/flax_seeds.webp",
     description: "A small, flat, teardrop-shaped seed (*Linum usitatissimum*) known for its high concentration of alpha-linolenic acid (an omega-3) and mucilaginous fiber. When ground and mixed with water, it forms a thick, gel-like paste that is heavily utilized as a vegan egg substitute in baking.",
     name: "Flaxseed",
     aliases: ["flax", "flaxseed", "flax seed", "flax seeds", "ground flax"],

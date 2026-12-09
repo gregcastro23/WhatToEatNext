@@ -268,7 +268,7 @@ export const herbs: Record<string, IngredientMapping> = fixIngredientMappings({
   }),
 
   shiso: createIngredientMapping("shiso", {
-    image_url: "ingredients/perilla_leaves.png",
+    image_url: "ingredients/perilla_leaves.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["minty", "citrusy"],

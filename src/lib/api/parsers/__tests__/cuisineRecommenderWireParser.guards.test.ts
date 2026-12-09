@@ -110,6 +110,29 @@ describe("parseCuisineOverhaulResponse wire guards", () => {
     expect(parsed.topRecipesCrossCuisine[0]?.nutrition.hasVerifiedSodium).toBe(false);
     expect(parsed.topRecipesCrossCuisine[0]?.nutrition.sodiumMg).toBeNull();
   });
+
+  it("retains safe imageUrl paths and silently strips unsafe or non-string schemes", async () => {
+    const real = await validProducer();
+    const firstDish = real.topRecipesCrossCuisine[0];
+    expect(firstDish).toBeDefined();
+    if (!firstDish) return;
+
+    const safe = parseCuisineOverhaulResponse(
+      overTheWire({
+        ...real,
+        topRecipesCrossCuisine: [
+          { ...firstDish, imageUrl: "/api/assets/recipes/abc.webp" },
+          { ...firstDish, id: "dish-2", imageUrl: "javascript:alert(1)" },
+          { ...firstDish, id: "dish-3", imageUrl: "//evil.example/x.webp" },
+          { ...firstDish, id: "dish-4", imageUrl: "/api/assets/../secret.webp" },
+        ],
+      }),
+    );
+    expect(safe.topRecipesCrossCuisine[0]?.imageUrl).toBe("/api/assets/recipes/abc.webp");
+    expect(safe.topRecipesCrossCuisine[1]?.imageUrl).toBeUndefined();
+    expect(safe.topRecipesCrossCuisine[2]?.imageUrl).toBeUndefined();
+    expect(safe.topRecipesCrossCuisine[3]?.imageUrl).toBeUndefined();
+  });
 });
 
 describe("parseQueueableRecipeResponse wire guards", () => {

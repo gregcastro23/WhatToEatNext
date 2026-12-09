@@ -628,7 +628,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   legumes_protein: createIngredientMapping("legumes_protein", {
-    image_url: "ingredients/lentils.png",
+    image_url: "ingredients/lentils.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["earthy", "savory"],
@@ -1040,7 +1040,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   ),
 
   jackfruit_young: createIngredientMapping("jackfruit_young", {
-    image_url: "ingredients/jackfruit.png",
+    image_url: "ingredients/jackfruit.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["neutral", "mild"],
@@ -1194,7 +1194,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   quinoa_protein: createIngredientMapping("quinoa_protein", {
-    image_url: "ingredients/quinoa.png",
+    image_url: "ingredients/quinoa.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["nutty", "earthy"],
@@ -1491,7 +1491,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   pea_protein: createIngredientMapping("pea_protein", {
-    image_url: "ingredients/peas.png",
+    image_url: "ingredients/peas.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["savory", "mild"],
@@ -1617,7 +1617,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   chickpea_protein: createIngredientMapping("chickpea_protein", {
-    image_url: "ingredients/chickpeas.png",
+    image_url: "ingredients/chickpeas.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["nutty", "savory"],
@@ -1997,7 +1997,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   flax_seeds: {
-    image_url: "ingredients/flaxseed.png",
+    image_url: "ingredients/flax_seeds.webp",
     name: "flax seeds",
     description: "Tiny brown or golden seeds of *Linum usitatissimum*, exceptionally rich in alpha-linolenic acid (plant omega-3), lignans, and soluble fiber. Whole seeds pass through largely undigested — grind just before use to access their nutrients. Mixed with water, ground flax forms a gel ('flax egg') that binds vegan baked goods.",
     origin: ["Mediterranean", "Middle East"],
@@ -2031,7 +2031,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   },
 
   hemp_hearts: {
-      image_url: "https://assets.alchm.kitchen/ingredients/hemp_hearts.png",
+      image_url: "/api/assets/ingredients/hemp_hearts.webp",
     name: "hemp hearts",
     description: "Shelled seeds of *Cannabis sativa* (industrial hemp, non-psychoactive). Soft, slightly nutty seeds with a notable 10g protein per 3 tbsp serving and a near-ideal 3:1 omega-6:omega-3 ratio. Eaten raw on yogurt, salads, smoothies; no grinding required for digestion.",
     origin: ["Central Asia"],
@@ -2065,6 +2065,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   },
 
   soft_tofu: createIngredientMapping("soft_tofu", {
+    image_url: "ingredients/soft_tofu.webp",
     name: "Soft Tofu",
     description:
       "Delicate, high-moisture soybean curd coagulated with calcium sulfate and nigari to yield a spoonable, quivering gel softer than block tofu yet gently curdled. Essential to Sichuan mapo tofu, Korean sundubu-jjigae and budae-jjigae, and blended dairy-free dressings where custardy body is prized.",
@@ -2140,6 +2141,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   tofu: createIngredientMapping("tofu", {
+    image_url: "ingredients/tofu.webp",
     name: "Tofu",
     description:
       "Classic regular block soybean curd (*doufu*) formed by curdling hot soy milk with calcium sulfate and pressing the curds into sliceable cakes. Balances tender moisture with enough structural integrity to pan-sear, simmer in broths, crumble into scrambles, or marinate for everyday East Asian cooking.",
