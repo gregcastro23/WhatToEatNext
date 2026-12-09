@@ -206,4 +206,4 @@ Full record: issue #870. Where these differ from earlier sections, they win.
 
 ## 11. Reverse-Index Rulings (2026-09-24)
 
-See [reverse-index-rulings.md](./reverse-index-rulings.md) for the 23 owner rulings governing recipe-line attribution (`derived` uses, part words, lists, non-card slugs, curated tables, drawer rebuild, and the zero-unruled-flag ratchet) across build steps 1–7. Steps 1 (`#883`), 2 (`#1062`), 3 (`#1136`), 4, 5 (Ruling 22), 6, and Ruling 16 (`#882`) are shipped; Step 7 (Ruling 23) is ruled and ready to build next.
+See [reverse-index-rulings.md](./reverse-index-rulings.md) for the 23 owner rulings governing recipe-line attribution (`derived` uses, part words, lists, non-card slugs, curated tables, drawer rebuild, and the zero-unruled-flag ratchet) across build steps 1–7. All build steps 1 (`#883`), 2 (`#1062`), 3 (`#1136`), 4, 5 (`#1137`), 6, and 7 (Ruling 23) — plus Ruling 16 (`#882`) — are shipped.

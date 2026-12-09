@@ -19,10 +19,13 @@ describe("union catalog", () => {
   it("is every key of both catalogs, less the 5 merged into another card", () => {
     const keys = new Set([...Object.keys(allIngredients), ...Object.keys(unifiedIngredients)]);
     // [MEASURED 2026-09-23] 921 + 1,002 cards share 916 keys → 1,007 keys.
-    // Merged: bay_leaves, curry_leaves (unified plural fold); soymilk, radish,
-    // mam_ruo_c (SAME_CARD).
-    expect(keys.size).toBe(1007);
-    expect(entries).toHaveLength(1002);
+    // [MEASURED 2026-12-08] Step 7 added 7 USDA FDC cards (hazelnuts, sunflower_seeds,
+    // tarragon, soft_tofu, tofu, mung_beans, soybeans: +5 in allIngredients/unified +
+    // +2 legumes merged-skip via proteins/legumes in unified), raising keys to
+    // 1,014 and entries to 1,009. Merged: bay_leaves, curry_leaves (unified plural
+    // fold); soymilk, radish, mam_ruo_c (SAME_CARD).
+    expect(keys.size).toBe(1014);
+    expect(entries).toHaveLength(1009);
     const merged = [...keys].filter((key) => !entries.some((candidate) => candidate.key === key)).sort();
     expect(merged).toEqual(["bay_leaves", "curry_leaves", "mam_ruo_c", "radish", "soymilk"]);
   });

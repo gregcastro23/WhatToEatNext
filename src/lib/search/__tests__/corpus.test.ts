@@ -48,7 +48,7 @@ function oneEditTypos(word: string): string[] {
 }
 
 describe("corpus: every catalog ingredient", () => {
-  it("finds itself first by its own name (1,002/1,002 union cards, distinct heroes)", () => {
+  it("finds itself first by its own name (1,009/1,009 union cards, distinct heroes)", () => {
     const heroes = [...index.ingredients.values()].map((r) => search(r.name).hero?.key ?? null);
     expect(heroes).toEqual([...index.ingredients.keys()]);
     expect(new Set(heroes).size).toBe(getIngredientCatalog().entries.length);
@@ -224,11 +224,14 @@ describe("reverse index: a recipe line is filed under its head ingredient", () =
     // Rulings 18 & 22) over 2,675 distinct lines: unit-word 0, generic 4, modifier 13,
     // unruled 0, stale 0, unresolved 236 → 190 (-46 from 1,002 union catalog keys +
     // eggs/bay leaves alias alignment), derived 78, vegan 412, vegetarian 676.
+    // [MEASURED 2026-12-08] step 7 (7 new USDA FDC cards + Bucket 1/2 aliases, Ruling 23)
+    // over 2,675 distinct lines: unit-word 0, generic 4, modifier 13, unruled 0, stale 0,
+    // unresolved 190 → 133 (-57), derived 78 → 83, vegan 412, vegetarian 676 (0 flips).
     expect(summary.flagged["unit-word"]).toBe(0);
     expect(summary.flagged.generic).toBeLessThanOrEqual(4);
     expect(summary.flagged.modifier).toBeLessThanOrEqual(13);
-    expect(summary.unresolved).toBeLessThanOrEqual(190);
-    expect(summary.derived).toBeGreaterThanOrEqual(75);
+    expect(summary.unresolved).toBeLessThanOrEqual(133);
+    expect(summary.derived).toBeGreaterThanOrEqual(80);
   });
 
   it("hero recipe counts follow the head and derived products rank after required direct uses (Ruling 12)", () => {

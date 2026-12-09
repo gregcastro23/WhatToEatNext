@@ -738,6 +738,82 @@ const rawFreshHerbs = {
       pairingRecommendations: { complementary: ["olive oil", "lemon", "garlic", "butter", "tomato"], contrasting: ["chili", "vinegar", "citrus zest"], toAvoid: [] },
       storage: { refrigerated: "Wrap in damp paper towel, bag loosely — 5-7 days.", notes: "Hardy herbs (rosemary, thyme) freeze well; tender herbs (basil, cilantro) wilt fast." }
 },
+  tarragon: {
+    name: "Tarragon",
+    description:
+      "Slender, glossy green leaves of French tarragon (*Artemisia dracunculus* var. *sativa*), prized as one of the four classic *fines herbes*. Driven by estragole, its bittersweet anise, fennel, and faint vanilla aroma defines Béarnaise sauce, braised chicken, egg dishes, and pickled mushrooms.",
+    origin: ["Eurasia", "France"],
+    season: ["spring", "summer"],
+    elementalProperties: { Air: 0.45, Fire: 0.25, Water: 0.20, Earth: 0.10 },
+    quantityBase: { amount: 2, unit: "g" },
+    scaledElemental: { Air: 0.45, Fire: 0.25, Water: 0.20, Earth: 0.10 },
+    alchemicalProperties: {
+      Spirit: 0.74,
+      Essence: 0.62,
+      Matter: 0.12,
+      Substance: 0.18,
+    },
+    qualities: ["anise-like", "aromatic", "delicate", "bittersweet", "herbal"],
+    category: "culinary_herb",
+    subCategory: "fresh_herb",
+    astrologicalProfile: {
+      rulingPlanets: ["Mercury", "Venus"],
+      favorableZodiac: ["gemini", "libra", "taurus"],
+      seasonalAffinity: ["spring", "summer"],
+    },
+    nutritionalProfile: {
+      composition: {
+        water: 0.0774,
+        protein: 0.228,
+        fat: 0.0724,
+        carbohydrate: 0.502,
+        ash: 0.12,
+        basis: "usda-fdc",
+        fdcId: 170937,
+        fdcDescription: "Spices, tarragon, dried",
+        retrieved: "2026-12-08",
+      },
+      serving_size: "1 tbsp crumbled leaves (2g)",
+      calories: 6,
+      macros: {
+        protein: 0.46,
+        carbs: 1.0,
+        fat: 0.14,
+        fiber: 0.15,
+        sodium: 1.24,
+      },
+      vitamins: { B6: 0.03, B2: 0.02, C: 0.01, folate: 0.01 },
+      minerals: { manganese: 0.07, iron: 0.04, calcium: 0.02, magnesium: 0.02, potassium: 0.01 },
+      source: "USDA FoodData Central (FDC 170937 — sole USDA FDC tarragon entry)",
+    },
+    sensoryProfile: {
+      taste: { sweet: 0.25, salty: 0.0, sour: 0.0, bitter: 0.25, umami: 0.05, spicy: 0.1 },
+      aroma: { herbal: 0.85, floral: 0.35, spicy: 0.25 },
+      texture: { tender: 0.75, crisp: 0.2 },
+    },
+    culinaryProfile: {
+      flavorProfile: {
+        primary: ["anise", "herbal"],
+        secondary: ["sweet", "bittersweet"],
+        notes: "Assertive estragole aroma carries far in butter, vinegar, and cream emulsions; too much long heat dulls its lift.",
+      },
+      cookingMethods: ["raw", "infuse", "finish", "emulsify", "steep"],
+      cuisineAffinity: ["French", "Mediterranean", "European"],
+      preparationTips: [
+        "Strip tender leaves from woody stems and slice gently just before folding into eggs, quinoa, or sauces.",
+        "Add fresh leaves near the end of chicken braises or steep stems briefly in warm vinegar for dressings.",
+      ],
+    },
+    pairingRecommendations: {
+      complementary: ["chicken", "eggs", "mushrooms", "shallot", "white wine vinegar", "butter", "dijon mustard", "asparagus"],
+      contrasting: ["lemon", "black beans", "cold-pressed olive oil"],
+      toAvoid: ["heavy chili pastes that mask delicate anise notes"],
+    },
+    storage: {
+      refrigerated: "Wrap unwashed sprigs in a barely damp towel inside a breathable bag — 4-6 days.",
+      notes: "French tarragon bruises and darkens rapidly if chilled soaking wet.",
+    },
+  },
 };
 
 // ✅ Pattern MM-1: Type assertion for ZodiacSignType[] compatibility
