@@ -9,13 +9,18 @@ Strictly adheres to Unified Physics Model v2 specifications.
 """
 
 import math
-from typing import Dict, Any, List, Tuple, Optional
+from typing import Dict, Any, List, Optional
 
 from backend.utils.aspect_esms_effects import (
     calculate_aspect_esms_modifications,
     calculate_aspects,
 )
 from backend.utils.dignity_manifest import get_dignity_manifest_multiplier
+from backend.utils.physics_v2 import (
+    aggregate_zodiac_elementals_v2,
+    calculate_alchemical_from_planets_v2,
+    resolve_physics_model_version,
+)
 
 # Classical + Modern 10 Bodies + Ascendant Grounding Vessel
 ESMS_PLANETS = [
@@ -230,19 +235,38 @@ def calculate_positional_ascendant_vessel(sign: str, degree: float = 0.0) -> Dic
     return vessel
 
 
+def _extract_embedded_model_version(planetary_positions: Dict[str, Any]) -> Optional[str]:
+    raw_v = planetary_positions.get("physicsVersion")
+    if isinstance(raw_v, str):
+        return raw_v
+    raw_col = planetary_positions.get("physics_model_version")
+    if isinstance(raw_col, str):
+        return raw_col
+    return None
+
+
 def calculate_alchemical_from_planets(
     planetary_positions: Dict[str, Any],
     is_diurnal: bool,
     aspects: Optional[List[Dict[str, Any]]] = None,
     inject_ascendant: bool = False,
+    physics_model_version: Optional[str] = None,
 ) -> Dict[str, float]:
     """The canonical cross-runtime ESMS engine.
 
-    Layer 1 is sectarian identity, Layer 2 is the +10/+7 dignity multiplier,
-    and Layer 3 is the strength-weighted aspect field derived from the supplied
-    longitudes. Every body uses the non-annihilating inertial mass scale and the
-    ruled relative-distance tensor ``Mhat * (rbar/r)^2``.
+    Routes ``"esms-v2.0"`` calls to Track B while preserving immutable legacy
+    ``"v1"`` behavior when ``physics_model_version`` is omitted or ``"v1"``.
     """
+    resolved_version = resolve_physics_model_version(
+        physics_model_version or _extract_embedded_model_version(planetary_positions)
+    )
+    if resolved_version == "esms-v2.0":
+        return calculate_alchemical_from_planets_v2(
+            planetary_positions,
+            is_diurnal=is_diurnal,
+            inject_ascendant=inject_ascendant,
+        )
+
     totals = {"Spirit": 0.0, "Essence": 0.0, "Matter": 0.0, "Substance": 0.0}
     sect_key = "diurnal" if is_diurnal else "nocturnal"
     positions = dict(planetary_positions)
@@ -308,3 +332,24 @@ def calculate_alchemical_from_planets(
         totals[key] += aspect_modifications[key]
 
     return totals
+
+
+def aggregate_enhanced_zodiac_elementals(
+    planetary_positions: Dict[str, Any],
+    is_diurnal: bool,
+    physics_model_version: Optional[str] = None,
+) -> Dict[str, float]:
+    """Cross-runtime mirror of TS ``aggregateEnhancedZodiacElementals``."""
+    resolved_version = resolve_physics_model_version(
+        physics_model_version or _extract_embedded_model_version(planetary_positions)
+    )
+    if resolved_version == "esms-v2.0":
+        return aggregate_zodiac_elementals_v2(planetary_positions, is_diurnal)
+
+    sign_only: Dict[str, str] = {}
+    for key, val in planetary_positions.items():
+        if isinstance(val, str):
+            sign_only[key] = val
+        elif isinstance(val, dict) and isinstance(val.get("sign"), str):
+            sign_only[key] = val["sign"]
+    return aggregate_zodiac_elementals_v2(sign_only, is_diurnal)

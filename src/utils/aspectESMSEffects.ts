@@ -98,6 +98,10 @@ export interface AspectWithStrength {
   planet2: string;
   type: AspectType;
   strength: number;
+  /** Present under `esms-v2.0` when both bodies carry `longitudeSpeed` (Decision 11). */
+  kinematicState?: "applying" | "separating" | "stationary";
+  /** `{ applying: 8/7, stationary: 1, separating: 6/7 }` when `kinematicState` is resolved. */
+  motionMultiplier?: number;
 }
 
 /**

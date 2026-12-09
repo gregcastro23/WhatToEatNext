@@ -4,6 +4,11 @@ import type { AlchemicalProperties } from "@/types/celestial";
 import type { NatalChart } from "@/types/natalChart";
 import type { AlchemicalState } from "@/utils/monica/types";
 import {
+  resolvePhysicsModelVersion,
+  type PhysicsModelVersion,
+} from "@/utils/physicsModelVersion";
+import { calculateNatalAlchemicalStateV2 } from "@/utils/physicsV2";
+import {
   calculateAlchemicalFromPlanets,
   inertialMassWeight,
   isSectDiurnalForBirth,
@@ -136,12 +141,27 @@ function resolveNatalQuantities(
   return calculateAlchemicalFromPlanets(positions, diurnal);
 }
 
+export interface NatalAlchemyOptions {
+  physicsVersion?: PhysicsModelVersion | string | null;
+}
+
 /**
  * Calculates the alchemical state from a natal chart.
  * @param chart - The user's natal chart.
+ * @param options - Optional model version override (`"v1"` vs `"esms-v2.0"`).
  * @returns The alchemical state derived from the chart.
  */
-export function calculateAlchemicalState(chart: NatalChart): AlchemicalState {
+export function calculateAlchemicalState(
+  chart: NatalChart,
+  options?: NatalAlchemyOptions,
+): AlchemicalState {
+  const version = resolvePhysicsModelVersion(
+    options?.physicsVersion ?? chart.physicsVersion,
+  );
+  if (version === "esms-v2.0") {
+    return calculateNatalAlchemicalStateV2(chart, isSectDiurnalForBirth);
+  }
+
   const elementalScores: ElementalProperties = { Fire: 0, Earth: 0, Air: 0, Water: 0 };
   const modalityScores = { Cardinal: 0, Fixed: 0, Mutable: 0 };
 
@@ -223,8 +243,11 @@ export interface NatalAlchemicalProfile extends AlchemicalState {
  * @param chart - The user's natal chart.
  * @returns The user's alchemical profile.
  */
-export function calculateAlchemicalProfile(chart: NatalChart): NatalAlchemicalProfile {
-    const alchemicalState = calculateAlchemicalState(chart);
+export function calculateAlchemicalProfile(
+  chart: NatalChart,
+  options?: NatalAlchemyOptions,
+): NatalAlchemicalProfile {
+    const alchemicalState = calculateAlchemicalState(chart, options);
 
     const elementalProps: ElementalProperties = {
         Fire: alchemicalState.fire,

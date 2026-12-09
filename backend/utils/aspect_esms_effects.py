@@ -57,6 +57,13 @@ the TypeScript suite above (the distributional ruling).
 import math
 from typing import Any, Dict, List, Optional, Tuple
 
+from backend.utils.physics_v2.aspect_synthesis_v2 import (
+    compute_aspect_kinematics_state,
+    resolve_body_longitude_speed,
+)
+from backend.utils.physics_v2.gram_matrix_and_overrides_v2 import MOTION_MULTIPLIERS
+from backend.utils.physics_v2.version import resolve_physics_model_version
+
 
 ESMS_KEYS = ("Spirit", "Essence", "Matter", "Substance")
 ZODIAC_ORDER = [
@@ -198,8 +205,12 @@ def _longitude(position: Dict[str, Any]) -> Optional[float]:
     return ZODIAC_ORDER.index(sign) * 30.0 + float(degree)
 
 
-def calculate_aspects(positions: Dict[str, Any]) -> List[Dict[str, Any]]:
+def calculate_aspects(
+    positions: Dict[str, Any],
+    physics_model_version: Optional[str] = None,
+) -> List[Dict[str, Any]]:
     """Return the strongest recognized in-orb aspect for every valid pair."""
+    is_v2 = resolve_physics_model_version(physics_model_version) == "esms-v2.0"
     normalized: Dict[str, Dict[str, Any]] = {}
     for planet, raw in positions.items():
         if not isinstance(raw, dict) or raw.get("sign") is None:
@@ -240,12 +251,25 @@ def calculate_aspects(positions: Dict[str, Any]) -> List[Dict[str, Any]]:
             normalized_type = _normalize_aspect_type(best["type"])
             if normalized_type is None:
                 continue
-            aspects.append({
+            entry: Dict[str, Any] = {
                 "planet1": planet1,
                 "planet2": planet2,
                 "type": normalized_type,
                 "strength": best["strength"],
-            })
+            }
+            if is_v2:
+                speed1 = resolve_body_longitude_speed(normalized[planet1])
+                speed2 = resolve_body_longitude_speed(normalized[planet2])
+                angle = ASPECT_DEFINITIONS[best["type"]][0]
+                if speed1 is not None and speed2 is not None:
+                    kin_state = compute_aspect_kinematics_state(
+                        long1, long2, angle, speed1, speed2
+                    )
+                    mult = MOTION_MULTIPLIERS[kin_state]
+                    entry["strength"] = best["strength"] * mult
+                    entry["kinematicState"] = kin_state
+                    entry["motionMultiplier"] = mult
+            aspects.append(entry)
 
     return sorted(aspects, key=lambda aspect: aspect["strength"], reverse=True)
 
