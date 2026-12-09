@@ -7,7 +7,7 @@
     "Air": 0.1643
   },
   "description": "Classical techniques and a focus on high-quality ingredients and sauces.",
-  "imageUrl": "/images/cuisines/french.png",
+  "imageUrl": "/images/cuisines/french.webp",
   "id": "french",
   "dishes": {
     "breakfast": {

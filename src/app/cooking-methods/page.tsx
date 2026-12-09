@@ -106,10 +106,10 @@ function MethodCard({
           <>
             <Image
               src={profile.image}
-              alt={profile.imageAlt ?? `${toDisplayName(id, method)} schematic diagram`}
+              alt={profile.imageAlt ?? `${toDisplayName(id, method)} culinary method photograph`}
               fill
               sizes="(max-width: 768px) 100vw, 320px"
-              className="object-cover opacity-70 mix-blend-screen transition-opacity duration-300 group-hover:opacity-100"
+              className="object-cover opacity-90 transition-opacity duration-300 group-hover:opacity-100"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-ma-bg/80 via-transparent to-transparent" />
           </>

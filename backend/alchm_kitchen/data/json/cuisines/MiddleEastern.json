@@ -7,7 +7,7 @@
     "Air": 0.0989
   },
   "description": "Aromatic spices, grains, and grilled meats with fresh vegetable salads.",
-  "imageUrl": "/images/cuisines/middle_eastern.png",
+  "imageUrl": "/images/cuisines/middle_eastern.webp",
   "id": "middleeastern",
   "dishes": {
     "breakfast": {

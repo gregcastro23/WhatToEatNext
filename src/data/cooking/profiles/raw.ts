@@ -69,7 +69,7 @@ export const rawMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/raw.webp",
     imageAlt:
-      "Scientific diagram of raw as the unfired prima materia: an ambient null transmutation below the enzyme-safe threshold, with acid-driven cold protein denaturation and osmotic moisture migration across intact cell walls rendered as glowing emerald green and silver alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of shingled ruby bluefin tuna crudo slices on chilled dark basalt slate with flaky sea salt crystals, finger-lime pearls, micro-shiso, and emerald olive oil drops.",
     accent: "emerald",
   },
 };

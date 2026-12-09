@@ -7,7 +7,7 @@
     "Air": 0.1075
   },
   "description": "Bold flavors from fermentation and grilling.",
-  "imageUrl": "/images/cuisines/korean.png",
+  "imageUrl": "/images/cuisines/korean.webp",
   "id": "korean",
   "dishes": {
     "breakfast": {

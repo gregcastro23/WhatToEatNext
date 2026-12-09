@@ -7,7 +7,7 @@
     "Air": 0.1026
   },
   "description": "Rich and diverse culinary traditions from across the African continent.",
-  "imageUrl": "/images/cuisines/african.png",
+  "imageUrl": "/images/cuisines/african.webp",
   "id": "african",
   "dishes": {
     "breakfast": {

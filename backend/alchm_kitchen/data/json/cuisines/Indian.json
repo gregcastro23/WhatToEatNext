@@ -7,7 +7,7 @@
     "Air": 0.1256
   },
   "description": "Complex spice blends and traditional cooking methods like the tandoor.",
-  "imageUrl": "/images/cuisines/indian.png",
+  "imageUrl": "/images/cuisines/indian.webp",
   "id": "indian",
   "dishes": {
     "breakfast": {

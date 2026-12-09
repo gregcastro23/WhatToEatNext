@@ -73,6 +73,8 @@ export interface CookingMethodData {
   shortDescription?: string;
   /** Archetypal identity (e.g., "The Forger", "The Purifier") */
   culinaryArchetype?: string;
+  /** Optional override photo path under /public; defaults to /images/methods/<id>.webp */
+  imageUrl?: string;
   elementalEffect: ElementalProperties;
   elementalProperties?: ElementalProperties; // Some methods use this property name instead
   duration: {

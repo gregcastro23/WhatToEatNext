@@ -7,7 +7,7 @@
     "Air": 0.1378
   },
   "description": "Fresh, light flavors with an emphasis on herbs and clear broths.",
-  "imageUrl": "/images/cuisines/vietnamese.png",
+  "imageUrl": "/images/cuisines/vietnamese.webp",
   "id": "vietnamese",
   "dishes": {
     "breakfast": {

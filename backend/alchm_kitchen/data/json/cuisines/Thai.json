@@ -7,7 +7,7 @@
     "Air": 0.114
   },
   "description": "Perfect balance of sour, sweet, salty, and spicy flavors.",
-  "imageUrl": "/images/cuisines/thai.png",
+  "imageUrl": "/images/cuisines/thai.webp",
   "id": "thai",
   "dishes": {
     "breakfast": {

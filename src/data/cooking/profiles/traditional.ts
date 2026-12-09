@@ -53,7 +53,7 @@ export const traditionalMethodProfiles: Record<string, AlchemicalMethodProfile> 
     ],
     image: "/images/methods/fermentation.webp",
     imageAlt:
-      "Scientific diagram of fermentation: microbial activity and enzymatic breakdown over time, with lactic acid production and protein pre-digestion shown as glowing alchemical symbols.",
+      "Editorial culinary photograph of a dark stoneware fermentation crock and clear glass jar of vibrant ruby lacto-fermented cabbage with fine rising CO2 bubbles.",
     accent: "emerald",
   },
 
@@ -104,7 +104,7 @@ export const traditionalMethodProfiles: Record<string, AlchemicalMethodProfile> 
     ],
     image: "/images/methods/pickling.webp",
     imageAlt:
-      "Scientific diagram of pickling as acidic stasis: an organic substrate sealed in a sub-pH-4.6 brine field, with acidification collapsing cellular enzymes and osmotic ion migration drawing water outward, rendered as glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of clear glass apothecary jars holding pickled red pearl onions, turmeric cauliflower, peppercorns, and bay leaves on dark charred oak.",
     accent: "aqueous",
   },
 };

@@ -25,6 +25,7 @@ import {
   ReactionsTab,
 } from "@/components/cooking-methods/MethodPhysicsPanels";
 import { CookingEquipmentPanel } from "@/components/CookingEquipmentPanel";
+import { CookingMethodPhotoThumb } from "@/components/recommendations/cooking-methods/CookingMethodPhotoThumb";
 import {
   MethodAlchemyTabPanel,
   VolatilityBadge,
@@ -124,6 +125,7 @@ interface MethodData {
   description: string;
   shortDescription?: string;
   culinaryArchetype?: string;
+  imageUrl?: string;
   elementalEffect?: ElementalProperties;
   alchemicalProperties?: AlchemicalProperties;
   thermodynamicProperties?: {
@@ -151,6 +153,7 @@ export function adaptCookingMethod(m: CookingMethodData): MethodData {
     description: m.description,
     ...(m.shortDescription ? { shortDescription: m.shortDescription } : {}),
     ...(m.culinaryArchetype ? { culinaryArchetype: m.culinaryArchetype } : {}),
+    ...(m.imageUrl ? { imageUrl: m.imageUrl } : {}),
     elementalEffect: m.elementalEffect,
     ...(tp
       ? {
@@ -1307,7 +1310,7 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
           return (
             <div
               key={method.id}
-              className={`overflow-hidden rounded-alchm border backdrop-blur-xl transition-colors duration-200 ${isCompareSelected
+              className={`group overflow-hidden rounded-alchm border backdrop-blur-xl transition-colors duration-200 ${isCompareSelected
                 ? "border-alchm-violet/50 bg-alchm-violet/[0.06]"
                 : isExpanded
                   ? "border-alchm-line-hi bg-white/[0.035]"
@@ -1331,8 +1334,15 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
                 aria-expanded={isExpanded}
               >
 
-                <div className="flex items-start gap-4">
-                  <span className="font-mono text-2xl font-bold tabular-nums leading-none text-alchm-fg-faint">
+                <div className="flex flex-col gap-4 md:flex-row md:items-start">
+                  <CookingMethodPhotoThumb
+                    methodId={method.id}
+                    methodName={method.name}
+                    {...(method.imageUrl ? { imageUrl: method.imageUrl } : {})}
+                    accentColor={accent}
+                  />
+                  <div className="flex min-w-0 flex-1 items-start gap-4">
+                    <span className="font-mono text-2xl font-bold tabular-nums leading-none text-alchm-fg-faint">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
                   <HarmonyRing value={method.v2Score.overallScore} size={44} />
@@ -1436,6 +1446,7 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
 
                   <div className="hidden shrink-0 md:block">
                     <ElementalSpider effect={method.elementalEffect} size={80} />
+                  </div>
                   </div>
                 </div>
               </div>
