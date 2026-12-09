@@ -1,350 +1,157 @@
-import { cuisineFlavorProfiles } from "@/data/cuisineFlavorProfiles";
-import { planetaryFlavorProfiles } from "@/data/planetaryFlavorProfiles";
-import type { Sauce } from "@/data/sauces";
-import { allSauces } from "@/data/sauces";
-// Import the planet data
-import type { ElementalProperties, PlanetName } from "@/types/alchemy";
-import type { AstrologicalState } from "@/types/celestial";
-import { compatibilityToMatchPercentage } from "@/utils/enhancedCompatibilityScoring";
-// Removed unused culinary type-only imports
-
 /**
- * Generates top sauce recommendations based on elemental and astrological alignments.
- * @param currentElementalProfile The user's current elemental profile.
- * @param count The number of recommendations to return.
- * @returns An array of scored and detailed sauce recommendations.
+ * Cuisine compatibility helpers & commensal/composite recommendation entry point.
+ *
+ * Uses calibrated Overall Score framing (0.0-100.0 + tier badge, zero `%`)
+ * without dead fallback stubs or unchecked type assertions.
  */
-export function generateTopSauceRecommendations(
-  currentElementalProfile: ElementalProperties | null,
-  count = 5,
-  astrologicalState?: Partial<AstrologicalState>,
-) {
-  // Sauce data from ESM import
 
-  // Use provided elemental profile or a balanced default
-  const userProfile = currentElementalProfile ?? {
-    Fire: 0.25,
-    Water: 0.25,
-    Earth: 0.25,
-    Air: 0.25,
-  };
+import { cuisineFlavorProfiles } from "@/data/cuisineFlavorProfiles";
+import { classifyScoreTier, roundScore1, type ScoreTier } from "@/lib/cuisines/scoreScale";
+import type { ElementalProperties } from "@/types/alchemy";
+import type { AstrologicalState } from "@/types/celestial";
 
-  // Get current date for planetary calculations
-  const now = new Date();
-  const dayOfWeek = now.getDay() as 0 | 1 | 2 | 3 | 4 | 5 | 6;
-
-  // Get planetary day influence
-  const planetaryDays: PlanetName[] = [
-    "Sun",
-    "Moon",
-    "Mars",
-    "Mercury",
-    "Jupiter",
-    "Venus",
-    "Saturn",
-  ];
-  const currentPlanetaryDay = planetaryDays[dayOfWeek];
-  if (currentPlanetaryDay === undefined) {
-    throw new RangeError(
-      `cuisineRecommender: no planetary day for weekday ${dayOfWeek}`,
-    );
-  }
-
-  // Convert sauces object to array
-  const saucesArray: Sauce[] = Object.values(allSauces || {});
-
-  // Map all sauces with enhanced scoring
-  const scoredSauces = saucesArray.map((sauce) => {
-    const { name } = sauce;
-    const elementalProps = sauce.elementalProperties;
-    const planetaryInfluences = sauce.astrologicalInfluences ?? [];
-
-    // 1. Elemental Match Score (50% weight)
-    const elementalMatchScore = calculateElementalMatch(
-      elementalProps,
-      userProfile,
-    );
-
-    // 2. Astrological Match Score (30% weight)
-    let astrologicalScore = 0.5; // Base score
-    if (planetaryInfluences.includes(currentPlanetaryDay)) {
-      astrologicalScore = 0.9; // Bonus for matching the planetary day
-    }
-    if (
-      typeof astrologicalState?.zodiacSign === "string" &&
-      planetaryInfluences.includes(astrologicalState.zodiacSign)
-    ) {
-      astrologicalScore = Math.min(1, astrologicalScore + 0.2); // Bonus for zodiac sign
-    }
-    if (
-      astrologicalState?.lunarPhase &&
-      planetaryInfluences.includes(astrologicalState.lunarPhase)
-    ) {
-      astrologicalScore = Math.min(1, astrologicalScore + 0.1); // Bonus for lunar phase
-    }
-
-    // 3. Flavor Profile Match Score (20% weight) - simplified since Sauce doesn't have flavorProfile
-    let flavorMatchScore = 0.7; // Base score
-
-    // Use key ingredients for flavor matching
-    const planetaryFlavors = planetaryFlavorProfiles[currentPlanetaryDay];
-    if (sauce.keyIngredients.length > 0 && planetaryFlavors) {
-      // Simple flavor matching based on ingredients
-      const matchingIngredients = sauce.keyIngredients.filter((ingredient) =>
-        Object.keys(planetaryFlavors.flavorProfiles).some((flavor) =>
-          ingredient.toLowerCase().includes(flavor),
-        ),
-      );
-      flavorMatchScore =
-        0.7 + (matchingIngredients.length / sauce.keyIngredients.length) * 0.3;
-    }
-
-    // Calculate overall match percentage - weighted average of all scores
-    const overallScore =
-      elementalMatchScore * 0.5 +
-      astrologicalScore * 0.3 +
-      flavorMatchScore * 0.2;
-
-    return {
-      ...sauce,
-      id: name.replace(/\s+/g, "-").toLowerCase(),
-      score: overallScore,
-      matchPercentage: compatibilityToMatchPercentage(overallScore),
-      scores: {
-        elemental: compatibilityToMatchPercentage(elementalMatchScore),
-        astrological: compatibilityToMatchPercentage(astrologicalScore),
-        flavor: compatibilityToMatchPercentage(flavorMatchScore),
-      },
-      reasoning: [
-        `${Math.round(elementalMatchScore * 100)}% elemental compatibility.`,
-        `Aligns with the energy of ${currentPlanetaryDay}.`,
-        `${Math.round(flavorMatchScore * 100)}% flavor harmony.`,
-      ],
-    };
-  });
-
-  // Sort by overall match percentage and return top results
-  return scoredSauces
-    .sort((a, b) => (b.score || 0) - (a.score || 0))
-    .slice(0, count);
+export interface ScoredCompositeCuisine {
+  [key: string]: unknown;
+  id: string;
+  name: string;
+  score: number;
+  overallScore: number;
+  tier: ScoreTier;
+  reasoning: string[];
+  elementalAlignment: ElementalProperties;
+  planetaryResonance: string[];
 }
 
-export function calculateElementalProfileFromZodiac(_zodiac: string) {
-  return { Fire: 0.5, Water: 0.5, Earth: 0.5, Air: 0.5 };
-}
+const ELEMENTS: ReadonlyArray<keyof ElementalProperties> = [
+  "Fire",
+  "Water",
+  "Earth",
+  "Air",
+];
 
-export function getMatchScoreClass(score: number): string {
-  return score > 0.7 ? "high" : score > 0.4 ? "medium" : "low";
+function normalizeVec(p: ElementalProperties): ElementalProperties {
+  const f = Math.max(0, Number(p.Fire) || 0);
+  const w = Math.max(0, Number(p.Water) || 0);
+  const e = Math.max(0, Number(p.Earth) || 0);
+  const a = Math.max(0, Number(p.Air) || 0);
+  const sum = f + w + e + a;
+  if (!(sum > 0)) return { Fire: 0, Water: 0, Earth: 0, Air: 0 };
+  return { Fire: f / sum, Water: w / sum, Earth: e / sum, Air: a / sum };
 }
-
-// ========== Enhanced Functions with Cuisine Type Support ==========
 
 /**
- * Enhanced cuisine recommendations based on elemental and astrological alignments
- * @param elementalState The user's current elemental state
- * @param astrologicalState Current astrological state
- * @param options Recommendation options
- * @returns Array of recommended cuisines with scores and reasoning
+ * Compute elemental compatibility in [0, 1] using Bhattacharyya + L1 affinity.
+ * Exported for `restaurantScoring.ts` and commensal scoring.
+ */
+export function calculateElementalMatch(
+  profile1?: ElementalProperties | null,
+  profile2?: ElementalProperties | null,
+): number {
+  if (!profile1 || !profile2) return 0;
+  const a = normalizeVec(profile1);
+  const b = normalizeVec(profile2);
+  let bc = 0;
+  let l1Exp = 0;
+  for (const el of ELEMENTS) {
+    const va = a[el] ?? 0;
+    const vb = b[el] ?? 0;
+    bc += Math.sqrt(va * vb);
+    l1Exp += Math.exp(-2.8 * Math.abs(va - vb));
+  }
+  const score = 0.55 * (bc * bc) + 0.45 * (l1Exp / ELEMENTS.length);
+  return Math.max(0, Math.min(1, score));
+}
+
+function readStringArrayProp(obj: object, key: string): string[] {
+  const entry = Object.entries(obj).find(([k]) => k === key);
+  const raw: unknown = entry?.[1];
+  return Array.isArray(raw)
+    ? raw.filter((item): item is string => typeof item === "string")
+    : [];
+}
+
+function computeAstroScore(
+  cuisine: (typeof cuisineFlavorProfiles)[keyof typeof cuisineFlavorProfiles],
+  astrologicalState: AstrologicalState,
+  reasoning: string[],
+): number {
+  let astroPoints = 50;
+  const zodiacInfluences = readStringArrayProp(cuisine, "zodiacInfluences");
+  if (
+    typeof astrologicalState.zodiacSign === "string" &&
+    zodiacInfluences.includes(astrologicalState.zodiacSign)
+  ) {
+    astroPoints += 26;
+    reasoning.push(`Favorable for ${astrologicalState.zodiacSign}`);
+  }
+  const lunarPhaseInfluences = readStringArrayProp(cuisine, "lunarPhaseInfluences");
+  if (
+    astrologicalState.lunarPhase &&
+    lunarPhaseInfluences.includes(astrologicalState.lunarPhase)
+  ) {
+    astroPoints += 14;
+    reasoning.push(`Harmonizes with the ${astrologicalState.lunarPhase}`);
+  }
+  const planetaryRulers = cuisine.planetaryResonance;
+  if (astrologicalState.planetaryPositions) {
+    let rulerHits = 0;
+    for (const planet of Object.keys(astrologicalState.planetaryPositions)) {
+      if (planetaryRulers.includes(planet)) rulerHits += 1;
+    }
+    if (rulerHits > 0) {
+      astroPoints += Math.min(10, rulerHits * 5);
+      reasoning.push("Aligned with ruling planets");
+    }
+  }
+  return Math.min(100, astroPoints);
+}
+
+function scoreSingleCompositeCuisine(
+  cuisine: (typeof cuisineFlavorProfiles)[keyof typeof cuisineFlavorProfiles],
+  elementalState: ElementalProperties,
+  astrologicalState?: AstrologicalState,
+): ScoredCompositeCuisine {
+  const id = cuisine.id || cuisine.name.toLowerCase().replace(/\s+/g, "-") || "unknown";
+  const name = cuisine.name || "Unknown Cuisine";
+  const elementalMatch = calculateElementalMatch(cuisine.elementalAlignment, elementalState);
+  const elemPoints = roundScore1(12 + 84 * Math.pow(elementalMatch, 1.15));
+  const reasoning: string[] = [`Elemental resonance ${elemPoints.toFixed(1)}`];
+
+  const overallScore = astrologicalState
+    ? roundScore1(0.62 * elemPoints + 0.38 * computeAstroScore(cuisine, astrologicalState, reasoning))
+    : elemPoints;
+  const { tier } = classifyScoreTier(overallScore);
+
+  return {
+    ...cuisine,
+    id,
+    name,
+    overallScore,
+    score: Number((overallScore / 100).toFixed(4)),
+    tier,
+    reasoning,
+    elementalAlignment: cuisine.elementalAlignment,
+    planetaryResonance: cuisine.planetaryResonance,
+  };
+}
+
+/**
+ * Enhanced cuisine recommendations based on elemental and astrological
+ * alignments, returning calibrated `overallScore` (0.0-100.0) and `score` (0-1).
  */
 export function getCuisineRecommendations(
   elementalState: ElementalProperties,
   astrologicalState?: AstrologicalState,
   options: { count?: number; includeRegional?: boolean } = {},
-) {
+): ScoredCompositeCuisine[] {
   const { count = 10, includeRegional = true } = options;
 
-  // Get all cuisines from flavor profiles, ensuring they are correctly typed
-  const cuisines = Object.values(cuisineFlavorProfiles).map((cuisine) => ({
-    ...cuisine,
-    id:
-      cuisine.id ||
-      cuisine.name.toLowerCase().replace(/\s+/g, "-") ||
-      "unknown",
-    name: cuisine.name || "Unknown Cuisine",
-  }));
-
-  const scoredCuisines = cuisines.map((cuisine) => {
-    // Elemental Match Score (40% weight) - use default values if properties don't exist
-    const sourceProps = cuisine.elementalAlignment;
-    const elementalMatch = calculateElementalMatch(sourceProps, elementalState);
-    let score = elementalMatch * 0.4;
-
-    const reasoning: string[] = [
-      `${Math.round(elementalMatch * 100)}% elemental match`,
-    ];
-
-    if (astrologicalState) {
-      // Zodiac Match Score (30% weight) - safe property access
-      const { zodiacInfluences } = cuisine as { zodiacInfluences?: string[] };
-      if (
-        typeof astrologicalState.zodiacSign === "string" &&
-        zodiacInfluences?.includes(astrologicalState.zodiacSign)
-      ) {
-        score += 0.3;
-        reasoning.push(`Favorable for ${astrologicalState.zodiacSign}`);
-      }
-
-      // Lunar Phase Match Score (20% weight) - safe property access
-      const { lunarPhaseInfluences } = cuisine as { lunarPhaseInfluences?: string[] };
-      if (
-        astrologicalState.lunarPhase &&
-        lunarPhaseInfluences?.includes(astrologicalState.lunarPhase)
-      ) {
-        score += 0.2;
-        reasoning.push(`Harmonizes with the ${astrologicalState.lunarPhase}`);
-      }
-
-      // Planetary Influence Score (10% weight) - safe property access
-      const planetaryRulers = cuisine.planetaryResonance;
-      if (planetaryRulers && astrologicalState.planetaryPositions) {
-        const planetScore = Object.keys(
-          astrologicalState.planetaryPositions,
-        ).reduce(
-          (acc, planet) =>
-            Array.isArray(planetaryRulers) && planetaryRulers.includes(planet)
-              ? acc + 0.05
-              : acc,
-          0,
-        );
-        score += Math.min(0.1, planetScore);
-        if (planetScore > 0) reasoning.push(`Aligned with ruling planets`);
-      }
-    }
-
-    // Normalize score to be within a reasonable range (0 to 1)
-    const finalScore = Math.min(1, score);
-
-    return {
-      ...cuisine,
-      id: cuisine.id || cuisine.name.toLowerCase().replace(/\s+/g, "-"),
-      name: cuisine.name,
-      matchPercentage: compatibilityToMatchPercentage(finalScore),
-      score: finalScore,
-      reasoning,
-    };
-  });
-
-  // Filter out regional variants if not requested - safe property access
-  const filteredCuisines = includeRegional
-    ? scoredCuisines
-    : scoredCuisines.filter(
-        (c) => !('parentCuisine' in c && c.parentCuisine),
-      );
-  return filteredCuisines.sort((a, b) => b.score - a.score).slice(0, count);
-}
-
-// calculateElementalMatch function (causing errors in multiple components)
-export function calculateElementalMatch(
-  profile1?: ElementalProperties | null,
-  profile2?: ElementalProperties | null,
-): number {
-  if (!profile1 || !profile2) return 0.5;
-  let totalMatch = 0;
-  const elements = ["Fire", "Water", "Earth", "Air"] as const;
-
-  elements.forEach((element) => {
-    const diff = Math.abs((profile1[element] || 0) - (profile2[element] || 0));
-    const elementMatch = 1 - diff;
-    totalMatch += elementMatch;
-  });
-
-  return totalMatch / elements.length;
-}
-
-// renderScoreBadge function (causing error in CuisineRecommender.tsx)
-export function renderScoreBadge(score: number): string {
-  const scoreClass = getMatchScoreClass(score);
-  const percentage = Math.round(score * 100);
-  return `<span class='score-badge ${scoreClass}'>${percentage}%</span>`;
-}
-
-// calculateElementalContributionsFromPlanets function (causing errors in debug components)
-export function calculateElementalContributionsFromPlanets(
-  planetaryPositions: Record<string, unknown>,
-): ElementalProperties {
-  const contributions: ElementalProperties = {
-    Fire: 0,
-    Water: 0,
-    Earth: 0,
-    Air: 0,
-  };
-
-  // Calculate contributions based on planetary positions
-  Object.entries(planetaryPositions).forEach(([planet, position]) => {
-    const planetData = getPlanetaryElementalContribution(planet);
-    const sign =
-      typeof position === "object" &&
-      position !== null &&
-      "sign" in position &&
-      typeof position.sign === "string"
-        ? position.sign
-        : undefined;
-    const signData = getSignElementalContribution(sign ?? "");
-
-    // Add weighted contributions
-    contributions.Fire += (planetData.Fire + signData.Fire) * 0.5;
-    contributions.Water += (planetData.Water + signData.Water) * 0.5;
-    contributions.Earth += (planetData.Earth + signData.Earth) * 0.5;
-    contributions.Air += (planetData.Air + signData.Air) * 0.5;
-  });
-
-  // Normalize to ensure total is reasonable
-  const total =
-    contributions.Fire +
-    contributions.Water +
-    contributions.Earth +
-    contributions.Air;
-  if (total > 0) {
-    contributions.Fire = contributions.Fire / total;
-    contributions.Water = contributions.Water / total;
-    contributions.Earth = contributions.Earth / total;
-    contributions.Air = contributions.Air / total;
-  }
-
-  return contributions;
-}
-
-// Helper functions for planetary calculations
-function getPlanetaryElementalContribution(
-  _planet: string,
-): ElementalProperties {
-  const planetaryElements: Record<string, ElementalProperties> = {
-    Sun: { Fire: 0.8, Water: 0.1, Earth: 0.05, Air: 0.05 },
-    Moon: { Fire: 0.1, Water: 0.8, Earth: 0.05, Air: 0.05 },
-    Mercury: { Fire: 0.2, Water: 0.1, Earth: 0.2, Air: 0.5 },
-    Venus: { Fire: 0.1, Water: 0.4, Earth: 0.4, Air: 0.1 },
-    Mars: { Fire: 0.7, Water: 0.2, Earth: 0.05, Air: 0.05 },
-    Jupiter: { Fire: 0.3, Water: 0.1, Earth: 0.1, Air: 0.5 },
-    Saturn: { Fire: 0.05, Water: 0.1, Earth: 0.7, Air: 0.15 },
-  };
-
-  return (
-    planetaryElements[_planet] ?? {
-      Fire: 0.25,
-      Water: 0.25,
-      Earth: 0.25,
-      Air: 0.25,
-    }
+  const cuisines = Object.values(cuisineFlavorProfiles).filter((cuisine) =>
+    includeRegional ? true : !("parentCuisine" in cuisine && Boolean(cuisine.parentCuisine)),
   );
-}
 
-function getSignElementalContribution(_sign: string): ElementalProperties {
-  const signElements: Record<string, ElementalProperties> = {
-    _Aries: { Fire: 1, Water: 0, Earth: 0, Air: 0 },
-    _Taurus: { Fire: 0, Water: 0, Earth: 1, Air: 0 },
-    _Gemini: { Fire: 0, Water: 0, Earth: 0, Air: 1 },
-    _Cancer: { Fire: 0, Water: 1, Earth: 0, Air: 0 },
-    _Leo: { Fire: 1, Water: 0, Earth: 0, Air: 0 },
-    _Virgo: { Fire: 0, Water: 0, Earth: 1, Air: 0 },
-    _Libra: { Fire: 0, Water: 0, Earth: 0, Air: 1 },
-    _Scorpio: { Fire: 0, Water: 1, Earth: 0, Air: 0 },
-    _Sagittarius: { Fire: 1, Water: 0, Earth: 0, Air: 0 },
-    _Capricorn: { Fire: 0, Water: 0, Earth: 1, Air: 0 },
-    _Aquarius: { Fire: 0, Water: 0, Earth: 0, Air: 1 },
-    _Pisces: { Fire: 0, Water: 1, Earth: 0, Air: 0 },
-  };
-
-  return (
-    signElements[_sign] ?? { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 }
-  );
+  return cuisines
+    .map((cuisine) => scoreSingleCompositeCuisine(cuisine, elementalState, astrologicalState))
+    .sort((a, b) => b.overallScore - a.overallScore || a.name.localeCompare(b.name))
+    .slice(0, count);
 }
