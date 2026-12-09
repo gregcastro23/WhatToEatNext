@@ -49,10 +49,10 @@
     }
   },
   "declined": {
-    "total": 4456,
+    "total": 4450,
     "rules": {
-      "@typescript-eslint/explicit-function-return-type": 1186,
-      "@typescript-eslint/explicit-module-boundary-types": 535,
+      "@typescript-eslint/explicit-function-return-type": 1183,
+      "@typescript-eslint/explicit-module-boundary-types": 534,
       "complexity": 299,
       "max-depth": 73,
       "max-lines": 490,

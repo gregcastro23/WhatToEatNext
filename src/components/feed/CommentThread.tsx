@@ -9,12 +9,14 @@
  * overflow menu (Delete own / Report).
  */
 
+import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useRef, useState, type JSX } from "react";
 import { CommentComposer } from "@/components/feed/CommentComposer";
 import { ReportCommentDialog } from "@/components/feed/ReportCommentDialog";
 import { AvatarCircle } from "@/components/tables/ui";
 import type { Element } from "@/components/tables/ui";
+import { feedIdPath } from "@/lib/feed/safeFeedUrls";
 import { _logger } from "@/lib/logger";
 import { FeedCommentListResponseSchema } from "@/lib/validation/feedResponseSchemas";
 import type { FeedComment } from "@/services/feedCommentsDatabaseService";
@@ -157,24 +159,47 @@ export function CommentThread({ eventId, open, onCountChange }: CommentThreadPro
         <ul className="mb-3 space-y-3">
           {comments.map((c) => {
             const canDelete = isAdmin || (viewerId !== null && viewerId === c.authorId);
+            const profileHref =
+              c.authorName !== "Anonymous Alchemist"
+                ? (feedIdPath("/profile", c.authorSlug ?? (c.authorId || null)) ?? null)
+                : null;
+            const avatar = (
+              <AvatarCircle
+                name={c.authorName}
+                src={c.authorImage ?? undefined}
+                element={toElement(c.authorElement)}
+                size={28}
+                className="shrink-0"
+              />
+            );
+            const authorClass = `mr-1.5 text-[11px] font-bold uppercase tracking-wide ${
+              c.isEventActor ? "text-amber-300/90" : "text-purple-300"
+            }`;
             return (
               <li key={c.id} className="flex items-start gap-2.5">
-                <AvatarCircle
-                  name={c.authorName}
-                  src={c.authorImage ?? undefined}
-                  element={toElement(c.authorElement)}
-                  size={28}
-                  className="shrink-0"
-                />
+                {profileHref ? (
+                  <Link href={profileHref} className="shrink-0" aria-label={`View ${c.authorName}'s profile`}>
+                    {avatar}
+                  </Link>
+                ) : (
+                  avatar
+                )}
                 <div className="min-w-0 flex-1">
                   <p className="text-sm text-white/85 break-words">
-                    <span
-                      className={`mr-1.5 text-[11px] font-bold uppercase tracking-wide ${
-                        c.isEventActor ? "text-amber-300/90" : "text-purple-300"
-                      }`}
-                    >
-                      {c.authorName}
-                    </span>
+                    {profileHref ? (
+                      <Link href={profileHref} className={`${authorClass} hover:underline underline-offset-2`}>
+                        {c.authorName}
+                      </Link>
+                    ) : (
+                      <span className={authorClass}>
+                        {c.authorName}
+                      </span>
+                    )}
+                    {c.authorIsAgent && (
+                      <span className="mr-1.5 inline-block whitespace-nowrap rounded px-1 py-0.5 text-[9px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-200 border border-amber-500/25 align-middle">
+                        Agent
+                      </span>
+                    )}
                     <span className="text-white/80">{renderBody(c.body)}</span>
                   </p>
                   <span className="text-[10px] text-white/30 font-mono">{relativeTime(c.createdAt)} ago</span>

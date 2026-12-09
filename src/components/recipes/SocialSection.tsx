@@ -5,6 +5,7 @@ import { useSession } from "next-auth/react";
 import React, { useEffect, useMemo, useRef, useState } from "react";
 import { readJson } from "@/lib/api/json";
 import { revealPracticeReward } from "@/lib/economy/practiceClient";
+import { upgradeLegacyEsotericReview } from "@/lib/recipes/historicalReviewUpgrade";
 import {
   type CommunityTip,
   CommunityTipsResponseSchema,
@@ -14,11 +15,14 @@ import {
   RecipeSocialResponseSchema,
   ShareResponseSchema,
 } from "@/lib/validation/socialResponseSchemas";
+import type { Recipe } from "@/types/recipe";
 import { createLogger } from "@/utils/logger";
 import { RecipeAgentCouncil } from "./RecipeAgentCouncil";
+import { RecipeReviewCard } from "./RecipeReviewCard";
 
 const logger = createLogger("SocialSection");
 const STORAGE_PREFIX = "alchm:recipe-social:v1:";
+const COLLAPSED_REVIEW_LIST_COUNT = 3;
 
 interface LocalSocialState {
   madeIt: boolean;
@@ -47,13 +51,17 @@ function writeLocalState(recipeId: string, state: LocalSocialState): void {
   }
 }
 
+// RecipeReviewCard extracted to ./RecipeReviewCard.tsx
+
 interface Props {
   recipeId: string;
   /** Enables the share-to-commons offer on cooked dishes. */
   recipeName?: string;
+  /** Optional full recipe object so read-time upgrader can reference dish ingredients. */
+  recipe?: Recipe;
 }
 
-export function SocialSection({ recipeId, recipeName }: Props): React.JSX.Element {
+export function SocialSection({ recipeId, recipeName, recipe }: Props): React.JSX.Element {
   const { data: session, status } = useSession();
   const isAuthed = status === "authenticated";
 
@@ -65,6 +73,9 @@ export function SocialSection({ recipeId, recipeName }: Props): React.JSX.Elemen
   const [tipsRefresh, setTipsRefresh] = useState(0);
   const [saving, setSaving] = useState(false);
   const [shareState, setShareState] = useState<"idle" | "sharing" | "shared">("idle");
+  const [showAllCouncil, setShowAllCouncil] = useState(false);
+  const [showAllTips, setShowAllTips] = useState(false);
+  const [expandedCards, setExpandedCards] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
     try {
@@ -73,6 +84,10 @@ export function SocialSection({ recipeId, recipeName }: Props): React.JSX.Elemen
       /* private mode */
     }
   }, [recipeId]);
+
+  const toggleCardExpanded = (id: string): void => {
+    setExpandedCards((prev) => ({ ...prev, [id]: !prev[id] }));
+  };
 
   // The moment of pride: cooked + photographed → one-tap offer to post the
   // dish card (chart-persona identity, never a real name) to the commons.
@@ -240,6 +255,23 @@ export function SocialSection({ recipeId, recipeName }: Props): React.JSX.Elemen
     return madeCount + (state.madeIt ? 1 : 0);
   }, [isAuthed, madeCount, state.madeIt]);
 
+  const councilAverage = useMemo((): string | null => {
+    const scored = agentReflections
+      .map((item) => item.score)
+      .filter((s): s is number => typeof s === "number" && s > 0);
+    if (scored.length === 0) return null;
+    const avg = scored.reduce((sum, s) => sum + s, 0) / scored.length;
+    return (Math.round(avg * 10) / 10).toFixed(1);
+  }, [agentReflections]);
+
+  const visibleReflections = showAllCouncil
+    ? agentReflections
+    : agentReflections.slice(0, COLLAPSED_REVIEW_LIST_COUNT);
+
+  const visibleTips = showAllTips
+    ? tips
+    : tips.slice(0, COLLAPSED_REVIEW_LIST_COUNT);
+
   const handlePhoto = (e: React.ChangeEvent<HTMLInputElement>): void => {
     const file = e.target.files?.[0];
     if (!file) return;
@@ -402,79 +434,109 @@ export function SocialSection({ recipeId, recipeName }: Props): React.JSX.Elemen
 
       {/* Historical agent ratings & reflections from recipe_reflections */}
       {agentReflections.length > 0 && (
-        <div>
-          <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">
-            Historical Council Ratings &amp; Notes
-          </h3>
-          <ul className="space-y-2">
-            {agentReflections.map((refItem) => {
-              const authorHref = `/profile/${refItem.author.slug ?? refItem.author.id}`;
+        <div className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2 flex-wrap">
+            <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider">
+              Historical Council Ratings &amp; Notes
+            </h3>
+            {councilAverage && (
+              <span className="inline-flex items-center gap-1 whitespace-nowrap rounded-full bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 text-[11px] font-semibold text-amber-200 tabular-nums">
+                <span className="text-amber-400">{"\u2605"}</span> {councilAverage} avg ({agentReflections.length})
+              </span>
+            )}
+          </div>
+          <p className="text-[11px] text-white/45">
+            Click any reviewer to explore their culinary palate, staples, and eating habits.
+          </p>
+          <ul className="space-y-2.5">
+            {visibleReflections.map((refItem) => {
+              const authorSlugOrId = refItem.author.slug ?? refItem.author.id;
+              const authorHref = authorSlugOrId ? `/profile/${encodeURIComponent(authorSlugOrId)}` : null;
+              const upgradedBody = upgradeLegacyEsotericReview({
+                review: refItem.review,
+                ...(recipeName ? { recipeName } : {}),
+                ...(refItem.author.slug ? { agentSlug: refItem.author.slug } : {}),
+                agentName: refItem.author.name,
+                ...(recipe ? { recipe } : {}),
+              });
+
               return (
-                <li key={refItem.id} className="p-3 rounded-lg bg-amber-500/[0.06] border border-amber-500/20 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={authorHref}
-                      className="text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1.5"
-                    >
-                      <span>{refItem.author.name}</span>
-                      <span className="text-[9px] uppercase tracking-wider px-1.5 py-0.5 rounded-full bg-amber-500/15 text-amber-300/90 border border-amber-500/25 font-bold">
-                        Historical Agent
-                      </span>
-                    </Link>
-                    {typeof refItem.score === "number" && refItem.score > 0 ? (
-                      <span className="text-xs text-amber-200 flex items-center gap-1 font-medium">
-                        <span className="text-amber-400">{"\u2605"}</span> {refItem.score}/5
-                      </span>
-                    ) : (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/80 border border-amber-500/20 font-medium">
-                        Council Critique
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-white/80 leading-relaxed">{refItem.review}</p>
-                </li>
+                <RecipeReviewCard
+                  key={refItem.id}
+                  id={`council-${refItem.id}`}
+                  authorName={refItem.author.name}
+                  profileHref={authorHref}
+                  roleLabel="Historical Agent"
+                  isAgent
+                  rating={typeof refItem.score === "number" && refItem.score > 0 ? refItem.score : null}
+                  fallbackBadge="Council Critique"
+                  body={upgradedBody}
+                  postedAt={refItem.createdAt}
+                  expanded={!!expandedCards[`council-${refItem.id}`]}
+                  onToggleExpand={toggleCardExpanded}
+                />
               );
             })}
           </ul>
+          {agentReflections.length > COLLAPSED_REVIEW_LIST_COUNT && (
+            <button
+              type="button"
+              onClick={() => setShowAllCouncil((prev) => !prev)}
+              aria-expanded={showAllCouncil}
+              className="w-full py-2 rounded-xl border border-amber-500/20 bg-amber-500/[0.04] hover:bg-amber-500/10 text-xs font-semibold text-amber-200 transition-colors"
+            >
+              {showAllCouncil
+                ? "Show fewer council notes"
+                : `Show all ${agentReflections.length} council notes`}
+            </button>
+          )}
         </div>
       )}
 
       {/* Community tips — real feed from user_recipe_interactions */}
-      <div>
-        <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider mb-2">Community Tips</h3>
+      <div className="space-y-2.5">
+        <h3 className="text-xs font-semibold text-white/60 uppercase tracking-wider">Community Tips</h3>
         {tips.length === 0 ? (
           <p className="text-xs text-white/40 italic">
             No reviews yet. Be the first to rate 4+ stars and leave a note.
           </p>
         ) : (
-          <ul className="space-y-2">
-            {tips.map((t, i) => {
-              const authorSlug = t.author.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-              return (
-                <li key={i} className="p-3 rounded-lg bg-white/5 border border-white/10 space-y-1">
-                  <div className="flex items-center justify-between gap-2">
-                    <Link
-                      href={`/profile/${authorSlug}`}
-                      className="text-sm font-semibold text-amber-300 hover:text-amber-200 transition-colors flex items-center gap-1.5"
-                    >
-                      <span>{t.author}</span>
-                      <span className="text-[10px] text-white/40 font-normal">→</span>
-                    </Link>
-                    {typeof t.rating === "number" && t.rating > 0 ? (
-                      <span className="text-xs text-white/50 flex items-center gap-1">
-                        <span className="text-amber-400">{"\u2605"}</span> {t.rating}/5
-                      </span>
-                    ) : (
-                      <span className="text-[10px] px-1.5 py-0.5 rounded bg-amber-500/10 text-amber-300/80 border border-amber-500/20 font-medium">
-                        Alchemical Tip
-                      </span>
-                    )}
-                  </div>
-                  <p className="text-sm text-white/80 leading-relaxed">{t.tip}</p>
-                </li>
-              );
-            })}
-          </ul>
+          <>
+            <ul className="space-y-2.5">
+              {visibleTips.map((t, i) => {
+                const profileTarget = t.authorSlug ?? t.authorId ?? null;
+                const isAnon = t.author === "Anonymous cook" || !profileTarget;
+                const profileHref = isAnon ? null : `/profile/${encodeURIComponent(profileTarget)}`;
+
+                return (
+                  <RecipeReviewCard
+                    key={`${t.author}-${t.postedAt}-${i}`}
+                    id={`tip-${i}-${t.postedAt}`}
+                    authorName={t.author}
+                    profileHref={profileHref}
+                    roleLabel={t.isAgent ? "Historical Agent" : "Community Cook"}
+                    isAgent={Boolean(t.isAgent)}
+                    rating={typeof t.rating === "number" && t.rating > 0 ? t.rating : null}
+                    fallbackBadge="Alchemical Tip"
+                    body={t.tip}
+                    postedAt={t.postedAt}
+                    expanded={!!expandedCards[`tip-${i}-${t.postedAt}`]}
+                    onToggleExpand={toggleCardExpanded}
+                  />
+                );
+              })}
+            </ul>
+            {tips.length > COLLAPSED_REVIEW_LIST_COUNT && (
+              <button
+                type="button"
+                onClick={() => setShowAllTips((prev) => !prev)}
+                aria-expanded={showAllTips}
+                className="w-full py-2 rounded-xl border border-white/10 bg-white/[0.03] hover:bg-white/[0.07] text-xs font-semibold text-white/75 transition-colors"
+              >
+                {showAllTips ? "Show fewer tips" : `Show all ${tips.length} community tips`}
+              </button>
+            )}
+          </>
         )}
       </div>
 

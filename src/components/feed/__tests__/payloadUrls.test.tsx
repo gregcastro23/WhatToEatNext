@@ -99,7 +99,7 @@ describe("historical agent items", () => {
         item={{ id: "e1", type: "agent_event", agent, action: "spoke.", icon: "x", href: "/api/x", audioUrl: "/api/x", createdAt: CREATED }}
       />,
     );
-    expect(linkTargets(container)).toEqual([]);
+    expect(linkTargets(container)).toEqual(["/profile/a1"]);
     expect(screen.queryByTestId("audio")).not.toBeInTheDocument();
   });
 
@@ -110,7 +110,7 @@ describe("historical agent items", () => {
         item={{ id: "e1", type: "agent_event", agent, action: "spoke.", icon: "x", href: "/recipes/x", audioUrl, createdAt: CREATED }}
       />,
     );
-    expect(linkTargets(container)).toEqual(["/recipes/x"]);
+    expect(linkTargets(container)).toEqual(["/profile/a1", "/recipes/x"]);
     expect(screen.getByTestId("audio")).toHaveAttribute("data-src", audioUrl);
   });
 
@@ -118,6 +118,15 @@ describe("historical agent items", () => {
     const { container } = render(
       <RecipePostCard
         item={{ id: "p1", type: "recipe_post", agent, recipe: { name: "Stew", id: "../../api/x" }, createdAt: CREATED }}
+      />,
+    );
+    expect(linkTargets(container)).toEqual(["/profile/a1"]);
+  });
+
+  it("links an agent profile id only as one page segment", () => {
+    const { container } = render(
+      <AgentEventCard
+        item={{ id: "e1", type: "agent_event", agent: { ...agent, id: "../../api/x" }, action: "spoke.", icon: "x", createdAt: CREATED }}
       />,
     );
     expect(linkTargets(container)).toEqual([]);

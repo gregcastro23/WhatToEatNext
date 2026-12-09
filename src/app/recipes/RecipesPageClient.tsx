@@ -13,7 +13,7 @@ function RecipesPageContent() {
   const router = useRouter();
   const cuisine = searchParams?.get("cuisine") || null;
   const { recipes, total, dropped, error, isLoading, isScoring, reload } = useRecipeCatalog();
-  const [query, setQuery] = useState("");
+  const [query, setQuery] = useState(() => searchParams?.get("search") ?? searchParams?.get("q") ?? "");
   // Typing stays responsive while the grid (up to the whole catalog) catches up.
   const deferredQuery = useDeferredValue(query);
 

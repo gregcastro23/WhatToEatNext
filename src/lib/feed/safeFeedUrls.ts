@@ -33,7 +33,7 @@ export function plainFeedId(raw: unknown): string | null {
   return raw;
 }
 
-type FeedPageBase = "/recipes" | "/generated-recipe" | "/tables" | "/recipes/versions";
+type FeedPageBase = "/recipes" | "/generated-recipe" | "/tables" | "/recipes/versions" | "/profile";
 
 /** `base/<id>` for a plain id. */
 export function feedIdPath(base: FeedPageBase, raw: unknown): string | undefined {

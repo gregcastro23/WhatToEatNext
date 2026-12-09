@@ -73,6 +73,7 @@ export function RecipePostCard({
   ].filter((tag): tag is string => Boolean(tag));
   const time = formatRelativeTime(item.createdAt);
   const chatHref = agent.slug ? agentChatUrl(agent.slug) : null;
+  const profileHref = feedIdPath("/profile", agent.slug ?? agent.id) ?? null;
   const recipeHref = feedIdPath("/recipes", recipe.id);
 
   const container = compact
@@ -89,7 +90,13 @@ export function RecipePostCard({
       </div>
       <div className="flex-1 min-w-0">
         <p className={compact ? "text-xs text-white/90 leading-relaxed" : "text-sm text-white/80"}>
-          <span className="font-bold text-amber-400 mr-1">{agent.name}</span>{" "}
+          {profileHref ? (
+            <Link href={profileHref} className="font-bold text-amber-400 hover:text-amber-300 hover:underline underline-offset-2 mr-1">
+              {agent.name}
+            </Link>
+          ) : (
+            <span className="font-bold text-amber-400 mr-1">{agent.name}</span>
+          )}{" "}
           <span className="text-white/60">shared a recipe</span>{" "}
           {recipeHref ? (
             <Link
@@ -151,6 +158,7 @@ export function YieldClaimCard({
   const historical = item.historicalAgentName ?? "A historical agent";
   const planetary = item.planetaryAgentName ?? "a planetary agent";
   const amount = Number.isFinite(item.amount) ? item.amount : 0;
+  const historicalHref = feedIdPath("/profile", item.historicalAgentId);
   const time = formatRelativeTime(item.createdAt);
 
   const container = compact
@@ -162,12 +170,16 @@ export function YieldClaimCard({
 
   return (
     <div className={container}>
-      <div className={`rounded-full flex items-center justify-center shrink-0 border ${avatar}`}>
-        ⚗️
-      </div>
+      <div className={`rounded-full flex items-center justify-center shrink-0 border ${avatar}`}>⚗️</div>
       <div className="flex-1 min-w-0">
         <p className={compact ? "text-xs text-white/90 leading-relaxed" : "text-sm text-white/80"}>
-          <span className="font-bold text-emerald-300 mr-1">{historical}</span>
+          {historicalHref ? (
+            <Link href={historicalHref} className="font-bold text-emerald-300 hover:text-emerald-200 hover:underline underline-offset-2 mr-1">
+              {historical}
+            </Link>
+          ) : (
+            <span className="font-bold text-emerald-300 mr-1">{historical}</span>
+          )}
           <span className="text-white/60">claimed </span>
           <span className="font-mono text-emerald-300 tabular-nums">{amount.toFixed(1)} ESMS</span>
           <span className="text-white/60"> yield from </span>
@@ -205,6 +217,7 @@ export function AgentEventCard({
   const natal = item.natalSignature ?? [];
   const time = formatRelativeTime(item.createdAt);
   const chatHref = agent.slug ? agentChatUrl(agent.slug) : null;
+  const profileHref = feedIdPath("/profile", agent.slug ?? agent.id) ?? null;
 
   const container = compact
     ? "flex gap-3 items-start group"
@@ -220,7 +233,13 @@ export function AgentEventCard({
       </div>
       <div className="flex-1 min-w-0">
         <p className={compact ? "text-xs text-white/90 leading-relaxed" : "text-sm text-white/80"}>
-          <span className="font-bold text-amber-400 mr-1">{agent.name}</span>{" "}
+          {profileHref ? (
+            <Link href={profileHref} className="font-bold text-amber-400 hover:text-amber-300 hover:underline underline-offset-2 mr-1">
+              {agent.name}
+            </Link>
+          ) : (
+            <span className="font-bold text-amber-400 mr-1">{agent.name}</span>
+          )}{" "}
           {href ? (
             <Link
               href={href}

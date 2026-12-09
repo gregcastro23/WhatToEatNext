@@ -3,6 +3,10 @@ import { z } from "zod";
 export const CommunityTipSchema = z
   .object({
     author: z.string(),
+    authorId: z.string().nullable().optional(),
+    authorSlug: z.string().nullable().optional(),
+    isAgent: z.boolean().optional(),
+    dominantElement: z.string().nullable().optional(),
     rating: z.number().nullable().optional(),
     tip: z.string(),
     postedAt: z.string(),

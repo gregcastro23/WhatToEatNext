@@ -15,6 +15,7 @@ import { z } from "zod";
 import { executeQuery } from "@/lib/database/connection";
 import { isBlockedBetween } from "@/lib/feed/commentEnforcement";
 import { _logger } from "@/lib/logger";
+import { upgradeLegacyEsotericReview } from "@/lib/recipes/historicalReviewUpgrade";
 import type { PoolClient } from "pg";
 
 const ProvenanceSchema = z.record(z.string(), z.unknown());
@@ -469,28 +470,42 @@ export class RecipeReflectionsService {
       const nextCursor =
         hasMore && lastItem ? encodeCursor(lastItem.createdAt, lastItem.id) : null;
 
-      const items: FormattedRecipeReflection[] = filtered.map((r) => ({
-        id: r.id,
-        recipeId: r.recipeId,
-        author: {
-          id: r.authorId,
-          name: r.author_name ?? (r.isAgent ? "Planetary Agent" : "Anonymous cook"),
-          ...(r.author_email ? { slug: r.author_email.split("@")[0] } : {}),
+      const items: FormattedRecipeReflection[] = filtered.map((r) => {
+        const authorSlug = r.author_email ? r.author_email.split("@")[0] : undefined;
+        const authorName = r.author_name ?? (r.isAgent ? "Planetary Agent" : "Anonymous cook");
+        const recipeName = typeof r.provenance.recipeName === "string" ? r.provenance.recipeName : undefined;
+        const review = r.isAgent
+          ? upgradeLegacyEsotericReview({
+              review: r.review,
+              ...(recipeName ? { recipeName } : {}),
+              ...(authorSlug ? { agentSlug: authorSlug } : {}),
+              agentName: authorName,
+            })
+          : r.review;
+
+        return {
+          id: r.id,
+          recipeId: r.recipeId,
+          author: {
+            id: r.authorId,
+            name: authorName,
+            ...(authorSlug ? { slug: authorSlug } : {}),
+            isAgent: r.isAgent,
+          },
+          publicationId: r.publicationId,
+          feedEventId: r.feedEventId,
+          deliveryKey: r.deliveryKey,
+          source: r.source,
+          contentState: r.contentState,
+          review,
+          score: r.score,
           isAgent: r.isAgent,
-        },
-        publicationId: r.publicationId,
-        feedEventId: r.feedEventId,
-        deliveryKey: r.deliveryKey,
-        source: r.source,
-        contentState: r.contentState,
-        review: r.review,
-        score: r.score,
-        isAgent: r.isAgent,
-        instructionReviewRequired: r.instructionReviewRequired,
-        provenance: r.provenance,
-        createdAt: new Date(r.createdAt).toISOString(),
-        updatedAt: new Date(r.updatedAt).toISOString(),
-      }));
+          instructionReviewRequired: r.instructionReviewRequired,
+          provenance: r.provenance,
+          createdAt: new Date(r.createdAt).toISOString(),
+          updatedAt: new Date(r.updatedAt).toISOString(),
+        };
+      });
 
       return {
         items,
@@ -513,6 +528,17 @@ export class RecipeReflectionsService {
       displayName = rawName && rawName.length > 0 ? rawName : localPart;
     }
 
+    const provenance = parseProvenance(row.provenance);
+    const recipeName = typeof provenance.recipeName === "string" ? provenance.recipeName : undefined;
+    const review = row.is_agent
+      ? upgradeLegacyEsotericReview({
+          review: row.review,
+          ...(recipeName ? { recipeName } : {}),
+          ...(slug ? { agentSlug: slug } : {}),
+          agentName: displayName,
+        })
+      : row.review;
+
     return {
       id: row.id,
       recipeId: row.recipe_id,
@@ -527,11 +553,11 @@ export class RecipeReflectionsService {
       deliveryKey: row.delivery_key,
       source: row.source,
       contentState: row.content_state,
-      review: row.review,
+      review,
       score: row.score !== null ? Number(row.score) : null,
       isAgent: row.is_agent,
       instructionReviewRequired: row.instruction_review_required,
-      provenance: parseProvenance(row.provenance),
+      provenance,
       createdAt: new Date(row.created_at).toISOString(),
       updatedAt: new Date(row.updated_at).toISOString(),
     };

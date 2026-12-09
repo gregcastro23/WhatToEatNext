@@ -180,6 +180,7 @@ export const FeedCommentSchema = z.object({
   eventId: z.string(),
   authorId: z.string(),
   authorName: z.string(),
+  authorSlug: z.string().nullable(),
   authorImage: z.string().nullable(),
   authorIsAgent: z.boolean(),
   authorElement: z.string().nullable(),

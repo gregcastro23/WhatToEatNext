@@ -77,20 +77,8 @@ async function publishReviewForAgent(params: {
   result: HistoricalAgentEngagementResult;
 }): Promise<void> {
   const { agent, recipe, hourKey, usedCounts, result } = params;
-  const rating = computeAgentRecipeRating({
-    agentElement: agent.row.dominant_element,
-    recipe,
-    profile: agent.profile,
-    slug: agent.slug,
-  });
-  const reviewText = buildCatalogCritiqueText({
-    agentSlug: agent.slug,
-    agentName: agent.displayName,
-    dominantElement: agent.row.dominant_element,
-    profile: agent.profile,
-    recipe,
-  });
-
+  const rating = computeAgentRecipeRating({ agentElement: agent.row.dominant_element, recipe, profile: agent.profile, slug: agent.slug });
+  const reviewText = buildCatalogCritiqueText({ agentSlug: agent.slug, agentName: agent.displayName, dominantElement: agent.row.dominant_element, profile: agent.profile, recipe });
   try {
     const pub = await feedDatabase.publishFeedEvent({
       actorId: agent.row.id,
@@ -161,6 +149,26 @@ async function pickCommenterForPost(params: {
   return null;
 }
 
+function buildCommentContext(
+  meta: Record<string, unknown>,
+  catalog: readonly Recipe[],
+): Recipe | null {
+  const rawId = meta.recipeId ?? meta.recipe_id;
+  if (typeof rawId === "string" && rawId.trim()) {
+    const match = catalog.find((r) => r.id === rawId.trim());
+    if (match) return match;
+  }
+  for (const key of ["recipeName", "title", "dishName"]) {
+    const rawName = meta[key];
+    if (typeof rawName === "string" && rawName.trim()) {
+      const needle = rawName.trim().toLowerCase();
+      const match = catalog.find((r) => r.name.trim().toLowerCase() === needle);
+      if (match) return match;
+    }
+  }
+  return null;
+}
+
 async function runFeedCommentsStep(params: {
   agents: PreparedAgent[];
   commentCount: number;
@@ -170,7 +178,10 @@ async function runFeedCommentsStep(params: {
   const { agents, commentCount, deadlineMs, result } = params;
   if (commentCount <= 0 || agents.length === 0) return;
 
-  const { posts, commentedByEvent } = await loadCandidatePostsWithCommenters();
+  const [{ posts, commentedByEvent }, catalog] = await Promise.all([
+    loadCandidatePostsWithCommenters(),
+    LocalRecipeService.getAllRecipes().catch((): Recipe[] => []),
+  ]);
   if (posts.length === 0) return;
 
   let agentCursor = 0;
@@ -181,13 +192,17 @@ async function runFeedCommentsStep(params: {
     if (!picked) continue;
     agentCursor = picked.nextCursor;
 
+    const meta = parseMeta(post.metadata_payload);
     const body = buildHistoricalFeedComment({
       commenterName: picked.agent.displayName,
       commenterElement: picked.agent.row.dominant_element,
       postActorName: (post.actor_name ?? "").trim() || "Alchemist",
       eventType: post.event_type,
-      metadata: parseMeta(post.metadata_payload),
+      metadata: meta,
       profile: picked.agent.profile,
+      commenterSlug: picked.agent.slug,
+      eventId: post.id,
+      recipe: buildCommentContext(meta, catalog),
     });
 
     try {
@@ -260,31 +275,18 @@ async function runFeedInsightsStep(params: {
   }
 }
 
-/**
- * Execute one hourly pass of historical-agent recipe reviews/ratings,
- * feed comments, and feed insights within the provided deadline budget.
- */
-export async function runHistoricalAgentEngagement(
-  options: HistoricalAgentEngagementOptions = {},
-): Promise<HistoricalAgentEngagementResult> {
+/** Run one hourly pass of historical-agent recipe reviews, feed comments, and insights. */
+export async function runHistoricalAgentEngagement(options: HistoricalAgentEngagementOptions = {}): Promise<HistoricalAgentEngagementResult> {
   const now = options.now ?? new Date();
   const hourBucket = Math.floor(now.getTime() / 3_600_000);
   const hourKey = now.toISOString().slice(0, 13);
   const deadlineMs = options.deadlineMs ?? Date.now() + 45_000;
   const result: HistoricalAgentEngagementResult = {
-    agentsEligible: 0,
-    yieldsClaimed: 0,
-    recipesReviewed: 0,
-    reflectionsSaved: 0,
-    feedCommentsPosted: 0,
-    feedInsightsPosted: 0,
-    errors: 0,
+    agentsEligible: 0, yieldsClaimed: 0, recipesReviewed: 0, reflectionsSaved: 0, feedCommentsPosted: 0, feedInsightsPosted: 0, errors: 0,
   };
-
   const agents = await loadHistoricalAgents();
   result.agentsEligible = agents.length;
   if (agents.length === 0) return result;
-
   await runRecipeReviewsStep({ agents, reviewCount: options.reviewCount ?? 3, hourKey, deadlineMs, result });
   await runFeedCommentsStep({ agents, commentCount: options.commentCount ?? 3, deadlineMs, result });
   await runFeedInsightsStep({ agents, insightCount: options.insightCount ?? 2, hourBucket, deadlineMs, result });

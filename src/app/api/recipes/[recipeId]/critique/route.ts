@@ -1,20 +1,11 @@
 /**
- * POST /api/recipes/[recipeId]/critique
- *
- * Request an on-demand culinary critique and alchemical pairing reflection
- * from a canonical historical agent (e.g. Leonardo da Vinci, Socrates, Carl Jung,
- * Cleopatra, Hildegard von Bingen, Isaac Newton, Aristotle, Paracelsus).
- *
- * Publication confirms the feed event only. Unrated reflections do not become
- * rated Community Tips or cooking attestations.
+ * POST /api/recipes/[recipeId]/critique — Request an on-demand critique from a canonical historical agent.
+ * Unrated reflections do not become rated Community Tips or cooking attestations.
  */
 
 import { NextResponse, type NextRequest } from "next/server";
 import { z } from "zod";
-import {
-  isClassicalElement,
-  toClassicalElement,
-} from "@/lib/agents/consciousnessAxes";
+import { isClassicalElement, toClassicalElement } from "@/lib/agents/consciousnessAxes";
 import { getUserIdFromRequest } from "@/lib/auth/validateRequest";
 import { executeQuery } from "@/lib/database/connection";
 import { bearerMatches } from "@/lib/hooks/secureCompare";
@@ -23,23 +14,54 @@ import { rateLimit } from "@/lib/rateLimit";
 import { RecipeCritiqueResponseSchema } from "@/lib/validation/recipeCritiqueResponse";
 import { feedDatabase } from "@/services/feedDatabaseService";
 import { generateHistoricalReflection } from "@/services/recipes/historicalRecipeReflection";
+import type { Recipe, RecipeIngredient } from "@/types/recipe";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
 
-const RecipeCritiquePayloadSchema = z
-  .object({
-    agentSlug: z.string().optional(),
-    focus: z.string().optional(),
-    recipeName: z.string().optional(),
-  })
-  .passthrough();
+const RecipeCritiquePayloadSchema = z.object({ agentSlug: z.string().optional(), focus: z.string().optional(), recipeName: z.string().optional() }).passthrough();
 
 interface RecipeRow {
   id: string;
   name: string;
   description: string | null;
   cuisine: string | null;
+  read_model?: unknown;
+}
+
+function isRecord(value: unknown): value is Record<string, unknown> {
+  return typeof value === "object" && value !== null && !Array.isArray(value);
+}
+
+function extractRecipeFromRow(row: RecipeRow): Recipe | null {
+  if (!isRecord(row.read_model)) return null;
+  const rm = row.read_model;
+  if (!Array.isArray(rm.ingredients)) return null;
+  const ingredients: RecipeIngredient[] = [];
+  for (const raw of rm.ingredients) {
+    if (typeof raw === "string" && raw.trim()) {
+      ingredients.push({ name: raw.trim(), amount: 1, unit: "unit" });
+    } else if (isRecord(raw) && typeof raw.name === "string" && raw.name.trim()) {
+      ingredients.push({ name: raw.name.trim(), amount: typeof raw.amount === "number" ? raw.amount : 1, unit: typeof raw.unit === "string" ? raw.unit : "unit" });
+    }
+  }
+  if (ingredients.length === 0) return null;
+  const instructions = Array.isArray(rm.instructions) ? rm.instructions.filter((s): s is string => typeof s === "string" && s.trim().length > 0) : [];
+  const cookingMethod =
+    typeof rm.cooking_method === "string"
+      ? [rm.cooking_method]
+      : Array.isArray(rm.cooking_methods)
+        ? rm.cooking_methods.filter((m): m is string => typeof m === "string" && m.trim().length > 0)
+        : undefined;
+  return {
+    id: row.id,
+    name: row.name,
+    ...(row.cuisine ? { cuisine: row.cuisine } : {}),
+    ...(cookingMethod && cookingMethod.length > 0 ? { cookingMethod } : {}),
+    ingredients,
+    instructions,
+    elementalProperties: { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 },
+  };
 }
 
 interface AgentLookupRow {
@@ -124,7 +146,7 @@ export async function POST(
 
     // 1. Authoritative Recipe Lookup
     const recipeResult = await executeQuery<RecipeRow>(
-      `SELECT id, name, description, cuisine::text
+      `SELECT id, name, description, cuisine::text, read_model
        FROM recipes
        WHERE id::text = $1
        LIMIT 1`,
@@ -144,6 +166,7 @@ export async function POST(
 
     const recipeName = r.name;
     const cuisine = r.cuisine ?? "Classical";
+    const recipe = extractRecipeFromRow(r);
 
     // 2. Authoritative Agent Lookup
     const agentResult = await executeQuery<AgentLookupRow>(
@@ -188,6 +211,7 @@ export async function POST(
     const { text: critiqueText, contentState } = await generateHistoricalReflection({
       agentSlug, agentName: cleanName, diet, cuisine, recipeName, recipeId,
       dominantElement: storedDominantElement,
+      ...(recipe ? { recipe } : {}),
     });
 
     // 4. Record to feed_events (Dual-writes into user_recipe_interactions)

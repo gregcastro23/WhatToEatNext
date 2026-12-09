@@ -213,20 +213,23 @@ export function RecipeAgentCouncil({
 
       {/* Active Critique Card */}
       {activeCritique && !loading && (
-        <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 space-y-2 animate-in fade-in duration-200">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-2">
-              <span className="text-base">{activeCritique.symbol}</span>
-              <span className="text-sm font-bold text-amber-300">
+        <div className="p-4 rounded-xl bg-purple-950/30 border border-purple-500/30 space-y-2.5 animate-in fade-in duration-200">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex flex-wrap items-center gap-1.5 min-w-0">
+              <span className="text-base shrink-0">{activeCritique.symbol}</span>
+              <Link
+                href={`/profile/${encodeURIComponent(activeCritique.agentSlug)}`}
+                className="text-sm font-bold text-amber-300 hover:text-amber-200 transition-colors"
+              >
                 {activeCritique.author}
-              </span>
+              </Link>
               <Badge
                 variant="outline"
-                className="text-[9px] bg-white/5 border-white/10 text-white/60"
+                className="text-[9px] bg-white/5 border-white/10 text-white/60 whitespace-nowrap"
               >
                 {activeCritique.dominantElement}
               </Badge>
-              <span className="text-[10px] text-purple-200">
+              <span className="text-[10px] text-purple-200 whitespace-nowrap">
                 {activeCritique.contentState === "live"
                   ? "Live agent response"
                   : activeCritique.contentState === "gateway-degraded"
@@ -235,8 +238,8 @@ export function RecipeAgentCouncil({
               </span>
             </div>
             <Link
-              href={`/profile/${activeCritique.agentSlug}`}
-              className="text-[11px] text-purple-300 hover:text-purple-200 flex items-center gap-1 font-medium group"
+              href={`/profile/${encodeURIComponent(activeCritique.agentSlug)}`}
+              className="text-[11px] text-purple-300 hover:text-purple-200 flex items-center gap-1 font-medium group whitespace-nowrap shrink-0"
             >
               <span>View Profile</span>
               <ArrowRight className="w-3 h-3 group-hover:translate-x-0.5 transition-transform" />
