@@ -14,6 +14,7 @@ import type {
   Element,
   HistoricalDiet,
 } from "@/lib/agents/craftedAgentTypes";
+import { normalizeHistoricalAgentSlug } from "@/lib/recipes/historicalReviewTemplates";
 
 export interface PalateRadarValues {
   spicy: number;
@@ -165,22 +166,17 @@ export function deriveAgentDietaryProtocol(
   const avoidedLower = avoidedFoods.join(" | ").toLowerCase();
   const philosophyLower = (diet?.dietaryPhilosophy ?? "").toLowerCase();
   const protocols: DietaryProtocolBadge[] = [];
-
+  const lowerSlug = slug.trim().toLowerCase();
+  const baseSlug = normalizeHistoricalAgentSlug(lowerSlug);
   const isVegetarian =
-    VEGETARIAN_SLUGS.has(slug.toLowerCase()) ||
-    ["vegetarian", "excess meat", "heavy meats", "meat from animals"].some((h) =>
-      avoidedLower.includes(h),
-    ) ||
+    VEGETARIAN_SLUGS.has(lowerSlug) ||
+    VEGETARIAN_SLUGS.has(baseSlug) ||
+    ["vegetarian", "excess meat", "heavy meats", "meat from animals"].some((h) => avoidedLower.includes(h)) ||
     philosophyLower.includes("lifelong vegetarian") ||
     philosophyLower.includes("tomb for animals");
 
-  if (isVegetarian) {
-    protocols.push({ label: "Vegetarian", modifier: "STRICT", tone: "strict" });
-  }
-  if (
-    !isVegetarian &&
-    (PORK_FREE_SLUGS.has(slug.toLowerCase()) || avoidedLower.includes("pork"))
-  ) {
+  if (isVegetarian) protocols.push({ label: "Vegetarian", modifier: "STRICT", tone: "strict" });
+  if (!isVegetarian && (PORK_FREE_SLUGS.has(lowerSlug) || PORK_FREE_SLUGS.has(baseSlug) || avoidedLower.includes("pork"))) {
     protocols.push({ label: "Pork-Free", modifier: "STRICT", tone: "strict" });
   }
   if (["garlic", "onion", "strong-smelling"].some((h) => avoidedLower.includes(h))) {
@@ -192,15 +188,9 @@ export function deriveAgentDietaryProtocol(
   if (["refined sugar", "excess sugar", "sweets and pastries"].some((h) => avoidedLower.includes(h))) {
     protocols.push({ label: "Low Refined Sugar", modifier: "AVOIDED", tone: "avoid" });
   }
-
   if (protocols.length === 0) {
-    protocols.push({
-      label: diet?.culturalCuisine ? `${diet.culturalCuisine} Whole-Food` : "Seasonal Balance",
-      modifier: "MODERATION",
-      tone: "balanced",
-    });
+    protocols.push({ label: diet?.culturalCuisine ? `${diet.culturalCuisine} Whole-Food` : "Seasonal Balance", modifier: "MODERATION", tone: "balanced" });
   }
-
   return { protocols, avoidedFoods };
 }
 

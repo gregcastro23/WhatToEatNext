@@ -9,6 +9,7 @@
 
 import { createHash } from "node:crypto";
 import { verifyRecipeContent } from "../cooking/recipeVerificationGate";
+import { normalizeHistoricalAgentSlug } from "./historicalReviewTemplates";
 import type { Recipe } from "../../types/recipe";
 
 export interface DietaryProfile {
@@ -95,18 +96,26 @@ export function deriveAgentDietaryProfile(
       : "Balanced culinary nourishment in harmony with natural temperament.";
   const philosophyLower = dietaryPhilosophy.toLowerCase();
 
+  const normalizedSlug = slug.trim().toLowerCase();
+  const baseSlug = normalizeHistoricalAgentSlug(normalizedSlug);
+
   const requiresVegetarian =
-    VEGETARIAN_SLUGS.has(slug) ||
+    VEGETARIAN_SLUGS.has(normalizedSlug) ||
+    VEGETARIAN_SLUGS.has(baseSlug) ||
     hasAnyTerm(avoidedJoined, VEGETARIAN_HINTS) ||
     hasAnyTerm(philosophyLower, ["lifelong vegetarian", "tomb for animals"]);
 
   return {
     requiresVegetarian,
     avoidAlliums: hasAnyTerm(avoidedJoined, ["garlic", "onion", "strong-smelling"]),
-    avoidPork: requiresVegetarian || PORK_FREE_SLUGS.has(slug) || avoidedJoined.includes("pork"),
+    avoidPork:
+      requiresVegetarian ||
+      PORK_FREE_SLUGS.has(normalizedSlug) ||
+      PORK_FREE_SLUGS.has(baseSlug) ||
+      avoidedJoined.includes("pork"),
     avoidAlcohol: hasAnyTerm(avoidedJoined, ["alcohol", "intoxication", "drunken"]),
     avoidRefinedSugar: hasAnyTerm(avoidedJoined, ["refined sugar", "excess sugar", "sweets and pastries"]),
-    bannedSubstrings: [...(BANNED_BY_SLUG[slug] ?? [])],
+    bannedSubstrings: [...(BANNED_BY_SLUG[normalizedSlug] ?? BANNED_BY_SLUG[baseSlug] ?? [])],
     favoriteKeywords: tokenizeKeywords([
       ...extractStringArray(prefs?.favoriteFoods),
       ...extractStringArray(prefs?.staples),

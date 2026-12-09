@@ -8,7 +8,7 @@
  * @file src/lib/recipes/historicalAgentCopy.ts
  */
 
-import { HISTORICAL_LORE_CRITIQUES } from "../../data/historicalCritiqueLore";
+import { resolveHistoricalLoreCritique } from "../../data/historicalCritiqueLore";
 import {
   deterministicHashInt,
   recipeTextBlob,
@@ -101,7 +101,7 @@ export function buildCatalogCritiqueText(params: {
 }): string {
   const { agentSlug, profile, recipe } = params;
   const hooks = extractRecipeCulinaryHooks(recipe, profile.favoriteKeywords);
-  const customLore = HISTORICAL_LORE_CRITIQUES[agentSlug];
+  const customLore = resolveHistoricalLoreCritique(agentSlug);
 
   if (customLore) {
     return customLore(recipe.name, recipe.cuisine, hooks);
@@ -193,7 +193,8 @@ function formatRecipeFeedComment(params: {
   const rawCuisine = recipe?.cuisine?.trim();
   const cuisine = rawCuisine && rawCuisine.length > 0 ? rawCuisine : profile.culturalCuisine;
   const lead = hooks?.leadIngredients[0] ?? "the main ingredients";
-  const accent = hooks?.accentIngredient ?? hooks?.leadIngredients[1] ?? "fresh aromatics";
+  const disjointSecond = hooks?.leadIngredients[1] && hooks.leadIngredients[1] !== lead ? hooks.leadIngredients[1] : undefined;
+  const accent = hooks?.accentIngredient ?? disjointSecond ?? "gentle heat";
   const method = hooks?.primaryMethod ?? "cooking";
   const pool = selectRecipeCommentPool(eventType);
   const factory = pool[hash % pool.length] ?? pool[0];
