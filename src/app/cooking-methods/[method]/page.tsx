@@ -246,11 +246,11 @@ export default async function CookingMethodPage({
         {profile?.image ? (
           <Image
             src={profile.image}
-            alt={profile.imageAlt ?? `${name} scientific schematic`}
+            alt={profile.imageAlt ?? `${name} culinary method photograph`}
             fill
             priority
             sizes="(max-width: 1280px) 100vw, 1216px"
-            className="object-cover opacity-80 mix-blend-screen"
+            className="object-cover opacity-90"
           />
         ) : (
           <div className="ma-sigil-bg absolute inset-0 flex items-center justify-center">

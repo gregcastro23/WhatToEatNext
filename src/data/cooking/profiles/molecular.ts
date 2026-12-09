@@ -51,9 +51,9 @@ export const molecularMethodProfiles: Record<string, AlchemicalMethodProfile> = 
         dataPoint: { label: "MICELLE_RADIUS", value: "4.2 nm" },
       },
     ],
-    image: "/images/methods/coagulation.webp",
+    image: "/images/methods/emulsification.webp",
     imageAlt:
-      "Scientific diagram of emulsification as matrix binding: disparate elements synthesized into a unified structure, with protein cross-linking and lipid stabilization rendered as glowing emerald and silver alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of glossy saffron aioli and dark balsamic swirling into a velvet emulsion inside a dark stone mortar beside an olive-wood whisk.",
     accent: "emerald",
   },
 
@@ -111,7 +111,7 @@ export const molecularMethodProfiles: Record<string, AlchemicalMethodProfile> = 
     ],
     image: "/images/methods/spherification.webp",
     imageAlt:
-      "Scientific diagram of spherification as ionic encapsulation: a forever-liquid core sealed within a self-assembling gel reliquary, with divalent calcium cross-linking alginate into the egg-box configuration and a semi-permeable membrane thickening from the boundary inward, rendered as glowing electric magenta and cyan plasma alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of three luminous translucent mango-saffron spheres plated on a matte black porcelain tasting spoon over dark slate.",
     accent: "plasma",
   },
 
@@ -169,7 +169,7 @@ export const molecularMethodProfiles: Record<string, AlchemicalMethodProfile> = 
     ],
     image: "/images/methods/gelification.webp",
     imageAlt:
-      "Scientific diagram of gelification as crystalline architecture: dissolved polymer chains cooling into a three-dimensional scaffold that holds an ocean of water motionless, with junction-zone double helices and hydrogen-bonded captive water rendered as glowing emerald green and silver alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of translucent ruby hibiscus agar terrine cubes with micro-herbs plated on dark honed basalt slate.",
     accent: "emerald",
   },
 
@@ -238,7 +238,7 @@ export const molecularMethodProfiles: Record<string, AlchemicalMethodProfile> = 
     ],
     image: "/images/methods/cryo_cooking.webp",
     imageAlt:
-      "Scientific diagram of cryogenic vitrification (The Vitreous Arrest): an inverted heat-extraction circuit driving liquid nitrogen to flash-freeze a substrate, with ice-crystal suppression and a Leidenfrost vapor sheath rendered as glowing electric magenta and cyan plasma alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a frozen raspberry meringue dome shrouded in cascading white cryogenic vapor fog across dark basalt slate.",
     accent: "plasma",
   },
 };

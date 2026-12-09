@@ -60,7 +60,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/braising.webp",
     imageAlt:
-      "Scientific diagram of braising: slow convective heat circulating through a sealed vessel, with collagen hydrolysis shown as glowing cyan alchemical symbols.",
+      "Editorial culinary photograph of wine-braised beef short ribs half-submerged in glossy dark ruby reduction inside a matte-black enameled cast-iron Dutch oven.",
     accent: "aqueous",
   },
 
@@ -118,9 +118,9 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
       "Hydrophilic compound retention optimized",
       "Minimal thermal degradation of volatile aromatics",
     ],
-    image: "/images/methods/sublimation.webp",
+    image: "/images/methods/steaming.webp",
     imageAlt:
-      "Scientific diagram of steam vaporization: vapor current trajectory and gentle tissue expansion rendered as glowing cyan alchemical symbols.",
+      "Editorial culinary photograph of an open dark bamboo steamer basket releasing fragrant steam over translucent pleated soup dumplings and jade bok choy.",
     accent: "plasma",
   },
 
@@ -171,7 +171,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/boiling.webp",
     imageAlt:
-      "Scientific diagram of boiling, the turbulent dissolution: nucleate vapor columns and rolling convective turbulence hammering a submerged substrate, with starch gelatinization swelling granules into amorphous gels and indiscriminate solute extraction leaching into the broth, annotated in glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of fresh ribbon pasta lifted through a vigorous rolling boil and rising steam plumes in a heavy dark stockpot.",
     accent: "aqueous",
   },
 
@@ -223,7 +223,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/poaching.webp",
     imageAlt:
-      "Scientific diagram of poaching as tender suspension: an organic matrix cradled in a sub-boil bath with laminar whisper convection coaxing structure into place, gentle protein coagulation and diffusion-pace court-bouillon infusion rendered as glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a pearlescent halibut fillet poached in gentle saffron-and-dill court-bouillon inside a dark copper-lined saucier.",
     accent: "aqueous",
   },
 
@@ -274,7 +274,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/simmering.webp",
     imageAlt:
-      "Scientific diagram of simmering, the patient convection: a medium held at the sub-boil threshold with single bubbles rising in slow convection loops, extraction proceeding without destruction, protein rafting toward clarity and slow collagen-to-gelatin conversion rendered as glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of golden-amber bone stock gently simmering in a dark stoneware pot beside star anise and charred onion halves.",
     accent: "aqueous",
   },
 
@@ -328,7 +328,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/pressure_cooking.webp",
     imageAlt:
-      "Scientific diagram of pressure cooking as sealed acceleration: a hermetic vessel abolishing the boiling ceiling with superheated saturated steam, showing accelerated collagen hydrolysis and closed-loop volatile reflux rendered as glowing electric magenta and cyan plasma alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a brushed dark hermetic pressure cooker venting vertical steam beside a dark stoneware bowl of slow-tenderized ragu.",
     accent: "plasma",
   },
 
@@ -385,7 +385,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/sous_vide.webp",
     imageAlt:
-      "Scientific diagram of sous vide as hermetic equilibrium: a vacuum-sealed organic matrix held at an exact isothermal setpoint with its thermal gradient abolished, threshold-exact protein denaturation and anaerobic volatile conservation rendered as glowing electric magenta and cyan plasma alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of an unlabeled vacuum-sealed duck breast with rosemary submerged in a crystal water bath over dark basalt slate.",
     accent: "plasma",
   },
 
@@ -436,7 +436,7 @@ export const wetMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/stewing.webp",
     imageAlt:
-      "Scientific diagram of stewing as the Unified Dissolution: fully submerged matter and its enveloping medium converging into a single body through total immersion, with mutual saturation equilibrium and a starch-bound colloidal emulsion rendered as glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of an earthenware cocotte filled with slow-simmered root vegetable and lamb stew in a glossy dark reduction.",
     accent: "aqueous",
   },
 };

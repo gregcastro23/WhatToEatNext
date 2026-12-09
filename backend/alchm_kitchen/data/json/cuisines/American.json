@@ -7,7 +7,7 @@
     "Air": 0.1366
   },
   "description": "Diverse culinary influences reflecting the melting pot of American culture.",
-  "imageUrl": "/images/cuisines/american.png",
+  "imageUrl": "/images/cuisines/american.webp",
   "id": "american",
   "dishes": {
     "breakfast": {

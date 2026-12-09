@@ -58,7 +58,7 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/roasting.webp",
     imageAlt:
-      "Scientific diagram of roasting: radiant and convective heat transfer vectors striking a dense organic matrix, with surface desiccation and Maillard browning zones annotated in glowing solar orange.",
+      "Editorial culinary photograph of an herb-crusted bone-in rib roast with blistered mahogany crust, caramelized garlic, and thyme in a seasoned cast-iron roasting pan under warm key lighting.",
     accent: "solar",
   },
 
@@ -109,9 +109,9 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
         tags: ["Guaiacol", "Syringol"],
       },
     ],
-    image: "/images/methods/combustion.webp",
+    image: "/images/methods/grilling.webp",
     imageAlt:
-      "A high-fidelity scientific diagram of Combustion (Grilling/Smoking). Showing intense thermal energy transfer from charcoal/wood to food. Molecular level inset showing carbonization, smoke particle infusion, and complex phenolic compounds forming as glowing volcanic orange and deep charcoal alchemical symbols.",
+      "Editorial culinary photograph of a thick dry-aged ribeye steak searing with crosshatch char over glowing binchotan hardwood embers on a dark cast-iron grate.",
     accent: "ember",
   },
 
@@ -162,9 +162,9 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
         temperatureRange: "> 160°C",
       },
     ],
-    image: "/images/methods/sauteing.webp",
+    image: "/images/methods/stir_frying.webp",
     imageAlt:
-      "Scientific diagram of sautéing: intense conductive contact heat transmitted through a thin lipid film, with rapid tossing vectors, evaporation plumes, and caramelization thresholds annotated in glowing emerald and cyan.",
+      "Editorial culinary photograph of a hammered carbon-steel wok searing gai lan greens, glazed beef strips, and blistered chilies with rising wok-hei vapor over dark slate.",
     accent: "emerald",
   },
 
@@ -233,7 +233,7 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/tilt_skillet.webp",
     imageAlt:
-      "Scientific diagram of the Tilt Skillet as the Foundry Plate: a broad steel floor cycling from distributed conductive sear to covered convective braise, with Maillard fond development and collagen-to-gelatin hydrolysis rendered as glowing volcanic orange and deep charcoal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a heavy brushed stainless braising skillet searing caramelized beef short ribs beside glossy amber fond and aromatics.",
     accent: "ember",
   },
 
@@ -297,7 +297,7 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/frying.webp",
     imageAlt:
-      "Scientific diagram of frying as the Lipid Crucible: a dense matrix totally submerged in superheated oil with isotropic convective heat vectors and a violent steam-efflux barrier, the molecular inset annotating steam-barrier crust vitrification and Maillard-acrylamide browning kinetics in glowing volcanic orange and deep charcoal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of crisp golden tempura prawns and lotus root lifted on a brass spider skimmer above shimmering oil in a dark carbon-steel pan.",
     accent: "ember",
   },
 
@@ -359,7 +359,7 @@ export const dryMethodProfiles: Record<string, AlchemicalMethodProfile> = {
     ],
     image: "/images/methods/broiling.webp",
     imageAlt:
-      "Scientific diagram of broiling, the inverted sun: an incandescent overhead element raining unidirectional infrared flux down onto an exposed zenith plane, with the surface Maillard cascade and radiant fat rendering rendered as glowing solar orange and gold alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of blistered miso-glazed black cod fillet caramelizing under intense overhead radiant heat in a dark stoneware dish.",
     accent: "solar",
   },
 };

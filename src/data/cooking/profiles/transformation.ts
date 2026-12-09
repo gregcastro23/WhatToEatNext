@@ -62,9 +62,9 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
         temperatureRange: "< 60°C (ring formation window)",
       },
     ],
-    image: "/images/methods/combustion.webp",
+    image: "/images/methods/smoking.webp",
     imageAlt:
-      "Scientific diagram of combustion smoking: thermal energy transfer from charcoal and wood with smoke particle infusion and phenolic compounds rendered as glowing ember alchemical symbols.",
+      "Editorial culinary photograph of mahogany-barked smoked beef brisket sliced on a charred oak butcher board revealing a smoky crust and curling hardwood smoke tendrils under warm tungsten chiaroscuro lighting.",
     accent: "ember",
   },
 
@@ -117,7 +117,7 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
     ],
     image: "/images/methods/curing.webp",
     imageAlt:
-      "Scientific diagram of curing as saline mummification: a hypertonic salt field driving osmotic dehydration outward across cellular membranes while nitrosomyoglobin fixation locks pigment into preserved flesh, rendered as glowing emerald green and silver alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of translucent ruby salt-cured duck prosciutto and beet-cured salmon gravlax slices arranged with flaky sea salt, juniper berries, and peppercorns on dark basalt slate.",
     accent: "emerald",
   },
 
@@ -169,7 +169,7 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
     ],
     image: "/images/methods/dehydrating.webp",
     imageAlt:
-      "Scientific diagram of dehydrating, the Solar Reduction: a sustained warm air current escorting water vapor off a dense matrix while capillary moisture migration wicks interior water outward and flavor concentration densifies sugars and glutamates at quadruple strength, rendered in glowing solar orange and gold alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of translucent dehydrated ruby blood-orange wheels, dried shiitake caps, and heirloom tomato halves on a dark dehydrator rack in moody directional lighting.",
     accent: "solar",
   },
 
@@ -220,7 +220,7 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
     ],
     image: "/images/methods/infusing.webp",
     imageAlt:
-      "Scientific diagram of infusing as the essence transfer: volatile aromatic essences partitioning out of ruptured cellular matter and migrating down their gradients into a carrier medium, with terpene partition migration and the decaying carrier saturation curve rendered as glowing deep violet and indigo alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a clear glass carafe of warm golden olive oil steeping rosemary branches, roasted garlic cloves, and red chilies on dark slate.",
     accent: "violet",
   },
 
@@ -274,7 +274,7 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
     ],
     image: "/images/methods/distilling.webp",
     imageAlt:
-      "Scientific diagram of distilling as spirit extraction: matter boiled until its volatile spirit rises through a refluxing vapor column and condenses apart from its body, with fractional volatility separation and congener concentration of esters rendered as glowing deep violet and indigo alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of a hammered copper alembic still dripping crystal botanical hydrosol into a dark glass vessel surrounded by lavender, citrus peel, and cardamom on dark slate.",
     accent: "violet",
   },
 
@@ -325,7 +325,7 @@ export const transformationMethodProfiles: Record<string, AlchemicalMethodProfil
     ],
     image: "/images/methods/marinating.webp",
     imageAlt:
-      "Scientific diagram of marinating as acid-enzyme baptism: a cold chemical current of hydrogen ions and proteolytic enzymes besieging the outer millimeters of an organic matrix, with acid surface denaturation and bromelain peptide cleavage rendered as glowing aqueous blue and teal alchemical symbols on an obsidian field.",
+      "Editorial culinary photograph of thick heritage pork chops soaking in a glossy dark soy-citrus-garlic marinade with charred scallions and toasted sesame seeds in dark stoneware.",
     accent: "aqueous",
   },
 };

@@ -7,7 +7,7 @@
     "Air": 0.1372
   },
   "description": "Ancient culinary traditions with a focus on balance and wok hei.",
-  "imageUrl": "/images/cuisines/chinese.png",
+  "imageUrl": "/images/cuisines/chinese.webp",
   "id": "chinese",
   "dishes": {
     "breakfast": {

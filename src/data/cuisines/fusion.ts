@@ -330,7 +330,7 @@ export const fusion: Cuisine = {
   name: "Fusion",
   description:
     "Innovative culinary intersections bridging traditions across cultures through elemental harmony, balancing fire, water, earth, and air without oppositions.",
-  imageUrl: "/images/cuisines/fusion.png",
+  imageUrl: "/images/cuisines/fusion.webp",
   elementalProperties: derivedProfiles.cuisines.Fusion.elementalProperties,
   alchemicalProperties: {
     targetKAlchm: 2.1,

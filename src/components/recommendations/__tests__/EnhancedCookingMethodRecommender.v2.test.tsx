@@ -83,6 +83,13 @@ describe("EnhancedCookingMethodRecommender v2 UI", () => {
     expect(container.textContent).not.toMatch(/%\s*match/i);
     expect(screen.getAllByText(/Elem \d+\.\d/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/Thermo \d+\.\d/).length).toBeGreaterThan(0);
+
+    const methodPhotos = screen.getAllByRole("img", {
+      name: /culinary cooking technique photograph/i,
+    });
+    expect(methodPhotos.length).toBeGreaterThanOrEqual(26);
+    const firstSrc = decodeURIComponent(methodPhotos[0]?.getAttribute("src") ?? "");
+    expect(firstSrc).toMatch(/\/images\/methods\/[a-z_]+\.webp/);
   });
 
   it("filters by category tab and physics filter chips", () => {

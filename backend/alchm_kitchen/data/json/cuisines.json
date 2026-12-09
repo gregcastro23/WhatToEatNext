@@ -8,7 +8,7 @@
       "Air": 0.1026
     },
     "description": "Rich and diverse culinary traditions from across the African continent.",
-    "imageUrl": "/images/cuisines/african.png",
+    "imageUrl": "/images/cuisines/african.webp",
     "id": "african",
     "dishes": {
       "breakfast": {
@@ -63,7 +63,7 @@
       "Air": 0.1366
     },
     "description": "Diverse culinary influences reflecting the melting pot of American culture.",
-    "imageUrl": "/images/cuisines/american.png",
+    "imageUrl": "/images/cuisines/american.webp",
     "id": "american",
     "dishes": {
       "breakfast": {
@@ -118,7 +118,7 @@
       "Air": 0.1372
     },
     "description": "Ancient culinary traditions with a focus on balance and wok hei.",
-    "imageUrl": "/images/cuisines/chinese.png",
+    "imageUrl": "/images/cuisines/chinese.webp",
     "id": "chinese",
     "dishes": {
       "breakfast": {
@@ -173,7 +173,7 @@
       "Air": 0.1643
     },
     "description": "Classical techniques and a focus on high-quality ingredients and sauces.",
-    "imageUrl": "/images/cuisines/french.png",
+    "imageUrl": "/images/cuisines/french.webp",
     "id": "french",
     "dishes": {
       "breakfast": {
@@ -228,7 +228,7 @@
       "Air": 0.1238
     },
     "description": "Mediterranean flavors with fresh herbs, olive oil, and seafood.",
-    "imageUrl": "/images/cuisines/greek.png",
+    "imageUrl": "/images/cuisines/greek.webp",
     "id": "greek",
     "dishes": {
       "breakfast": {
@@ -283,7 +283,7 @@
       "Air": 0.1256
     },
     "description": "Complex spice blends and traditional cooking methods like the tandoor.",
-    "imageUrl": "/images/cuisines/indian.png",
+    "imageUrl": "/images/cuisines/indian.webp",
     "id": "indian",
     "dishes": {
       "breakfast": {
@@ -338,7 +338,7 @@
       "Air": 0.155
     },
     "description": "Regional specialties with a focus on fresh pasta, tomatoes, and olive oil.",
-    "imageUrl": "/images/cuisines/italian.png",
+    "imageUrl": "/images/cuisines/italian.webp",
     "id": "italian",
     "dishes": {
       "breakfast": {
@@ -393,7 +393,7 @@
       "Air": 0.1422
     },
     "description": "Precision and seasonality with a focus on umami and fresh seafood.",
-    "imageUrl": "/images/cuisines/japanese.png",
+    "imageUrl": "/images/cuisines/japanese.webp",
     "id": "japanese",
     "dishes": {
       "breakfast": {
@@ -448,7 +448,7 @@
       "Air": 0.1075
     },
     "description": "Bold flavors from fermentation and grilling.",
-    "imageUrl": "/images/cuisines/korean.png",
+    "imageUrl": "/images/cuisines/korean.webp",
     "id": "korean",
     "dishes": {
       "breakfast": {
@@ -503,7 +503,7 @@
       "Air": 0.1094
     },
     "description": "Vibrant flavors with a focus on chilies, corn, and traditional salsas.",
-    "imageUrl": "/images/cuisines/mexican.png",
+    "imageUrl": "/images/cuisines/mexican.webp",
     "id": "mexican",
     "dishes": {
       "breakfast": {
@@ -558,7 +558,7 @@
       "Air": 0.0989
     },
     "description": "Aromatic spices, grains, and grilled meats with fresh vegetable salads.",
-    "imageUrl": "/images/cuisines/middle_eastern.png",
+    "imageUrl": "/images/cuisines/middle_eastern.webp",
     "id": "middleeastern",
     "dishes": {
       "breakfast": {
@@ -613,7 +613,7 @@
       "Air": 0.1205
     },
     "description": "Hearty soups, grains, and preserved foods suitable for cold climates.",
-    "imageUrl": "/images/cuisines/russian.png",
+    "imageUrl": "/images/cuisines/russian.webp",
     "id": "russian",
     "dishes": {
       "breakfast": {
@@ -668,7 +668,7 @@
       "Air": 0.114
     },
     "description": "Perfect balance of sour, sweet, salty, and spicy flavors.",
-    "imageUrl": "/images/cuisines/thai.png",
+    "imageUrl": "/images/cuisines/thai.webp",
     "id": "thai",
     "dishes": {
       "breakfast": {
@@ -723,7 +723,7 @@
       "Air": 0.1378
     },
     "description": "Fresh, light flavors with an emphasis on herbs and clear broths.",
-    "imageUrl": "/images/cuisines/vietnamese.png",
+    "imageUrl": "/images/cuisines/vietnamese.webp",
     "id": "vietnamese",
     "dishes": {
       "breakfast": {
@@ -778,7 +778,7 @@
       "Air": 0.0867
     },
     "description": "Innovative culinary intersections bridging traditions across cultures through elemental harmony.",
-    "imageUrl": "/images/cuisines/fusion.png",
+    "imageUrl": "/images/cuisines/fusion.webp",
     "id": "fusion",
     "dishes": {
       "breakfast": {
