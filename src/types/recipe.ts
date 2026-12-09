@@ -1,5 +1,6 @@
 import type { Season } from "@/constants/seasons";
 import { VALID_SEASONS } from "@/constants/seasons";
+import type { PhysicsModelVersion } from "@/utils/physicsModelVersion";
 import type { AlchemicalProperties, LunarPhase } from "./alchemy";
 import type { NutritionalSummary, NutritionalSummaryBase } from "./nutrition";
 
@@ -218,6 +219,8 @@ export interface Recipe {
   essence?: number;
   matter?: number;
   substance?: number;
+  /** Unified Physics model version stamp from read_model JSONB (omitted = v1). */
+  physicsVersion?: PhysicsModelVersion;
   // Ingredient-summed alchemical quantities
   // A# = sum of all ingredient (Spirit + Essence + Matter + Substance)
   ingredientAlchemicalSummary?: IngredientAlchemicalSummary;

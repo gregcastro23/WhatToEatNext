@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback } from "react";
 import { isJsonRecord, readJson } from "@/lib/api/json";
+import { isNewYorkSkyDiurnalLite } from "@/utils/astrology/observerSolarSect";
 import type { PlanetPosition } from "@/utils/astrologyUtils";
 
 export interface AlchemicalState {
@@ -57,17 +58,16 @@ function writeCache(positions: { [key: string]: PlanetPosition }): void {
   }
 }
 
-export function useAlchemical() {
-  const [state, setState] = useState<AlchemicalState>({
+export function useAlchemical(): AlchemicalState & { refresh: () => Promise<void> } {
+  const [state, setState] = useState<AlchemicalState>(() => ({
     planetaryPositions: {},
-    isDaytime: true,
+    isDaytime: isNewYorkSkyDiurnalLite(),
     isLoading: true,
     error: null,
-  });
+  }));
 
   const fetchPlanetaryPositions = useCallback(async () => {
-    const hour = new Date().getHours();
-    const isDaytime = hour >= 6 && hour < 18;
+    const isDaytime = isNewYorkSkyDiurnalLite();
 
     const cached = readCache();
     if (cached) {

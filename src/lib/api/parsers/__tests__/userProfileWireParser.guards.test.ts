@@ -109,4 +109,20 @@ describe("userProfileWireParser guards", () => {
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("birthData"));
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("natalChart"));
   });
+
+  it("preserves valid natalChart.physicsVersion ('v1' | 'esms-v2.0') and degrades malformed versions", () => {
+    const errSpy = jest.spyOn(_logger, "error").mockImplementation(() => {});
+    const validV2 = parseUserProfileData({
+      userId: "usr-v2",
+      natalChart: { ascendant: "Leo", physicsVersion: "esms-v2.0" },
+    });
+    expect(validV2.natalChart?.physicsVersion).toBe("esms-v2.0");
+
+    const invalidVer = parseUserProfileData({
+      userId: "usr-bad-ver",
+      natalChart: { ascendant: "Leo", physicsVersion: "esms-v99" },
+    });
+    expect(invalidVer.natalChart).toBeUndefined();
+    expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("natalChart"));
+  });
 });

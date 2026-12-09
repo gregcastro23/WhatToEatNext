@@ -4,6 +4,7 @@
  * Type definitions for individual natal charts and group dining recommendations
  */
 
+import type { PhysicsModelVersion } from "@/utils/physicsModelVersion";
 import type {
   Planet,
   ZodiacSignType,
@@ -13,6 +14,7 @@ import type {
   AlchemicalProperties,
 } from "./celestial";
 
+export type { PhysicsModelVersion } from "@/utils/physicsModelVersion";
 export type {
   Planet,
   ZodiacSignType,
@@ -100,6 +102,8 @@ export interface NatalChart {
   elementalBalance: ElementalProperties;
   alchemicalProperties: AlchemicalProperties;
   calculatedAt: string; // ISO timestamp
+  /** Unified Physics model version stamp (omitted = immutable legacy v1). */
+  physicsVersion?: PhysicsModelVersion;
 }
 
 /**
@@ -139,6 +143,7 @@ export interface CompositeNatalChart {
   elementalDistribution: Record<Element, number>; // Percentage of group for each element
   modalityDistribution: Record<Modality, number>; // Percentage of group for each modality
   calculatedAt: string;
+  physicsVersion?: PhysicsModelVersion;
 }
 
 /**

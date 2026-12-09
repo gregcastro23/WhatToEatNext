@@ -526,3 +526,62 @@ def test_109_adds_the_free_recipe_hold_and_is_safe_to_re_execute(database_url, s
 
     sql(database_url, schema, (INIT / M109).read_text(encoding="utf-8"))
     assert sql(database_url, schema, "SELECT recipes_generated, free_reserved_by FROM user_daily_limits") == [(2, None)]
+
+
+# --- migration 110: physics_model_version on constitutions & user_profiles ---------------------
+
+M45 = "45-agent-forge-schema.sql"
+M110 = "110-physics-model-version.sql"
+PHYSICS_VERSION_BASE = {
+    "00-physics-version-base.sql": (
+        "CREATE FUNCTION uuid_generate_v4() RETURNS UUID AS $$ SELECT gen_random_uuid(); $$ LANGUAGE sql;\n"
+        "CREATE FUNCTION update_updated_at_column() RETURNS TRIGGER AS "
+        "$$ BEGIN NEW.updated_at = CURRENT_TIMESTAMP; RETURN NEW; END; $$ LANGUAGE plpgsql;\n"
+        "CREATE TABLE users (id UUID PRIMARY KEY);\n"
+        "CREATE TABLE user_profiles (\n"
+        "    id UUID PRIMARY KEY DEFAULT uuid_generate_v4(),\n"
+        "    user_id UUID REFERENCES users(id) ON DELETE CASCADE UNIQUE,\n"
+        "    name VARCHAR(255),\n"
+        "    natal_chart JSONB DEFAULT '{}'\n"
+        ");\n"
+    )
+}
+
+
+def test_110_adds_physics_model_version_and_is_safe_to_re_execute(database_url, schema, apply):
+    base = {**PHYSICS_VERSION_BASE, **real_files(M45)}
+    code, out = apply(base)
+    assert code == 0, out
+    uid = "00000000-0000-4000-8000-000000000001"
+    sql(database_url, schema, "INSERT INTO users (id) VALUES (%s)", (uid,))
+    sql(database_url, schema, "INSERT INTO user_profiles (user_id, name) VALUES (%s, 'Pre-v2 User')", (uid,))
+    sql(
+        database_url,
+        schema,
+        "INSERT INTO alchemical_constitutions (user_id, spirit_balance, essence_balance, matter_balance, substance_balance) "
+        "VALUES (%s, 37, 33, 20, 10)",
+        (uid,),
+    )
+    const_node_before = sql(database_url, schema, "SELECT relfilenode FROM pg_class WHERE oid = to_regclass('alchemical_constitutions')")[0][0]
+    prof_node_before = sql(database_url, schema, "SELECT relfilenode FROM pg_class WHERE oid = to_regclass('user_profiles')")[0][0]
+
+    code, out = apply({**base, **real_files(M110)})
+    assert code == 0, out
+    assert f"applying {M110}" in out and "done. applied 1 new migration" in out, out
+
+    const_cols = columns(database_url, schema, "alchemical_constitutions")
+    prof_cols = columns(database_url, schema, "user_profiles")
+    assert const_cols["physics_model_version"] == ("character varying", "YES", None), const_cols
+    assert prof_cols["physics_model_version"] == ("character varying", "YES", None), prof_cols
+
+    # Nullable ADD COLUMN without DEFAULT must not rewrite either table, and pre-existing rows remain NULL (v1).
+    assert sql(database_url, schema, "SELECT relfilenode FROM pg_class WHERE oid = to_regclass('alchemical_constitutions')")[0][0] == const_node_before
+    assert sql(database_url, schema, "SELECT relfilenode FROM pg_class WHERE oid = to_regclass('user_profiles')")[0][0] == prof_node_before
+    assert sql(database_url, schema, "SELECT spirit_balance, physics_model_version FROM alchemical_constitutions") == [(37, None)]
+    assert sql(database_url, schema, "SELECT name, physics_model_version FROM user_profiles") == [("Pre-v2 User", None)]
+
+    # Re-executing the file directly is a safe no-op and preserves explicit 'esms-v2.0' stamps.
+    sql(database_url, schema, "UPDATE alchemical_constitutions SET physics_model_version = 'esms-v2.0' WHERE user_id = %s", (uid,))
+    sql(database_url, schema, (INIT / M110).read_text(encoding="utf-8"))
+    assert sql(database_url, schema, "SELECT physics_model_version FROM alchemical_constitutions") == [("esms-v2.0",)]
+    assert sql(database_url, schema, "SELECT physics_model_version FROM user_profiles") == [(None,)]

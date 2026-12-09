@@ -39,6 +39,7 @@ describe("determinism — the property the scaffold could never have had", () =>
         seasonalFactors: ["summer", "winter"],
         planetaryInfluences: ["Sun", "Moon"],
         userPreferences: { Spirit: 0.7, Essence: 0.3 },
+        isDaytime: true,
       },
     ] as const;
 
@@ -63,6 +64,7 @@ describe("determinism — the property the scaffold could never have had", () =>
         seasonalFactors: ["summer"],
         planetaryInfluences: ["Sun"],
         cookingMethod: "boiling",
+        isDaytime: true,
       }),
     );
     expect(e1).toBe(e2);
@@ -71,6 +73,7 @@ describe("determinism — the property the scaffold could never have had", () =>
       planetaryAlchemyAnalysis.analyzePlanetaryAlchemy("Sun", {
         zodiacInfluences: ["leo"],
         seasonalFactors: ["summer"],
+        isDaytime: true,
       }),
     );
     expect(pl1).toBe(pl2);
@@ -148,7 +151,9 @@ describe("elemental compatibility reads the single elemental table", () => {
 
   it("reports the analysed element's real base properties", () => {
     const result =
-      elementalThermodynamicAnalysis.analyzeElementalThermodynamics("Water");
+      elementalThermodynamicAnalysis.analyzeElementalThermodynamics("Water", {
+        isDaytime: true,
+      });
     expect(result.baseProperties).toEqual(ELEMENTAL_THERMODYNAMIC_PROPERTIES.Water);
   });
 });
@@ -158,7 +163,7 @@ describe("seasonal scores are read from the seasonal table", () => {
     // seasonalElements.summer.compatibility.Fire === 0.9
     const result = elementalThermodynamicAnalysis.analyzeElementalThermodynamics(
       "Fire",
-      { seasonalFactors: ["summer"] },
+      { seasonalFactors: ["summer"], isDaytime: true },
     );
     const summer = result.analysis.seasonalOptimization.find(
       (s) => s.season === "summer",
@@ -171,7 +176,7 @@ describe("seasonal scores are read from the seasonal table", () => {
   it("omits an unrecognised season rather than defaulting it", () => {
     const result = elementalThermodynamicAnalysis.analyzeElementalThermodynamics(
       "Fire",
-      { seasonalFactors: ["monsoon"] },
+      { seasonalFactors: ["monsoon"], isDaytime: true },
     );
     expect(result.analysis.seasonalOptimization).toHaveLength(0);
   });
@@ -180,16 +185,25 @@ describe("seasonal scores are read from the seasonal table", () => {
 describe("absent inputs stay absent", () => {
   it("returns null for a cooking method with no pillar mapping", () => {
     expect(
-      cookingMethodPillarAnalysis.analyzeCookingMethodPillar("no_such_method_xyz"),
+      cookingMethodPillarAnalysis.analyzeCookingMethodPillar(
+        "no_such_method_xyz",
+        { isDaytime: true },
+      ),
     ).toBeNull();
   });
 
   it("returns null for an unknown planet instead of a zeroed ESMS vector", () => {
     // The scaffold defaulted to { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 }
     // and then scored it, manufacturing a reading for a planet it has no data on.
-    expect(planetaryAlchemyAnalysis.analyzePlanetaryAlchemy("Vulcan")).toBeNull();
     expect(
-      planetaryAlchemyAnalysis.generatePlanetaryRecommendations("Vulcan"),
+      planetaryAlchemyAnalysis.analyzePlanetaryAlchemy("Vulcan", {
+        isDaytime: true,
+      }),
+    ).toBeNull();
+    expect(
+      planetaryAlchemyAnalysis.generatePlanetaryRecommendations("Vulcan", {
+        isDaytime: true,
+      }),
     ).toBeNull();
   });
 
@@ -200,14 +214,17 @@ describe("absent inputs stay absent", () => {
   it("omits an unrecognised zodiac sign rather than scoring it", () => {
     const result = planetaryAlchemyAnalysis.analyzePlanetaryAlchemy("Sun", {
       zodiacInfluences: ["ophiuchus"],
+      isDaytime: true,
     });
     expect(result).not.toBeNull();
     expect(result!.analysis.zodiacEnhancement).toHaveLength(0);
   });
 
   it("returns null user customization when no preferences are supplied", () => {
-    const result =
-      cookingMethodPillarAnalysis.analyzeCookingMethodPillar("boiling");
+    const result = cookingMethodPillarAnalysis.analyzeCookingMethodPillar(
+      "boiling",
+      { isDaytime: true },
+    );
     expect(result).not.toBeNull();
     expect(result!.analysis.userCustomization).toBeNull();
   });
@@ -215,7 +232,7 @@ describe("absent inputs stay absent", () => {
   it("returns null user customization for entirely unrecognised preference keys", () => {
     const result = cookingMethodPillarAnalysis.analyzeCookingMethodPillar(
       "boiling",
-      { userPreferences: { Sweetness: 0.9 } },
+      { userPreferences: { Sweetness: 0.9 }, isDaytime: true },
     );
     expect(result!.analysis.userCustomization).toBeNull();
   });
@@ -239,8 +256,10 @@ describe("planetary phase is a real distinction", () => {
 
 describe("the removed scaffold surface is gone", () => {
   it("no longer returns predictive success probabilities", () => {
-    const analysis =
-      cookingMethodPillarAnalysis.analyzeCookingMethodPillar("boiling");
+    const analysis = cookingMethodPillarAnalysis.analyzeCookingMethodPillar(
+      "boiling",
+      { isDaytime: true },
+    );
     expect(analysis).not.toBeNull();
     expect(analysis as Record<string, unknown>).not.toHaveProperty(
       "predictiveModeling",

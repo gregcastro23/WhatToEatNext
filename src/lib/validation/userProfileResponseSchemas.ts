@@ -227,6 +227,7 @@ export function toDomainNatalChart(wire: z.infer<typeof NatalChartSchema>): Nata
     elementalBalance: elemental,
     alchemicalProperties: alchemical,
     calculatedAt: typeof wire.calculatedAt === "string" ? wire.calculatedAt : new Date().toISOString(),
+    ...(wire.physicsVersion !== undefined ? { physicsVersion: wire.physicsVersion } : {}),
   };
 }
 

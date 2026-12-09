@@ -18,6 +18,10 @@ import type {
 } from "@/types/recipe";
 import { publicCuisine } from "@/utils/internalCuisineCodes";
 import { logger } from "@/utils/logger";
+import {
+  isPhysicsModelVersion,
+  type PhysicsModelVersion,
+} from "@/utils/physicsModelVersion";
 import { getAssetUrl } from "@/utils/urlUtils";
 
 interface RecipeReadModelContext {
@@ -56,6 +60,8 @@ interface RecipeReadModel {
   nutritional_profile?: NonNullable<Recipe['nutrition']> | null;
   /** { spirit, essence, matter, substance, totalASharp, matchRate }: the ingredient sum. */
   alchemical_quantities?: unknown;
+  /** Unified Physics model version stamp (omitted/null = immutable legacy v1). */
+  physicsVersion?: PhysicsModelVersion | string | null;
 }
 
 interface DbRecipeRow {
@@ -225,6 +231,12 @@ function toStringArray(value: unknown): string[] {
   return value.filter((item): item is string => typeof item === "string" && item.length > 0);
 }
 
+function extractReadModelPhysicsVersion(
+  raw: unknown,
+): { physicsVersion?: PhysicsModelVersion } {
+  return isPhysicsModelVersion(raw) ? { physicsVersion: raw } : {};
+}
+
 function mapRowToRecipe(row: DbRecipeRow): Recipe {
   // Prefer the denormalized read_model for performance and data consistency
   if (row.read_model) {
@@ -288,6 +300,7 @@ function mapRowToRecipe(row: DbRecipeRow): Recipe {
       isDairyFree: hasDietaryTag(dietaryTags, "dairyfree") || hasDietaryTag(dietaryTags, "dairy-free"),
       ...(nutrition ? { nutrition } : {}),
       ...(esms ? { spirit: esms.spirit, essence: esms.essence, matter: esms.matter, substance: esms.substance } : {}),
+      ...extractReadModelPhysicsVersion(rm.physicsVersion),
       tags: dietaryTags,
       ...(createdAt ? { createdAt } : {}),
       ...(updatedAt ? { updatedAt } : {}),

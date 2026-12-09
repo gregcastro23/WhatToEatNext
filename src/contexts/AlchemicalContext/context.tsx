@@ -10,6 +10,7 @@
 import _React, { createContext } from "react";
 import { DEFAULT_ALCHEMICAL_VALUES } from "@/constants/defaults";
 import { DEFAULT_ELEMENTAL_PROPERTIES } from "@/constants/elementalCore";
+import { isNewYorkSkyDiurnalLite } from "@/utils/astrology/observerSolarSect";
 import type { AlchemicalState, AlchemicalContextType } from "./types";
 
 // Define default state
@@ -80,7 +81,7 @@ export const _AlchemicalContext = createContext<AlchemicalContextType>({
   normalizedPositions: {},
   isLoading: true,
   error: null,
-  isDaytime: true,
+  isDaytime: isNewYorkSkyDiurnalLite(),
   getDominantElement: () => "Fire",
   getCurrentElementalBalance: () => ({
     Fire: 0.25,

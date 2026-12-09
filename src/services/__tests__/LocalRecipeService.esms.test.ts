@@ -95,4 +95,17 @@ describe("a live recipe's alchemical quantities", () => {
     const { spirit: _s, essence: _e, matter: _m, substance: _u, ...rest } = withEsms ?? {};
     expect(rest).toEqual(without);
   });
+
+  it("propagates valid read_model.physicsVersion and omits null or unknown values", async () => {
+    const [v2, v1, nullVer, badVer] = await load([
+      row("v2", { alchemical_quantities: STORED, physicsVersion: "esms-v2.0" }),
+      row("v1", { alchemical_quantities: STORED, physicsVersion: "v1" }),
+      row("null", { alchemical_quantities: STORED, physicsVersion: null }),
+      row("bad", { alchemical_quantities: STORED, physicsVersion: "bogus" }),
+    ]);
+    expect(v2?.physicsVersion).toBe("esms-v2.0");
+    expect(v1?.physicsVersion).toBe("v1");
+    expect(nullVer).not.toHaveProperty("physicsVersion");
+    expect(badVer).not.toHaveProperty("physicsVersion");
+  });
 });
