@@ -219,6 +219,19 @@ export interface AstrologicalState {
   // Additional properties for compatibility
   sunSign?: string;
   moonSign?: string;
+  risingSign?: string;
+  planetaryDay?: Planet;
+  season?: string;
+  timeOfDay?: string;
+  decan?: {
+    sunDecan: number;
+    moonDecan: number;
+    risingDecan: number;
+  };
+  elementalProfile?: ElementalProperties;
+  elementalBalance?: ElementalProperties;
+  activeAspects?: PlanetaryAspect[];
+  calculationError?: boolean;
   alchemicalValues?: AlchemicalProperties;
   tarotElementBoosts?: Record<string, number>;
   tarotPlanetaryBoosts?: Record<string, number>;

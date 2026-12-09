@@ -78,6 +78,8 @@ export const DominantElementSchema = z
   })
   .pipe(z.enum(["Fire", "Water", "Earth", "Air"]));
 
+export const PhysicsModelVersionSchema = z.enum(["v1", "esms-v2.0"]);
+
 export const NatalChartSchema = z
   .object({
     id: z.string().optional(),
@@ -88,6 +90,7 @@ export const NatalChartSchema = z
     planetaryPositions: z.record(z.string(), z.string()).optional(),
     dominantElement: DominantElementSchema.optional(),
     dominantModality: z.enum(["Cardinal", "Fixed", "Mutable"]).optional(),
+    physicsVersion: PhysicsModelVersionSchema.optional(),
   })
   .passthrough();
 

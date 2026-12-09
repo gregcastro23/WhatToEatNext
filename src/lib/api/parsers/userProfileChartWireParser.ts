@@ -12,6 +12,10 @@
  * @file src/lib/api/parsers/userProfileChartWireParser.ts
  */
 
+import {
+  isPhysicsModelVersion,
+  type PhysicsModelVersion,
+} from "@/utils/physicsModelVersion";
 import { isPlainObject, readFiniteNumber, readString } from "./wirePrimitives";
 
 export type DominantElementWire = "Fire" | "Water" | "Earth" | "Air";
@@ -45,6 +49,7 @@ export interface NatalChartWire extends Record<string, unknown> {
   planetaryPositions?: Record<string, string>;
   dominantElement?: DominantElementWire;
   dominantModality?: DominantModalityWire;
+  physicsVersion?: PhysicsModelVersion;
 }
 
 export interface GroupMemberWire extends Record<string, unknown> {
@@ -171,7 +176,8 @@ function checkOptionalChartStrings(raw: Record<string, unknown>): boolean {
     (raw.id === undefined || typeof raw.id === "string") &&
     (raw.name === undefined || typeof raw.name === "string") &&
     (raw.ascendant === undefined || typeof raw.ascendant === "string") &&
-    (raw.dominantModality === undefined || isModality(raw.dominantModality))
+    (raw.dominantModality === undefined || isModality(raw.dominantModality)) &&
+    (raw.physicsVersion === undefined || isPhysicsModelVersion(raw.physicsVersion))
   );
 }
 

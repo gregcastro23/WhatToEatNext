@@ -14,6 +14,7 @@
 import { _logger } from "@/lib/logger";
 import { PlanetaryHourCalculator } from "@/lib/PlanetaryHourCalculator";
 import type { Planet } from "@/types/celestial";
+import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import type { PlanetPosition } from "@/utils/astrologyUtils";
 import { getCurrentPlanetaryPositionsServer } from "@/utils/serverPlanetaryCalculations";
 
@@ -136,15 +137,23 @@ const ASPECT_ORB = 6;
 /** Daily motion (deg/day) below which a non-luminary is "stationing". */
 const STATIONING_SPEED = 0.08;
 
-const DEGRADED_PLANETARY_HOUR: PlanetaryHourSnapshot = {
-  symbol: "—",
-  planet: "Sun",
-  dayRuler: "Sun",
-  hourNumber: 0,
-  isDaytime: true,
-  segments: [],
-  live: false,
-};
+export function buildDegradedPlanetaryHour(now: Date): PlanetaryHourSnapshot {
+  let isDaytime: boolean;
+  try {
+    isDaytime = isCurrentSkyDiurnal(now);
+  } catch {
+    isDaytime = false;
+  }
+  return {
+    symbol: "—",
+    planet: "Sun",
+    dayRuler: "Sun",
+    hourNumber: 0,
+    isDaytime,
+    segments: [],
+    live: false,
+  };
+}
 
 /** Neutral snapshot returned when the ephemeris is unavailable. */
 const DEGRADED_SKY: Omit<SkyConditionsData, "generatedAt" | "planetaryHour"> = {
@@ -200,7 +209,7 @@ function buildPlanetaryHourSnapshot(now: Date): PlanetaryHourSnapshot {
     };
   } catch (error) {
     _logger.error("[skyConditions] planetary-hour calculation failed:", error);
-    return DEGRADED_PLANETARY_HOUR;
+    return buildDegradedPlanetaryHour(now);
   }
 }
 

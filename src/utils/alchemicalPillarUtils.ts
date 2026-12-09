@@ -300,7 +300,7 @@ export function applyPillarTransformation(
 export function applyPlanetaryInfluence(
   item: AlchemicalItem,
   planet: string,
-  isDaytime = true,
+  isDaytime: boolean,
 ): AlchemicalItem {
   // Clone the item to avoid modifying the original
   const transformedItem = { ...item } as AlchemicalItemWithOptionalProperties;
@@ -446,9 +446,9 @@ export function applyTarotInfluence(
  */
 export function transformIngredient(
   item: AlchemicalItem,
-  planet?: string,
-  tarotCard?: string,
-  isDaytime = true,
+  planet: string | undefined,
+  tarotCard: string | undefined,
+  isDaytime: boolean,
 ): AlchemicalItem {
   // Clone the item to avoid modifying the original
   let transformedItem = { ...item };
@@ -673,9 +673,9 @@ const getMethodCompatibility = (
  */
 export const _getHolisticCookingRecommendations = async (
   item: AlchemicalItemWithOptionalProperties,
-  planet?: string,
-  tarotCard?: string,
-  isDaytime = true,
+  planet: string | undefined,
+  tarotCard: string | undefined,
+  isDaytime: boolean,
   availableMethods: string[] = [],
   count = 5,
 ): Promise<

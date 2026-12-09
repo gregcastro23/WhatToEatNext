@@ -1,6 +1,6 @@
 # The Unified Alchm Physics Model (v2)
 
-Status: **RULED & UNBLOCKED** (operator rulings locked 2026-12-09 against `master` `ddad7096`; split into Track A v1-safe fixes and Track B versioned `esms-v2.0` cutover; original 20 decisions taken 2026-07-20).
+Status: **TRACK A & V2 BRIDGE IMPLEMENTED · TRACK B (`esms-v2.0`) READY** (operator rulings locked 2026-12-09; Track A `#1145` `b55aaa38` + Migration `110` & Decision 2 Phase 2 implemented; Track B versioned `esms-v2.0` cutover is the sole remaining WTEN physics objective; original 20 decisions taken 2026-07-20).
 Scope: WhatToEatNext (WTEN), AlchmAgentsETH, Pentacles, and PlanetaryAgents.
 
 This supersedes the per-repo engines. Today all four repos compute ESMS
@@ -18,9 +18,13 @@ differently and **disagree axiomatically** — verified from source, not recalle
 - **Implemented via ESMS 2.0 (`642872c2`, `#683`, `#685`, `#695`, `#721`, `#1078`):**
   - Decisions `1` (planet identity × sect), `3` (positional Ascendant vessel, though Ascendant-only and using a different function than `SYNTHESIS_MODEL.md §7`), `4–6, 9` as `Λ = M̂ · (r̄ / r)²` (`getGravitationalInertia`) and `M̂ · (r̄ / r)³` (`getTidalPull`) in `src/utils/planetaryAlchemyMapping.ts:413-430` (`getTidalPull` is currently exercised in tests only), `7` (by deletion of the unused food scale in `src/utils/dignityScales.ts:12-17`; no lint rule enforces separation), `10` (cosine-bell falloff), `12` (10 planets + Ascendant aspect universe), and `16` (reconciliation invariant).
   - Python `POST /api/user/onboarding` (uncalled clock-only sect proxy) is retired, and the Base ESMS bridge (`src/app/api/economy/claim-onchain/route.ts`, `src/services/chainReconcileService.ts`, and `src/app/api/economy/shop/purchase/route.ts`) is unified onto `src/lib/economy/esmsQuantization.ts` (`quantizeLedgerEsms`, `quantizeClaimAmounts`, and `formatStoredLedgerEsms` for cumulative `DECIMAL(12, 4)` balances with exact base-10 4-dp floor, preserving single-chart `quantizeEsms` with `ESMS_K_MAX = 100`).
-- **Ruled & Unblocked (2026-12-09 — see Operator Rulings below):**
-  - **Track A (Immediate, v1-safe — zero golden-chart or stored-balance churn):** Canonical `Λ = C` ruled **unclamped**; `esmsCouplingGain` `0.01` AU² floor retired in favor of dimensionless `(r̄_k / max(|r_k|, 1e-9))²`; Decision `2` diurnal-default removal approved in 2 phases (5 core signatures + 17 UI/pillar helpers); Decision `17` `inertia` alias consolidation approved; Decision `20` stored model versioning approved for Migration `110` (`physics_model_version VARCHAR(16)`).
-  - **Track B (Versioned `esms-v2.0` cutover — gated behind `physics_model_version = "esms-v2.0"`):** `SYNTHESIS_MODEL.md` §1a dual-axis Moon + Uranus inversion adopted for `esms-v2.0` while keeping v1 records immutable on `ESMS_WAVE_FUNCTION_SPECIFICATION.md` §3; Decisions `8, 15` (0.50 sign + 0.10 triplicity-decanate split), Decision `11` (`8/7` applying / `1` stationary / `6/7` separating motion multiplier), Open Problem `1` (Decision `13` susceptibility attribution), and Open Problem `2` (Decisions `14, 19` Gram-matrix synthesis/reinforcement + `1e-6` channel floor routed to `R_fp`) all have locked closed-form specifications. No shared bun package exists yet in WTEN.
+- **Implemented via Track A (`#1145` `b55aaa38`) & Physics v2 Bridge (`2026-12-09`, zero v1 golden-chart or stored-balance churn):**
+  - Canonical `Λ = C` (`getGravitationalInertia`) ruled and documented **unclamped**; `esmsCouplingGain` (`src/utils/astrology/geocentricVectors.ts`) upgraded from `1 / max(|r|², 0.01)` to dimensionless `(r̄_k / max(|r_k|, 1e-9))²`.
+  - Decision `2` diurnal-default removal **implemented across both phases**: Phase 1 (`#1145`) removed `= true` / `= True` from all `5` core TS/Python engine signatures and wired `resolveNatalSect` (`src/utils/astrology/natalSectResolver.ts`) into `triplicatePricing.ts`, `agentRecipePrewarm.ts`, and `DailyYieldService.ts`; Phase 2 swept all `17` secondary UI, pillar, influence, adapter, and sky-condition defaults and replaced host-TZ `new Date().getHours()` checks with `isCurrentSkyDiurnal(now)` (`NEW_YORK_OBSERVER`).
+  - Decision `17` `inertia` alias consolidation implemented (`#1145`): `gravitationalInertia` (`Λ_k`), `inertialMassWeight` (`M̂_k`), `kineticResistance` (dual-emitting `@deprecated` wire `inertia` in v1), and `thermalCapacitanceRate` (`thermalChain.ts`).
+  - Decision `20` stored model versioning implemented via idempotent `database/init/110-physics-model-version.sql` (`physics_model_version VARCHAR(16)` nullable on `alchemical_constitutions` and `user_profiles`, where `NULL` = immutable legacy `v1.x` and `'esms-v2.0'` = Track B), shared `PhysicsModelVersion = "v1" | "esms-v2.0"` + `resolvePhysicsModelVersion` (`src/utils/physicsModelVersion.ts`, `backend/utils/physics_model_version.py`), and optional `physicsVersion` support on `NatalChart`, `RecipeReadModel` (`LocalRecipeService.ts`), and profile wire parsers.
+- **Sole Remaining WTEN Physics Objective — Track B (Versioned `esms-v2.0` cutover, gated behind `physics_model_version = "esms-v2.0"`):**
+  - `SYNTHESIS_MODEL.md` §1a dual-axis Moon + Uranus inversion adopted for `esms-v2.0` while keeping v1 records immutable on `ESMS_WAVE_FUNCTION_SPECIFICATION.md` §3; Decisions `8, 15` (0.50 sign + 0.10 triplicity-decanate split), Decision `11` (`8/7` applying / `1` stationary / `6/7` separating motion multiplier), Open Problem `1` (Decision `13` susceptibility attribution), and Open Problem `2` (Decisions `14, 19` Gram-matrix synthesis/reinforcement + `1e-6` channel floor routed to `R_fp`) all have locked closed-form specifications ready for versioned TS + Python implementation. No shared bun package exists yet in WTEN.
 
 ---
 
@@ -28,7 +32,7 @@ differently and **disagree axiomatically** — verified from source, not recalle
 
 Splitting execution along the `physics_model_version` boundary allows immediate bug and residual fixes in **Track A** without churning stored v1 balances, the 20 v1 golden conformance charts (`docs/physics/esms_conformance.json`), or ~5,057 stored agent profiles before **Track B** activates under `"esms-v2.0"`.
 
-### Track A — Immediate v1-Safe Fixes (Zero Golden-Chart or Stored-Balance Churn)
+### Track A — Immediate v1-Safe Fixes (IMPLEMENTED 2026-12-09 — Zero Golden-Chart or Stored-Balance Churn)
 
 1. **Canonical `Λ = C` (`getGravitationalInertia`) — Ruled UNCLAMPED (Docs Closure):**
    `Λ_k = M̂_k · (r̄_k / r_k)²` remains canonically **unclamped**. In `chart_20_full_10_body_natal` (2026 distance minima), Venus at inferior conjunction (`r = 0.272806 AU` vs. `r̄ = 1.016214 AU`, `(r̄/r)² = 13.8759`, `M̂ = 0.3887`) reaches `Λ_Venus = 5.3942` (`5.3942×` mean Sun `1.0000`; `5.2140×` perihelion Sun `1.0346`), while Mars (`1.3190`) and Jupiter (`1.1047`) also exceed `1.0`. These surges represent real geocentric proximity alignments, keep `|ln(kalchm)| ≤ 16.9 ≪ 709` without overflow, and preserve the unclipped Venus-synodic waveform harmonics that anchor `src/utils/esmsOscillator.ts` (`ω = 2π / 586.125 rad/day`).
@@ -40,17 +44,17 @@ Splitting execution along the `physics_model_version` boundary allows immediate 
    ```
    (with `r̄_Ascendant = 1` fallback when `r̄_planet` is absent). Blast radius is strictly isolated to `src/app/api/alchm-quantities/route.ts` (`vectorCircuit.esmsForce`) and its 2 characterization tests (`geocentricVectors.test.ts`, `esmsForce.route.test.ts`).
 
-3. **Decision 2 (Drop Diurnal Default) — Approved in Two Phases:**
-   - **Phase 1 (Core Engine Signatures):** Remove `= true` / `= True` defaults from the 5 core TS/Python signatures: `calculateAlchemicalFromPlanetsDetailed`, `calculateAlchemicalFromPlanets`, and `aggregateEnhancedZodiacElementals` (`src/utils/planetaryAlchemyMapping.ts`), `calculate_alchemical_from_planets` (`backend/utils/planetary_alchemy.py`), and `calculate_natal_alchemical_quantities` (`backend/utils/natal_alchemy.py`). Supply explicit sect booleans at the 4 omitted-arg production sites (`src/lib/economy/triplicatePricing.ts:374-376`, `src/services/agentRecipePrewarm.ts:115`), resolve the 2 explicit fallbacks (`src/services/DailyYieldService.ts:260`, `src/utils/liveSkyQuantities.ts:56`), and update 12 test call sites.
-   - **Phase 2 (UI / Pillar / Context Helpers):** Sweep the 17 secondary `isDaytime = true` helper defaults (`alchemicalPillars.ts` ×5, `alchemicalPillarUtils.ts` ×3, `planetaryInfluences.ts` ×2, `RecommendationAdapter.ts` ×2, `defaults.ts`, `AlchemicalContext`, `useAlchemical.ts`, `skyConditionsService.ts`, `astrologyUtils.ts`) to require an explicit `boolean`.
+3. **Decision 2 (Drop Diurnal Default) — IMPLEMENTED Across Both Phases:**
+   - **Phase 1 (Core Engine Signatures — `#1145`):** Removed `= true` / `= True` defaults from all 5 core TS/Python signatures (`calculateAlchemicalFromPlanetsDetailed`, `calculateAlchemicalFromPlanets`, and `aggregateEnhancedZodiacElementals` in `src/utils/planetaryAlchemyMapping.ts`; `calculate_alchemical_from_planets` in `backend/utils/planetary_alchemy.py`; `calculate_natal_alchemical_quantities` in `backend/utils/natal_alchemy.py`) and wired `resolveNatalSect` (`src/utils/astrology/natalSectResolver.ts`) into `triplicatePricing.ts`, `agentRecipePrewarm.ts`, and `DailyYieldService.ts`.
+   - **Phase 2 (UI / Pillar / Context Helpers — Physics v2 Bridge):** Removed all 17 secondary `isDaytime = true` helper defaults (`alchemicalPillars.ts` ×5, `alchemicalPillarUtils.ts` ×3, `planetaryInfluences.ts` ×2, `RecommendationAdapter.ts` ×2, `defaults.ts`, `AlchemicalContext`, `useAlchemical.ts`, `skyConditionsService.ts`, `astrologyUtils.ts`) and replaced host-timezone `new Date().getHours()` checks with `isCurrentSkyDiurnal(now)` (`NEW_YORK_OBSERVER`).
 
-4. **Decision 17 (`inertia` Alias Consolidation):**
-   - Reserve `gravitationalInertia` exclusively for `Λ_k = M̂_k · (r̄_k / r_k)²` and `inertialMassWeight` for static log-mass `M̂_k`.
-   - Rename internal kinetics resistance (`1 + (Matter + Earth + Substance/2) × modifier` in `kinetics.ts`, `cookingMethodKinetics.ts`, `kineticCalculations.ts`) to `kineticResistance`, dual-emitting the wire key `inertia` during v1 deprecation for `alchmKineticsWireParser.ts`.
-   - Rename baking nodal heat-capacity rate (`C_i / dtS` in `src/lib/baking/sim/thermalChain.ts:68`) to `thermalCapacitanceRate`.
+4. **Decision 17 (`inertia` Alias Consolidation — IMPLEMENTED in `#1145`):**
+   - Reserved `gravitationalInertia` exclusively for `Λ_k = M̂_k · (r̄_k / r_k)²` and `inertialMassWeight` for static log-mass `M̂_k`.
+   - Renamed internal kinetics resistance (`1 + (Matter + Earth + Substance/2) × modifier` in `kinetics.ts`, `cookingMethodKinetics.ts`, `kineticCalculations.ts`) to `kineticResistance`, dual-emitting `@deprecated` wire `inertia` during v1 deprecation for `alchmKineticsWireParser.ts`.
+   - Renamed baking nodal heat-capacity rate (`C_i / dtS` in `src/lib/baking/sim/thermalChain.ts:68`) to `thermalCapacitanceRate`.
 
-5. **Decision 20 (Stored Model Versioning — Migration `110`):**
-   Replicate the proven Migration `75` (`75-yield-weight-scale-version.sql`) pattern via idempotent `database/init/110-*.sql` (unlocked now that `109-free-recipe-reservation.sql` is verified applied in production): add nullable `physics_model_version VARCHAR(16)` (`NULL` = legacy `v1.x`, `"esms-v2.0"` = v2) on `alchemical_constitutions` and `user_profiles`, plus a `physicsVersion` field inside `natal_chart` and `recipes.read_model` JSONB.
+5. **Decision 20 (Stored Model Versioning — IMPLEMENTED via Migration `110`):**
+   Shipped idempotent `database/init/110-physics-model-version.sql` replicating Migration `75` (`75-yield-weight-scale-version.sql`): added nullable `physics_model_version VARCHAR(16)` (`NULL` = immutable legacy `v1.x`, `"esms-v2.0"` = v2) on `alchemical_constitutions` and `user_profiles`, added pure `resolvePhysicsModelVersion` (`src/utils/physicsModelVersion.ts`, `backend/utils/physics_model_version.py`), and added optional `physicsVersion` support on `NatalChart`, `RecipeReadModel`, and profile wire parsers.
 
 ### Track B — Versioned `esms-v2.0` Cutover (Gated Behind `physics_model_version = "esms-v2.0"`)
 
@@ -255,15 +259,15 @@ Items 1, 2, 4, and 7 are now **RULED** (see Operator Rulings above); items 3, 5,
 
 3. **The positional vessel function (3) — STILL OPEN for generalized per-body `SYNTHESIS_MODEL.md` §7.** WTEN ships `calculatePositionalAscendantVessel` for the Ascendant (`planetaryAlchemyMapping.ts:437-470`); generalizing degree/14-pillar vessel modulation to all bodies without collapsing day-chart Matter/Substance awaits `esms-v2.0` package calibration.
 
-4. **"Inertia" disambiguation (17) — RULED (2026-12-09, Track A):**
+4. **"Inertia" disambiguation (17) — IMPLEMENTED (2026-12-09, Track A `#1145`):**
    `gravitationalInertia` (`Λ_k`), `inertialMassWeight` (`M̂_k`), `kineticResistance` (dual-emitting wire `inertia` in v1), and `thermalCapacitanceRate` (baking).
 
 5. **Pentacles cannot supply sect, an Ascendant, or live distance — STILL OPEN (cross-repo).** Its Rust store keeps `arc_minutes: u16` — one arc-minute granularity, while the card's ruler runs at 4px/arcmin. Decisions 2, 3 and 6 all assume data it does not have. Either its `server/src/chart.rs` grows those fields, or Pentacles renders a payload computed elsewhere.
 
 6. **PlanetaryAgents' call graph is untraced — STILL OPEN (cross-repo).** ≥5 live ESMS/dignity sources; nobody has established which feed rendered surfaces. Until that map exists, any migration there risks two contradictory ESMS readouts on one page.
 
-7. **Stored value migration & versioning (20) — RULED (2026-12-09, Track A Migration `110`):**
-   Nullable `physics_model_version VARCHAR(16)` (`NULL` = immutable `v1.x`, `"esms-v2.0"` = v2) on `alchemical_constitutions` and `user_profiles`, plus `physicsVersion` in JSONB, replicating Migration `75`.
+7. **Stored value migration & versioning (20) — IMPLEMENTED (2026-12-09, Migration `110-physics-model-version.sql`):**
+   Nullable `physics_model_version VARCHAR(16)` (`NULL` = immutable `v1.x`, `"esms-v2.0"` = v2) on `alchemical_constitutions` and `user_profiles`, `resolvePhysicsModelVersion`, and `physicsVersion` in JSONB, replicating Migration `75`.
 
 ---
 

@@ -1,3 +1,4 @@
+import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import { logger } from "@/utils/logger";
 import { alchemize } from "../calculations/core/alchemicalCalculations";
 import { planetInfo } from "../data/planets/planetaryInfo";
@@ -117,7 +118,7 @@ export class RecommendationAdapter {
     this.methods = methods;
     this.cuisines = cuisines;
     this.planetaryPositions = {};
-    this.isDaytime = true;
+    this.isDaytime = isCurrentSkyDiurnal();
     this.currentZodiac = null;
     this.lunarPhase = null;
     this.alchemicalResult = {
@@ -132,7 +133,7 @@ export class RecommendationAdapter {
    */
   initialize(
     planetaryPositions: Record<string, PlanetData>,
-    isDaytime = true,
+    isDaytime: boolean,
     currentZodiac: string | null = null,
     lunarPhase: LunarPhaseWithSpaces | null = null,
     tarotElementBoosts?: Record<ElementalCharacter, number>,
@@ -172,18 +173,16 @@ export class RecommendationAdapter {
    * Initialize from current planetary positions
    * Uses astrologyUtils to calculate positions automatically
    */
-  async initializeFromCurrentPositions(): Promise<void> {
+  async initializeFromCurrentPositions(now: Date = new Date()): Promise<void> {
     try {
       // Calculate real-time planetary positions
       const positions = await calculatePlanetaryPositions();
       // Calculate current lunar phase
-      const lunarPhase = await calculateLunarPhase(new Date());
+      const lunarPhase = await calculateLunarPhase(now);
       // Convert to format expected by adapter
       const lunarPhaseFormatted = convertToLunarPhase(lunarPhase);
-      // Calculate if it's currently daytime
-      const now = new Date();
-      const hours = now.getHours();
-      const isDaytime = hours >= 6 && hours < 18;
+      // Anchor live-sky day/night determination to NEW_YORK_OBSERVER (never host-TZ getHours)
+      const isDaytime = isCurrentSkyDiurnal(now);
       // Get current sun sign as current zodiac
       const sunPosition = positions["sun"];
       const currentZodiac = sunPosition?.sign ?? "aries";
@@ -812,6 +811,12 @@ export class RecommendationAdapter {
         Number(substance)) /
       4;
     return elementalBalance * 0.4 + propertyBalance * 0.6;
+  }
+  /**
+   * Current sect / daytime flag anchored to explicit initialization or NEW_YORK_OBSERVER.
+   */
+  getIsDaytime(): boolean {
+    return this.isDaytime;
   }
   /**
    * Get all transformed ingredients

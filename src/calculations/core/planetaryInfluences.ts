@@ -244,7 +244,7 @@ export function calculatePlanetaryStrength(
  */
 export function getPlanetaryElementalInfluence(
   planet: string,
-  isDaytime = true,
+  isDaytime: boolean,
 ): Element {
   const planetKey = planet.toLowerCase();
   const timeKey = isDaytime ? "diurnal" : "nocturnal";
@@ -328,7 +328,7 @@ export function calculatePlanetaryHoursInfluence(date: Date): {
  */
 export function calculatePlanetaryInfluences(
   planetaryPositions: { [key: string]: PlanetaryPosition },
-  isDaytime = true,
+  isDaytime: boolean,
   currentDate?: Date,
 ): {
   alchemicalInfluences: { [key: string]: number };

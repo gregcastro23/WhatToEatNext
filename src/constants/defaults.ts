@@ -8,6 +8,7 @@ import type {
   ZodiacSignType,
 } from "@/types/alchemy";
 import type { CelestialPosition } from "@/types/celestial";
+import { isNewYorkSkyDiurnalLite } from "@/utils/astrology/observerSolarSect";
 
 /**
  * Default elemental properties with balanced values
@@ -90,7 +91,7 @@ export const DEFAULT_PLANETARY_POSITIONS: Record<string, CelestialPosition> = {
 /**
  * Default astrological state with safe values for all required properties
  */
-export const _DEFAULT_ASTROLOGICAL_STATE = {
+export const _DEFAULT_ASTROLOGICAL_STATE: AstrologicalState = {
   sunSign: DEFAULT_SUN_SIGN,
   moonSign: DEFAULT_MOON_SIGN,
   lunarPhase: DEFAULT_LUNAR_PHASE,
@@ -113,14 +114,14 @@ export const _DEFAULT_ASTROLOGICAL_STATE = {
     Air: 0.25,
   },
   planetaryPositions: DEFAULT_PLANETARY_POSITIONS,
-  isDaytime: true,
+  isDaytime: isNewYorkSkyDiurnalLite(),
   activePlanets: ["sun", "moon"],
   activeAspects: [],
   zodiacSign: DEFAULT_SUN_SIGN,
   calculationError: false,
   elementalBalance: DEFAULT_ELEMENTAL_PROPERTIES,
-  alchemicalValues: DEFAULT_ALCHEMICAL_VALUES,
-} as unknown as AstrologicalState;
+  alchemicalValues: { ...DEFAULT_ALCHEMICAL_VALUES },
+};
 
 /**
  * Default zodiac energies

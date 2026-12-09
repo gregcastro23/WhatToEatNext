@@ -2293,7 +2293,7 @@ export function calculateElementalProfile(
 export function transformItemsWithPlanetaryPositions(
   items: ElementalItem[],
   planetaryPositions: Record<string, PlanetPosition | AstronomyPlanetPositionData>,
-  isDaytime = true,
+  isDaytime: boolean,
   currentZodiac?: string,
 ): AlchemicalItem[] {
   if (items.length === 0) {

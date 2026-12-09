@@ -230,6 +230,7 @@ export const _getTopCompatibleItems = (
 export const _getRecommendedCookingMethodsForIngredient = async (
   ingredient: AlchemicalItem,
   cookingMethods: AlchemicalItem[],
+  isDaytime: boolean,
   count = 5,
 ): Promise<Array<{ method: string; compatibility: number }>> => {
   // For each method, calculate how well it transforms the ingredient using enhanced algorithm
@@ -262,7 +263,7 @@ export const _getRecommendedCookingMethodsForIngredient = async (
     ingredient,
     undefined, // No specific planet influence
     undefined, // No specific tarot card influence
-    true, // Assume daytime by default
+    isDaytime,
     methodNames,
     count,
   );

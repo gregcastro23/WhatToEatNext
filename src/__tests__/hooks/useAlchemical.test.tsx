@@ -6,6 +6,7 @@ import React from "react";
 import { renderHook, waitFor } from "@testing-library/react";
 import { useAlchemical, useAlchemicalSafe } from "@/contexts/AlchemicalContext/hooks";
 import { AlchemicalProvider } from "@/contexts/AlchemicalContext/provider";
+import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 
 describe("useAlchemical hook", () => {
   it("returns context value when inside AlchemicalProvider", async () => {
@@ -42,7 +43,8 @@ describe("useAlchemical hook", () => {
     // Should return the default context values from createContext()
     expect(result.current).toBeDefined();
     expect(result.current.isLoading).toBe(true);
-    expect(result.current.isDaytime).toBe(true);
+    expect(typeof result.current.isDaytime).toBe("boolean");
+    expect(result.current.isDaytime).toBe(isCurrentSkyDiurnal());
     expect(result.current.error).toBeNull();
   });
 

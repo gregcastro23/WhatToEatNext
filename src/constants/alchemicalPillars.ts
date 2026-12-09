@@ -584,7 +584,7 @@ export function getCookingMethodThermodynamics(cookingMethod: string): {
  */
 export function getPlanetaryAlchemicalEffect(
   planet: string,
-  isDaytime = true,
+  isDaytime: boolean,
 ): Record<AlchemicalProperty, number> | null {
   const planetEffects = (PLANETARY_ALCHEMICAL_EFFECTS as Record<string, { diurnal: Record<AlchemicalProperty, number>; nocturnal: Record<AlchemicalProperty, number> } | undefined>)[planet];
   if (!planetEffects) return null;
@@ -789,13 +789,13 @@ export const cookingMethodPillarAnalysis = {
    */
   analyzeCookingMethodPillar: (
     cookingMethod: string,
-    context?: {
+    context: {
       seasonalFactors?: string[];
       planetaryInfluences?: string[];
       /** Weights keyed by alchemical axis, e.g. { Spirit: 0.8, Matter: 0.2 }. */
       userPreferences?: Record<string, number>;
-      /** Planetary effects are diurnal by default. */
-      isDaytime?: boolean;
+      /** Explicit sect flag (true = diurnal, false = nocturnal); required per Unified Physics Decision 2. */
+      isDaytime: boolean;
     },
   ): {
     pillar: AlchemicalPillar;
@@ -809,14 +809,14 @@ export const cookingMethodPillarAnalysis = {
     if (!basePillar) return null;
 
     const pillarElement = basePillar.elementalAssociations?.primary;
-    const isDaytime = context?.isDaytime ?? true;
+    const { isDaytime } = context;
 
     return {
       pillar: basePillar,
       analysis: {
         // Requires the pillar to declare a primary element; without one there is
         // nothing to compare a season against.
-        seasonalOptimization: (context?.seasonalFactors ?? [])
+        seasonalOptimization: (context.seasonalFactors ?? [])
           .map((season) => {
             const score = pillarElement
               ? seasonalCompatibility(season, pillarElement)
@@ -827,7 +827,7 @@ export const cookingMethodPillarAnalysis = {
 
         // Planetary effects are ESMS vectors on 0…1; pillar effects are −1…1.
         // Compared on the pillar's span, which is the wider of the two.
-        planetaryEnhancement: (context?.planetaryInfluences ?? [])
+        planetaryEnhancement: (context.planetaryInfluences ?? [])
           .map((planet) => {
             const effect = getPlanetaryAlchemicalEffect(planet, isDaytime);
             if (!effect) return null;
@@ -839,7 +839,7 @@ export const cookingMethodPillarAnalysis = {
           })
           .filter((entry): entry is NonNullable<typeof entry> => entry !== null),
 
-        userCustomization: context?.userPreferences
+        userCustomization: context.userPreferences
           ? preferenceAlignment(basePillar.effects, context.userPreferences, 1)
           : null,
       },
@@ -974,11 +974,11 @@ export const elementalThermodynamicAnalysis = {
    */
   analyzeElementalThermodynamics: (
     element: Element,
-    context?: {
+    context: {
       seasonalFactors?: string[];
       planetaryInfluences?: string[];
       cookingMethod?: string;
-      isDaytime?: boolean;
+      isDaytime: boolean;
     },
   ): {
     element: Element;
@@ -995,9 +995,9 @@ export const elementalThermodynamicAnalysis = {
     };
   } => {
     const baseProperties = ELEMENTAL_THERMODYNAMIC_PROPERTIES[element];
-    const isDaytime = context?.isDaytime ?? true;
+    const { isDaytime } = context;
 
-    const methodPillar = context?.cookingMethod
+    const methodPillar = context.cookingMethod
       ? getCookingMethodPillar(context.cookingMethod)
       : null;
     const methodElement = methodPillar?.elementalAssociations?.primary;
@@ -1006,7 +1006,7 @@ export const elementalThermodynamicAnalysis = {
       element,
       baseProperties,
       analysis: {
-        seasonalOptimization: (context?.seasonalFactors ?? [])
+        seasonalOptimization: (context.seasonalFactors ?? [])
           .map((season) => {
             const score = seasonalCompatibility(season, element);
             return score ? { season, score } : null;
@@ -1017,7 +1017,7 @@ export const elementalThermodynamicAnalysis = {
         // that element underpins. _ALCHEMICAL_PROPERTY_ELEMENTS states which
         // properties each element serves; the planet's weight on those is its
         // strength here.
-        planetaryEnhancement: (context?.planetaryInfluences ?? [])
+        planetaryEnhancement: (context.planetaryInfluences ?? [])
           .map((planet) => {
             const effect = getPlanetaryAlchemicalEffect(planet, isDaytime);
             if (!effect) return null;
@@ -1047,7 +1047,7 @@ export const elementalThermodynamicAnalysis = {
         // Null when the method has no pillar mapping or the pillar declares no
         // primary element — both are real gaps, not zeros.
         cookingMethodIntegration:
-          context?.cookingMethod && methodElement
+          context.cookingMethod && methodElement
             ? {
                 method: context.cookingMethod,
                 pillar: methodPillar.name,
@@ -1140,11 +1140,11 @@ export const elementalThermodynamicAnalysis = {
 export const planetaryAlchemyAnalysis = {
   analyzePlanetaryAlchemy: (
     planet: string,
-    context?: {
+    context: {
       seasonalFactors?: string[];
       zodiacInfluences?: string[];
       cookingMethod?: string;
-      isDaytime?: boolean;
+      isDaytime: boolean;
     },
   ): {
     planet: string;
@@ -1160,14 +1160,14 @@ export const planetaryAlchemyAnalysis = {
       } | null;
     };
   } | null => {
-    const isDaytime = context?.isDaytime ?? true;
+    const { isDaytime } = context;
     const baseEffects = getPlanetaryAlchemicalEffect(planet, isDaytime);
     // Null rather than a zeroed ESMS vector: the scaffold defaulted an unknown
     // planet to all-zeros, which reads downstream as a real measurement of
     // nothing rather than as an absent one.
     if (!baseEffects) return null;
 
-    const methodPillar = context?.cookingMethod
+    const methodPillar = context.cookingMethod
       ? getCookingMethodPillar(context.cookingMethod)
       : null;
 
@@ -1184,7 +1184,7 @@ export const planetaryAlchemyAnalysis = {
           );
           const element = _ALCHEMICAL_PROPERTY_ELEMENTS[dominantAxis]
             .primary as Element;
-          return (context?.seasonalFactors ?? [])
+          return (context.seasonalFactors ?? [])
             .map((season) => {
               const score = seasonalCompatibility(season, element);
               return score
@@ -1194,7 +1194,7 @@ export const planetaryAlchemyAnalysis = {
             .filter((entry): entry is NonNullable<typeof entry> => entry !== null);
         })(),
 
-        zodiacEnhancement: (context?.zodiacInfluences ?? [])
+        zodiacEnhancement: (context.zodiacInfluences ?? [])
           .map((sign) => {
             const element = zodiacElement(sign);
             if (!element) return null;
@@ -1213,7 +1213,7 @@ export const planetaryAlchemyAnalysis = {
 
         cookingMethodIntegration: methodPillar
           ? {
-              method: context?.cookingMethod ?? null,
+              method: context.cookingMethod ?? null,
               pillar: methodPillar.name,
               compatibility: esmsAlignment(methodPillar.effects, baseEffects, 2),
             }
@@ -1230,7 +1230,7 @@ export const planetaryAlchemyAnalysis = {
    */
   generatePlanetaryRecommendations: (
     targetPlanet: string,
-    options?: { isDaytime?: boolean },
+    options: { isDaytime: boolean },
   ): {
     target: { planet: string; effects: Record<AlchemicalProperty, number> };
     phase: "diurnal" | "nocturnal";
@@ -1247,7 +1247,7 @@ export const planetaryAlchemyAnalysis = {
       };
     };
   } | null => {
-    const isDaytime = options?.isDaytime ?? true;
+    const { isDaytime } = options;
     const target = getPlanetaryAlchemicalEffect(targetPlanet, isDaytime);
     if (!target) return null;
 
