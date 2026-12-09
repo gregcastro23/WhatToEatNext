@@ -34,6 +34,15 @@ import { calculateAspectESMSModifications } from "./aspectESMSEffects";
 // `positions` imports only astronomy-engine, the logger and types, so this
 // direction introduces no cycle.
 import { isDiurnalAt } from "./astrology/positions";
+import {
+  resolvePhysicsModelVersion,
+  type PhysicsModelVersion,
+} from "./physicsModelVersion";
+import {
+  aggregateZodiacElementalsV2,
+  calculateAlchemicalFromPlanetsDetailedV2,
+  type V2AspectContribution,
+} from "./physicsV2";
 
 export type { AlchemicalProperties };
 
@@ -605,6 +614,8 @@ export interface AlchemicalPlanetPosition {
   distance?: number;
   /** Alias used by oscillator callers. */
   distanceAu?: number;
+  /** Signed daily ecliptic motion in deg/day for `esms-v2.0` kinematics (Decision 11). */
+  longitudeSpeed?: number;
 }
 
 export type AlchemicalPlanetPositions = Record<
@@ -655,6 +666,8 @@ function resolveDignityLongitude(
 export interface AlchemicalCalculationOptions {
   /** Inject the historical Aries vessel when a legacy surface lacks an Ascendant. */
   injectAscendant?: boolean;
+  /** Unified Physics model version ("v1" default; "esms-v2.0" routes to Track B). */
+  modelVersion?: PhysicsModelVersion | string | null;
 }
 
 /** One body's Layer-1 × Layer-2 contribution to the ESMS totals. */
@@ -697,12 +710,20 @@ export interface EnhancedPlanetContribution {
 export interface EnhancedAlchemicalDetail {
   /** Identical to what {@link calculateAlchemicalFromPlanets} returns. */
   totals: AlchemicalProperties;
-  /** Per-body Layer 1×2 contributions. Guaranteed: Σ perPlanet + aspectModifications = totals. */
+  /** Per-body Layer 1×2 contributions (v1) or susceptibility-attributed totals (v2). */
   perPlanet: Record<string, EnhancedPlanetContribution>;
   /** Layer-3 total (0 when no aspects were supplied). */
   aspectModifications: AlchemicalProperties;
   /** True when the grounding Ascendant was injected rather than supplied. */
   ascendantInjected: boolean;
+  /** Populated on `esms-v2.0` outputs ("esms-v2.0"). */
+  physicsVersion?: PhysicsModelVersion;
+  /** Unclamped totals prior to `1e-6` floor clamp (`esms-v2.0`). */
+  rawTotals?: AlchemicalProperties;
+  /** Explicit Decision 16 reconciliation residual `totals - Σ perPlanet.esms` (`esms-v2.0`). */
+  residual?: AlchemicalProperties;
+  /** Evaluated 5-major aspect interaction records (`esms-v2.0`). */
+  aspects?: V2AspectContribution[];
 }
 
 const CANONICAL_ESMS_BODY_BY_LOWER = new Map<
@@ -751,6 +772,14 @@ export function calculateAlchemicalFromPlanetsDetailed(
   diurnal: boolean,
   options: AlchemicalCalculationOptions = {},
 ): EnhancedAlchemicalDetail {
+  if (resolvePhysicsModelVersion(options.modelVersion) === "esms-v2.0") {
+    return calculateAlchemicalFromPlanetsDetailedV2(
+      planetaryPositions,
+      diurnal,
+      options,
+    );
+  }
+
   const totals: AlchemicalProperties = {
     Spirit: 0,
     Essence: 0,
@@ -883,9 +912,13 @@ export function calculateAlchemicalFromPlanetsDetailed(
 export function calculateAlchemicalFromPlanets(
   planetaryPositions: AlchemicalPlanetPositions,
   diurnal: boolean,
+  options: AlchemicalCalculationOptions = {},
 ): AlchemicalProperties {
-  return calculateAlchemicalFromPlanetsDetailed(planetaryPositions, diurnal)
-    .totals;
+  return calculateAlchemicalFromPlanetsDetailed(
+    planetaryPositions,
+    diurnal,
+    options,
+  ).totals;
 }
 
 /**
@@ -956,14 +989,20 @@ export function aggregateZodiacElementals(planetaryPositions: {
  * Excluded bodies carry no mass and are filtered with `isExcludedAspectBody`.
  */
 export function aggregateEnhancedZodiacElementals(
-  planetaryPositions: Record<string, string>,
+  planetaryPositions: AlchemicalPlanetPositions,
   isDiurnal: boolean,
+  modelVersion?: PhysicsModelVersion | string | null,
 ): ElementalProperties {
+  if (resolvePhysicsModelVersion(modelVersion) === "esms-v2.0") {
+    return aggregateZodiacElementalsV2(planetaryPositions, isDiurnal);
+  }
+
   const totals: Record<AlchemicalElement, number> = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
   let count = 0;
 
   for (const planet in planetaryPositions) {
-    const sign = planetaryPositions[planet] ?? "";
+    const raw = planetaryPositions[planet];
+    const sign = typeof raw === "string" ? raw : raw?.sign ?? "";
     const signElement = lookupZodiacElement(sign);
 
     const sectInfo = getSectElements(planet);

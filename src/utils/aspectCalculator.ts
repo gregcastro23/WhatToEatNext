@@ -1,5 +1,10 @@
 import { _logger } from "@/lib/logger";
 import type { AspectType } from "@/types/alchemy";
+import { computeAspectKinematics } from "./aspectKinematics";
+import {
+  resolvePhysicsModelVersion,
+  type PhysicsModelVersion,
+} from "./physicsModelVersion";
 import type { AspectWithStrength } from "./aspectESMSEffects";
 
 /**
@@ -16,6 +21,8 @@ export interface PlanetaryPositionData {
   exactLongitude?: number;
   /** Geocentric distance in AU; ignored by aspect geometry, used by ESMS Λ. */
   distance?: number;
+  /** Signed daily ecliptic motion in deg/day for `esms-v2.0` applying kinematics. */
+  longitudeSpeed?: number;
   isRetrograde?: boolean;
 }
 
@@ -247,37 +254,128 @@ export function calculateComprehensiveAspects(
  * longitude is absent. Bodies missing a sign are skipped, and fewer than two
  * usable bodies yields no aspects.
  */
-export function buildAspectsWithStrength(
+const ASPECT_ANGLES_BY_TYPE: Readonly<Partial<Record<AspectType, number>>> = {
+  conjunction: 0,
+  opposition: 180,
+  trine: 120,
+  square: 90,
+  sextile: 60,
+  quincunx: 150,
+  inconjunct: 150,
+  "semi-sextile": 30,
+  sesquisquare: 135,
+  semisquare: 45,
+  quintile: 72,
+  biquintile: 144,
+};
+
+const V2_MOTION_MULTIPLIER = {
+  applying: 8 / 7,
+  stationary: 1,
+  separating: 6 / 7,
+};
+
+function resolveNormalizedLongitude(pos: PlanetaryPositionData): number | null {
+  if (typeof pos.exactLongitude === "number" && Number.isFinite(pos.exactLongitude)) {
+    return pos.exactLongitude;
+  }
+  return signDegreeToLongitude(pos.sign, pos.degree);
+}
+
+function normalizeAspectInputPositions(
   positions: Record<string, unknown>,
-): AspectWithStrength[] {
+): Record<string, PlanetaryPositionData> {
   const normalized: Record<string, PlanetaryPositionData> = {};
   for (const [planet, raw] of Object.entries(positions)) {
     if (!raw || typeof raw !== "object") continue;
-    const pos = raw as { sign?: unknown; degree?: unknown; exactLongitude?: unknown };
-    if (pos.sign == null) continue;
+    const rawSign: unknown = Reflect.get(raw, "sign");
+    if (rawSign == null) continue;
+    const rawExact: unknown = Reflect.get(raw, "exactLongitude");
+    const rawDegree: unknown = Reflect.get(raw, "degree");
+    const rawSpeed: unknown = Reflect.get(raw, "longitudeSpeed");
     const exactLongitude =
-      typeof pos.exactLongitude === "number" ? pos.exactLongitude : undefined;
+      typeof rawExact === "number" && Number.isFinite(rawExact)
+        ? rawExact
+        : undefined;
     const degree =
-      typeof pos.degree === "number"
-        ? pos.degree
+      typeof rawDegree === "number" && Number.isFinite(rawDegree)
+        ? rawDegree
         : exactLongitude !== undefined
           ? exactLongitude % 30
           : 0;
+    const longitudeSpeed =
+      typeof rawSpeed === "number" && Number.isFinite(rawSpeed)
+        ? rawSpeed
+        : undefined;
     normalized[planet] = {
-      sign: String(pos.sign).toLowerCase(),
+      sign: String(rawSign).toLowerCase(),
       degree,
       ...(exactLongitude !== undefined ? { exactLongitude } : {}),
+      ...(longitudeSpeed !== undefined ? { longitudeSpeed } : {}),
     };
   }
+  return normalized;
+}
 
-  if (Object.keys(normalized).length < 2) return [];
-
-  return calculateComprehensiveAspects(normalized).map((aspect) => ({
+function toV2KinematicAspect(
+  aspect: AspectData,
+  normalized: Readonly<Record<string, PlanetaryPositionData>>,
+): AspectWithStrength {
+  const pos1 = normalized[aspect.planet1];
+  const pos2 = normalized[aspect.planet2];
+  const idealAngle = ASPECT_ANGLES_BY_TYPE[aspect.type];
+  if (
+    pos1 &&
+    pos2 &&
+    idealAngle !== undefined &&
+    pos1.longitudeSpeed !== undefined &&
+    pos2.longitudeSpeed !== undefined
+  ) {
+    const long1 = resolveNormalizedLongitude(pos1);
+    const long2 = resolveNormalizedLongitude(pos2);
+    if (long1 !== null && long2 !== null) {
+      const kin = computeAspectKinematics(
+        long1,
+        long2,
+        idealAngle,
+        pos1.longitudeSpeed,
+        pos2.longitudeSpeed,
+      );
+      const motionMultiplier = V2_MOTION_MULTIPLIER[kin.state];
+      return {
+        planet1: aspect.planet1,
+        planet2: aspect.planet2,
+        type: aspect.type,
+        strength: aspect.strength * motionMultiplier,
+        kinematicState: kin.state,
+        motionMultiplier,
+      };
+    }
+  }
+  return {
     planet1: aspect.planet1,
     planet2: aspect.planet2,
     type: aspect.type,
     strength: aspect.strength,
-  }));
+  };
+}
+
+export function buildAspectsWithStrength(
+  positions: Record<string, unknown>,
+  modelVersion?: PhysicsModelVersion | string | null,
+): AspectWithStrength[] {
+  const normalized = normalizeAspectInputPositions(positions);
+  if (Object.keys(normalized).length < 2) return [];
+  const computed = calculateComprehensiveAspects(normalized);
+  if (resolvePhysicsModelVersion(modelVersion) !== "esms-v2.0") {
+    return computed.map((aspect) => ({
+      planet1: aspect.planet1,
+      planet2: aspect.planet2,
+      type: aspect.type,
+      strength: aspect.strength,
+    }));
+  }
+  return computed.map((aspect) => toV2KinematicAspect(aspect, normalized));
 }
 
 /**
@@ -292,10 +390,24 @@ export function buildAspectsWithStrength(
  * `birth-chart/page.tsx`.
  */
 export function buildAspectsFromChartPlanets(
-  planets: ReadonlyArray<{ name?: unknown; sign?: unknown; position?: unknown }> | null | undefined,
+  planets:
+    | ReadonlyArray<{
+        name?: unknown;
+        sign?: unknown;
+        position?: unknown;
+        longitudeSpeed?: unknown;
+      }>
+    | null
+    | undefined,
+  modelVersion?: PhysicsModelVersion | string | null,
 ): AspectWithStrength[] {
   if (!Array.isArray(planets)) return [];
-  const planetList: ReadonlyArray<{ name?: unknown; sign?: unknown; position?: unknown }> = planets;
+  const planetList: ReadonlyArray<{
+    name?: unknown;
+    sign?: unknown;
+    position?: unknown;
+    longitudeSpeed?: unknown;
+  }> = planets;
   const positions: Record<string, unknown> = {};
   for (const planet of planetList) {
     if (
@@ -303,10 +415,17 @@ export function buildAspectsFromChartPlanets(
       typeof planet.position === "number" &&
       planet.position > 0
     ) {
-      positions[planet.name] = { sign: planet.sign, exactLongitude: planet.position };
+      positions[planet.name] = {
+        sign: planet.sign,
+        exactLongitude: planet.position,
+        ...(typeof planet.longitudeSpeed === "number" &&
+        Number.isFinite(planet.longitudeSpeed)
+          ? { longitudeSpeed: planet.longitudeSpeed }
+          : {}),
+      };
     }
   }
-  return buildAspectsWithStrength(positions);
+  return buildAspectsWithStrength(positions, modelVersion);
 }
 
 /**

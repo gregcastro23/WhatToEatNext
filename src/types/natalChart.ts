@@ -84,6 +84,10 @@ export interface PlanetInfo {
    * legacy data as suspect rather than as a placement.
    */
   position: number;
+  /** Signed daily ecliptic motion in deg/day (negative when retrograde). */
+  longitudeSpeed?: number;
+  /** Geocentric distance in AU for `Λ = M̂(r̄/r)²`. */
+  distance?: number;
 }
 
 /**
