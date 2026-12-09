@@ -1,3 +1,12 @@
+import {
+  scoreCookingMethodV2,
+} from "@/lib/cookingMethods/methodScoringEngine";
+import { extractMethodObserverContext } from "@/lib/cookingMethods/observerTime";
+import type {
+  CookingMethodScoreBreakdown,
+  ScoreTier,
+  ScoreTierLabel,
+} from "@/lib/cookingMethods/scoreTypes";
 import { _logger } from "@/lib/logger";
 import type {
   BasicThermodynamicProperties,
@@ -498,13 +507,21 @@ export function getRecommendedCookingMethods(
   elementalComposition: ElementalProperties,
   currentZodiac?: string,
   planets?: string[],
-  season = getCurrentSeason(),
+  season?: Season,
   culturalPreference?: string,
   _dietaryPreferences?: string[],
-  availableTools?: string[],
+  availableToolsOrOptions?:
+    | string[]
+    | { availableTools?: string[]; observerNow?: Date },
 ): Array<{
   name: string;
   score: number;
+  overallScore: number;
+  tier: ScoreTier;
+  tierLabel: ScoreTierLabel;
+  breakdown: CookingMethodScoreBreakdown;
+  kineticResistance: number;
+  thermodynamicBaseScore: number;
   description: string;
   reasons: string[];
   elementalEffect: ElementalProperties;
@@ -512,100 +529,84 @@ export function getRecommendedCookingMethods(
   thermodynamics: BasicThermodynamicProperties;
   variations: CookingMethodData[];
 }> {
+  const availableTools = Array.isArray(availableToolsOrOptions)
+    ? availableToolsOrOptions
+    : availableToolsOrOptions?.availableTools;
+  const observerNow = Array.isArray(availableToolsOrOptions)
+    ? undefined
+    : availableToolsOrOptions?.observerNow;
+  const resolvedSeason = season ?? extractMethodObserverContext(observerNow).legacySeason;
   const recommendations: Array<{
     method: CookingMethodData;
     score: number;
+    overallScore: number;
+    tier: ScoreTier;
+    tierLabel: ScoreTierLabel;
+    breakdown: CookingMethodScoreBreakdown;
+    kineticResistance: number;
+    thermodynamicBaseScore: number;
     reasons: string[];
     thermodynamics: BasicThermodynamicProperties;
   }> = [];
 
-  // Score each cooking method
   for (const method of Object.values(allCookingMethodsCombined)) {
     if (!method) continue;
-    let score = 0.5; // Base score
-    const reasons: string[] = [];
-    // Elemental compatibility (40% weight)
     const elementalEffect = method.elementalEffect ?? createElementalProperties();
-    const elementalScore = calculateEnhancedElementalCompatibility(
+    const thermodynamics = getMethodThermodynamics(method);
+    const gregsEnergy =
+      typeof thermodynamics.gregsEnergy === "number" && Number.isFinite(thermodynamics.gregsEnergy)
+        ? thermodynamics.gregsEnergy
+        : thermodynamics.heat - thermodynamics.entropy * thermodynamics.reactivity;
+
+    const v2 = scoreCookingMethodV2({
+      methodId: String(method.id ?? method.name ?? "unknown"),
+      methodName: String(method.name ?? method.id ?? "unknown"),
+      ...(method.category ? { category: method.category } : {}),
       elementalEffect,
-      elementalComposition,
-    );
-    score += elementalScore * 0.4;
-    if (elementalScore > 0.7) {
-      reasons.push("Strong elemental alignment");
-    }
+      thermodynamics,
+      gregsEnergy,
+      ...(method.duration ? { duration: method.duration } : {}),
+      ...(method.astrologicalInfluences ? { astrologicalInfluences: method.astrologicalInfluences } : {}),
+      ...(method.seasonalPreference ? { seasonalPreference: method.seasonalPreference } : {}),
+      ...(method.culturalOrigin ? { culturalOrigin: method.culturalOrigin } : {}),
+      ...(method.toolsRequired ? { toolsRequired: method.toolsRequired } : {}),
+      targetElemental: elementalComposition,
+      ...(currentZodiac ? { currentZodiac } : {}),
+      ...(planets ? { activePlanets: planets } : {}),
+      season: resolvedSeason,
+      ...(observerNow ? { observerNow } : {}),
+      ...(culturalPreference ? { culturalPreference } : {}),
+      ...(availableTools ? { availableTools } : {}),
+    });
 
-    // Zodiac compatibility (20% weight)
-    const { astrologicalInfluences } = method;
-    const favorableZodiac = astrologicalInfluences?.favorableZodiac ?? [];
-    if (currentZodiac && favorableZodiac.length > 0) {
-      const zodiacMatch = favorableZodiac.includes(currentZodiac);
-      if (zodiacMatch) {
-        score += 0.2;
-        reasons.push(`Favorable for ${currentZodiac}`);
-      }
-    }
-
-    // Planetary compatibility (15% weight)
-    const dominantPlanets = astrologicalInfluences?.dominantPlanets ?? [];
-    if (planets && dominantPlanets.length > 0) {
-      const planetMatch = planets.some((planet) =>
-        dominantPlanets.includes(planet),
-      );
-      if (planetMatch) {
-        score += 0.15;
-        reasons.push("Planetary alignment");
-      }
-    }
-
-    // Seasonal compatibility (10% weight)
-    const seasonalPreference = method.seasonalPreference ?? [];
-    if (seasonalPreference.includes(season)) {
-      score += 0.1;
-      reasons.push(`Perfect for ${season}`);
-    }
-
-    // Cultural preference (10% weight)
-    const culturalOrigin = String(method.culturalOrigin ?? "");
-    if (culturalPreference && culturalOrigin === culturalPreference) {
-      score += 0.1;
-      reasons.push(`${culturalPreference} tradition`);
-    }
-
-    // Tool availability (5% weight)
-    const { toolsRequired } = method;
-    if (availableTools && toolsRequired && toolsRequired.length > 0) {
-      const toolsAvailable = toolsRequired.every((tool) =>
-        availableTools.some((available) =>
-          available.toLowerCase().includes(tool.toLowerCase()),
-        ),
-      );
-      if (toolsAvailable) {
-        score += 0.05;
-        reasons.push("Tools available");
-      }
-    }
-
-    // Get thermodynamic properties
-    const thermodynamics = getMethodThermodynamics(
-      method,
-    );
+    const score = v2.legacyScore01;
 
     recommendations.push({
       method,
       score: Math.min(1, score),
-      reasons,
+      overallScore: v2.overallScore,
+      tier: v2.tier,
+      tierLabel: v2.tierLabel,
+      breakdown: v2.breakdown,
+      kineticResistance: v2.kineticResistance,
+      thermodynamicBaseScore: v2.thermodynamicBaseScore,
+      reasons: v2.reasons,
       thermodynamics,
     });
   }
 
-  // Sort by score and return top recommendations
   return recommendations
-    .sort((a, b) => b.score - a.score)
+    .sort((a, b) => b.overallScore - a.overallScore || b.score - a.score)
     .slice(0, 10)
     .map((rec) => ({
       name: rec.method.name ?? rec.method.id ?? "unknown",
       score: rec.score,
+      overallScore: rec.overallScore,
+      tier: rec.tier,
+      tierLabel: rec.tierLabel,
+      breakdown: rec.breakdown,
+      kineticResistance: rec.kineticResistance,
+      thermodynamicBaseScore: rec.thermodynamicBaseScore,
       description: rec.method.description ?? "",
       reasons: rec.reasons,
       elementalEffect: rec.method.elementalEffect ?? createElementalProperties(),
@@ -696,38 +697,27 @@ export function calculateMethodScore(
   method: CookingMethodData,
   astroState: AstrologicalState,
 ): number {
-  let score = 0.5; // Base score
-
-  // Elemental compatibility
   const methodElemental = getMethodElementalProfile(method);
   const astroElemental = getAstrologicalElementalProfile(astroState);
   const elementalCompatibility = calculateElementalCompatibility(
     methodElemental,
     astroElemental,
   );
-  score += elementalCompatibility * 0.4;
+  const thermoBase = calculateThermodynamicBaseScore(getMethodThermodynamics(method));
+  const lunarAffinity = astroState.lunarPhase
+    ? calculateLunarMethodAffinity(method, astroState.lunarPhase)
+    : 0.5;
+  const aspectAffinity = astroState.aspects
+    ? _calculateAspectMethodAffinity(astroState.aspects, method)
+    : 0.5;
 
-  // Lunar phase compatibility
-  if (astroState.lunarPhase) {
-    const lunarAffinity = calculateLunarMethodAffinity(
-      method,
-      astroState.lunarPhase,
-    );
-    score += lunarAffinity * 0.3;
-  }
+  const score =
+    elementalCompatibility * 0.35 +
+    thermoBase * 0.25 +
+    lunarAffinity * 0.2 +
+    aspectAffinity * 0.2;
 
-
-  // Planetary aspects compatibility
-  if (astroState.aspects) {
-    // ✅ Pattern MM-1: Type assertion to resolve PlanetaryAspect[] import mismatch
-    const aspectAffinity = _calculateAspectMethodAffinity(
-      astroState.aspects,
-      method,
-    );
-    score += aspectAffinity * 0.3;
-  }
-
-  return Math.min(1, score);
+  return Math.max(0, Math.min(1, score));
 }
 
 export function getMethodElementalProfile(
@@ -911,7 +901,7 @@ export function getHolisticCookingRecommendations(
     // Format the results with safe property access
     return filteredRecs.slice(0, limit || 5).map((rec) => ({
       method: rec.name,
-      compatibility: (Number(rec.score) || 0) * 100,
+      compatibility: Number((rec.overallScore || rec.score * 100).toFixed(1)),
       ...(includeReasons ? { reason: String(rec.reasons[0]) || `Good match for ${ingredient.name}` } : {}),
     }));
   } catch (error) {

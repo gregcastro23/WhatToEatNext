@@ -1740,29 +1740,29 @@
     "syncCount": 10,
     "syncTop": [
       {
-        "name": "braising",
-        "score": 0.8571,
-        "heat": 0.55
-      },
-      {
         "name": "tilt-skillet",
-        "score": 0.8526,
+        "score": 0.81,
         "heat": 0.5
       },
       {
+        "name": "stir-frying",
+        "score": 0.739,
+        "heat": 0.8
+      },
+      {
+        "name": "braising",
+        "score": 0.72,
+        "heat": 0.55
+      },
+      {
+        "name": "Pressure Cooking",
+        "score": 0.712,
+        "heat": 0.7
+      },
+      {
         "name": "roasting",
-        "score": 0.8371,
+        "score": 0.696,
         "heat": 0.75
-      },
-      {
-        "name": "fermentation",
-        "score": 0.8371,
-        "heat": 0.2
-      },
-      {
-        "name": "frying",
-        "score": 0.8343,
-        "heat": 0.85
       }
     ]
   },
