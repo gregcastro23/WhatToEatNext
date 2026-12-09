@@ -1,4 +1,5 @@
 // Keep this file focused on seasonal data only, removing any elemental balance references
+import { extractMethodObserverContext } from "@/lib/cookingMethods/observerTime";
 import type { Season } from "@/types/alchemy";
 import { seasonalPatterns } from "./seasonalPatterns";
 import { seasonalUsage, type SeasonUsageData } from "./seasonalUsage";
@@ -10,15 +11,11 @@ export interface SeasonalData {
 }
 
 /**
- * Get current season based on date
+ * Get current season based on date, anchored to the New York observer meridian
+ * so host-OS `TZ=UTC` never shifts month boundaries differently from dev.
  */
-export function getCurrentSeason(): Season {
-  const month = new Date().getMonth();
-
-  if (month >= 2 && month <= 4) return "spring";
-  if (month >= 5 && month <= 7) return "summer";
-  if (month >= 8 && month <= 10) return "fall";
-  return "winter";
+export function getCurrentSeason(now: Date = new Date()): Season {
+  return extractMethodObserverContext(now).legacySeason;
 }
 
 /**

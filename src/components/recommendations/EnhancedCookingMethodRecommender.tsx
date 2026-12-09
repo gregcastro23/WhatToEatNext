@@ -26,6 +26,20 @@ import {
 } from "@/components/cooking-methods/MethodPhysicsPanels";
 import { CookingEquipmentPanel } from "@/components/CookingEquipmentPanel";
 import {
+  MethodAlchemyTabPanel,
+  VolatilityBadge,
+  classifyMonica,
+} from "@/components/recommendations/cooking-methods/MethodAlchemyTabPanel";
+import { MethodCompareDeltaPanel } from "@/components/recommendations/cooking-methods/MethodCompareDeltaPanel";
+import {
+  EMPTY_METHOD_FILTER_CHIPS,
+  MethodFilterChipBar,
+} from "@/components/recommendations/cooking-methods/MethodFilterChipBar";
+import {
+  MethodAxisBreakdownPanel,
+  MethodOverallScoreBadge,
+} from "@/components/recommendations/cooking-methods/MethodScoreBadge";
+import {
   Chip,
   Divider,
   ELEMENT_ACCENT,
@@ -62,6 +76,19 @@ import {
 import { useUserElementalBias } from "@/hooks/useUserElementalBias";
 import { readJson } from "@/lib/api/json";
 import { buildMethodMetrics } from "@/lib/cooking/methodMetrics";
+import {
+  matchesMethodFilterChips,
+  scoreCookingMethodV2,
+} from "@/lib/cookingMethods/methodScoringEngine";
+import { extractMethodObserverContext } from "@/lib/cookingMethods/observerTime";
+import {
+  classifyScoreTier,
+  hasAnyActiveMethodFilter,
+  type ActiveMethodFilterChips,
+  type ConcreteMethodCategoryId,
+  type MethodCategoryId,
+  type MethodFilterChipKey,
+} from "@/lib/cookingMethods/scoreTypes";
 import { logger as _logger } from "@/lib/logger";
 import type {
   AlchemicalProperties,
@@ -69,7 +96,6 @@ import type {
 } from "@/types/alchemy";
 import type { CookingMethodData, CookingMethodKineticProfile } from "@/types/cookingMethod";
 import { getCookingMethodPillar } from "@/utils/alchemicalPillarUtils";
-import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import {
   calculateMethodSpecificKinetics,
   getKineticProfile,
@@ -172,11 +198,17 @@ function computeTransformedESMS(
 }
 
 interface CategoryConfig {
-  id: string;
+  id: ConcreteMethodCategoryId;
   name: string;
   icon: string;
   methods: Record<string, MethodData>;
 }
+
+const ALL_METHODS_TAB: { id: MethodCategoryId; name: string; icon: string } = {
+  id: "all",
+  name: "All Methods",
+  icon: "✦",
+};
 
 /**
  * Tab order encodes the editorial ruling behind this surface: physical
@@ -254,63 +286,6 @@ function normalizePlanetaryPositions(contextPositions: Record<string, unknown> |
   return normalized;
 }
 
-/**
- * Volatility band for the Monica constant.
- *
- * `[CHANGED]` These were `bg-red-100` / `text-red-700` pairs — Tailwind's
- * light-mode ramp, which on `#07060B` rendered as bright pastel lozenges with
- * near-black text. Each band is now a tinted border over a 10% wash of its own
- * hue, which is the chip grammar used everywhere else on this surface.
- */
-function classifyMonica(monica: number | null): { label: string; color: string; bgColor: string; badgeColor: string } {
-  if (monica === null || isNaN(monica))
-    return { label: "Undefined", color: "text-alchm-fg-mute", bgColor: "border-alchm-line-hi bg-white/[0.03]", badgeColor: "bg-alchm-fg-faint" };
-  if (monica > 10)
-    return { label: "Highly Volatile", color: "text-red-300", bgColor: "border-red-400/35 bg-red-500/10", badgeColor: "bg-red-400" };
-  if (monica > 5)
-    return { label: "Volatile", color: "text-orange-300", bgColor: "border-orange-400/35 bg-orange-500/10", badgeColor: "bg-orange-400" };
-  if (monica > 2)
-    return { label: "Transformative", color: "text-amber-300", bgColor: "border-amber-400/35 bg-amber-500/10", badgeColor: "bg-amber-400" };
-  if (monica > 1)
-    return { label: "Balanced", color: "text-emerald-300", bgColor: "border-emerald-400/35 bg-emerald-500/10", badgeColor: "bg-emerald-400" };
-  if (monica > 0.5)
-    return { label: "Stable", color: "text-sky-300", bgColor: "border-sky-400/35 bg-sky-500/10", badgeColor: "bg-sky-400" };
-  return { label: "Very Stable", color: "text-indigo-300", bgColor: "border-indigo-400/35 bg-indigo-500/10", badgeColor: "bg-indigo-400" };
-}
-
-/**
- * Kalchm spans eight orders of magnitude across the method corpus
- * (`[MEASURED 2026-08-16]` 8.6e-3 to 3.6e+5 on fallback ESMS, and past 9.5e+5
- * on live sky data), because it is a ratio of terms of the form Sᔆ·Eᴱ/(Mᴹ·Suˢᵘ).
- *
- * Rendered with `.toFixed(3)` that produced "958634.963" — ten characters of
- * false precision in a fixed-width card, which overflowed into the Monica cell
- * beside it. Neither the digits nor the layout survived.
- *
- * Scientific notation past four digits keeps every magnitude legible at a
- * constant width, and the log form is what actually carries meaning: Kalchm is
- * an equilibrium constant, so ln K is the quantity that behaves additively.
- */
-function formatKalchm(kalchm: number | null): { display: string; lnK: string | null } {
-  if (kalchm === null || !Number.isFinite(kalchm) || kalchm <= 0) {
-    return { display: "N/A", lnK: null };
-  }
-  const lnK = Math.log(kalchm);
-  if (kalchm >= 10000 || kalchm < 0.01) {
-    return { display: kalchm.toExponential(2), lnK: lnK.toFixed(2) };
-  }
-  return { display: kalchm.toFixed(3), lnK: lnK.toFixed(2) };
-}
-
-/**
- * Per-pillar accent.
- *
- * `[CHANGED]` The 14 entries were `bg-*-50` / `text-*-800` / `border-*-300` —
- * fourteen pale chips on a near-black page. Each is now the same hue expressed
- * as a 10% wash plus a 35% border, so the pillar identity survives without any
- * surface going light. `accent` is unchanged: it is consumed as a raw SVG
- * stroke, where it was already dark-safe.
- */
 function getPillarColors(pillarId: number): { bg: string; text: string; border: string; accent: string } {
   const map: Record<number, { bg: string; text: string; border: string; accent: string }> = {
     1: { bg: "bg-blue-500/10", text: "text-blue-300", border: "border-blue-400/35", accent: "#3b82f6" },
@@ -404,150 +379,6 @@ function ElementalSpider({ effect, size = 100 }: { effect: Record<string, number
   );
 }
 
-/**
- * Two elemental signatures on ONE graticule.
- *
- * The compare view previously drew two separate spiders side by side, which
- * makes the reader estimate a difference across a gap — the one thing a shared
- * axis exists to prevent. Solid trace is the left method, dashed is the right,
- * matching the legend beneath it.
- */
-const SPIDER_AXES = ["Fire", "Air", "Water", "Earth"] as const;
-
-function ElementalSpiderCompare({
-  a,
-  b,
-  accentA,
-  accentB,
-  size = 160,
-}: {
-  a: Record<string, number>;
-  b: Record<string, number>;
-  accentA: string;
-  accentB: string;
-  size?: number;
-}): React.ReactElement {
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.36;
-  const angleStep = (2 * Math.PI) / SPIDER_AXES.length;
-  const angleAt = (i: number): number => -Math.PI / 2 + i * angleStep;
-
-  const trace = (effect: Record<string, number>): string =>
-    SPIDER_AXES.map((key, i) => {
-      const value = effect[key] ?? 0;
-      return `${cx + r * value * Math.cos(angleAt(i))},${cy + r * value * Math.sin(angleAt(i))}`;
-    }).join(" ");
-
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} role="img" aria-label="Elemental signatures compared">
-      {[0.25, 0.5, 0.75, 1].map((ring) => (
-        <polygon
-          key={ring}
-          points={SPIDER_AXES.map((_, i) => `${cx + r * ring * Math.cos(angleAt(i))},${cy + r * ring * Math.sin(angleAt(i))}`).join(" ")}
-          fill="none"
-          stroke={CHART_RING}
-          strokeWidth="0.5"
-        />
-      ))}
-      {SPIDER_AXES.map((key, i) => (
-        <g key={key}>
-          <line x1={cx} y1={cy} x2={cx + r * Math.cos(angleAt(i))} y2={cy + r * Math.sin(angleAt(i))} stroke={CHART_SPOKE} strokeWidth="0.5" />
-          <text
-            x={cx + (r + 16) * Math.cos(angleAt(i))}
-            y={cy + (r + 16) * Math.sin(angleAt(i))}
-            textAnchor="middle"
-            dominantBaseline="middle"
-            fill={ELEMENT_ACCENT[key]}
-            className="font-mono text-[9px] uppercase"
-          >
-            {key}
-          </text>
-        </g>
-      ))}
-      <polygon points={trace(a)} fill={`${accentA}22`} stroke={accentA} strokeWidth="1.5" />
-      <polygon points={trace(b)} fill="none" stroke={accentB} strokeWidth="1.5" strokeDasharray="4 2" />
-    </svg>
-  );
-}
-
-// ============================================================================
-// SVG Radar Chart for Kinetic Profile
-// ============================================================================
-
-function KineticRadar({ profile, size = 120 }: { profile: { voltage: number; current: number; resistance: number; velocityFactor: number; momentumRetention: number; forceImpact: number }; size?: number }): React.ReactElement {
-  const cx = size / 2;
-  const cy = size / 2;
-  const r = size * 0.38;
-  const axes = [
-    { key: "voltage", label: "V", value: profile.voltage },
-    { key: "current", label: "I", value: profile.current },
-    { key: "velocityFactor", label: "Vel", value: profile.velocityFactor },
-    { key: "forceImpact", label: "F", value: profile.forceImpact },
-    { key: "momentumRetention", label: "Mom", value: profile.momentumRetention },
-    { key: "resistance", label: "R", value: profile.resistance },
-  ];
-  const n = axes.length;
-  const angleStep = (2 * Math.PI) / n;
-
-  const points = axes.map((a, i) => {
-    const angle = -Math.PI / 2 + i * angleStep;
-    return {
-      x: cx + r * a.value * Math.cos(angle),
-      y: cy + r * a.value * Math.sin(angle),
-      lx: cx + (r + 12) * Math.cos(angle),
-      ly: cy + (r + 12) * Math.sin(angle),
-      label: a.label,
-      value: a.value,
-    };
-  });
-
-  const polygon = points.map(p => `${p.x},${p.y}`).join(" ");
-  const rings = [0.25, 0.5, 0.75, 1.0];
-
-  return (
-    <svg width={size} height={size} viewBox={`0 0 ${size} ${size}`} className="drop-shadow-sm">
-      {rings.map(ring => (
-        <polygon
-          key={ring}
-          points={Array.from({ length: n }, (_, i) => {
-            const angle = -Math.PI / 2 + i * angleStep;
-            return `${cx + r * ring * Math.cos(angle)},${cy + r * ring * Math.sin(angle)}`;
-          }).join(" ")}
-          fill="none" stroke={CHART_RING} strokeWidth="0.5"
-        />
-      ))}
-      {axes.map((_, i) => {
-        const angle = -Math.PI / 2 + i * angleStep;
-        return <line key={i} x1={cx} y1={cy} x2={cx + r * Math.cos(angle)} y2={cy + r * Math.sin(angle)} stroke={CHART_SPOKE} strokeWidth="0.5" />;
-      })}
-      <polygon points={polygon} fill="rgba(192, 140, 255, 0.2)" stroke="#C08CFF" strokeWidth="1.5" />
-      {points.map((p, i) => (
-        <g key={i}>
-          <circle cx={p.x} cy={p.y} r="2.5" fill="#C08CFF" />
-          <text x={p.lx} y={p.ly} textAnchor="middle" dominantBaseline="middle" className="fill-alchm-fg-mute text-[8px] font-bold">{p.label}</text>
-        </g>
-      ))}
-    </svg>
-  );
-}
-
-// ============================================================================
-// Volatility Badge
-// ============================================================================
-
-function VolatilityBadge({ monica }: { monica: number | null }): React.ReactElement {
-  const cls = classifyMonica(monica);
-  return (
-    <span
-      className={`inline-flex items-center gap-1.5 rounded-full border px-2 py-0.5 font-mono text-[10px] font-medium uppercase leading-none tracking-[0.08em] ${cls.bgColor} ${cls.color}`}
-    >
-      <span className={`h-1.5 w-1.5 rounded-full ${cls.badgeColor}`} />
-      {cls.label}
-    </span>
-  );
-}
-
 // ============================================================================
 // Component Props
 // ============================================================================
@@ -561,7 +392,8 @@ interface EnhancedCookingMethodRecommenderProps {
 // ============================================================================
 
 export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }: EnhancedCookingMethodRecommenderProps = {}): React.ReactElement {
-  const [selectedCategory, setSelectedCategory] = useState<string>("dry");
+  const [selectedCategory, setSelectedCategory] = useState<MethodCategoryId>("all");
+  const [activeFilterChips, setActiveFilterChips] = useState<ActiveMethodFilterChips>(EMPTY_METHOD_FILTER_CHIPS);
   const [expandedMethod, setExpandedMethod] = useState<string | null>(null);
   const [expandedTab, setExpandedTab] = useState<ExpandedTab>("overview");
   const [focusMode, setFocusMode] = useState<FocusMode>("harmony");
@@ -636,11 +468,19 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
   }, []);
 
 
-  // ── Compute all methods with full metrics + Harmony Index ──
-  const currentMethods = useMemo(() => {
-    const category = categories.find((cat) => cat.id === selectedCategory);
-    if (!category) return [];
+  // ── Compute all methods with full Overall Score v2 + Harmony Index ──
+  const handleToggleFilterChip = useCallback((key: MethodFilterChipKey): void => {
+    setActiveFilterChips((prev) => ({ ...prev, [key]: !prev[key] }));
+  }, []);
 
+  const currentMethods = useMemo(() => {
+    const activeCategories =
+      selectedCategory === "all"
+        ? categories
+        : categories.filter((cat) => cat.id === selectedCategory);
+    if (activeCategories.length === 0) return [];
+
+    const observer = extractMethodObserverContext();
     const esmsPositions: AlchemicalPlanetPositions =
       Object.keys(contextPlanetaryPositions).length > 0
         ? (Object.fromEntries(
@@ -651,7 +491,7 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
         : planetaryPositions;
     const planetaryDerivedESMS = calculateAlchemicalFromPlanets(
       esmsPositions,
-      isCurrentSkyDiurnal(),
+      observer.isDiurnal,
     );
     const baseAlchemicalProperties = currentMoment?.quantities
       ? {
@@ -661,8 +501,18 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
         Substance: currentMoment.quantities.Substance,
       }
       : planetaryDerivedESMS;
+    const targetElemental: ElementalProperties = currentMoment?.circuit.elementalBalance ?? {
+      Fire: 0.25,
+      Water: 0.25,
+      Earth: 0.25,
+      Air: 0.25,
+    };
+    const highStress =
+      currentMoment?.circuit.forceClassification === "accelerating" &&
+      currentMoment.circuit.forceMagnitude > 0.25;
 
-    const methods = Object.entries(category.methods).flatMap(([id, method]) => {
+    const methods = activeCategories.flatMap((cat) =>
+      Object.entries(cat.methods).flatMap(([id, method]) => {
       // Thermodynamics gate — FIRST, because everything below it is scored.
       //
       // `[MEASURED 2026-08-17]` This chain used to end in
@@ -759,16 +609,63 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
           ...(userBias ? { userElementalBias: userBias } : {}),
         },
         userIntent,
-        {
-          highStress:
-            currentMoment?.circuit.forceClassification === "accelerating" &&
-            currentMoment.circuit.forceMagnitude > 0.25,
-        },
+        { highStress },
         focusMode,
       );
 
+      const methodThermoFull = {
+        heat: methodThermo.heat,
+        entropy: methodThermo.entropy,
+        reactivity: methodThermo.reactivity,
+        gregsEnergy,
+      };
+
+      if (
+        !matchesMethodFilterChips(
+          {
+            id,
+            categoryId: cat.id,
+            thermodynamics: methodThermoFull,
+            ...(duration ? { duration } : {}),
+            ...(kProfile ? { kineticVelocityFactor: kProfile.velocityFactor } : {}),
+          },
+          activeFilterChips,
+        )
+      ) {
+        return [];
+      }
+
+      const v2Score = scoreCookingMethodV2({
+        methodId: id,
+        methodName: method.name,
+        category: cat.id,
+        elementalEffect,
+        thermodynamics: methodThermoFull,
+        gregsEnergy,
+        monica,
+        ...(duration ? { duration } : {}),
+        ...(methodKineticProfile ? { kineticProfile: methodKineticProfile } : {}),
+        ...(kinetics
+          ? {
+              kineticResistance: kinetics.kineticResistance ?? kinetics.inertia,
+              kineticPower: kinetics.power,
+            }
+          : {}),
+        transformedESMS,
+        ...(method.toolsRequired ? { toolsRequired: method.toolsRequired } : {}),
+        targetElemental,
+        targetESMS: baseAlchemicalProperties,
+        userElementalBias: userBias,
+        focusMode,
+        userIntent,
+        highStress,
+      });
+
       return [{
         id, ...method,
+        thermodynamicProperties: methodThermoFull,
+        categoryId: cat.id,
+        categoryLabel: cat.name,
         elementalEffect,
         alchemicalProperties: transformedESMS,
         baseESMS,
@@ -782,14 +679,28 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
         monicaScoreResult,
         kProfile,
         harmony,
+        v2Score,
         referenceProfile,
         physicsMetrics,
       }];
-    });
+    }),
+    );
 
-    // Sort by Harmony Index (primary sort for all focus modes)
-    return methods.sort((a, b) => b.harmony.harmonyIndex - a.harmony.harmonyIndex);
-  }, [selectedCategory, planetaryPositions, contextPlanetaryPositions, focusMode, userIntent, currentMoment, userBias]);
+    return methods.sort(
+      (a, b) =>
+        b.v2Score.overallScore - a.v2Score.overallScore ||
+        b.harmony.harmonyIndex - a.harmony.harmonyIndex,
+    );
+  }, [
+    selectedCategory,
+    activeFilterChips,
+    planetaryPositions,
+    contextPlanetaryPositions,
+    focusMode,
+    userIntent,
+    currentMoment,
+    userBias,
+  ]);
 
 
   const loadAlignedRecipes = useCallback(async (methodId: string): Promise<void> => {
@@ -891,11 +802,23 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
               {alignedRecipes.map(recipe => (
                 <div key={recipe.id} className="group relative flex flex-col justify-between rounded-lg border border-white/5 bg-transparent/5 p-4 hover:border-purple-500/50 hover:bg-transparent/10 transition-colors">
                   <div>
-                    <div className="flex justify-between items-start mb-2">
+                    <div className="flex justify-between items-start gap-2 mb-2">
                       <h5 className="font-semibold text-gray-200 text-sm">{recipe.name}</h5>
-                      <span className="text-xs font-bold px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400">
-                        {Math.round(recipe.matchScore)}% Match
-                      </span>
+                      {(() => {
+                        const score = Math.max(
+                          0,
+                          Math.min(100, recipe.matchScore <= 1 ? recipe.matchScore * 100 : recipe.matchScore),
+                        );
+                        const tier = classifyScoreTier(score);
+                        return (
+                          <MethodOverallScoreBadge
+                            score={score}
+                            tier={tier.tier}
+                            tierLabel={tier.label}
+                            compact
+                          />
+                        );
+                      })()}
                     </div>
                     <div className="text-xs text-brand text-purple-400">{recipe.cuisine ?? "Global"}</div>
                   </div>
@@ -921,41 +844,32 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
   // RENDER: Overview Tab
   // ============================================================================
   const renderOverviewTab = (method: (typeof currentMethods)[0]): React.ReactElement => {
-    const { pillar, harmony, physicsMetrics: physics } = method;
+    const { pillar, v2Score, physicsMetrics: physics } = method;
     const pillarColors = pillar ? getPillarColors(pillar.id) : null;
 
 
     return (
       <div className="space-y-4">
-        {/* Harmony Index + Transformation Overview */}
+        {/* Overall Score + 5-Axis Breakdown */}
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Harmony Index */}
           <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-            <h4 className="text-sm font-bold text-gray-300 mb-3">Harmony Index</h4>
-            <div className="flex items-center gap-5">
-              <HarmonyRing value={harmony.harmonyIndex} size={80} />
-              <div className="space-y-2 flex-1">
-                <div className="text-lg font-bold text-gray-200">{harmony.label}</div>
-                <div className="space-y-1">
-                  {[
-                    { n: "Stability", v: harmony.breakdown.stabilityResonance },
-                    { n: "Intent", v: harmony.breakdown.intentAlignment },
-                    { n: "Thermo", v: harmony.breakdown.thermoEfficiency },
-                    { n: "Balance", v: harmony.breakdown.alchemicalBalance },
-                    { n: "Speed", v: harmony.breakdown.speedFactor },
-                    ...(harmony.breakdown.personalAlignment != null
-                      ? [{ n: "Personal", v: harmony.breakdown.personalAlignment }]
-                      : []),
-                  ].map(({ n, v }) => (
-                    <div key={n} className="flex items-center gap-2 text-xs">
-                      <span className="w-14 text-gray-500">{n}</span>
-                      <div className="flex-1 h-1.5 bg-white/10 rounded-full overflow-hidden">
-                        <div className="h-full bg-indigo-400 rounded-full" style={{ width: `${Math.min(100, v)}%` }} />
-                      </div>
-                      <span className="w-8 text-right font-semibold text-gray-400">{Math.round(v)}</span>
-                    </div>
-                  ))}
-                </div>
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <h4 className="text-sm font-bold text-gray-300">Overall Score</h4>
+              <MethodOverallScoreBadge
+                score={v2Score.overallScore}
+                tier={v2Score.tier}
+                tierLabel={v2Score.tierLabel}
+              />
+            </div>
+            <div className="flex items-start gap-5">
+              <HarmonyRing value={v2Score.overallScore} size={80} />
+              <div className="flex-1">
+                <MethodAxisBreakdownPanel breakdown={v2Score.breakdown} />
+                {v2Score.reasons.length > 0 && (
+                  <p className="mt-2.5 text-[11px] text-gray-400">
+                    {v2Score.reasons.join(" · ")}
+                  </p>
+                )}
               </div>
             </div>
           </div>
@@ -1066,274 +980,6 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
     );
   };
 
-  // ============================================================================
-  // RENDER: Alchemy Tab
-  //
-  // Every metaphysical quantity on this surface lives here and nowhere else:
-  // ESMS, Kalchm, Monica, Greg's Energy, the P=IV analogue, planetary hours and
-  // lunar phases. They drive matching against the live sky and are genuinely
-  // load-bearing for that — they are simply not statements about heat, and are
-  // no longer presented next to numbers a cook would act on.
-  // ============================================================================
-  const renderAlchemyTab = (method: (typeof currentMethods)[0]): React.ReactElement => {
-    const { gregsEnergy, kalchm, monica, monicaClass, kinetics, kProfile, optimalConditions } = method;
-    const thermo = method.thermodynamicProperties;
-    const kalchmFmt = formatKalchm(kalchm);
-    const metrics = thermo
-      ? [
-        { name: "Heat", value: thermo.heat, icon: "🔥", color: "bg-red-500", desc: "Active energy" },
-        { name: "Entropy", value: thermo.entropy, icon: "🌀", color: "bg-orange-500", desc: "System disorder" },
-        { name: "Reactivity", value: thermo.reactivity, icon: "⚡", color: "bg-pink-500", desc: "Change potential" },
-      ]
-      : [];
-
-    return (
-      <div className="space-y-4">
-        {/* Standing disclaimer — the sequestration only works if it is stated. */}
-        <div className="rounded-xl border border-violet-400/25 bg-violet-500/[0.06] p-4">
-          <h4 className="text-sm font-bold text-violet-200">Alchemical layer</h4>
-          <p className="mt-1 text-[11px] leading-relaxed text-gray-400">
-            These are dimensionless correspondence quantities derived from the live planetary positions and
-            the method&apos;s alchemical pillar. They rank how a method resonates with the current sky, which
-            is what drives recommendation order. They are <strong className="text-gray-300">not</strong>{" "}
-            thermodynamic measurements and set no temperature, time or equipment choice — those live in the
-            Heat Transfer and Conditions tabs, from published physics.
-          </p>
-        </div>
-
-        {metrics.length > 0 && (
-          <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-            <h4 className="text-sm font-bold text-gray-300 mb-1">Heat · Entropy · Reactivity</h4>
-            <p className="mb-4 text-[11px] text-gray-500">
-              Elemental scalars on a 0–1 scale, not calories or joules.
-            </p>
-            <div className="space-y-3">
-              {metrics.map(({ name, value, icon, color, desc }) => (
-                <div key={name} className="flex items-center gap-3">
-                  <span className="text-xl w-8 text-center">{icon}</span>
-                  <div className="w-20">
-                    <div className="text-sm font-bold text-gray-300">{name}</div>
-                    <div className="text-[10px] text-gray-400">{desc}</div>
-                  </div>
-                  <div className="flex-1">
-                    {/* The label sits OUTSIDE the track. Centring it over the
-                        full track put the glyphs half on the fill and half off
-                        it, so at 55 % the "%" appeared to fall out of the bar. */}
-                    <div className="h-2.5 bg-white/10 rounded-full overflow-hidden">
-                      <div className={`h-full ${color} transition-all duration-500 rounded-full`} style={{ width: `${Math.max(0, Math.min(100, value * 100))}%` }} />
-                    </div>
-                  </div>
-                  <div className="w-20 text-right text-sm font-semibold tabular-nums text-gray-400">
-                    {value.toFixed(3)}
-                    <span className="ml-1 text-[10px] text-gray-600">{(value * 100).toFixed(0)}%</span>
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
-
-        {/* Derived Metrics */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-          <div className="rounded-xl border border-white/10 bg-transparent p-4 shadow-sm text-center">
-            <div className="text-xs text-gray-500 mb-1">Greg&apos;s Energy</div>
-            <div className={`text-2xl font-black tabular-nums ${gregsEnergy >= 0 ? "text-green-500" : "text-red-500"}`}>
-              {gregsEnergy >= 0 ? "+" : ""}{gregsEnergy.toFixed(3)}
-            </div>
-            <div className="text-[10px] text-gray-400 mt-1">H − (S × R)</div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-transparent p-4 shadow-sm text-center overflow-hidden">
-            <div className="text-xs text-gray-500 mb-1">Kalchm</div>
-            <div className="text-2xl font-black tabular-nums text-purple-400 break-all">{kalchmFmt.display}</div>
-            <div className="text-[10px] text-gray-400 mt-1">
-              Equilibrium K{kalchmFmt.lnK !== null && <> · ln K = {kalchmFmt.lnK}</>}
-            </div>
-          </div>
-          <div className="rounded-xl border border-white/10 bg-transparent p-4 shadow-sm text-center">
-            <div className="text-xs text-gray-500 mb-1">Monica</div>
-            <div className={`text-xl font-black tabular-nums ${monicaClass.color}`}>
-              {monica !== null && !isNaN(monica) ? monica.toFixed(3) : "N/A"}
-            </div>
-            <div className="mt-1"><VolatilityBadge monica={monica} /></div>
-          </div>
-        </div>
-
-        {/* ESMS */}
-        <div className="rounded-xl border border-purple-400/25 bg-transparent p-5 shadow-sm">
-          <h4 className="text-sm font-bold text-gray-300 mb-3">Alchemical Matrix (ESMS)</h4>
-          <div className="grid grid-cols-4 gap-3">
-            {[
-              { name: "Spirit", value: method.alchemicalProperties.Spirit, color: "bg-yellow-400", icon: "✨" },
-              { name: "Essence", value: method.alchemicalProperties.Essence, color: "bg-blue-400", icon: "💫" },
-              { name: "Matter", value: method.alchemicalProperties.Matter, color: "bg-green-500", icon: "🌿" },
-              { name: "Substance", value: method.alchemicalProperties.Substance, color: "bg-purple-400", icon: "🔮" },
-            ].map(({ name, value, color, icon }) => (
-              <div key={name} className="text-center">
-                <div className="text-lg">{icon}</div>
-                <div className="text-xs font-semibold text-gray-400 mt-1">{name}</div>
-                <div className="text-lg font-black tabular-nums text-gray-200">{value.toFixed(2)}</div>
-                <div className="mt-1 mx-auto h-1.5 w-12 bg-white/10 rounded-full overflow-hidden">
-                  <div className={`h-full ${color} rounded-full`} style={{ width: `${Math.max(0, Math.min(100, ((value + 5) / 10) * 100))}%` }} />
-                </div>
-              </div>
-            ))}
-          </div>
-          {method.pillar && (
-            <div className="mt-3 text-center text-xs text-gray-500">
-              Pillar Effects: {Object.entries(method.pillar.effects).map(([p, v]) => `${p} ${(v) > 0 ? "+" : ""}${v}`).join(", ")}
-            </div>
-          )}
-        </div>
-
-        {/* Celestial timing — sequestered here, away from the physical conditions. */}
-        {optimalConditions && (
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-              <div className="text-xs font-bold text-gray-300 mb-2">Best Planetary Hours</div>
-              <div className="flex flex-wrap gap-1.5">
-                {optimalConditions.planetaryHours.map((p) => (
-                  <span key={p} className="rounded-md bg-amber-500/10 px-2.5 py-1 text-xs font-medium text-amber-300 border border-amber-400/25">{p}</span>
-                ))}
-              </div>
-            </div>
-            <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-              <div className="text-xs font-bold text-gray-300 mb-2">Lunar Phases</div>
-              <div className="flex flex-wrap gap-1.5">
-                {optimalConditions.lunarPhases.map((ph) => (
-                  <span key={ph} className="rounded-md bg-indigo-500/10 px-2.5 py-1 text-xs font-medium text-indigo-300 border border-indigo-400/25">{ph.replace("_", " ")}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-        )}
-
-        {method.pillar && (
-          <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-            <h4 className="text-xs font-bold text-gray-300 mb-2">Pillar #{method.pillar.id} · {method.pillar.name}</h4>
-            <p className="text-xs text-gray-400">{method.pillar.description}</p>
-            <div className="mt-2 flex flex-wrap gap-3 text-xs text-gray-500">
-              {method.pillar.planetaryAssociations && <span>Planets: {method.pillar.planetaryAssociations.join(", ")}</span>}
-              {method.pillar.tarotAssociations && <span>Tarot: {method.pillar.tarotAssociations.join(", ")}</span>}
-            </div>
-          </div>
-        )}
-
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {kProfile && (
-            <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-              <h4 className="text-sm font-bold text-gray-300 mb-1">Circuit analogue — method profile</h4>
-              {/* `[FIXED 2026-08-16]` These six were labelled "Voltage / Current /
-                  Resistance" in volts, amps and ohms next to a panel labelling
-                  DIFFERENT numbers with the same units — the profile inputs and
-                  the sky-modulated outputs both claimed to be "V" and "I", and
-                  disagreed (0.95 vs 0.705). They are dimensionless 0–1 weights
-                  in an electrical ANALOGY, and are now named as such. */}
-              <p className="mb-3 text-[11px] text-gray-500">
-                Dimensionless 0–1 weights, not volts or amps. Real heat transfer is in the Heat Transfer tab.
-              </p>
-              <div className="flex justify-center">
-                <KineticRadar profile={kProfile} size={180} />
-              </div>
-              <div className="mt-3 grid grid-cols-3 gap-2 text-center">
-                {[
-                  { label: "Drive", value: kProfile.voltage },
-                  { label: "Transfer", value: kProfile.current },
-                  { label: "Impedance", value: kProfile.resistance },
-                  { label: "Velocity", value: kProfile.velocityFactor },
-                  { label: "Carry-over", value: kProfile.momentumRetention },
-                  { label: "Structural", value: kProfile.forceImpact },
-                ].map(({ label, value }) => (
-                  <div key={label} className="text-xs">
-                    <div className="text-gray-500">{label}</div>
-                    <div className="font-bold tabular-nums text-gray-300">{value.toFixed(2)}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {kinetics && (
-            <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-              <h4 className="text-sm font-bold text-gray-300 mb-1">Circuit analogue — sky-modulated</h4>
-              <p className="mb-3 text-[11px] text-gray-500">
-                The profile above after the live planetary positions act on it. Different quantities from the
-                profile, deliberately — that is what the modulation does.
-              </p>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  // Labelled P = I·V·(1−R) because that is what the code computes
-                  // (`cookingMethodKinetics.ts`); it was captioned "P=IV", which
-                  // the resistance term makes false.
-                  { label: "Power  I·V·(1−R)", value: kinetics.power, color: "text-indigo-400" },
-                  { label: "Force magnitude", value: kinetics.forceMagnitude, color: "text-pink-400" },
-                  { label: "Charge", value: kinetics.charge, color: "text-green-400" },
-                  { label: "Drive (modulated)", value: kinetics.potentialDifference, color: "text-blue-400" },
-                  { label: "Transfer (modulated)", value: kinetics.currentFlow, color: "text-amber-400" },
-                  { label: "Inertia", value: kinetics.inertia, color: "text-gray-400" },
-                ].map(({ label, value, color }) => (
-                  <div key={label}>
-                    <div className="text-[10px] text-gray-500">{label}</div>
-                    <div className={`text-lg font-black tabular-nums ${color}`}>{value.toFixed(3)}</div>
-                  </div>
-                ))}
-              </div>
-
-              <div className="mt-4 flex gap-3">
-                <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${kinetics.forceClassification === "accelerating" ? "border-emerald-400/35 bg-emerald-500/10 text-emerald-300"
-                  : kinetics.forceClassification === "balanced" ? "border-sky-400/35 bg-sky-500/10 text-sky-300"
-                    : "border-orange-400/35 bg-orange-500/10 text-orange-300"
-                  }`}>{kinetics.forceClassification}</span>
-                <span className={`rounded-full border px-2.5 py-1 text-xs font-bold ${kinetics.thermalDirection === "heating" ? "border-red-400/35 bg-red-500/10 text-red-300"
-                  : kinetics.thermalDirection === "cooling" ? "border-sky-400/35 bg-sky-500/10 text-sky-300"
-                    : "border-alchm-line-hi bg-white/[0.03] text-alchm-fg-dim"
-                  }`}>
-                  {kinetics.thermalDirection === "heating" ? "🔥" : kinetics.thermalDirection === "cooling" ? "❄️" : "➖"} {kinetics.thermalDirection}
-                </span>
-              </div>
-            </div>
-          )}
-        </div>
-
-        {/* Elemental Flow */}
-        {kinetics && (
-          <div className="rounded-xl border border-white/10 bg-transparent p-5 shadow-sm">
-            <h4 className="text-sm font-bold text-gray-300 mb-3">Elemental Flow</h4>
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-3">
-              {(["Fire", "Water", "Earth", "Air"] as const).map((el) => {
-                const icons: Record<string, string> = { Fire: "🔥", Water: "💧", Earth: "🌍", Air: "💨" };
-                const colors: Record<string, string> = { Fire: "bg-red-400", Water: "bg-blue-400", Earth: "bg-amber-600", Air: "bg-sky-300" };
-                const v = kinetics.velocity[el];
-                const m = kinetics.momentum[el];
-                const f = kinetics.force[el];
-                return (
-                  <div key={el} className="text-center p-3 rounded-lg bg-white/5">
-                    <div className="text-xl">{icons[el]}</div>
-                    <div className="text-xs font-bold text-gray-300 mt-1">{el}</div>
-                    <div className="mt-2 space-y-1">
-                      {[
-                        { label: "vel", value: v },
-                        { label: "mom", value: m },
-                        { label: "frc", value: f },
-                      ].map(({ label, value }) => (
-                        <div key={label} className="flex items-center gap-1 text-[10px]">
-                          <span className="text-gray-400 w-6">{label}</span>
-                          <div className="flex-1 h-1 bg-white/[0.08] rounded-full overflow-hidden">
-                            <div className={`h-full ${colors[el]} rounded-full`} style={{ width: `${Math.min(100, value * 200)}%` }} />
-                          </div>
-                          <span className="text-gray-500 w-8 text-right">{value.toFixed(2)}</span>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        )}
-      </div>
-    );
-  };
-
   const renderConditionsTab = (method: (typeof currentMethods)[0]): React.ReactElement => {
     const reference = method.referenceProfile;
     if (!method.physicsMetrics) {
@@ -1401,164 +1047,6 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
       <CookingEquipmentPanel methodKey={method.id} methodName={method.name} />
     </div>
   );
-
-  const renderCompareView = (): React.ReactElement | null => {
-    if (!compareData) {
-      return (
-        <div className="rounded-alchm border border-dashed border-alchm-line-hi bg-white/[0.02] p-8 text-center">
-          <p className="text-sm text-alchm-fg-dim">Select exactly two methods to compare by clicking their rows.</p>
-          <p className="mt-2 font-mono text-[10px] uppercase tracking-[0.12em] text-alchm-fg-mute">
-            Selected {compareSelections.length}/2
-          </p>
-        </div>
-      );
-    }
-
-    const { a, b } = compareData;
-
-    const deltaRow = (
-      label: string,
-      aVal: number | null | undefined,
-      bVal: number | null | undefined,
-      fmt: (v: number) => string = (v) => v.toFixed(3),
-      absentNote = "not registered",
-    ): React.ReactElement => {
-      const aOk = typeof aVal === "number" && Number.isFinite(aVal);
-      const bOk = typeof bVal === "number" && Number.isFinite(bVal);
-      const diff = aOk && bOk ? bVal - aVal : null;
-
-      return (
-        <div key={label} className="grid grid-cols-[1fr_96px_1fr] items-center gap-3 border-b border-alchm-line py-2.5 last:border-0">
-          <span className="flex items-baseline justify-between gap-2">
-            <InstrumentLabel>{label}</InstrumentLabel>
-            <span className={`font-mono text-[13px] font-bold tabular-nums ${aOk ? "text-alchm-fg" : "text-alchm-fg-faint"}`}>
-              {aOk ? fmt(aVal) : "—"}
-            </span>
-          </span>
-          <span className="text-center">
-            {diff === null ? (
-              <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-alchm-fg-faint">{absentNote}</span>
-            ) : (
-              <span
-                className={`inline-block rounded border px-2 py-0.5 font-mono text-[11px] font-bold tabular-nums ${diff === 0
-                  ? "border-transparent text-alchm-fg-mute"
-                  : "border-alchm-violet/30 bg-alchm-violet/10 text-alchm-violet-bright"
-                  }`}
-              >
-                {diff > 0 ? "+" : ""}{fmt(diff)}
-              </span>
-            )}
-          </span>
-          <span className="flex items-baseline justify-between gap-2">
-            <span className={`font-mono text-[13px] font-bold tabular-nums ${bOk ? "text-alchm-fg" : "text-alchm-fg-faint"}`}>
-              {bOk ? fmt(bVal) : "—"}
-            </span>
-            <InstrumentLabel>{label}</InstrumentLabel>
-          </span>
-        </div>
-      );
-    };
-
-    const matchRow = (label: string, aText: string, bText: string): React.ReactElement => (
-      <div key={label} className="grid grid-cols-[1fr_96px_1fr] items-center gap-3 border-b border-alchm-line py-2.5 last:border-0">
-        <span className="flex items-baseline justify-between gap-2">
-          <InstrumentLabel>{label}</InstrumentLabel>
-          <span className="font-mono text-[13px] font-bold capitalize text-alchm-fg">{aText}</span>
-        </span>
-        <span className="text-center font-mono text-[10px] uppercase tracking-[0.1em] text-alchm-fg-mute">
-          {aText === bText ? "same" : "differs"}
-        </span>
-        <span className="flex items-baseline justify-between gap-2">
-          <span className="font-mono text-[13px] font-bold capitalize text-alchm-fg">{bText}</span>
-          <InstrumentLabel>{label}</InstrumentLabel>
-        </span>
-      </div>
-    );
-
-    const accentA = elementAccent(elementalSignature(a.elementalEffect).dominant);
-    const accentB = elementAccent(elementalSignature(b.elementalEffect).dominant);
-
-    return (
-      <div className="space-y-5 rounded-alchm border border-alchm-line bg-white/[0.02] p-5 backdrop-blur-xl md:p-6">
-        <div className="flex items-center justify-between">
-          <InstrumentLabel>Delta view</InstrumentLabel>
-          <button
-            onClick={() => { setCompareMode(false); setCompareSelections([]); }}
-            className="font-mono text-[10px] uppercase tracking-[0.1em] text-alchm-fg-mute transition-colors hover:text-alchm-fg-dim"
-          >
-            Close compare
-          </button>
-        </div>
-
-        <div className="grid grid-cols-[1fr_96px_1fr] gap-3">
-          <div className="border-b-2 pb-2 text-center" style={{ borderColor: accentA }}>
-            <h3 className="font-display text-2xl capitalize leading-none text-alchm-fg">{a.name.replace(/_/g, " ")}</h3>
-          </div>
-          <div className="flex items-end justify-center border-b border-alchm-line pb-2">
-            <InstrumentLabel>Δ</InstrumentLabel>
-          </div>
-          <div className="border-b-2 pb-2 text-center" style={{ borderColor: accentB }}>
-            <h3 className="font-display text-2xl capitalize leading-none text-alchm-fg">{b.name.replace(/_/g, " ")}</h3>
-          </div>
-        </div>
-
-        <div>
-          <InstrumentLabel className="text-sky-300">Physical</InstrumentLabel>
-          <div className="mt-2">
-            {matchRow(
-              "Paced by",
-              a.physicsMetrics?.rateLimiter.replace(/-/g, " ") ?? "—",
-              b.physicsMetrics?.rateLimiter.replace(/-/g, " ") ?? "—",
-            )}
-            {deltaRow("Medium °F", a.physicsMetrics?.medium.fahrenheit, b.physicsMetrics?.medium.fahrenheit, v => `${Math.round(v)}°F`, "no profile")}
-            {deltaRow("Transfer h", a.physicsMetrics?.transfer?.typical, b.physicsMetrics?.transfer?.typical, v => `${Math.round(v).toLocaleString()}`, "not heat-limited")}
-            {deltaRow("To core", a.physicsMetrics?.reference.result?.minutes, b.physicsMetrics?.reference.result?.minutes, v => `${v.toFixed(0)} min`, "no reference")}
-            {matchRow(
-              "Browning",
-              a.physicsMetrics?.browning.available ? "reachable" : "unreachable",
-              b.physicsMetrics?.browning.available ? "reachable" : "unreachable",
-            )}
-          </div>
-        </div>
-
-        <div>
-          <InstrumentLabel className="text-alchm-violet-bright">
-            Alchemical — dimensionless, sets nothing physical
-          </InstrumentLabel>
-          <div className="mt-2">
-            {deltaRow("Harmony", a.harmony.harmonyIndex, b.harmony.harmonyIndex, v => `${Math.round(v)}%`)}
-            {deltaRow("Monica", a.monica, b.monica)}
-            {deltaRow("Greg's energy", a.gregsEnergy, b.gregsEnergy)}
-            {deltaRow("ln Kalchm", a.kalchm > 0 ? Math.log(a.kalchm) : null, b.kalchm > 0 ? Math.log(b.kalchm) : null, v => v.toFixed(2))}
-            {deltaRow("Heat", a.thermodynamicProperties?.heat, b.thermodynamicProperties?.heat)}
-            {deltaRow("Entropy", a.thermodynamicProperties?.entropy, b.thermodynamicProperties?.entropy)}
-            {deltaRow("Reactivity", a.thermodynamicProperties?.reactivity, b.thermodynamicProperties?.reactivity)}
-            {deltaRow("Circuit power", a.kinetics?.power, b.kinetics?.power, v => v.toFixed(4), "no kinetic profile")}
-          </div>
-        </div>
-
-        <div className="flex flex-col items-center gap-3 pt-2">
-          <ElementalSpiderCompare
-            a={a.elementalEffect}
-            b={b.elementalEffect}
-            accentA={accentA}
-            accentB={accentB}
-            size={180}
-          />
-          <div className="flex gap-5">
-            <span className="flex items-center gap-2">
-              <span className="h-0.5 w-4" style={{ backgroundColor: accentA }} />
-              <InstrumentLabel>{a.name.replace(/_/g, " ")}</InstrumentLabel>
-            </span>
-            <span className="flex items-center gap-2">
-              <span className="h-0.5 w-4 border-t-2 border-dashed" style={{ borderColor: accentB }} />
-              <InstrumentLabel>{b.name.replace(/_/g, " ")}</InstrumentLabel>
-            </span>
-          </div>
-        </div>
-      </div>
-    );
-  };
 
   // ============================================================================
   // MAIN RENDER
@@ -1687,9 +1175,10 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
 
       {/* ── Category rail ── */}
       <div className="flex flex-wrap items-center gap-x-6 gap-y-2 border-b border-alchm-line">
-        {categories.map((cat) => (
+        {[ALL_METHODS_TAB, ...categories].map((cat) => (
           <button
             key={cat.id}
+            type="button"
             onClick={() => { setSelectedCategory(cat.id); setExpandedMethod(null); setCompareSelections([]); }}
             className={`-mb-px border-b-2 pb-2.5 font-mono text-[11px] uppercase leading-none tracking-[0.12em] transition-colors ${selectedCategory === cat.id
               ? "border-alchm-violet text-alchm-violet-bright"
@@ -1702,50 +1191,63 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
       </div>
 
       {/* ── Control bar ── */}
-      <div className="flex flex-col items-start gap-4 rounded-alchm border border-alchm-line bg-white/[0.02] p-4 backdrop-blur-xl md:flex-row md:items-center md:justify-between">
-        <div className="flex items-center gap-2">
-          <label htmlFor="cooking-method-focus">
-            <InstrumentLabel>Focus</InstrumentLabel>
-          </label>
-          <select
-            id="cooking-method-focus"
-            value={focusMode}
-            onChange={(e) => setFocusMode(e.target.value as FocusMode)}
-            className="rounded-lg border border-alchm-line-hi bg-alchm-bg-elev px-3 py-1.5 text-xs font-medium text-alchm-fg-dim outline-none transition-colors focus:border-alchm-violet/50 focus:ring-1 focus:ring-alchm-violet/40"
-          >
-            {FOCUS_OPTIONS.map(({ key, label }) => (
-              <option key={key} value={key}>{label}</option>
-            ))}
-          </select>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <InstrumentLabel>Intent</InstrumentLabel>
-          <div className="flex flex-wrap gap-1.5">
-            {INTENT_OPTIONS.map(({ key, label, icon }) => (
-              <button
-                key={label}
-                onClick={() => setUserIntent(key)}
-                className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${userIntent === key
-                  ? "border-alchm-violet/45 bg-alchm-violet/10 text-alchm-violet-bright"
-                  : "border-alchm-line text-alchm-fg-mute hover:border-alchm-line-hi hover:text-alchm-fg-dim"
-                  }`}
-              >
-                {icon} {label}
-              </button>
-            ))}
+      <div className="space-y-3 rounded-alchm border border-alchm-line bg-white/[0.02] p-4 backdrop-blur-xl">
+        <div className="flex flex-col items-start gap-4 md:flex-row md:items-center md:justify-between">
+          <div className="flex items-center gap-2">
+            <label htmlFor="cooking-method-focus">
+              <InstrumentLabel>Focus</InstrumentLabel>
+            </label>
+            <select
+              id="cooking-method-focus"
+              value={focusMode}
+              onChange={(e) => {
+                const match = FOCUS_OPTIONS.find((opt) => opt.key === e.target.value);
+                if (match) setFocusMode(match.key);
+              }}
+              className="rounded-lg border border-alchm-line-hi bg-alchm-bg-elev px-3 py-1.5 text-xs font-medium text-alchm-fg-dim outline-none transition-colors focus:border-alchm-violet/50 focus:ring-1 focus:ring-alchm-violet/40"
+            >
+              {FOCUS_OPTIONS.map(({ key, label }) => (
+                <option key={key} value={key}>{label}</option>
+              ))}
+            </select>
           </div>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <InstrumentLabel>Intent</InstrumentLabel>
+            <div className="flex flex-wrap gap-1.5">
+              {INTENT_OPTIONS.map(({ key, label, icon }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => setUserIntent(key)}
+                  className={`rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${userIntent === key
+                    ? "border-alchm-violet/45 bg-alchm-violet/10 text-alchm-violet-bright"
+                    : "border-alchm-line text-alchm-fg-mute hover:border-alchm-line-hi hover:text-alchm-fg-dim"
+                    }`}
+                >
+                  {icon} {label}
+                </button>
+              ))}
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => { setCompareMode(!compareMode); if (compareMode) setCompareSelections([]); }}
+            className={`rounded-lg border px-3 py-1.5 font-mono text-[10px] uppercase leading-none tracking-[0.1em] transition-colors ${compareMode
+              ? "border-alchm-violet/45 bg-alchm-violet/15 text-alchm-violet-bright"
+              : "border-alchm-line text-alchm-fg-mute hover:border-alchm-line-hi hover:text-alchm-fg-dim"
+              }`}
+          >
+            {compareMode ? "✔ Compare on" : "↔ Compare"}
+          </button>
         </div>
 
-        <button
-          onClick={() => { setCompareMode(!compareMode); if (compareMode) setCompareSelections([]); }}
-          className={`rounded-lg border px-3 py-1.5 font-mono text-[10px] uppercase leading-none tracking-[0.1em] transition-colors ${compareMode
-            ? "border-alchm-violet/45 bg-alchm-violet/15 text-alchm-violet-bright"
-            : "border-alchm-line text-alchm-fg-mute hover:border-alchm-line-hi hover:text-alchm-fg-dim"
-            }`}
-        >
-          {compareMode ? "✔ Compare on" : "↔ Compare"}
-        </button>
+        <MethodFilterChipBar
+          activeChips={activeFilterChips}
+          onToggleChip={handleToggleFilterChip}
+          onReset={() => setActiveFilterChips(EMPTY_METHOD_FILTER_CHIPS)}
+        />
       </div>
 
       {/* ── Category subtitle ── */}
@@ -1753,7 +1255,9 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
           competed for one line, the heading collapsed to "Dry" and the focus
           label overlapped it. */}
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 px-1">
-        <h3 className="whitespace-nowrap font-display text-2xl text-alchm-fg">{category?.name}</h3>
+        <h3 className="whitespace-nowrap font-display text-2xl text-alchm-fg">
+          {selectedCategory === "all" ? ALL_METHODS_TAB.name : category?.name}
+        </h3>
         <span className="ml-auto whitespace-nowrap font-mono text-[10px] font-bold tabular-nums tracking-[0.1em] text-alchm-fg-mute">
           {String(currentMethods.length).padStart(2, "0")}_METHODS
         </span>
@@ -1764,10 +1268,31 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
       </div>
 
       {/* Compare Delta View */}
-      {compareMode && renderCompareView()}
+      {compareMode && (
+        <MethodCompareDeltaPanel
+          a={compareData?.a ?? null}
+          b={compareData?.b ?? null}
+          selectedCount={compareSelections.length}
+          onClose={() => { setCompareMode(false); setCompareSelections([]); }}
+        />
+      )}
 
       {/* Methods */}
       <div className="space-y-4">
+        {currentMethods.length === 0 && hasAnyActiveMethodFilter(activeFilterChips) && (
+          <div className="rounded-alchm border border-dashed border-alchm-line-hi bg-white/[0.02] p-8 text-center">
+            <p className="text-sm text-alchm-fg-dim">
+              No cooking methods match the active physics filter combination.
+            </p>
+            <button
+              type="button"
+              onClick={() => setActiveFilterChips(EMPTY_METHOD_FILTER_CHIPS)}
+              className="mt-3 rounded-full border border-alchm-line-hi px-3 py-1 font-mono text-[10px] uppercase tracking-[0.1em] text-alchm-fg-mute transition-colors hover:text-alchm-fg"
+            >
+              Reset filters
+            </button>
+          </div>
+        )}
         {currentMethods.map((method, idx) => {
           const isExpanded = expandedMethod === method.id;
           const isCompareSelected = compareSelections.includes(method.id);
@@ -1810,7 +1335,7 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
                   <span className="font-mono text-2xl font-bold tabular-nums leading-none text-alchm-fg-faint">
                     {String(idx + 1).padStart(2, "0")}
                   </span>
-                  <HarmonyRing value={method.harmony.harmonyIndex} size={44} />
+                  <HarmonyRing value={method.v2Score.overallScore} size={44} />
 
                   <div className="min-w-0 flex-1">
                     <div className="flex flex-wrap items-center gap-2">
@@ -1824,6 +1349,17 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
                       <h4 className="font-display text-2xl capitalize leading-none text-alchm-fg">
                         {method.name.replace(/_/g, " ")}
                       </h4>
+                      <MethodOverallScoreBadge
+                        score={method.v2Score.overallScore}
+                        tier={method.v2Score.tier}
+                        tierLabel={method.v2Score.tierLabel}
+                        compact
+                      />
+                      {selectedCategory === "all" && (
+                        <span className="rounded-full border border-alchm-line-hi px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-alchm-fg-mute">
+                          {method.categoryLabel}
+                        </span>
+                      )}
                       {method.culinaryArchetype && (
                         <span className="rounded-full border border-alchm-line-hi px-2 py-0.5 text-[10px] font-medium italic text-alchm-fg-mute">
                           {method.culinaryArchetype}
@@ -1840,6 +1376,9 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
                     <p className="mt-1.5 line-clamp-1 text-[13px] italic text-alchm-fg-dim">
                       {method.shortDescription ?? method.description}
                     </p>
+                    <div className="mt-1.5">
+                      <MethodAxisBreakdownPanel breakdown={method.v2Score.breakdown} compact />
+                    </div>
 
                     {/* Physics strip.
                         `[CHANGED 2026-08-16]` This row used to read
@@ -1926,7 +1465,7 @@ export default function EnhancedCookingMethodRecommender({ onDoubleClickMethod }
                   {expandedTab === "reactions" && renderReactionsTab(method)}
                   {expandedTab === "conditions" && renderConditionsTab(method)}
                   {expandedTab === "equipment" && renderEquipmentTab(method)}
-                  {expandedTab === "alchemy" && renderAlchemyTab(method)}
+                  {expandedTab === "alchemy" && <MethodAlchemyTabPanel method={method} />}
                   {expandedTab === "recipes" && renderRecipesTab(method)}
                 </div>
               )}

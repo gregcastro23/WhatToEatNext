@@ -270,6 +270,8 @@ export async function generateSnapshot() {
     ["Sun", "Mars"],
     "spring",
     "Italian",
+    undefined,
+    { observerNow: new Date("2026-09-18T04:36:58Z") },
   );
 
   const recommenderCookingMethods = {

@@ -8,11 +8,11 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2350,
+    "total": 2349,
     "asAny": 0,
     "chained": 72,
-    "single": 2278,
-    "production": 1778,
+    "single": 2277,
+    "production": 1777,
     "test": 572,
     "asConst": 618,
     "nonNull": 542
@@ -49,7 +49,7 @@
     }
   },
   "declined": {
-    "total": 4450,
+    "total": 4449,
     "rules": {
       "@typescript-eslint/explicit-function-return-type": 1183,
       "@typescript-eslint/explicit-module-boundary-types": 534,
