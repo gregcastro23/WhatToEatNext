@@ -1,4 +1,4 @@
-import { HISTORICAL_LORE_CRITIQUES } from "@/data/historicalCritiqueLore";
+import { resolveHistoricalLoreCritique } from "@/data/historicalCritiqueLore";
 import { planetaryAgentsGateway } from "@/lib/agents/planetaryAgentsGateway";
 import { _logger } from "@/lib/logger";
 import { buildCatalogCritiqueText } from "@/lib/recipes/historicalAgentCopy";
@@ -63,7 +63,7 @@ function curatedReflection(context: ReflectionContext): string {
       recipe: context.recipe,
     });
   }
-  const generator = HISTORICAL_LORE_CRITIQUES[context.agentSlug];
+  const generator = resolveHistoricalLoreCritique(context.agentSlug);
   if (generator) return generator(context.recipeName, context.cuisine);
   return `In observing "${context.recipeName}", the ${context.dominantElement ?? "Fire"} element harmonizes the cooking heat and seasoning balance. Give the dish a brief rest before serving so the aromatics settle cleanly.`;
 }

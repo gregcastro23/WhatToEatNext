@@ -6,6 +6,15 @@
  */
 
 import type { Recipe } from "@/types/recipe";
+import {
+  classifyRecipeDishKind,
+  formatCuisineLabel,
+  normalizeHistoricalAgentSlug,
+  renderDishTypeCritique,
+  type CritiqueDishKind,
+} from "./historicalReviewTemplates";
+
+export { classifyRecipeDishKind, formatCuisineLabel, normalizeHistoricalAgentSlug, type CritiqueDishKind };
 
 export interface CritiqueCulinaryHooks {
   leadIngredients: readonly string[];
@@ -13,18 +22,34 @@ export interface CritiqueCulinaryHooks {
   primaryMethod?: string;
   cookNote?: string;
   favoriteMatch?: string;
+  dishKind?: CritiqueDishKind;
 }
 
-const PANTRY_BASICS = new Set([
-  "water", "cold water", "warm water", "hot water", "ice",
-  "salt", "sea salt", "kosher salt", "table salt", "black pepper", "pepper", "cooking spray",
+const QUANTITY_UNIT_RE =
+  /^\d+(?:\s+\d+\/\d+|[./]\d+)?\s*(?:tsps?|tbsps?|teaspoons?|tablespoons?|cups?|oz|ounces?|lbs?|pounds?|g|kg|ml|l|cloves?|slices?|sprigs?|stalks?|cans?|packages?)?\b\s*(?:of\s+)?/i;
+const MEASURE_PHRASE_RE =
+  /^(?:large pinch of|large pinch|small pinch of|small pinch|pinch of|dash of|splash of|handful of|freshly ground|freshly squeezed|freshly grated|finely chopped|coarsely chopped|room temperature|extra[- ]large)\s+/i;
+const MEASURE_WORD_RE = /^(?:large|medium|small|jumbo|pinch|dash|heaping|rounded|scant|generous)\s+/i;
+const WHOLE_PREFIX_RE = /^whole\s+(?!wheat\b|grain\b|milk\b|oat)/i;
+
+const WATER_FILLER_RE = /^(?:filtered |tap |cold |warm |hot |boiling |lukewarm |ice |distilled |spring )?water$/;
+const SALT_PEPPER_FILLER_RE =
+  /^(?:fine |coarse |flaky |iodized |pink |himalayan )?(?:sea |kosher |table )?salt(?:\s*(?:and|&)\s*(?:freshly ground )?(?:black |white )?pepper)?$/;
+const PEPPER_FILLER_RE = /^(?:cracked |ground )?(?:black |white )?pepper$/;
+const EXTRA_FILLERS = new Set(["ice", "ice cubes", "cooking spray", "nonstick spray"]);
+
+const GENERIC_TOKENS = new Set([
+  "fresh", "pure", "ground", "dried", "unsalted", "salted", "clarified", "extra", "virgin",
+  "sweet", "dark", "light", "white", "black", "brown", "extract", "juice", "sauce", "powder",
+  "flakes", "oil", "organic", "raw",
 ]);
 
 const ACCENT_TERMS = [
-  "soy sauce", "tamari", "fish sauce", "vinegar", "lemon", "lime", "honey",
-  "brown sugar", "maple", "ginger", "garlic", "scallion", "green onion", "sesame",
-  "rosemary", "thyme", "basil", "cilantro", "parsley", "mint", "chili", "peppercorn",
-  "cinnamon", "turmeric", "cumin", "cardamom", "saffron", "miso", "mustard", "olive oil", "butter",
+  "vanilla", "nutmeg", "cinnamon", "cardamom", "cocoa", "chocolate", "caramel", "maple",
+  "honey", "shoyu", "soy sauce", "tamari", "barley malt", "mirin", "vinegar", "lemon", "lime",
+  "ginger", "garlic", "mustard", "gruyere", "parmesan", "cheese", "sour cream", "scallion",
+  "green onion", "rosemary", "thyme", "basil", "cilantro", "parsley", "mint", "chili",
+  "peppercorn", "turmeric", "cumin", "saffron", "miso", "sesame", "olive oil", "butter",
 ];
 
 const METHOD_VERB_MAP: ReadonlyArray<readonly [RegExp, string]> = [
@@ -41,12 +66,12 @@ const METHOD_NOTES: Record<string, string> = {
   grilling: "live-fire charring brings out natural sweetness and savory depth",
   roasting: "dry oven heat concentrates flavor and caramelizes the edges",
   braising: "slow gentle heat melds the aromatics into a cohesive, glossy finish",
-  simmering: "an unhurried simmer keeps textures supple and broths clear",
+  simmering: "an unhurried simmer keeps textures smooth and flavors cohesive",
   baking: "even radiant heat sets the crumb and rounds out the aromatics",
   "stir-frying": "quick high-heat tossing keeps aromatics crisp and vibrant",
   "sautéing": "blooming aromatics in warm fat builds a fragrant base quickly",
   steaming: "gentle steam preserves delicate moisture and clean flavor",
-  poaching: "barely trembling liquid keeps proteins delicate and evenly cooked",
+  poaching: "barely trembling liquid keeps textures delicate and evenly cooked",
   whisking: "steady emulsification ties bright and rich notes together smoothly",
   toasting: "brief dry toasting wakes up nutty oils before liquids hit the pan",
   tossing: "light folding coats every bite evenly without bruising herbs",
@@ -67,18 +92,49 @@ export function fnv1aHash(input: string): number {
   return hash >>> 0;
 }
 
-/** Normalize catalog ingredient phrasing ("beef ribeye or sirloin, thinly sliced" -> "beef ribeye"). */
+/** Strip quantities, measure prefixes, parens, and alternatives from ingredient labels. */
 export function cleanIngredientLabel(raw: string): string {
-  const withoutParens = raw.replace(/\([^)]*\)/g, " ");
-  const beforeComma = withoutParens.split(",")[0] ?? withoutParens;
-  const beforeOr = beforeComma.split(/\s+or\s+/i)[0] ?? beforeComma;
-  const normalized = beforeOr.replace(/\s+/g, " ").trim().toLowerCase();
-  return normalized.length > 0 ? normalized : raw.trim().toLowerCase();
+  const base = raw.replace(/\([^)]*\)/g, " ").split(",")[0]?.split(/\s+or\s+/i)[0] ?? raw;
+  let text = base.replace(/\s+/g, " ").trim().toLowerCase();
+  const strippedQty = text.replace(QUANTITY_UNIT_RE, "").trim();
+  if (strippedQty.length >= 2) text = strippedQty;
+  for (let pass = 0; pass < 3; pass += 1) {
+    const next = text
+      .replace(MEASURE_PHRASE_RE, "")
+      .replace(MEASURE_WORD_RE, "")
+      .replace(WHOLE_PREFIX_RE, "")
+      .trim();
+    if (next.length < 2 || next === text) break;
+    text = next;
+  }
+  return text.length > 0 ? text : raw.trim().toLowerCase();
+}
+
+function isNeutralFillerIngredient(label: string): boolean {
+  return (
+    WATER_FILLER_RE.test(label) ||
+    SALT_PEPPER_FILLER_RE.test(label) ||
+    PEPPER_FILLER_RE.test(label) ||
+    EXTRA_FILLERS.has(label)
+  );
+}
+
+function stemTokens(label: string): string[] {
+  return label
+    .split(/[^a-z0-9]+/)
+    .map((t) => t.replace(/s$/, ""))
+    .filter((t) => t.length >= 3 && !GENERIC_TOKENS.has(t));
+}
+
+function ingredientsOverlap(a: string, b: string): boolean {
+  if (a === b || a.includes(b) || b.includes(a)) return true;
+  const bStems = new Set(stemTokens(b));
+  return stemTokens(a).some((t) => bStems.has(t));
 }
 
 function formatIngredientList(items: readonly string[]): string {
-  if (items.length === 0) return "seasonal ingredients";
-  if (items.length === 1) return items[0] ?? "seasonal ingredients";
+  if (items.length === 0) return "the core ingredients";
+  if (items.length === 1) return items[0] ?? "the core ingredients";
   if (items.length === 2) return `${items[0]} and ${items[1]}`;
   return `${items[0]}, ${items[1]}, and ${items[2]}`;
 }
@@ -86,8 +142,7 @@ function formatIngredientList(items: readonly string[]): string {
 function detectMethodFromRecipe(
   recipe: Pick<Recipe, "instructions" | "cookingMethod"> & { cookingMethods?: string[] },
 ): string | undefined {
-  const rawMethods = recipe.cookingMethods ?? recipe.cookingMethod ?? [];
-  for (const method of rawMethods) {
+  for (const method of recipe.cookingMethods ?? recipe.cookingMethod ?? []) {
     if (typeof method === "string" && method.trim().length > 0) {
       const lower = method.trim().toLowerCase();
       for (const [pattern, label] of METHOD_VERB_MAP) {
@@ -103,34 +158,43 @@ function detectMethodFromRecipe(
   return undefined;
 }
 
-/** Extract clean, dish-specific culinary hooks from a recipe for reviews and comments. */
+/** Extract clean, non-filler, disjoint culinary hooks and dish classification. */
 export function extractRecipeCulinaryHooks(
   recipe: Pick<Recipe, "name" | "cuisine" | "ingredients" | "instructions" | "cookingMethod"> & {
+    id?: string;
+    mealType?: string | string[];
+    course?: string[];
+    dishType?: string[];
     cookingMethods?: string[];
   },
   favoriteKeywords: readonly string[] = [],
 ): CritiqueCulinaryHooks {
-  const cleanedUnique: string[] = [];
-  const seen = new Set<string>();
-  for (const ing of recipe.ingredients) {
-    const label = cleanIngredientLabel(ing.name);
-    if (!label || seen.has(label)) continue;
-    seen.add(label);
-    cleanedUnique.push(label);
-  }
-  const substantive = cleanedUnique.filter((item) => !PANTRY_BASICS.has(item));
-  const pool = substantive.length >= 2 ? substantive : cleanedUnique;
+  const cleanedUnique = Array.from(
+    new Set(recipe.ingredients.map((i) => cleanIngredientLabel(i.name)).filter(Boolean)),
+  );
+  const nonFillers = cleanedUnique.filter((item) => !isNeutralFillerIngredient(item));
+  const pool = nonFillers.length > 0 ? nonFillers : cleanedUnique;
   const leadIngredients = pool.slice(0, 3);
+  const disjointCandidates = nonFillers
+    .slice(leadIngredients.length)
+    .filter((item) => !leadIngredients.some((lead) => ingredientsOverlap(item, lead)));
   const accentIngredient =
-    cleanedUnique.find((item, idx) => idx >= 2 && ACCENT_TERMS.some((t) => item.includes(t))) ??
-    cleanedUnique.find((item, idx) => idx >= 1 && ACCENT_TERMS.some((t) => item.includes(t))) ??
-    leadIngredients[leadIngredients.length - 1] ??
-    leadIngredients[0];
+    disjointCandidates.find((item) => ACCENT_TERMS.some((term) => item.includes(term))) ??
+    disjointCandidates[0];
   const primaryMethod = detectMethodFromRecipe(recipe);
   const cookNote = primaryMethod ? METHOD_NOTES[primaryMethod] : undefined;
-  const favoriteMatch = cleanedUnique.find((item) => favoriteKeywords.some((kw) => item.includes(kw)));
+  const favoriteMatch = nonFillers.find((item) => favoriteKeywords.some((kw) => item.includes(kw)));
+  const dishKind = classifyRecipeDishKind({
+    ...(recipe.id ? { id: recipe.id } : {}),
+    name: recipe.name,
+    ...(recipe.mealType ? { mealType: recipe.mealType } : {}),
+    ...(recipe.course ? { course: recipe.course } : {}),
+    ...(recipe.dishType ? { dishType: recipe.dishType } : {}),
+    ingredients: cleanedUnique,
+  });
   return {
     leadIngredients,
+    dishKind,
     ...(accentIngredient ? { accentIngredient } : {}),
     ...(primaryMethod ? { primaryMethod } : {}),
     ...(cookNote ? { cookNote } : {}),
@@ -138,33 +202,7 @@ export function extractRecipeCulinaryHooks(
   };
 }
 
-interface TemplateCtx {
-  recipeName: string;
-  cuisine: string;
-  leadList: string;
-  firstIng: string;
-  secondIng: string;
-  accent: string;
-  method: string;
-  cookNote: string;
-}
-
-const RECIPE_FOCUSED_TEMPLATES: ReadonlyArray<(ctx: TemplateCtx) => string> = [
-  (c): string => `${c.recipeName} gets strong mileage out of ${c.leadList}, letting ${c.accent} bind the dish without turning heavy. Giving the ${c.method} step full attention pays off because ${c.cookNote}.`,
-  (c): string => `For a ${c.cuisine} classic like ${c.recipeName}, pairing ${c.firstIng} with ${c.secondIng} creates a savory backbone that pops once ${c.accent} hits the pan. Serve it right away while the aroma is still bright.`,
-  (c): string => `The balance of ${c.leadList} gives ${c.recipeName} real depth on the palate, and ${c.accent} keeps every bite lively. Watch your heat during ${c.method} so the edges caramelize cleanly instead of steaming.`,
-  (c): string => `What makes ${c.recipeName} work is how ${c.firstIng} carries the richness while ${c.accent} lifts the finish. Take your time with the ${c.method} stage—${c.cookNote}.`,
-  (c): string => `${c.recipeName} is a rewarding take on ${c.cuisine} comfort: ${c.leadList} layer sweetness, savoriness, and clean aroma in every forkful. A modest squeeze of acid or fresh herbs at the end sharpens ${c.accent} beautifully.`,
-  (c): string => `I appreciate how ${c.recipeName} keeps the ingredient list focused on ${c.firstIng} and ${c.secondIng}, letting ${c.accent} do the seasoning work. Keeping the ${c.method} steady and uncrowded makes all the difference in texture.`,
-  (c): string => `${c.recipeName} rewards good prep—having ${c.leadList} measured before the pan heats keeps ${c.accent} bright and the timing crisp. Because ${c.cookNote}, even a simple weeknight batch tastes deliberate and well-rounded.`,
-  (c): string => `In ${c.recipeName}, ${c.firstIng} brings body while ${c.secondIng} and ${c.accent} supply the savory-sweet tension that defines great ${c.cuisine} cooking. Taste the sauce just before plating and adjust seasoning lightly.`,
-  (c): string => `The interplay of ${c.leadList} gives ${c.recipeName} plenty of character without fussy technique. Keep an eye on moisture during ${c.method} so ${c.accent} glosses the dish rather than pooling at the bottom.`,
-  (c): string => `With ${c.firstIng} at the center and ${c.accent} threading through the background, ${c.recipeName} hits an inviting sweet-savory stride. It is especially satisfying when you lean into patience—${c.cookNote}.`,
-  (c): string => `${c.recipeName} delivers clean, confident ${c.cuisine} flavor: ${c.leadList} hold their own without competing for attention. Mastering the ${c.method} timing keeps the textures distinct and the finish memorable.`,
-  (c): string => `${c.recipeName} shines when ${c.firstIng} and ${c.secondIng} get proper room in the pan and ${c.accent} finishes the glaze. Pair it with something crisp or lightly pickled on the side to echo that bright edge.`,
-];
-
-/** Generate a grounded, conversational 2-sentence culinary review focused on the dish. */
+/** Generate a grounded, dish-appropriate 2-sentence culinary review. */
 export function buildRecipeFocusedCritique(params: {
   agentSlug: string;
   recipeName: string;
@@ -173,20 +211,23 @@ export function buildRecipeFocusedCritique(params: {
   seedKey?: string;
 }): string {
   const { agentSlug, recipeName, cuisine, hooks, seedKey } = params;
-  const secondIng = hooks.leadIngredients[1] ?? hooks.accentIngredient ?? "warm spices";
+  const dishKind = hooks.dishKind ?? classifyRecipeDishKind({ name: recipeName, ingredients: hooks.leadIngredients });
+  const firstIng = hooks.leadIngredients[0] ?? "the base ingredients";
+  const secondIng = hooks.leadIngredients[1] ?? "subtle aromatics";
   const leadList = formatIngredientList(hooks.leadIngredients);
-  const idx = fnv1aHash(seedKey ?? `${agentSlug}:${recipeName}:critique-v2`) % RECIPE_FOCUSED_TEMPLATES.length;
-  const template = RECIPE_FOCUSED_TEMPLATES[idx] ?? RECIPE_FOCUSED_TEMPLATES[0];
-  if (!template) {
-    return `${recipeName} pairs ${leadList} with confident ${hooks.primaryMethod ?? "cooking"} technique for a satisfying plate.`;
-  }
-  return template({
+  const accent =
+    hooks.accentIngredient && !hooks.leadIngredients.some((l) => ingredientsOverlap(l, hooks.accentIngredient ?? ""))
+      ? hooks.accentIngredient
+      : undefined;
+  return renderDishTypeCritique({
+    dishKind,
+    hash: fnv1aHash(seedKey ?? `${agentSlug}:${recipeName}:critique-v3`),
     recipeName,
-    cuisine: nonEmpty(cuisine, "home-style"),
+    cuisineLabel: formatCuisineLabel(cuisine, dishKind),
     leadList,
-    firstIng: hooks.leadIngredients[0] ?? "seasonal aromatics",
+    firstIng,
     secondIng,
-    accent: hooks.accentIngredient ?? secondIng,
+    accent,
     method: hooks.primaryMethod ?? "cooking",
     cookNote: hooks.cookNote ?? "steady heat lets the natural aromatics meld without scorching",
   });
@@ -196,19 +237,16 @@ const LEGACY_PERSPECTIVE_RE =
   /^From the perspective of .+ tradition,\s*"([^"]+)"\s*brings together\s+(.+?)\s+with\s+[A-Za-z]+-aligned clarity\.\s*In keeping with .+ culinary ethos\s*[—-]/is;
 const LEGACY_IN_OBSERVING_RE =
   /^In observing\s+"([^"]+)",\s*the\s+[A-Za-z]+\s+element harmonizes the culinary transformation\.\s*(?:As I have always observed:|A balanced preparation that honors both bodily constitution)/i;
-const LEGACY_INTERPLAY_TAIL_RE =
-  /\s*The interplay of\s+([^.]+?)\s+exemplifies this balance at the table\.\s*$/i;
+const LEGACY_INTERPLAY_TAIL_RE = /\s*The interplay of\s+([^.]+?)\s+exemplifies this balance at the table\.\s*$/i;
 
-function hooksFromCapturedIngredients(rawList: string): CritiqueCulinaryHooks {
-  const items = rawList
-    .split(/,|\band\b/i)
-    .map((part) => cleanIngredientLabel(part))
-    .filter((part) => part.length > 0);
-  const unique = Array.from(new Set(items)).slice(0, 3);
-  const last = unique[unique.length - 1];
+function hooksFromCapturedIngredients(recipeName: string, rawList: string): CritiqueCulinaryHooks {
+  const cleaned = Array.from(new Set(rawList.split(/,|\band\b/i).map(cleanIngredientLabel).filter(Boolean)));
+  const nonFillers = cleaned.filter((item) => !isNeutralFillerIngredient(item));
+  const pool = nonFillers.length > 0 ? nonFillers : cleaned;
+  const leadIngredients = pool.slice(0, 3);
   return {
-    leadIngredients: unique.length > 0 ? unique : ["seasonal aromatics"],
-    ...(last ? { accentIngredient: last } : {}),
+    leadIngredients: leadIngredients.length > 0 ? leadIngredients : ["seasonal ingredients"],
+    dishKind: classifyRecipeDishKind({ name: recipeName, ingredients: cleaned }),
   };
 }
 
@@ -224,20 +262,17 @@ function buildUpgradedReplacement(params: {
   const agentKey = params.agentSlug ?? params.agentName ?? "historical-agent";
   const hooks = params.recipe
     ? extractRecipeCulinaryHooks(params.recipe)
-    : hooksFromCapturedIngredients(params.capturedIngredients);
+    : hooksFromCapturedIngredients(recipeName, params.capturedIngredients);
   return buildRecipeFocusedCritique({
     agentSlug: agentKey,
     recipeName,
     ...(params.recipe?.cuisine ? { cuisine: params.recipe.cuisine } : {}),
     hooks,
-    seedKey: `${agentKey}:${recipeName}:v2`,
+    seedKey: `${agentKey}:${recipeName}:v3`,
   });
 }
 
-/**
- * Upgrade stored legacy esoteric/bio-dumping agent review text on read.
- * Leaves human reviews, live AI critiques, and already-clean reviews untouched.
- */
+/** Upgrade stored legacy esoteric/bio-dumping agent review text on read. */
 export function upgradeLegacyEsotericReview(params: {
   review: string;
   recipeName?: string;
@@ -247,30 +282,18 @@ export function upgradeLegacyEsotericReview(params: {
 }): string {
   const trimmed = params.review.trim();
   if (!trimmed) return params.review;
-
   const perspectiveMatch = trimmed.match(LEGACY_PERSPECTIVE_RE);
   if (perspectiveMatch) {
-    return buildUpgradedReplacement({
-      capturedName: perspectiveMatch[1],
-      capturedIngredients: perspectiveMatch[2] ?? "",
-      ...params,
-    });
+    return buildUpgradedReplacement({ capturedName: perspectiveMatch[1], capturedIngredients: perspectiveMatch[2] ?? "", ...params });
   }
-
   const observingMatch = trimmed.match(LEGACY_IN_OBSERVING_RE);
   if (observingMatch) {
-    return buildUpgradedReplacement({
-      capturedName: observingMatch[1],
-      capturedIngredients: "seasonal aromatics, warm seasoning",
-      ...params,
-    });
+    return buildUpgradedReplacement({ capturedName: observingMatch[1], capturedIngredients: "seasonal aromatics, warm seasoning", ...params });
   }
-
   const tailMatch = trimmed.match(LEGACY_INTERPLAY_TAIL_RE);
   if (tailMatch) {
     const bodyWithoutTail = trimmed.slice(0, tailMatch.index).trim();
     if (bodyWithoutTail.length > 40) return bodyWithoutTail;
   }
-
   return params.review;
 }
