@@ -159,6 +159,10 @@ export default function PublicProfilePage(): React.JSX.Element {
             recentActivity={profile.recentActivity}
             userId={profile.userId}
             viewer={social.viewer}
+            social={social}
+            {...(profile.tasteGraph ? { tasteGraph: profile.tasteGraph } : {})}
+            natalPositions={profile.natalPositions}
+            onOpenFollowers={() => setFollowSheetOpen(true)}
           />
         ) : (
           <div className="grid md:grid-cols-12 gap-6 mb-8">
@@ -279,7 +283,7 @@ export default function PublicProfilePage(): React.JSX.Element {
           </div>
         )}
 
-        {!loading && !error && profile && (
+        {!loading && !error && profile && !hasEnrichedAgent && (
           <section className="glass-card-premium rounded-3xl p-6 md:p-8 border-white/8">
             <h2 className="text-[10px] font-black text-white/30 uppercase tracking-[0.4em] mb-4">
               Live Feed

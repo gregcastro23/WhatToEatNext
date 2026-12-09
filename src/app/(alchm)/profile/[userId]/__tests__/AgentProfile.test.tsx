@@ -22,20 +22,20 @@ const mockAgent: CraftedAgentProfile = {
     level: "Master",
     natalChart: {},
   },
+  historicalDiet: {
+    culturalCuisine: "Tuscan Renaissance",
+    dietaryPhilosophy: "The body should not be a tomb for living creatures; favor bright seasonal produce and pure olive oil.",
+    staples: ["Farro", "Extra virgin olive oil", "Rosemary"],
+    favoriteFoods: ["Millet porridge (historical favorite)", "Minestrone"],
+    avoidedFoods: ["Heavy meats"],
+    beverages: ["Spring water", "Herbal tisane"],
+    foodLore: "Kept meticulous market ledgers of greens, nuts, and figs in Florence.",
+  },
   personality: {
     core: {
       essence: "Perpetual seeker of alchemical wisdom",
       expression: "Living culinary and philosophical mastery",
       emotion: "Serene contemplation",
-    },
-    voice: {
-      tone: "Reflective and visionary",
-      greeting: "Greetings, fellow seeker of knowledge.",
-      farewell: "May your hearth burn eternal.",
-    },
-    philosophy: {
-      principles: ["Observation precedes theory", "Nature is the supreme master"],
-      quotes: ["Simplicity is the ultimate sophistication."],
     },
   },
 };
@@ -47,84 +47,55 @@ const mockBalances: Balances = {
   substance: 8,
 };
 
-describe("AgentProfile - Recent Culinary Reflections & Activity", () => {
+describe("AgentProfile - Recent Culinary Reflections & Culinary Profile Suite", () => {
   afterEach(cleanup);
+
+  it("renders Palate DNA radar, dietary protocol badges, and interactive staple/favorite links", () => {
+    render(<AgentProfile agent={mockAgent} balances={mockBalances} handle="leonardo@agentic.alchm.kitchen" recentActivity={[]} userId="leonardo-uid" natalPositions={[{ planet: "Sun", sign: "Taurus", degree: 2 }]} />);
+    expect(screen.getByText(/Culinary Palate DNA & Dietary Protocol/i)).toBeInTheDocument();
+    expect(screen.getByText(/Eating Habits, Pantry Staples & Table Lore/i)).toBeInTheDocument();
+    expect(screen.getAllByText("Vegetarian").length).toBeGreaterThanOrEqual(2);
+    expect(screen.getByText("STRICT")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Farro" })).toHaveAttribute("href", "/recipes?search=Farro");
+    expect(screen.getByRole("link", { name: /Millet porridge/i })).toHaveAttribute("href", "/recipes?search=Millet%20porridge");
+    expect(screen.getByText("Sun 2.0° Taurus")).toBeInTheDocument();
+  });
 
   it("links to saved version URL and renders adaptation badge for recipe_adapted events", () => {
     const activity: RecentActivity[] = [
-      {
-        id: "evt-1",
-        eventType: "recipe_adapted",
-        createdAt: new Date().toISOString(),
-        metadataPayload: {
-          recipeId: "orig-123",
-          recipeName: "Chicken Parmigiana",
-          versionName: "Leonardo's Vegetarian Chicken Parmigiana (Tofu)",
-          versionId: "ver-456",
-          versionPath: "/recipes/versions/ver-456",
-          source: "recipe_adaptation",
-        },
-      },
+      { id: "evt-1", eventType: "recipe_adapted", createdAt: new Date().toISOString(), metadataPayload: { recipeId: "orig-123", recipeName: "Chicken Parmigiana", versionName: "Leonardo's Vegetarian Chicken Parmigiana (Tofu)", versionId: "ver-456", versionPath: "/recipes/versions/ver-456", source: "recipe_adaptation" } },
     ];
-
-    render(
-      <AgentProfile
-        agent={mockAgent}
-        balances={mockBalances}
-        handle="leonardo@agentic.alchm.kitchen"
-        recentActivity={activity}
-        userId="leonardo-uid"
-      />,
-    );
-
-    const versionLink = screen.getByRole("link", {
-      name: /Leonardo's Vegetarian Chicken Parmigiana \(Tofu\)/i,
-    });
-    expect(versionLink).toHaveAttribute("href", "/recipes/versions/ver-456");
+    render(<AgentProfile agent={mockAgent} balances={mockBalances} handle="leonardo@agentic.alchm.kitchen" recentActivity={activity} userId="leonardo-uid" />);
+    expect(screen.getByRole("link", { name: /Leonardo's Vegetarian Chicken Parmigiana \(Tofu\)/i })).toHaveAttribute("href", "/recipes/versions/ver-456");
     expect(screen.getByText("Saved Adaptation")).toBeInTheDocument();
     expect(screen.queryByText(/★/)).not.toBeInTheDocument();
   });
 
   it("renders critique and provenance badges while suppressing fabricated ratings on catalog_critique", () => {
     const activity: RecentActivity[] = [
-      {
-        id: "evt-2",
-        eventType: "recipe_review",
-        createdAt: new Date().toISOString(),
-        metadataPayload: {
-          recipeId: "rec-789",
-          recipeName: "Tuscan White Bean Stew",
-          source: "catalog_critique",
-          contentState: "curated",
-          rating: 5, // Legacy untrustworthy rating that must NOT be displayed
-          review: "Remarkable harmony with herbal Saturnine roots.",
-        },
-      },
+      { id: "evt-2", eventType: "recipe_review", createdAt: new Date().toISOString(), metadataPayload: { recipeId: "rec-789", recipeName: "Tuscan White Bean Stew", source: "catalog_critique", contentState: "curated", rating: 5, review: "Remarkable harmony with herbal Saturnine roots." } },
     ];
-
-    render(
-      <AgentProfile
-        agent={mockAgent}
-        balances={mockBalances}
-        handle="leonardo@agentic.alchm.kitchen"
-        recentActivity={activity}
-        userId="leonardo-uid"
-      />,
-    );
-
-    const recipeLink = screen.getByRole("link", {
-      name: /Tuscan White Bean Stew/i,
-    });
-    expect(recipeLink).toHaveAttribute("href", "/recipes/rec-789");
+    render(<AgentProfile agent={mockAgent} balances={mockBalances} handle="leonardo@agentic.alchm.kitchen" recentActivity={activity} userId="leonardo-uid" />);
+    expect(screen.getByRole("link", { name: /Tuscan White Bean Stew/i })).toHaveAttribute("href", "/recipes/rec-789");
     expect(screen.getByText("Critique")).toBeInTheDocument();
     expect(screen.getByText("Curated")).toBeInTheDocument();
-
-    const reviewMatches = screen.getAllByText(/Remarkable harmony with herbal Saturnine roots/);
-    expect(reviewMatches.length).toBeGreaterThanOrEqual(1);
-
-    // Must NOT invent or display a 5-star rating badge
+    expect(screen.getAllByText(/Remarkable harmony with herbal Saturnine roots/).length).toBeGreaterThanOrEqual(1);
     expect(screen.queryByText(/5\/5/)).not.toBeInTheDocument();
     expect(screen.queryByText(/★/)).not.toBeInTheDocument();
+  });
+
+  it("renders verified star rating on historical_reflection reviews and filters activity by category", () => {
+    const activity: RecentActivity[] = [
+      { id: "evt-rev", eventType: "recipe_review", createdAt: new Date().toISOString(), metadataPayload: { recipeId: "rec-1", recipeName: "Rosemary Millet Cake", source: "historical_reflection", rating: 4.5, review: "Bright rosemary lift and crisp millet crumb." } },
+      { id: "evt-ins", eventType: "insight", createdAt: new Date().toISOString(), metadataPayload: { insightTitle: "Seasoning Off the Heat", insightContent: "Add delicate herbs right before plating." } },
+    ];
+    render(<AgentProfile agent={mockAgent} balances={mockBalances} handle="leonardo@agentic.alchm.kitchen" recentActivity={activity} userId="leonardo-uid" />);
+    expect(screen.getByText("★ 4.5/5")).toBeInTheDocument();
+    expect(screen.getByText("Rosemary Millet Cake")).toBeInTheDocument();
+    expect(screen.getByText("Seasoning Off the Heat")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Recipe Reviews" }));
+    expect(screen.getByText("Rosemary Millet Cake")).toBeInTheDocument();
+    expect(screen.queryByText("Seasoning Off the Heat")).not.toBeInTheDocument();
   });
 
   it("renders live content provenance badge when critique is live", () => {

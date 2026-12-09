@@ -4,6 +4,7 @@ import React from "react";
 import { Badge } from "@/components/ui/badge";
 import { narrateFeedEvent } from "@/lib/feed/eventNarration";
 import { feedIdPath, feedVersionPath } from "@/lib/feed/safeFeedUrls";
+import { upgradeLegacyEsotericReview } from "@/lib/recipes/historicalReviewUpgrade";
 import type { RecentActivity } from "./AgentProfile";
 
 function formatRelativeTime(iso: string): string {
@@ -40,6 +41,7 @@ function resolveActivityTitle(
   if (versionName) return versionName;
   const recipeName =
     (typeof meta?.recipeName === "string" && meta.recipeName) ||
+    (typeof meta?.insightTitle === "string" && meta.insightTitle) ||
     (typeof meta?.title === "string" && meta.title) ||
     (typeof meta?.dishName === "string" && meta.dishName) ||
     undefined;
@@ -50,6 +52,7 @@ interface ActivityBadgesProps {
   isAdapted: boolean;
   isCritique: boolean;
   isTransmuted: boolean;
+  verifiedRating: number | null;
   contentState: string | undefined;
 }
 
@@ -57,10 +60,19 @@ function ActivityBadges({
   isAdapted,
   isCritique,
   isTransmuted,
+  verifiedRating,
   contentState,
 }: ActivityBadgesProps): React.ReactElement {
   return (
     <>
+      {verifiedRating !== null && (
+        <Badge
+          variant="outline"
+          className="text-[10px] bg-amber-500/15 border-amber-500/35 text-amber-200 py-0 tabular-nums whitespace-nowrap"
+        >
+          {"\u2605"} {verifiedRating}/5
+        </Badge>
+      )}
       {isAdapted && (
         <Badge variant="outline" className="text-[10px] bg-emerald-500/10 border-emerald-500/30 text-emerald-300 py-0">
           Saved Adaptation
@@ -161,16 +173,35 @@ function isCritiqueEvent(
   );
 }
 
+function resolveVerifiedRating(eventType: string, meta: Record<string, unknown> | null): number | null {
+  if (eventType !== "recipe_review" || meta?.source !== "historical_reflection") return null;
+  return typeof meta.rating === "number" && Number.isFinite(meta.rating) && meta.rating > 0 ? meta.rating : null;
+}
+
 export function RecentActivityItem({
   event,
+  agentSlug,
+  agentName,
 }: {
   event: RecentActivity;
+  agentSlug?: string;
+  agentName?: string;
 }): React.ReactElement {
   const meta = event.metadataPayload;
   const narration = narrateFeedEvent(event.eventType, meta);
   const href = resolveActivityHref(meta, narration.href);
   const displayTitle = resolveActivityTitle(meta, narration.label);
-  const reviewText = resolveActivityReviewText(meta);
+  const rawReviewText = resolveActivityReviewText(meta);
+  const reviewText =
+    rawReviewText && event.eventType === "recipe_review"
+      ? upgradeLegacyEsotericReview({
+          review: rawReviewText,
+          recipeName: displayTitle,
+          ...(agentSlug ? { agentSlug } : {}),
+          ...(agentName ? { agentName } : {}),
+        })
+      : rawReviewText;
+  const verifiedRating = resolveVerifiedRating(event.eventType, meta);
 
   return (
     <div className="p-3.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-white/10 transition-colors space-y-2">
@@ -184,12 +215,13 @@ export function RecentActivityItem({
             isAdapted={event.eventType === "recipe_adapted" || typeof meta?.versionId === "string"}
             isCritique={isCritiqueEvent(event.eventType, meta)}
             isTransmuted={event.eventType === "recipe_generation"}
+            verifiedRating={verifiedRating}
             contentState={typeof meta?.contentState === "string" ? meta.contentState : undefined}
           />
         }
       />
       {reviewText && (
-        <blockquote className="text-xs text-white/80 italic pl-3 border-l-2 border-purple-500/40 bg-white/[0.01] py-1 rounded-r">
+        <blockquote className="text-xs text-white/80 italic pl-3 border-l-2 border-purple-500/40 bg-white/[0.01] py-1 rounded-r leading-relaxed">
           &ldquo;{reviewText}&rdquo;
         </blockquote>
       )}

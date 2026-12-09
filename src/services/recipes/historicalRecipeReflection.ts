@@ -1,6 +1,10 @@
 import { HISTORICAL_LORE_CRITIQUES } from "@/data/historicalCritiqueLore";
 import { planetaryAgentsGateway } from "@/lib/agents/planetaryAgentsGateway";
 import { _logger } from "@/lib/logger";
+import { buildCatalogCritiqueText } from "@/lib/recipes/historicalAgentCopy";
+import { deriveAgentDietaryProfile } from "@/lib/recipes/historicalAgentPersona";
+import { extractRecipeCulinaryHooks } from "@/lib/recipes/historicalReviewUpgrade";
+import type { Recipe } from "@/types/recipe";
 
 interface ReflectionContext {
   agentSlug: string;
@@ -10,17 +14,29 @@ interface ReflectionContext {
   recipeName: string;
   recipeId: string;
   dominantElement: string | null;
+  recipe?: Recipe | null;
 }
+
 interface HistoricalRecipeReflection {
   text: string;
   contentState: "live" | "gateway-degraded" | "curated";
+}
+
+function buildGatewayPrompt(context: ReflectionContext): string {
+  const hooks = context.recipe ? extractRecipeCulinaryHooks(context.recipe) : null;
+  const ingContext =
+    hooks && hooks.leadIngredients.length > 0
+      ? ` Key ingredients: ${hooks.leadIngredients.join(", ")}.`
+      : "";
+  const methodContext = hooks?.primaryMethod ? ` Primary technique: ${hooks.primaryMethod}.` : "";
+  return `As ${context.agentName}, write a grounded 2-3 sentence first-person culinary review of "${context.recipeName}" (${context.cuisine}).${ingContext}${methodContext} Focus directly on the dish's flavor balance, texture/cooking technique, and one practical seasoning or serving tip. Avoid esoteric jargon and do not recite a third-person biography.`;
 }
 
 async function gatewayReflection(context: ReflectionContext): Promise<HistoricalRecipeReflection | null> {
   try {
     const response = await planetaryAgentsGateway.chatWithAgent({
       agentId: context.agentSlug,
-      userMessage: `As ${context.agentName}, please provide an authentic 2-3 sentence culinary critique and pairing tip for "${context.recipeName}". Emphasize your historical dietary philosophy (${context.diet.dietaryPhilosophy ?? "alchemical nourishment"}) and cultural perspective (${context.diet.culturalCuisine ?? context.cuisine}).`,
+      userMessage: buildGatewayPrompt(context),
       culinaryContext: { selectedRecipeId: context.recipeId, cuisine: context.cuisine },
     });
     if (response.status === "live" && response.providerAgentId !== context.agentSlug) return null;
@@ -37,11 +53,19 @@ async function gatewayReflection(context: ReflectionContext): Promise<Historical
 }
 
 function curatedReflection(context: ReflectionContext): string {
+  if (context.recipe) {
+    const profile = deriveAgentDietaryProfile(context.agentSlug, context.diet);
+    return buildCatalogCritiqueText({
+      agentSlug: context.agentSlug,
+      agentName: context.agentName,
+      dominantElement: context.dominantElement,
+      profile,
+      recipe: context.recipe,
+    });
+  }
   const generator = HISTORICAL_LORE_CRITIQUES[context.agentSlug];
   if (generator) return generator(context.recipeName, context.cuisine);
-  const rawPhilosophy = typeof context.diet.dietaryPhilosophy === "string" ? context.diet.dietaryPhilosophy : undefined;
-  const philosophy = rawPhilosophy ? ` As I have always observed: "${rawPhilosophy.slice(0, 120)}..."` : "";
-  return `In observing "${context.recipeName}", the ${context.dominantElement ?? "Fire"} element harmonizes the culinary transformation.${philosophy} A balanced preparation that honors both bodily constitution and culinary heritage.`;
+  return `In observing "${context.recipeName}", the ${context.dominantElement ?? "Fire"} element harmonizes the cooking heat and seasoning balance. Give the dish a brief rest before serving so the aromatics settle cleanly.`;
 }
 
 export async function generateHistoricalReflection(context: ReflectionContext): Promise<HistoricalRecipeReflection> {

@@ -59,6 +59,7 @@ describe("feed comment schemas", () => {
     eventId: "e-1",
     authorId: "u-1",
     authorName: "Anonymous Alchemist",
+    authorSlug: null,
     authorImage: null,
     authorIsAgent: false,
     authorElement: null,

@@ -18,6 +18,7 @@ export interface FeedComment {
   eventId: string;
   authorId: string;
   authorName: string;
+  authorSlug: string | null;
   authorImage: string | null;
   authorIsAgent: boolean;
   authorElement: string | null;
@@ -200,11 +201,13 @@ class FeedCommentsDatabaseService {
         const isActor = row.author_id === row.event_actor_id;
         // The event actor's own comment inherits the post's anonymity.
         const conceal = isActor && !eventActorRevealed(row);
+        const authorSlug = conceal ? null : (identity?.agentSlug ?? null);
         return {
           id: row.id,
           eventId: row.event_id,
           authorId: row.author_id,
           authorName: conceal ? "Anonymous Alchemist" : identity?.name ?? "Alchemist",
+          authorSlug,
           authorImage: conceal ? null : identity?.image ?? null,
           authorIsAgent: identity?.isAgent ?? false,
           authorElement: conceal ? null : identity?.dominantElement ?? null,
@@ -251,12 +254,14 @@ class FeedCommentsDatabaseService {
     // The author's own comment inherits the post's anonymity (privacy parity
     // with listComments): concealed event → no real name, no avatar, no marker.
     const conceal = isActor && eventReveal.revealed === false;
+    const authorSlug = conceal ? null : (identity?.agentSlug ?? null);
 
     return {
       id: row.id,
       eventId,
       authorId,
       authorName: conceal ? "Anonymous Alchemist" : identity?.name ?? "Alchemist",
+      authorSlug,
       authorImage: conceal ? null : identity?.image ?? null,
       authorIsAgent: identity?.isAgent ?? false,
       authorElement: conceal ? null : identity?.dominantElement ?? null,

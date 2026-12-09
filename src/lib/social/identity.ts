@@ -26,6 +26,8 @@ export interface DisplayIdentity {
   isAgent: boolean;
   /** Dominant element for the client sigil fallback when image is null. */
   dominantElement: string | null;
+  /** Agent slug (email local-part) ONLY for @agentic.alchm.kitchen agents; never set for humans. */
+  agentSlug?: string | null;
 }
 
 /**
@@ -45,12 +47,19 @@ export async function resolveDisplayIdentity(
     image: string | null;
     is_agent: boolean;
     dominant_element: string | null;
+    agent_slug?: string | null;
   }>(
     `SELECT u.id,
             COALESCE(NULLIF(up.name, ''), NULLIF(u.name, ''), 'Alchemist') AS name,
             COALESCE(up.avatar_url, u.image) AS image,
             COALESCE(u.is_agent, false) AS is_agent,
-            up.dominant_element
+            up.dominant_element,
+            CASE
+              WHEN COALESCE(u.is_agent, false) = true
+               AND LOWER(COALESCE(u.email, '')) LIKE '%@agentic.alchm.kitchen'
+              THEN split_part(LOWER(u.email), '@', 1)
+              ELSE NULL
+            END AS agent_slug
        FROM users u
        LEFT JOIN user_profiles up ON up.user_id = u.id
       WHERE u.id = ANY($1::uuid[])`,
@@ -65,6 +74,7 @@ export async function resolveDisplayIdentity(
       image: row.image ?? null,
       isAgent: row.is_agent === true,
       dominantElement: row.dominant_element ?? null,
+      ...(row.agent_slug ? { agentSlug: row.agent_slug } : {}),
     };
   }
   return out;

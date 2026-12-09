@@ -1710,8 +1710,8 @@ export default function RecipeClient({ recipe, recommendedSauces, recommendedRec
               </SectionCard>
             )}
 
-            {/* Community (local-only shell) */}
-            <SocialSection recipeId={recipe.id} recipeName={recipe.name} />
+            {/* Community & Historical Council */}
+            <SocialSection recipeId={recipe.id} recipeName={recipe.name} recipe={recipe} />
 
             {orderOpen && (
               <OrderIngredientsModal

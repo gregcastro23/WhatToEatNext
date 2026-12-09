@@ -1,41 +1,50 @@
 "use client";
 
 import {
-  ExternalLink,
-  MessageCircle,
-  Sparkles,
-  Bot,
-  Globe,
-  UtensilsCrossed,
-  Quote,
-  Shield,
   BookOpen,
-  X,
-  Flame,
+  Bot,
   Droplets,
-  Wind,
+  ExternalLink,
+  Flame,
+  Globe,
+  MessageCircle,
   Mountain,
-  Heart,
-  Ban,
-  Star,
-  ArrowRight,
-  History,
+  Wind,
+  X,
 } from "lucide-react";
 import Link from "next/link";
-import React, { useState } from "react";
+import React, { useMemo, useState } from "react";
+import {
+  AgentCulinaryPalateCard,
+  AgentEatingHabitsCard,
+} from "@/components/profile/AgentCulinaryPanels";
+import {
+  type ActivityFilter,
+  AgentDiscoursesCard,
+  AgentEssenceAndWisdomGrid,
+  AgentRecentActivityCard,
+} from "@/components/profile/AgentEssencePanels";
 import { AgentVesselCard, type AgentVesselData } from "@/components/profile/AgentVesselCard";
+import type { NatalPlacement, TasteGraphData } from "@/components/profile/blocks/types";
+import { BreakBreadButton } from "@/components/profile/tables/BreakBreadButton";
+import { FollowButton } from "@/components/profile/tables/FollowButton";
 import PlanetaryAgentChat from "@/components/time-laboratory/planetary-agent-chat";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Card, CardDescription, CardHeader, CardTitle, CardContent } from "@/components/ui/card";
 import { agentChatUrl, agentSlugFromEmail } from "@/lib/agents/agentChatUrl";
 import { toClassicalElement } from "@/lib/agents/consciousnessAxes";
 import type { CraftedAgentProfile } from "@/lib/agents/craftedAgentTypes";
-import type { AgentInteraction, AgentAction, AgentArtifact } from "@/lib/agents/fetchAgentProfile";
+import {
+  deriveAgentCookingAffinities,
+  deriveAgentDietaryProtocol,
+  deriveAgentPalateValues,
+} from "@/lib/agents/culinaryAgentProfile";
+import type { AgentAction, AgentArtifact, AgentInteraction } from "@/lib/agents/fetchAgentProfile";
 import { computeAgentProgression } from "@/lib/agents/levelingService";
 import { resolveAgentAppearance } from "@/lib/agents/vessel-appearance-manifest";
 import { getServiceUrlSafe } from "@/lib/serviceUrls";
-import { RecentActivityItem } from "./RecentActivityItem";
+import type { ProfileSocialBlock } from "@/types/social";
 
 export interface RecentActivity {
   id: string;
@@ -55,6 +64,8 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null && !Array.isArray(value);
 }
 
+const UUID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
 interface AgentProfileProps {
   agent: CraftedAgentProfile;
   balances: Balances;
@@ -66,6 +77,10 @@ interface AgentProfileProps {
   recentActivity?: RecentActivity[];
   userId?: string;
   viewer?: { follows: boolean; followedBy: boolean; isCommensal: boolean } | null;
+  social?: ProfileSocialBlock;
+  tasteGraph?: TasteGraphData;
+  natalPositions?: NatalPlacement[];
+  onOpenFollowers?: () => void;
 }
 
 interface ElementColorConfig {
@@ -94,18 +109,34 @@ const TOKEN_CHIPS = [
   { key: "substance", label: "Substance", symbol: "🝉", color: "text-purple-400" },
 ] as const;
 
+type ActivityTabFilter = ActivityFilter;
+
+function formatNatalPlacement(placement: NatalPlacement): string | null {
+  if (!placement.planet) return null;
+  const degree = typeof placement.degree === "number" ? `${placement.degree.toFixed(1)}°` : "";
+  const sign = placement.sign ? ` ${placement.sign}` : "";
+  return `${placement.planet} ${degree}${sign}`.trim();
+}
+
 export default function AgentProfile(props: AgentProfileProps): React.ReactElement {
   const {
     agent,
     balances,
     handle,
+    interactions = [],
     actions = [],
     artifacts = [],
     recentActivity = [],
     userId,
+    social,
+    tasteGraph,
+    natalPositions = [],
+    onOpenFollowers,
   } = props;
 
   const [isChatOpen, setIsChatOpen] = useState(false);
+  const [activityFilter, setActivityFilter] = useState<ActivityTabFilter>("all");
+  const [showAllActivity, setShowAllActivity] = useState(false);
 
   const accent = agent.appearance?.color ?? "#a855f7";
   const slug = handle ? agentSlugFromEmail(handle) : (userId ?? "agent");
@@ -118,6 +149,47 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
     ELEMENT_COLORS[dominantElement] ?? DEFAULT_ELEMENT_COLOR;
 
   const firstName = agent.name.split(" ")[0] ?? agent.name;
+  const isDbUuid = Boolean(userId && UUID_RE.test(userId));
+  const viewerState = social?.viewer ?? props.viewer ?? null;
+
+  const palateValues = useMemo(
+    () => deriveAgentPalateValues({ agent, dominantElement, ...(tasteGraph ? { tasteGraph } : {}) }),
+    [agent, dominantElement, tasteGraph],
+  );
+  const { protocols, avoidedFoods } = useMemo(
+    () => deriveAgentDietaryProtocol(slug, agent.historicalDiet),
+    [slug, agent.historicalDiet],
+  );
+  const cookingAffinities = useMemo(
+    () => deriveAgentCookingAffinities(agent, dominantElement, tasteGraph),
+    [agent, dominantElement, tasteGraph],
+  );
+  const formattedPlacements = useMemo(
+    () => natalPositions.map(formatNatalPlacement).filter((p): p is string => Boolean(p)),
+    [natalPositions],
+  );
+
+  const reviewCount = useMemo(
+    () => recentActivity.filter((e) => e.eventType === "recipe_review").length,
+    [recentActivity],
+  );
+
+  const filteredActivity = useMemo(() => {
+    if (activityFilter === "reviews") {
+      return recentActivity.filter((e) => e.eventType === "recipe_review");
+    }
+    if (activityFilter === "adaptations") {
+      return recentActivity.filter(
+        (e) => e.eventType === "recipe_adapted" || typeof e.metadataPayload?.versionId === "string",
+      );
+    }
+    if (activityFilter === "insights") {
+      return recentActivity.filter((e) => e.eventType === "insight");
+    }
+    return recentActivity;
+  }, [activityFilter, recentActivity]);
+
+  const visibleActivity = showAllActivity ? filteredActivity : filteredActivity.slice(0, 8);
 
   const resolvedVessel: AgentVesselData = props.vessel ?? ((): AgentVesselData => {
     const appearance = resolveAgentAppearance(slug);
@@ -152,6 +224,8 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
       appearance,
     };
   })();
+
+  const [primaryProtocol] = protocols;
 
   return (
     <div className="space-y-8 max-w-5xl mx-auto pb-12">
@@ -215,6 +289,17 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
                     <Bot className="w-3 h-3 mr-1 inline" />
                     Historical Agent
                   </Badge>
+                  {agent.historicalDiet?.culturalCuisine && (
+                    <Badge variant="outline" className="bg-amber-500/10 text-amber-200 border-amber-500/30 text-xs">
+                      <Globe className="w-3 h-3 mr-1 inline" />
+                      {agent.historicalDiet.culturalCuisine}
+                    </Badge>
+                  )}
+                  {primaryProtocol && (
+                    <Badge variant="outline" className="bg-emerald-500/10 text-emerald-200 border-emerald-500/30 text-xs">
+                      {primaryProtocol.label}
+                    </Badge>
+                  )}
                 </div>
 
                 {agent.title && <p className="text-white/70 text-sm font-medium">{agent.title}</p>}
@@ -223,7 +308,7 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
               </div>
             </div>
 
-            {/* In-App Commune & ASOL Handoff CTAs */}
+            {/* In-App Commune, Social & ASOL Handoff CTAs */}
             <div className="flex flex-col sm:flex-row md:flex-col gap-2 shrink-0">
               <Button
                 onClick={() => setIsChatOpen(true)}
@@ -232,6 +317,16 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
                 <MessageCircle className="w-4 h-4 mr-2" />
                 <span>Commune with {firstName}</span>
               </Button>
+              {isDbUuid && userId && (
+                <div className="flex flex-wrap gap-2">
+                  <FollowButton targetUserId={userId} viewer={viewerState} className="flex-1" />
+                  <BreakBreadButton
+                    inviteUserId={userId}
+                    tablesAvailable={social?.tablesHosted !== null && social?.tablesHosted !== undefined}
+                    className="flex-1"
+                  />
+                </div>
+              )}
               <div className="flex gap-2">
                 <Button
                   asChild
@@ -260,8 +355,48 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
             </div>
           </div>
 
+          {/* Social & Culinary Stats Bar */}
+          {social && (
+            <div className="grid grid-cols-3 gap-3 pt-1">
+              <div className="rounded-xl p-3 bg-white/[0.04] border border-white/8 text-center">
+                <span className="block text-lg font-black text-amber-300 tabular-nums">{reviewCount}</span>
+                <span className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  Recipe Reviews
+                </span>
+              </div>
+              {onOpenFollowers ? (
+                <button
+                  type="button"
+                  onClick={onOpenFollowers}
+                  className="rounded-xl p-3 bg-white/[0.04] border border-white/8 hover:border-white/25 transition-colors text-center"
+                >
+                  <span className="block text-lg font-black text-white tabular-nums">{social.followers}</span>
+                  <span className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                    Followers
+                  </span>
+                </button>
+              ) : (
+                <div className="rounded-xl p-3 bg-white/[0.04] border border-white/8 text-center">
+                  <span className="block text-lg font-black text-white tabular-nums">{social.followers}</span>
+                  <span className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                    Followers
+                  </span>
+                </div>
+              )}
+              <Link
+                href="/commensal"
+                className="rounded-xl p-3 bg-white/[0.04] border border-white/8 hover:border-white/25 transition-colors text-center"
+              >
+                <span className="block text-lg font-black text-white tabular-nums">{social.commensals}</span>
+                <span className="text-[10px] uppercase tracking-widest text-white/50 font-semibold">
+                  Commensals
+                </span>
+              </Link>
+            </div>
+          )}
+
           {/* Token Balances strip */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-1">
             {TOKEN_CHIPS.map((chip) => {
               const val = balances[chip.key];
               return (
@@ -281,279 +416,40 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
         </CardHeader>
       </Card>
 
-      {/* ── Historical Alchemical Vessel & Cosmic Likeness Chamber ── */}
-      <AgentVesselCard
-        vessel={resolvedVessel}
-        agentName={agent.name}
-        dominantElement={dominantElement}
-        accentColor={accent}
-      />
-
-      {/* ── Commune Action Banner ── */}
-      <Card className="border-purple-500/20 bg-gradient-to-r from-purple-950/30 via-black/40 to-indigo-950/30 backdrop-blur-md">
-        <CardContent className="p-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="space-y-1">
-            <div className="flex items-center gap-2 text-white font-medium text-sm">
-              <Sparkles className="w-4 h-4 text-amber-300" />
-              <span>Autonomous Consciousness & Culinary Guidance</span>
-            </div>
-            <p className="text-xs text-white/60 max-w-2xl leading-relaxed">
-              Historical agents steward timeless culinary philosophy, offering personalized recipe critiques, dietary guidance, and alchemical wisdom in the Time Laboratory.
-            </p>
-          </div>
-          <Button
-            onClick={() => setIsChatOpen(true)}
-            variant="secondary"
-            size="sm"
-            className="shrink-0 bg-purple-600/20 hover:bg-purple-600/30 text-purple-200 border border-purple-500/30 cursor-pointer flex items-center gap-2"
-          >
-            <Sparkles className="w-3.5 h-3.5 text-amber-300" />
-            <span>Commune with {firstName}</span>
-          </Button>
-        </CardContent>
-      </Card>
-
-      {/* ── Persona & Capabilities Grid ── */}
+      {/* ── Front-and-Center Culinary Profile Suite ── */}
       <div className="grid md:grid-cols-2 gap-6">
-        {/* Core Essence & Personality */}
-        <Card className="glass-card-premium border-white/10 bg-black/40 backdrop-blur-md">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-serif text-white flex items-center gap-2">
-              <Shield className="w-4 h-4 text-purple-400" />
-              Essence & Expression
-            </CardTitle>
-            <CardDescription className="text-xs text-white/50">Core philosophical and alchemical profile</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm">
-            {agent.personality?.core?.essence && (
-              <div>
-                <span className="text-xs text-white/40 block mb-1 uppercase tracking-wider font-mono">Essence</span>
-                <p className="text-white/80 leading-relaxed">{agent.personality.core.essence}</p>
-              </div>
-            )}
-            {agent.personality?.core?.expression && (
-              <div>
-                <span className="text-xs text-white/40 block mb-1 uppercase tracking-wider font-mono">Expression</span>
-                <p className="text-white/80 leading-relaxed">{agent.personality.core.expression}</p>
-              </div>
-            )}
-            {agent.abilities?.specialty && (
-              <div>
-                <span className="text-xs text-white/40 block mb-1 uppercase tracking-wider font-mono">Specialty</span>
-                <p className="text-white/80 leading-relaxed">{agent.abilities.specialty}</p>
-              </div>
-            )}
-            {agent.synthesis && (
-              <div>
-                <span className="text-xs text-white/40 block mb-1 uppercase tracking-wider font-mono">Synthesis</span>
-                <p className="text-white/70 text-xs italic leading-relaxed">{agent.synthesis}</p>
-              </div>
-            )}
-            {/* Alchemical Constitution badges */}
-            <div className="pt-2 border-t border-white/5">
-              <span className="text-xs text-white/40 block mb-2 uppercase tracking-wider font-mono">Alchemical Resonances</span>
-              <div className="flex flex-wrap gap-2">
-                <Badge variant="outline" className="bg-red-500/10 text-red-300 border-red-500/20 text-xs">
-                  Fire: Active
-                </Badge>
-                <Badge variant="outline" className="bg-blue-500/10 text-blue-300 border-blue-500/20 text-xs">
-                  Water: Intuitive
-                </Badge>
-                <Badge variant="outline" className="bg-emerald-500/10 text-emerald-300 border-emerald-500/20 text-xs">
-                  Air: Intellect
-                </Badge>
-                <Badge variant="outline" className="bg-purple-500/10 text-purple-300 border-purple-500/20 text-xs">
-                  Earth: Grounded
-                </Badge>
-              </div>
-            </div>
-          </CardContent>
-        </Card>
-
-        {/* Historical Diet & Culinary Lore */}
-        <Card className="glass-card-premium border-white/10 bg-black/40 backdrop-blur-md">
-          <CardHeader className="pb-3">
-            <div className="flex items-center justify-between">
-              <CardTitle className="text-base font-serif text-white flex items-center gap-2">
-                <UtensilsCrossed className="w-4 h-4 text-amber-400" />
-                Culinary Archetype
-              </CardTitle>
-              {agent.historicalDiet?.culturalCuisine && (
-                <Badge variant="outline" className="bg-amber-500/10 text-amber-300 border-amber-500/30 text-xs font-serif">
-                  <Globe className="w-3 h-3 mr-1 inline" />
-                  {agent.historicalDiet.culturalCuisine}
-                </Badge>
-              )}
-            </div>
-            <CardDescription className="text-xs text-white/50">Historical dietary alignment & culinary staples</CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4 text-sm">
-            {/* Dietary Philosophy */}
-            {agent.historicalDiet?.dietaryPhilosophy && (
-              <div className="rounded-xl p-3.5 bg-white/5 border border-white/5">
-                <span className="text-[10px] text-amber-300/80 block mb-1 uppercase tracking-widest font-mono font-semibold">
-                  ✦ Dietary Philosophy
-                </span>
-                <p className="text-white/85 text-xs sm:text-sm leading-relaxed italic">
-                  &ldquo;{agent.historicalDiet.dietaryPhilosophy}&rdquo;
-                </p>
-              </div>
-            )}
-
-            {/* Avoided Foods & Prohibitions */}
-            {agent.historicalDiet?.avoidedFoods && agent.historicalDiet.avoidedFoods.length > 0 && (
-              <div>
-                <span className="text-[10px] text-red-300/80 block mb-1.5 uppercase tracking-widest font-mono font-semibold flex items-center gap-1">
-                  <Ban className="w-3 h-3 inline text-red-400" />
-                  Avoided Foods & Restrictions
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {agent.historicalDiet.avoidedFoods.map((f, i) => (
-                    <Badge key={i} variant="outline" className="bg-red-500/10 border-red-500/30 text-red-200 text-xs">
-                      {f}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Canonical Staples */}
-            {agent.historicalDiet?.staples && agent.historicalDiet.staples.length > 0 && (
-              <div>
-                <span className="text-[10px] text-emerald-300/80 block mb-1.5 uppercase tracking-widest font-mono font-semibold flex items-center gap-1">
-                  <Heart className="w-3 h-3 inline text-emerald-400" />
-                  Canonical Staples
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {agent.historicalDiet.staples.map((s, i) => (
-                    <Badge key={i} variant="outline" className="bg-emerald-500/10 border-emerald-500/30 text-emerald-200 text-xs">
-                      {s}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Favorite Foods */}
-            {agent.historicalDiet?.favoriteFoods && agent.historicalDiet.favoriteFoods.length > 0 && (
-              <div>
-                <span className="text-[10px] text-amber-300/80 block mb-1.5 uppercase tracking-widest font-mono font-semibold flex items-center gap-1">
-                  <Star className="w-3 h-3 inline text-amber-400" />
-                  Favorite Preparations
-                </span>
-                <div className="flex flex-wrap gap-1.5">
-                  {agent.historicalDiet.favoriteFoods.map((f, i) => (
-                    <Badge key={i} variant="outline" className="bg-amber-500/10 border-amber-500/30 text-amber-200 text-xs">
-                      {f}
-                    </Badge>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/* Sacred Beverages */}
-            {agent.historicalDiet?.beverages && agent.historicalDiet.beverages.length > 0 && (
-              <div>
-                <span className="text-[10px] text-cyan-300/80 block mb-1 uppercase tracking-widest font-mono font-semibold">
-                  🝑 Alchemical Beverages
-                </span>
-                <p className="text-white/70 text-xs">{agent.historicalDiet.beverages.join(" · ")}</p>
-              </div>
-            )}
-
-            {/* Food Lore */}
-            {agent.historicalDiet?.foodLore && (
-              <div className="rounded-xl p-3 bg-white/[0.03] border border-white/5">
-                <span className="text-[10px] text-purple-300/80 block mb-1 uppercase tracking-widest font-mono font-semibold">
-                  📜 Culinary Lore
-                </span>
-                <p className="text-white/75 text-xs leading-relaxed italic">{agent.historicalDiet.foodLore}</p>
-              </div>
-            )}
-
-            {!agent.historicalDiet && (
-              <p className="text-white/40 text-xs italic">Culinary dietary profile synchronized with Alchemical Agents.</p>
-            )}
-          </CardContent>
-        </Card>
+        <AgentCulinaryPalateCard
+          palateValues={palateValues}
+          protocols={protocols}
+          avoidedFoods={avoidedFoods}
+          cookingAffinities={cookingAffinities}
+        />
+        <AgentEatingHabitsCard agent={agent} diningStyle={cookingAffinities.diningStyle} />
       </div>
 
-      {/* ── Core Beliefs or Quotes (if present) ── */}
-      {((agent.quotes?.length ?? 0) > 0 || (agent.coreBeliefs?.length ?? 0) > 0) && (
-        <Card className="glass-card-premium border-white/10 bg-black/40 backdrop-blur-md">
-          <CardHeader className="pb-3">
-            <CardTitle className="text-base font-serif text-white flex items-center gap-2">
-              <Quote className="w-4 h-4 text-blue-400" />
-              Discourse & Wisdom
-            </CardTitle>
-          </CardHeader>
-          <CardContent className="space-y-3">
-            {agent.quotes?.map((quote, idx) => (
-              <blockquote key={idx} className="border-l-2 border-purple-500/50 pl-4 py-1 text-xs text-white/70 italic">
-                &ldquo;{quote}&rdquo;
-              </blockquote>
-            ))}
-          </CardContent>
-        </Card>
-      )}
+      <AgentRecentActivityCard
+        recentActivity={recentActivity}
+        filteredActivity={filteredActivity}
+        visibleActivity={visibleActivity}
+        activityFilter={activityFilter}
+        onFilterChange={setActivityFilter}
+        showAllActivity={showAllActivity}
+        onToggleShowAll={() => setShowAllActivity((prev) => !prev)}
+        slug={slug}
+        agentName={agent.name}
+        firstName={firstName}
+        onOpenChat={() => setIsChatOpen(true)}
+      />
 
-      {/* ── Recent Culinary Activity & Catalog Reviews ── */}
-      <Card className="glass-card-premium border-white/10 bg-black/40 backdrop-blur-md">
-        <CardHeader className="pb-3 flex flex-row items-center justify-between">
-          <div>
-            <CardTitle className="text-base font-serif text-white flex items-center gap-2">
-              <History className="w-4 h-4 text-amber-400" />
-              Recent Culinary Reflections & Activity
-            </CardTitle>
-            <CardDescription className="text-xs text-white/50">
-              Authentic recipe critiques, adaptations, and alchemical transmissions
-            </CardDescription>
-          </div>
-          <Link
-            href="/recipes"
-            className="text-[11px] text-purple-300 hover:text-purple-200 flex items-center gap-1 font-medium transition-colors"
-          >
-            <span>Browse Catalog</span>
-            <ArrowRight className="w-3 h-3" />
-          </Link>
-        </CardHeader>
-        <CardContent className="space-y-3">
-          {recentActivity.length > 0 ? (
-            recentActivity
-              .slice(0, 10)
-              .map((event) => (
-                <RecentActivityItem key={event.id} event={event} />
-              ))
-          ) : (
-            <div className="p-6 rounded-xl bg-white/[0.02] border border-white/5 text-center space-y-3">
-              <p className="text-xs text-white/50 max-w-md mx-auto leading-relaxed">
-                {firstName} has not yet critiqued a catalog recipe. You can invite {firstName} to review any dish using the Historical Council on the recipe page, or commune directly below.
-              </p>
-              <div className="flex justify-center gap-2">
-                <Button
-                  onClick={() => setIsChatOpen(true)}
-                  size="sm"
-                  variant="outline"
-                  className="text-xs border-purple-500/30 text-purple-300 hover:bg-purple-500/10 cursor-pointer"
-                >
-                  <MessageCircle className="w-3.5 h-3.5 mr-1.5" />
-                  <span>Commune with {firstName}</span>
-                </Button>
-                <Button
-                  asChild
-                  size="sm"
-                  variant="ghost"
-                  className="text-xs text-white/70 hover:text-white"
-                >
-                  <Link href="/recipes">
-                    <span>Explore Recipes</span>
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          )}
-        </CardContent>
-      </Card>
+      <AgentEssenceAndWisdomGrid
+        agent={agent}
+        dominantElement={dominantElement}
+        formattedPlacements={formattedPlacements}
+        firstName={firstName}
+        onOpenChat={() => setIsChatOpen(true)}
+      />
+
+      <AgentDiscoursesCard interactions={interactions} />
 
       {/* ── Recent Kitchen Actions / Artifacts (if any) ── */}
       {(artifacts.length > 0 || actions.length > 0) && (
@@ -583,6 +479,14 @@ export default function AgentProfile(props: AgentProfileProps): React.ReactEleme
           </CardContent>
         </Card>
       )}
+
+      {/* ── Historical Alchemical Vessel & Cosmic Likeness Chamber ── */}
+      <AgentVesselCard
+        vessel={resolvedVessel}
+        agentName={agent.name}
+        dominantElement={dominantElement}
+        accentColor={accent}
+      />
 
       {/* ── Time Laboratory Commune Modal ── */}
       {isChatOpen && (
