@@ -392,3 +392,7 @@ export function useRecipeQueue(): RecipeQueueContextType {
   }
   return context;
 }
+
+export function useOptionalRecipeQueue(): RecipeQueueContextType | undefined {
+  return useContext(RecipeQueueContext);
+}

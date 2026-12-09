@@ -198,9 +198,9 @@ export function computeCompositeBundle(members: GroupMember[]): {
     Air: compositeChart.elementalBalance.Air,
   };
 
-  const cuisineRecs = getCuisineRecommendations(
+  const cuisineRecs: CompositeCuisineRec[] = getCuisineRecommendations(
     elementalForCuisines,
-  ) as unknown as CompositeCuisineRec[];
+  );
 
   const rawMethods = getRecommendedCookingMethods(elementalForCuisines);
   const cookingMethods: CompositeCookingMethod[] = rawMethods.slice(0, 5).map((m) => ({

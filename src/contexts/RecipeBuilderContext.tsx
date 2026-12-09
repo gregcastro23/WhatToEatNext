@@ -479,3 +479,7 @@ export function useRecipeBuilder(): RecipeBuilderContextType {
   }
   return context;
 }
+
+export function useOptionalRecipeBuilder(): RecipeBuilderContextType | undefined {
+  return useContext(RecipeBuilderContext);
+}
