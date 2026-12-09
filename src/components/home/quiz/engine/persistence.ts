@@ -1,10 +1,12 @@
-import { z } from "zod";
+import { isPlainObject, readFiniteNumber, readString } from "@/lib/api/parsers/wirePrimitives";
 import { clampTarget, initialSession, type QuizSessionState } from "./session";
 import {
   QUESTION_FACETS,
   type AllergenKey,
   type ChoiceEffect,
   type DietKey,
+  type QuestionFacet,
+  type QuestionFormat,
   type QuizChoice,
   type QuizQuestion,
   type QuizRules,
@@ -18,112 +20,247 @@ const DIETS: readonly DietKey[] = ["vegetarian", "vegan", "pescatarian"];
 const ALLERGENS: readonly AllergenKey[] = [
   "gluten", "dairy", "eggs", "soy", "peanuts", "tree-nuts", "sesame", "fish", "shellfish",
 ];
+const FORMATS: readonly QuestionFormat[] = [
+  "choice", "multi", "versus", "slider", "rapid", "duel", "sky",
+];
 
-const numberMap = z.record(z.string(), z.number().finite());
-const effectSchema = z.object({
-  leans: numberMap.optional(),
-  groups: numberMap.optional(),
-  families: numberMap.optional(),
-  courses: numberMap.optional(),
-  like: numberMap.optional(),
-  excludeGroups: z.array(z.string()).optional(),
-  maxMinutes: z.number().positive().optional(),
-  servings: z.number().int().positive().optional(),
-});
-const choiceSchema = z.object({
-  id: z.string(),
-  label: z.string(),
-  sub: z.string().optional(),
-  emoji: z.string().optional(),
-  effect: effectSchema,
-  neutral: z.boolean().optional(),
-  exclusive: z.boolean().optional(),
-  hiddenFor: z.array(z.enum(["vegetarian", "vegan", "pescatarian"])).optional(),
-  item: z.string().optional(),
-});
-const questionSchema = z.object({
-  id: z.string(),
-  format: z.enum(["choice", "multi", "versus", "slider", "rapid", "duel", "sky"]),
-  facet: z.enum(QUESTION_FACETS),
-  eyebrow: z.string(),
-  prompt: z.string(),
-  sub: z.string().optional(),
-  glyph: z.string().optional(),
-  choices: z.array(choiceSchema).min(1),
-});
-const rulesSchema = z.object({
-  diet: z.enum(["vegetarian", "vegan", "pescatarian"]).nullable(),
-  allergens: z.array(z.enum(["gluten", "dairy", "eggs", "soy", "peanuts", "tree-nuts", "sesame", "fish", "shellfish"])),
-});
-const sessionSchema = z.object({
-  version: z.literal(3),
-  phase: z.enum(["setup", "asking", "result"]),
-  target: z.number(),
-  seed: z.number().int(),
-  rules: rulesSchema,
-  asked: z.array(questionSchema),
-  answers: z.record(z.string(), z.array(z.string())),
-  cursor: z.number().int().nonnegative(),
-  summary: z.object({ name: z.string(), emoji: z.string() }).nullable(),
-});
+function isDiet(v: unknown): v is DietKey {
+  return typeof v === "string" && DIETS.some((d) => d === v);
+}
 
-type ParsedChoice = z.infer<typeof choiceSchema>;
-type ParsedQuestion = z.infer<typeof questionSchema>;
+function isAllergen(v: unknown): v is AllergenKey {
+  return typeof v === "string" && ALLERGENS.some((a) => a === v);
+}
 
-function toEffect(parsed: ParsedChoice["effect"]): ChoiceEffect {
+function isFormat(v: unknown): v is QuestionFormat {
+  return typeof v === "string" && FORMATS.some((f) => f === v);
+}
+
+function isFacet(v: unknown): v is QuestionFacet {
+  return typeof v === "string" && QUESTION_FACETS.some((f) => f === v);
+}
+
+function parseFiniteMap(raw: unknown): Record<string, number> | null {
+  if (!isPlainObject(raw)) return null;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const n = readFiniteNumber(v);
+    if (n === undefined) return null;
+    out[k] = n;
+  }
+  return out;
+}
+
+function parseStrictStrings(raw: unknown): string[] | null {
+  if (!Array.isArray(raw)) return null;
+  const out: string[] = [];
+  for (const item of raw) {
+    if (typeof item !== "string") return null;
+    out.push(item);
+  }
+  return out;
+}
+
+function parseEffect(raw: unknown): ChoiceEffect | null {
+  if (!isPlainObject(raw)) return null;
   const effect: ChoiceEffect = {};
-  if (parsed.leans) effect.leans = parsed.leans;
-  if (parsed.groups) effect.groups = parsed.groups;
-  if (parsed.families) effect.families = parsed.families;
-  if (parsed.courses) effect.courses = parsed.courses;
-  if (parsed.like) effect.like = parsed.like;
-  if (parsed.excludeGroups) effect.excludeGroups = parsed.excludeGroups;
-  if (parsed.maxMinutes !== undefined) effect.maxMinutes = parsed.maxMinutes;
-  if (parsed.servings !== undefined) effect.servings = parsed.servings;
+  for (const key of ["leans", "groups", "families", "courses", "like"] as const) {
+    if (raw[key] !== undefined) {
+      const m = parseFiniteMap(raw[key]);
+      if (!m) return null;
+      effect[key] = m;
+    }
+  }
+  if (raw.excludeGroups !== undefined) {
+    const groups = parseStrictStrings(raw.excludeGroups);
+    if (!groups) return null;
+    effect.excludeGroups = groups;
+  }
+  if (raw.maxMinutes !== undefined) {
+    const mins = readFiniteNumber(raw.maxMinutes);
+    if (mins === undefined || mins <= 0) return null;
+    effect.maxMinutes = mins;
+  }
+  if (raw.servings !== undefined) {
+    const sv = readFiniteNumber(raw.servings);
+    if (sv === undefined || !Number.isInteger(sv) || sv <= 0) return null;
+    effect.servings = sv;
+  }
   return effect;
 }
 
-function toChoice(parsed: ParsedChoice): QuizChoice {
-  const choice: QuizChoice = { id: parsed.id, label: parsed.label, effect: toEffect(parsed.effect) };
-  if (parsed.sub !== undefined) choice.sub = parsed.sub;
-  if (parsed.emoji !== undefined) choice.emoji = parsed.emoji;
-  if (parsed.neutral !== undefined) choice.neutral = parsed.neutral;
-  if (parsed.exclusive !== undefined) choice.exclusive = parsed.exclusive;
-  if (parsed.hiddenFor !== undefined) choice.hiddenFor = parsed.hiddenFor;
-  if (parsed.item !== undefined) choice.item = parsed.item;
+function parseChoice(raw: unknown): QuizChoice | null {
+  if (!isPlainObject(raw)) return null;
+  const id = readString(raw.id);
+  const label = readString(raw.label);
+  const effect = parseEffect(raw.effect);
+  if (id === undefined || label === undefined || !effect) return null;
+  const choice: QuizChoice = { id, label, effect };
+  if (raw.sub !== undefined) {
+    if (typeof raw.sub !== "string") return null;
+    choice.sub = raw.sub;
+  }
+  if (raw.emoji !== undefined) {
+    if (typeof raw.emoji !== "string") return null;
+    choice.emoji = raw.emoji;
+  }
+  if (raw.neutral !== undefined) {
+    if (typeof raw.neutral !== "boolean") return null;
+    choice.neutral = raw.neutral;
+  }
+  if (raw.exclusive !== undefined) {
+    if (typeof raw.exclusive !== "boolean") return null;
+    choice.exclusive = raw.exclusive;
+  }
+  if (raw.hiddenFor !== undefined) {
+    if (!Array.isArray(raw.hiddenFor)) return null;
+    const diets: DietKey[] = [];
+    for (const d of raw.hiddenFor) {
+      if (!isDiet(d)) return null;
+      diets.push(d);
+    }
+    choice.hiddenFor = diets;
+  }
+  if (raw.item !== undefined) {
+    if (typeof raw.item !== "string") return null;
+    choice.item = raw.item;
+  }
   return choice;
 }
 
-function toQuestion(parsed: ParsedQuestion): QuizQuestion {
-  const question: QuizQuestion = {
-    id: parsed.id,
-    format: parsed.format,
-    facet: parsed.facet,
-    eyebrow: parsed.eyebrow,
-    prompt: parsed.prompt,
-    choices: parsed.choices.map(toChoice),
-  };
-  if (parsed.sub !== undefined) question.sub = parsed.sub;
-  if (parsed.glyph !== undefined) question.glyph = parsed.glyph;
-  return question;
+function parseQuestion(raw: unknown): QuizQuestion | null {
+  if (!isPlainObject(raw)) return null;
+  const id = readString(raw.id);
+  const { format, facet } = raw;
+  const eyebrow = readString(raw.eyebrow);
+  const prompt = readString(raw.prompt);
+  if (
+    id === undefined ||
+    !isFormat(format) ||
+    !isFacet(facet) ||
+    eyebrow === undefined ||
+    prompt === undefined ||
+    !Array.isArray(raw.choices) ||
+    raw.choices.length === 0
+  ) {
+    return null;
+  }
+  const choices: QuizChoice[] = [];
+  for (const item of raw.choices) {
+    const c = parseChoice(item);
+    if (!c) return null;
+    choices.push(c);
+  }
+  const q: QuizQuestion = { id, format, facet, eyebrow, prompt, choices };
+  if (raw.sub !== undefined) {
+    if (typeof raw.sub !== "string") return null;
+    q.sub = raw.sub;
+  }
+  if (raw.glyph !== undefined) {
+    if (typeof raw.glyph !== "string") return null;
+    q.glyph = raw.glyph;
+  }
+  return q;
+}
+
+function parseRules(raw: unknown): QuizRules | null {
+  if (!isPlainObject(raw)) return null;
+  const { diet: rawDiet, allergens: rawAllergens } = raw;
+  if (!Array.isArray(rawAllergens)) return null;
+  let diet: DietKey | null;
+  if (rawDiet === null) diet = null;
+  else if (isDiet(rawDiet)) diet = rawDiet;
+  else return null;
+  const allergens: AllergenKey[] = [];
+  for (const a of rawAllergens) {
+    if (!isAllergen(a)) return null;
+    allergens.push(a);
+  }
+  return { diet, allergens };
+}
+
+function parseAnswersRecord(raw: unknown): Record<string, string[]> | null {
+  if (!isPlainObject(raw)) return null;
+  const out: Record<string, string[]> = {};
+  for (const [k, v] of Object.entries(raw)) {
+    const arr = parseStrictStrings(v);
+    if (!arr) return null;
+    out[k] = arr;
+  }
+  return out;
+}
+
+function parseAskedList(raw: unknown): QuizQuestion[] | null {
+  if (!Array.isArray(raw)) return null;
+  const asked: QuizQuestion[] = [];
+  for (const qRaw of raw) {
+    const q = parseQuestion(qRaw);
+    if (!q) return null;
+    asked.push(q);
+  }
+  return asked;
+}
+
+function parseSessionSummary(
+  raw: unknown,
+): { ok: true; value: { name: string; emoji: string } | null } | { ok: false } {
+  if (raw === null) return { ok: true, value: null };
+  if (!isPlainObject(raw)) return { ok: false };
+  const name = readString(raw.name);
+  const emoji = readString(raw.emoji);
+  if (name === undefined || emoji === undefined) return { ok: false };
+  return { ok: true, value: { name, emoji } };
+}
+
+function readNonNegativeInt(raw: unknown): number | undefined {
+  const n = readFiniteNumber(raw);
+  return n !== undefined && Number.isInteger(n) && n >= 0 ? n : undefined;
+}
+
+function readSignedInt(raw: unknown): number | undefined {
+  const n = readFiniteNumber(raw);
+  return n !== undefined && Number.isInteger(n) ? n : undefined;
+}
+
+function isQuizPhase(raw: unknown): raw is "setup" | "asking" | "result" {
+  return raw === "setup" || raw === "asking" || raw === "result";
 }
 
 export function parseSession(raw: string): QuizSessionState | null {
   try {
-    const parsed = sessionSchema.safeParse(JSON.parse(raw));
-    if (!parsed.success) return null;
-    const { data } = parsed;
+    const data: unknown = JSON.parse(raw);
+    if (!isPlainObject(data)) return null;
+    const { version, phase, asked: rawAsked, summary: rawSummary } = data;
+    if (version !== 3 || !isQuizPhase(phase)) return null;
+    const target = readFiniteNumber(data.target);
+    const seed = readSignedInt(data.seed);
+    const cursor = readNonNegativeInt(data.cursor);
+    const rules = parseRules(data.rules);
+    const answers = parseAnswersRecord(data.answers);
+    const asked = parseAskedList(rawAsked);
+    const summaryRes = parseSessionSummary(rawSummary);
+    if (
+      target === undefined ||
+      seed === undefined ||
+      cursor === undefined ||
+      !rules ||
+      !answers ||
+      !asked ||
+      !summaryRes.ok
+    ) {
+      return null;
+    }
     return {
       ...initialSession,
       hydrated: true,
-      phase: data.phase,
-      target: clampTarget(data.target),
-      seed: data.seed,
-      rules: data.rules,
-      asked: data.asked.map(toQuestion),
-      answers: data.answers,
-      cursor: Math.min(data.cursor, data.asked.length),
-      summary: data.summary,
+      phase,
+      target: clampTarget(target),
+      seed,
+      rules,
+      asked,
+      answers,
+      cursor: Math.min(cursor, asked.length),
+      summary: summaryRes.value,
     };
   } catch {
     return null;
@@ -135,14 +272,13 @@ export function serializeSession(state: QuizSessionState): string {
   return JSON.stringify({ version: 3, phase, target, seed, rules, asked, answers, cursor, summary });
 }
 
-const legacySchema = z.object({ answers: z.record(z.string(), z.array(z.string())) });
-
 /** Dietary rules from the previous quiz's draft, so returning diners keep them. */
 export function rulesFromLegacyDraft(raw: string): QuizRules | null {
   try {
-    const parsed = legacySchema.safeParse(JSON.parse(raw));
-    if (!parsed.success) return null;
-    const { answers } = parsed.data;
+    const parsed: unknown = JSON.parse(raw);
+    if (!isPlainObject(parsed)) return null;
+    const answers = parseAnswersRecord(parsed.answers);
+    if (!answers) return null;
     const diet = DIETS.find((value) => value === answers.diet?.[0]) ?? null;
     const allergens = ALLERGENS.filter((value) => answers.allergens?.includes(value));
     return diet || allergens.length ? { diet, allergens } : null;

@@ -6,8 +6,10 @@
  */
 import Link from "next/link";
 import { useEffect, useState, type CSSProperties, type JSX } from "react";
+import { safeReadJson } from "@/lib/api/json";
+import { parseRecommendedIngredientsResponse } from "@/lib/api/parsers/recommendedIngredientsWireParser";
 import { ingredientHref } from "@/lib/ingredients/ingredientSlug";
-import { RecommendedIngredientsResponseSchema, type RecommendedIngredient } from "@/lib/schemas/dashboard";
+import type { RecommendedIngredient } from "@/lib/schemas/dashboard";
 
 const BAR_STYLE: CSSProperties = {
   position: "sticky",
@@ -33,10 +35,11 @@ function useTrendingIngredients(): RecommendedIngredient[] {
   useEffect(() => {
     let cancelled = false;
     fetch("/api/recommendations/ingredients?limit=8", { cache: "no-store" })
-      .then(async (res): Promise<unknown> => (res.ok ? res.json() : null))
-      .then((body) => {
-        const parsed = RecommendedIngredientsResponseSchema.safeParse(body);
-        if (!cancelled) setItems(parsed.success ? parsed.data.ingredients : []);
+      .then(async (res) =>
+        res.ok ? safeReadJson(res, null, parseRecommendedIngredientsResponse) : null,
+      )
+      .then((parsed) => {
+        if (!cancelled) setItems(parsed ? parsed.ingredients : []);
       })
       .catch(() => {
         if (!cancelled) setItems([]);

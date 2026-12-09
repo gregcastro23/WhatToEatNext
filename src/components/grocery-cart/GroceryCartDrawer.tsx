@@ -1,12 +1,26 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useEffect, useState } from "react";
-import { MultiRetailerCartModal } from "@/components/grocery-cart/MultiRetailerCartModal";
-import { OrderIngredientsModal } from "@/components/order/OrderIngredientsModal";
 import { useToast } from "@/components/ToastProvider";
 import { useGroceryCart } from "@/contexts/GroceryCartContext";
 import { AMAZON_ASSOCIATE_TAG } from "@/data/amazon";
 import { getAmazonLink, getAmazonButtonText } from "@/lib/amazonUrl";
+
+const MultiRetailerCartModal = dynamic(
+  () =>
+    import("@/components/grocery-cart/MultiRetailerCartModal").then(
+      (mod) => mod.MultiRetailerCartModal,
+    ),
+  { ssr: false },
+);
+const OrderIngredientsModal = dynamic(
+  () =>
+    import("@/components/order/OrderIngredientsModal").then(
+      (mod) => mod.OrderIngredientsModal,
+    ),
+  { ssr: false },
+);
 
 
 export function GroceryCartDrawer() {
@@ -335,30 +349,34 @@ export function GroceryCartDrawer() {
               </button>
             </div>
 
-            <MultiRetailerCartModal
-              isOpen={splitModalOpen}
-              onClose={() => setSplitModalOpen(false)}
-              items={items.map((item) => ({
-                name: item.name,
-                quantity: item.quantity,
-                unit: item.unit,
-              }))}
-              title="Cart Split Fulfillment"
-            />
+            {splitModalOpen && (
+              <MultiRetailerCartModal
+                isOpen={splitModalOpen}
+                onClose={() => setSplitModalOpen(false)}
+                items={items.map((item) => ({
+                  name: item.name,
+                  quantity: item.quantity,
+                  unit: item.unit,
+                }))}
+                title="Cart Split Fulfillment"
+              />
+            )}
 
-            <OrderIngredientsModal
-              open={smartOrderOpen}
-              onClose={() => setSmartOrderOpen(false)}
-              title="Your grocery cart"
-              inputs={items.map((item) => ({
-                name: item.name,
-                amount: item.quantity,
-                unit: item.unit,
-                category: item.category,
-              }))}
-              source="grocery_drawer"
-              listTarget="cart"
-            />
+            {smartOrderOpen && (
+              <OrderIngredientsModal
+                open={smartOrderOpen}
+                onClose={() => setSmartOrderOpen(false)}
+                title="Your grocery cart"
+                inputs={items.map((item) => ({
+                  name: item.name,
+                  amount: item.quantity,
+                  unit: item.unit,
+                  category: item.category,
+                }))}
+                source="grocery_drawer"
+                listTarget="cart"
+              />
+            )}
 
             <button
               type="button"

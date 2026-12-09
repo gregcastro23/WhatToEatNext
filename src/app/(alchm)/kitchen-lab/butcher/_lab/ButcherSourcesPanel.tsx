@@ -2,8 +2,12 @@
 
 import Link from "next/link";
 import { useEffect, useState, type JSX } from "react";
-import { z } from "zod";
 import { BUTCHER_CUTS, SPECIES_LIST, getFdcRecordForCut } from "@/data/butcher/cutsCatalogue";
+import { safeReadJson } from "@/lib/api/json";
+import {
+  parseButcherRecipeMatches,
+  type ButcherRecipeMatchSummary,
+} from "@/lib/api/parsers/butcherRecipeMatchWireParser";
 import { dscReferenceSummary } from "@/lib/butcher/science/thermalProfiles";
 import type { SpeciesId } from "@/lib/butcher/types";
 import { ProvenanceIndex, countByMatch } from "./ProvenanceIndex";
@@ -18,19 +22,7 @@ type ResolvedFdcRecord = NonNullable<ReturnType<typeof getFdcRecordForCut>>;
  * @file src/app/(alchm)/kitchen-lab/butcher/_lab/ButcherSourcesPanel.tsx
  */
 
-const RecipeSummarySchema = z.object({
-  id: z.string().min(1),
-  name: z.string().min(1),
-  cuisine: z.string().optional(),
-  description: z.string().optional(),
-});
-
-const RecipesResponseSchema = z.object({
-  success: z.boolean(),
-  recipes: z.array(RecipeSummarySchema),
-});
-
-type RecipeMatchSummary = z.infer<typeof RecipeSummarySchema>;
+type RecipeMatchSummary = ButcherRecipeMatchSummary;
 
 function useMatchingRecipes(query: string): {
   readonly recipes: readonly RecipeMatchSummary[];
@@ -43,12 +35,9 @@ function useMatchingRecipes(query: string): {
     let cancelled = false;
     setLoading(true);
     fetch(`/api/recipes?q=${encodeURIComponent(query)}&limit=6`)
-      .then(async (res) => {
-        if (!res.ok) return [];
-        const raw: unknown = await res.json();
-        const parsed = RecipesResponseSchema.safeParse(raw);
-        return parsed.success ? parsed.data.recipes : [];
-      })
+      .then(async (res) =>
+        res.ok ? safeReadJson(res, [], parseButcherRecipeMatches) : [],
+      )
       .then((list) => {
         if (!cancelled) {
           setRecipes(list);

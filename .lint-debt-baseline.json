@@ -1,5 +1,5 @@
 {
-  "trackedTotal": 383,
+  "trackedTotal": 382,
   "casts": {
     "total": 73,
     "asAny": 0,
@@ -79,7 +79,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 383,
+      "count": 382,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-argument": {

@@ -211,6 +211,13 @@ const nextConfig = {
       "@": path.resolve(__dirname, "src"),
     };
 
+    // Restore webpack 5 barrel pruning on Linux CI after zod@4.6+ switched
+    // package.json sideEffects from false to ['./compile.*'] (0 zod/compile imports exist).
+    config.module.rules.push({
+      test: /[\\/]node_modules[\\/]zod[\\/]/,
+      sideEffects: false,
+    });
+
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
