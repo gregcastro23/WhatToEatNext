@@ -1,4 +1,4 @@
-import type { ThermodynamicProperties, ZodiacSign } from "@/types/alchemy";
+import type { ZodiacSign } from "@/types/alchemy";
 import type { CookingMethodData } from "@/types/cookingMethod";
 
 /**
@@ -25,43 +25,17 @@ export const braising: CookingMethodData = {
     max: 480, // Extended maximum time for large tough cuts
   },
   suitable_for: [
-    "tough meats",
-    "root vegetables",
-    "legumes",
-    "hearty greens",
-    "poultry thighs",
-    "game",
-    "short ribs",
-    "beef chuck",
-    "lamb shanks",
-    "pork shoulder",
-    "oxtail",
-    "chicken thighs",
-    "fennel bulbs",
-    "leeks",
-    "celery root",
-    "dried beans",
-    "beef cheeks",
-    "venison shoulder",
-    "octopus",
-    "whole duck",
-    "artichokes",
+    "tough meats", "root vegetables", "legumes", "hearty greens", "poultry thighs",
+    "game", "short ribs", "beef chuck", "lamb shanks", "pork shoulder", "oxtail",
+    "chicken thighs", "fennel bulbs", "leeks", "celery root", "dried beans",
+    "beef cheeks", "venison shoulder", "octopus", "whole duck", "artichokes",
   ],
   benefits: [
-    "tenderizes tough foods",
-    "develops complex flavors",
-    "creates rich sauces",
-    "minimal monitoring once started",
-    "infuses aromatics",
-    "converts collagen to gelatin",
-    "extracts bone marrow nutrients",
-    "concentrates umami compounds",
-    "enhances food digestibility",
-    "creates deeply layered flavors",
-    "maximizes inexpensive cuts of meat",
-    "preserves nutritional value",
-    "requires minimal active cooking time",
-    "balances fat content through emulsification",
+    "tenderizes tough foods", "develops complex flavors", "creates rich sauces",
+    "minimal monitoring once started", "infuses aromatics", "converts collagen to gelatin",
+    "extracts bone marrow nutrients", "concentrates umami compounds", "enhances food digestibility",
+    "creates deeply layered flavors", "maximizes inexpensive cuts of meat", "preserves nutritional value",
+    "requires minimal active cooking time", "balances fat content through emulsification",
     "intensifies aromatics through prolonged contact",
   ],
   astrologicalInfluences: {
@@ -79,48 +53,29 @@ export const braising: CookingMethodData = {
     },
   },
   toolsRequired: [
-    "Dutch oven or heavy-bottomed pot with lid",
-    "Tongs",
-    "Wooden spoon",
-    "Aromatics (herbs, spices, mirepoix)",
-    "Heat source (oven or stovetop)",
-    "Kitchen twine (for tying bundles)",
-    "Cheesecloth (for bouquet garni)",
-    "Meat thermometer",
-    "Fine mesh strainer",
-    "Fat separator (for finishing sauce)",
-    "Immersion blender (optional for sauce refinement)",
-    "Parchment paper lid (cartouche)",
+    "Dutch oven or heavy-bottomed pot with lid", "Tongs", "Wooden spoon",
+    "Aromatics (herbs, spices, mirepoix)", "Heat source (oven or stovetop)",
+    "Kitchen twine (for tying bundles)", "Cheesecloth (for bouquet garni)",
+    "Meat thermometer", "Fine mesh strainer", "Fat separator (for finishing sauce)",
+    "Immersion blender (optional for sauce refinement)", "Parchment paper lid (cartouche)",
     "Heavy, well-fitting lid",
   ],
   commonMistakes: [
-    "too much liquid (should cover only 1/2 to 2/3 of ingredients)",
-    "cooking too fast (higher heat toughens protein)",
-    "lid not tight-fitting (allows excessive evaporation)",
-    "inadequate initial browning (misses Maillard flavors)",
-    "underseasoning (slow cooking mutes flavors)",
-    "not letting meat rest before serving (texture compromise)",
-    "cutting pieces inconsistently (uneven cooking)",
-    "overcrowding during searing phase (steaming instead of browning)",
-    "not skimming fat and impurities (cloudy sauce)",
-    "using lean cuts (insufficient collagen)",
-    "insufficient aromatics (flat flavor profile)",
-    "adding delicate ingredients too early (disintegration)",
+    "too much liquid (should cover only 1/2 to 2/3 of ingredients)", "cooking too fast (higher heat toughens protein)",
+    "lid not tight-fitting (allows excessive evaporation)", "inadequate initial browning (misses Maillard flavors)",
+    "underseasoning (slow cooking mutes flavors)", "not letting meat rest before serving (texture compromise)",
+    "cutting pieces inconsistently (uneven cooking)", "overcrowding during searing phase (steaming instead of browning)",
+    "not skimming fat and impurities (cloudy sauce)", "using lean cuts (insufficient collagen)",
+    "insufficient aromatics (flat flavor profile)", "adding delicate ingredients too early (disintegration)",
     "frequent lid opening (temperature fluctuation)",
   ],
   pairingSuggestions: [
-    "Fresh herb garnishes (parsley, chervil, tarragon)",
-    "Acid components for balance (vinegar, citrus, pickled elements)",
-    "Creamy polenta or mashed potatoes (sauce absorption)",
-    "Crusty bread for sauce (textural contrast)",
-    "Bright raw vegetable counterpoint (freshness)",
-    "Bitter greens (balances richness)",
-    "Gremolata or persillade (aromatic finish)",
-    "Full-bodied red wines with mature tannins",
-    "Root vegetable purées (complementary earthiness)",
-    "Preserved lemon or capers (brightening effect)",
-    "Mushroom accompaniments (umami enhancement)",
-    "Aged cheese rinds (flavor deepening agent)",
+    "Fresh herb garnishes (parsley, chervil, tarragon)", "Acid components for balance (vinegar, citrus, pickled elements)",
+    "Creamy polenta or mashed potatoes (sauce absorption)", "Crusty bread for sauce (textural contrast)",
+    "Bright raw vegetable counterpoint (freshness)", "Bitter greens (balances richness)",
+    "Gremolata or persillade (aromatic finish)", "Full-bodied red wines with mature tannins",
+    "Root vegetable purées (complementary earthiness)", "Preserved lemon or capers (brightening effect)",
+    "Mushroom accompaniments (umami enhancement)", "Aged cheese rinds (flavor deepening agent)",
   ],
   nutrientRetention: {
     collagen: 0.95, // Converted to gelatin
@@ -147,31 +102,13 @@ export const braising: CookingMethodData = {
   },
   regionalVariations: {
     french: [
-      "boeuf bourguignon (beef in red wine)",
-      "cassoulet (bean and meat casserole)",
-      "daube provençale (beef stew with olives and orange)",
-      "navarin d'agneau (lamb stew with spring vegetables)",
+      "boeuf bourguignon (beef in red wine)", "cassoulet (bean and meat casserole)",
+      "daube provençale (beef stew with olives and orange)", "navarin d'agneau (lamb stew with spring vegetables)",
     ],
-    italian: [
-      "osso buco (veal shanks)",
-      "brasato al barolo (beef braised in wine)",
-      "pollo alla cacciatora (hunter's chicken)",
-    ],
-    chinese: [
-      "hong shao rou (red-braised pork belly)",
-      "lu rou (braised minced pork)",
-      "dongpo rou (braised pork belly)",
-    ],
-    mexican: [
-      "barbacoa (slow-cooked meat)",
-      "chile colorado (red chile braised beef)",
-      "pollo en mole (chicken in complex sauce)",
-    ],
-    moroccan: [
-      "tagine (slow-cooked stews)",
-      "mrouzia (lamb with honey and spices)",
-      "tangia (slow-cooked meat dish)",
-    ],
+    italian: ["osso buco (veal shanks)", "brasato al barolo (beef braised in wine)", "pollo alla cacciatora (hunter's chicken)"],
+    chinese: ["hong shao rou (red-braised pork belly)", "lu rou (braised minced pork)", "dongpo rou (braised pork belly)"],
+    mexican: ["barbacoa (slow-cooked meat)", "chile colorado (red chile braised beef)", "pollo en mole (chicken in complex sauce)"],
+    moroccan: ["tagine (slow-cooked stews)", "mrouzia (lamb with honey and spices)", "tangia (slow-cooked meat dish)"],
     german: ["sauerbraten (sour roast)", "rinderrouladen (beef rolls)"],
     jewish: ["cholent (sabbath stew)", "tzimmes (sweet stew with carrots)"],
     american: ["pot roast", "yankee pot roast", "mississippi pot roast"],
@@ -208,8 +145,8 @@ export const braising: CookingMethodData = {
     heat: 0.55, // Moderate heat with liquid limiting max temperature
     entropy: 0.75, // High breakdown of collagen and tough structures
     reactivity: 0.6, // Good flavor development and Maillard from initial sear
-    gregsEnergy: -14.35, // Calculated using heat - (entropy * reactivity) // Calculated gregsEnergy: heat - (entropy * reactivity)
-  } as unknown as ThermodynamicProperties,
+    gregsEnergy: -14.35, // Calculated using heat - (entropy * reactivity)
+  },
 
   kineticProfile: {
     voltage: 0.50,            // Moderate heat (300-325°F oven)
@@ -358,4 +295,4 @@ export const braising: CookingMethodData = {
       "Acid balance: Add acid elements later in cooking process to preserve brightness",
     ],
   },
-} as unknown as CookingMethodData;
+};

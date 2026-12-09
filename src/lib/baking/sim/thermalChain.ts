@@ -65,14 +65,14 @@ export function implicitStep(tempC: readonly number[], chain: ThermalChain, dtS:
   const c: number[] = [];
   const d: number[] = [];
   for (let i = 0; i < n; i += 1) {
-    const inertia = at(chain.capacitance, i) / dtS;
+    const thermalCapacitanceRate = at(chain.capacitance, i) / dtS;
     const left = i > 0 ? at(chain.link, i - 1) : 0;
     const right = i < n - 1 ? at(chain.link, i) : 0;
     const env = at(chain.envConductance, i);
     a.push(-left);
-    b.push(inertia + left + right + env);
+    b.push(thermalCapacitanceRate + left + right + env);
     c.push(-right);
-    d.push(inertia * at(tempC, i) + env * at(chain.envC, i) + at(chain.source, i));
+    d.push(thermalCapacitanceRate * at(tempC, i) + env * at(chain.envC, i) + at(chain.source, i));
   }
   return solveTridiagonal(a, b, c, d);
 }

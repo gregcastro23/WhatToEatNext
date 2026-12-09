@@ -52,6 +52,7 @@ export function calculateKineticProperties(
       potentialDifference: 0,
       currentFlow: 0,
       power: 0,
+      kineticResistance: 1,
       inertia: 1,
       force: { Fire: 0, Water: 0, Earth: 0, Air: 0 },
       forceMagnitude: 0,
@@ -129,17 +130,16 @@ export function calculateKineticProperties(
     Air: baseVelocity * (Air + Substance / 2),
   };
 
-  // Calculate thermodynamic resistance (resistance to transformation)
-  // Higher Matter and Earth = higher thermodynamic resistance
-  const thermodynamicResistance = Math.max(1, Matter + Earth + Substance / 2);
-  const inertia = thermodynamicResistance;
+  // Calculate kinetic transformation resistance (Decision 17)
+  // Higher Matter and Earth = higher kinetic resistance
+  const kineticResistance = Math.max(1, Matter + Earth + Substance / 2);
 
-  // Calculate momentum (mass × velocity per element)
+  // Calculate momentum (kineticResistance × velocity per element)
   const momentum: Record<Element, number> = {
-    Fire: thermodynamicResistance * velocity.Fire,
-    Water: thermodynamicResistance * velocity.Water,
-    Earth: thermodynamicResistance * velocity.Earth,
-    Air: thermodynamicResistance * velocity.Air,
+    Fire: kineticResistance * velocity.Fire,
+    Water: kineticResistance * velocity.Water,
+    Earth: kineticResistance * velocity.Earth,
+    Air: kineticResistance * velocity.Air,
   };
 
   // Calculate charge (Q) = Matter + Substance
@@ -154,12 +154,12 @@ export function calculateKineticProperties(
   // Calculate power (P) = I × V
   const power = currentFlow * potentialDifference;
 
-  // Calculate force per element (F = dp/dt, approximated as momentum / inertia for elemental force)
+  // Calculate force per element (F = dp/dt, approximated as momentum / kineticResistance)
   const force: Record<Element, number> = {
-    Fire: momentum.Fire / inertia,
-    Water: momentum.Water / inertia,
-    Earth: momentum.Earth / inertia,
-    Air: momentum.Air / inertia,
+    Fire: momentum.Fire / kineticResistance,
+    Water: momentum.Water / kineticResistance,
+    Earth: momentum.Earth / kineticResistance,
+    Air: momentum.Air / kineticResistance,
   };
 
   // Calculate force magnitude from momentum
@@ -197,7 +197,8 @@ export function calculateKineticProperties(
     potentialDifference,
     currentFlow,
     power,
-    inertia,
+    kineticResistance,
+    inertia: kineticResistance,
     force,
     forceMagnitude,
     forceClassification,

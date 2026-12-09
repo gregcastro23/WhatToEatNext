@@ -12,6 +12,7 @@
  */
 
 import type { AlchemicalProperties } from "@/types/celestial";
+import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import {
   calculateAlchemicalFromPlanets,
   type AlchemicalPlanetPositions,
@@ -112,7 +113,7 @@ export function calculateAlchemicalProperties(
 
     return calculateAlchemicalFromPlanets(
       alchemicalPositions,
-      params.isDaytime,
+      params.isDaytime ?? isCurrentSkyDiurnal(),
     );
   } catch {
     return { ...EMPTY_ESMS };

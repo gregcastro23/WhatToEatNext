@@ -143,15 +143,16 @@ function fillLegs(offer: OfferRecord, takerId: string, transactionGroupId: strin
   return legs;
 }
 
-async function fetchNatalPositions(
+async function fetchNatalProfile(
   run: (built: Built) => Promise<Row[]>,
   userId: string,
-): Promise<unknown> {
+): Promise<{ natalPositions: unknown; birthData: unknown } | null> {
   const [row] = await run({
-    sql: "SELECT natal_positions FROM user_profiles WHERE user_id = $1::uuid",
+    sql: "SELECT natal_positions, birth_data FROM user_profiles WHERE user_id = $1::uuid",
     values: [userId],
   });
-  return row?.natal_positions;
+  if (!row?.natal_positions) return null;
+  return { natalPositions: row.natal_positions, birthData: row.birth_data };
 }
 
 function checkEquilibrium(
@@ -182,17 +183,19 @@ async function resolveTriplicateRebate(
   takerWallet: Holdings,
 ): Promise<TriplicateEvaluation | null> {
   try {
-    const makerNatal = await fetchNatalPositions(run, locked.makerId);
-    const takerNatal = await fetchNatalPositions(run, takerId);
-    if (!makerNatal || !takerNatal) {
+    const makerProfile = await fetchNatalProfile(run, locked.makerId);
+    const takerProfile = await fetchNatalProfile(run, takerId);
+    if (!makerProfile || !takerProfile) {
       return null;
     }
 
     const evalRes = evaluateTriplicateSynastry({
       makerId: locked.makerId,
       takerId,
-      makerNatal,
-      takerNatal,
+      makerNatal: makerProfile.natalPositions,
+      takerNatal: takerProfile.natalPositions,
+      makerBirthData: makerProfile.birthData,
+      takerBirthData: takerProfile.birthData,
       giveToken: locked.giveToken,
       giveAmount: locked.giveAmount,
       wantToken: locked.wantToken,

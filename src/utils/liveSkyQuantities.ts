@@ -28,14 +28,14 @@ import {
  * what RealAlchemizeService does for the live sky.
  *
  * @param positions - planet -> { sign, degree?, exactLongitude? }, any casing
- * @param isDaytime - true for a day sect; defaults to day when unknown
+ * @param isDaytime - true for day sect, false for night sect (required per Decision 2)
  * @returns the sky's ESMS, or null if no usable positions were supplied — in
  *   which case the caller must decide on a fallback, since a wrong-but-present
  *   value here would silently corrupt every downstream score.
  */
 export function deriveLiveSkyQuantities(
   positions: Record<string, unknown> | undefined | null,
-  isDaytime?: boolean,
+  isDaytime: boolean,
 ): AlchemicalProperties | null {
   if (!positions || Object.keys(positions).length === 0) return null;
 
@@ -53,5 +53,5 @@ export function deriveLiveSkyQuantities(
 
   if (Object.keys(alchemicalPositions).length === 0) return null;
 
-  return calculateAlchemicalFromPlanets(alchemicalPositions, isDaytime ?? true);
+  return calculateAlchemicalFromPlanets(alchemicalPositions, isDaytime);
 }

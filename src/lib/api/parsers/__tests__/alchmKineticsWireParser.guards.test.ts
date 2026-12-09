@@ -57,5 +57,14 @@ describe("alchmKineticsWireParser", () => {
       },
     };
     expect(parseAlchmKineticsResponse(payload)).toEqual(payload);
+
+    const dualEmitted = {
+      ...payload,
+      circuit: {
+        ...payload.circuit,
+        kineticResistance: 1.2,
+      },
+    };
+    expect(parseAlchmKineticsResponse(dualEmitted)).toEqual(dualEmitted);
   });
 });

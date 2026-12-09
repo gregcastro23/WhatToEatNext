@@ -457,14 +457,13 @@ export function calculateRecipeKinetics(
   // 4. Recipe power (P) = I × V (transformation power)
   const recipePower = recipeCurrent * recipePotential;
 
-  // 5. Recipe force (F) = Power × Thermodynamic Resistance (cooking resistance)
-  const recipeThermodynamicResistance = 1 + (Matter + Substance) * 0.1;
-  const recipeInertia = recipeThermodynamicResistance;
-  const recipeForce = recipePower * recipeThermodynamicResistance;
+  // 5. Recipe force (F) = Power × Kinetic Resistance (cooking resistance — Decision 17)
+  const recipeKineticResistance = 1 + (Matter + Substance) * 0.1;
+  const recipeForce = recipePower * recipeKineticResistance;
 
   // 6. Recipe acceleration = Force / Resistance
   const recipeAcceleration =
-    recipeThermodynamicResistance > 0 ? recipeForce / recipeThermodynamicResistance : 0;
+    recipeKineticResistance > 0 ? recipeForce / recipeKineticResistance : 0;
 
   // 7. Thermal direction based on heat vs entropy balance
   let thermalDirection: "heating" | "cooling" | "stable";
@@ -510,12 +509,13 @@ export function calculateRecipeKinetics(
       Air: recipeAcceleration * 0.1,
     },
     momentum: {
-      Fire: recipeInertia * recipeAcceleration * 0.4,
-      Water: recipeInertia * recipeAcceleration * 0.3,
-      Earth: recipeInertia * recipeAcceleration * 0.2,
-      Air: recipeInertia * recipeAcceleration * 0.1,
+      Fire: recipeKineticResistance * recipeAcceleration * 0.4,
+      Water: recipeKineticResistance * recipeAcceleration * 0.3,
+      Earth: recipeKineticResistance * recipeAcceleration * 0.2,
+      Air: recipeKineticResistance * recipeAcceleration * 0.1,
     },
-    inertia: recipeInertia,
+    kineticResistance: recipeKineticResistance,
+    inertia: recipeKineticResistance,
   };
 }
 

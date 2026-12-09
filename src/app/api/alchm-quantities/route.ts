@@ -214,7 +214,7 @@ export async function GET(request: Request): Promise<NextResponse | Response> {
     const potentialDifference = round(charge > 0 ? energy / charge : 0, 6);
     const currentFlow = round(reactivity * charge * 0.1, 6);
     const power = round(currentFlow * potentialDifference, 6);
-    const thermodynamicResistance = round(
+    const kineticResistance = round(
       Math.max(
         1,
         quantities.Matter +
@@ -223,8 +223,7 @@ export async function GET(request: Request): Promise<NextResponse | Response> {
       ),
       6,
     );
-    const inertia = thermodynamicResistance;
-    const forceMagnitude = round(Math.abs(power) / Math.max(thermodynamicResistance, 1), 6);
+    const forceMagnitude = round(Math.abs(power) / Math.max(kineticResistance, 1), 6);
 
     const forceClassification: "accelerating" | "decelerating" | "balanced" =
       forceMagnitude > 0.25
@@ -305,10 +304,9 @@ export async function GET(request: Request): Promise<NextResponse | Response> {
       const alch = planetaryAlchemyMap[planet];
       if (!alch) continue;
       const { r, v } = positionVec(planet, pos);
-      // Force magnitude scales with 1/r² (inverse-square coupling),
-      // direction along velocity (motion = force-of-becoming). The floor on r²
-      // (so the Moon's gain is flat at 100) lives in `esmsCouplingGain`.
-      const coupling = esmsCouplingGain(r);
+      // Force magnitude scales with dimensionless (r̄ / |r|)² relative-distance
+      // coupling along velocity (`UNIFIED_PHYSICS_MODEL.md` Track A ruling).
+      const coupling = esmsCouplingGain(planet, r);
       for (const key of ESMS_KEYS) {
         const w = toFinite(alch[key]);
         if (w === 0) continue;
@@ -663,7 +661,8 @@ export async function GET(request: Request): Promise<NextResponse | Response> {
         potentialDifference,
         currentFlow,
         power,
-        inertia,
+        kineticResistance,
+        inertia: kineticResistance,
         forceMagnitude,
         forceClassification,
         thermalDirection,

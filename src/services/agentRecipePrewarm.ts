@@ -1,15 +1,6 @@
 /**
  * Prewarm full PA-LLM recipes for historical agents into `calculation_cache`.
- *
- * The PA recipe pipeline (LLM, ~tens of seconds) can't run per-agent on a live
- * feed load, so a cron calls PA directly (server-to-server — no user token
- * economy) for a rotating slice of chart-bearing agents, grounded on each
- * agent's natal chart, and caches the result. The feed then reads the cache and
- * prefers the real PA recipe, falling back to the live alchemically-grounded
- * recipe (historicalAgentFeedService) for agents not yet warmed.
- *
- * Calls the existing alchemical utilities (additive) + PA; modifies no formula
- * logic.
+ * Hourly cron warms a rotating slice of chart-bearing agents server-to-server.
  */
 
 import { CacheService, executeQuery } from "@/lib/database";
@@ -18,6 +9,8 @@ import { getServiceUrl } from "@/lib/serviceUrls";
 import { rotateCandidatesByHour } from "@/services/prewarmRotation";
 import { alchemize } from "@/services/RealAlchemizeService";
 import { cosmicRecipeSchema } from "@/types/cosmicRecipeSchema";
+import { resolveNatalSect } from "@/utils/astrology/natalSectResolver";
+import { isCurrentSkyDiurnal } from "@/utils/astrology/positions";
 import { findTopIngredientsForElement } from "@/utils/ingredient/ingredientIndex";
 import { calculateAlchemicalFromPlanets } from "@/utils/planetaryAlchemyMapping";
 
@@ -26,13 +19,7 @@ const CACHE_TTL_SECONDS = 26 * 60 * 60; // ~26h — outlives the hourly rotating
 const PA_TIMEOUT_MS = 45_000;
 const MIN_CANDIDATE_POOL = 8;
 const MAX_CANDIDATE_POOL = 24;
-/**
- * Don't start a generation with less than this left. BASIS: PA takes 17.3-20.8 s
- * (`llm_ms`, hourly runs after ASOL #102), so 25 s = the slowest plus ~4 s of
- * transport and parsing. A shorter window usually aborts at the run deadline and
- * pins the recorded duration at the cap ("near time limit"). It was 15 s, the
- * FASTEST ever measured (13.7 s). Yield cost ~3.7%: a model, not a measurement.
- */
+/** Minimum remaining ms before starting a PA call (~20.8s max LLM + 4s transport). */
 const MIN_ATTEMPT_MS = 25_000;
 export { rotateCandidatesByHour };
 const ELEMENTS = ["Fire", "Water", "Earth", "Air"] as const;
@@ -86,22 +73,34 @@ function normalizedFromNatal(
   return out;
 }
 
-interface PrewarmAgentRow {
+export interface PrewarmAgentRow {
   id: string;
   email: string | null;
   name: string | null;
   dominant_element: string | null;
   natal_positions: unknown;
+  birth_data?: unknown;
+  natal_chart?: unknown;
 }
 
-function buildPaRequestBody(row: PrewarmAgentRow): Record<string, unknown> | null {
+export function buildPaRequestBody(
+  row: PrewarmAgentRow,
+  now: Date = new Date(),
+): Record<string, unknown> | null {
   const positions = normalizedFromNatal(row.natal_positions);
   if (Object.keys(positions).length === 0) return null; // need a chart to ground
 
+  // Resolve attested natal sect when birth_data / natal_chart carries a real
+  // timestamp; position-only historical agents (§18n) attune to today's live sky.
+  const diurnal = resolveNatalSect({
+    natal: row.natal_chart,
+    birthData: row.birth_data,
+    fallbackDiurnal: isCurrentSkyDiurnal(now),
+  });
   const element = matchElement(row.dominant_element, "Fire");
   let thermodynamicProperties: unknown;
   try {
-    ({ thermodynamicProperties } = alchemize(positions));
+    ({ thermodynamicProperties } = alchemize(positions, null, now, { diurnal }));
   } catch {
     thermodynamicProperties = undefined;
   }
@@ -112,7 +111,7 @@ function buildPaRequestBody(row: PrewarmAgentRow): Record<string, unknown> | nul
     topIngredients: findTopIngredientsForElement(element, 8).map((i) => i.name),
     birthData: { name: agentName, natalPositions: asArray(row.natal_positions) },
     dietPreference: "omnivore",
-    alchemicalState: calculateAlchemicalFromPlanets(positions),
+    alchemicalState: calculateAlchemicalFromPlanets(positions, diurnal),
     thermodynamicProperties,
   };
 }
@@ -153,11 +152,7 @@ async function readFailureDetail(res: Response): Promise<string> {
   return `HTTP ${res.status}`;
 }
 
-/**
- * One PA generation, bounded end to end: `AbortSignal.timeout` covers the body
- * read as well as the headers, so a slow stream cannot outlive the budget the
- * caller handed us.
- */
+/** One PA generation, bounded end-to-end (headers + body stream) by AbortSignal.timeout. */
 async function generateOne(
   row: PrewarmAgentRow,
   timeoutMs: number,
@@ -217,7 +212,7 @@ export interface PrewarmResult {
 
 async function selectAgents(limit: number): Promise<PrewarmAgentRow[]> {
   const result = await executeQuery<PrewarmAgentRow & Record<string, unknown>>(
-    `SELECT u.id, u.email, up.name, up.dominant_element, up.natal_positions
+    `SELECT u.id, u.email, up.name, up.dominant_element, up.natal_positions, up.birth_data, up.natal_chart
        FROM users u
        JOIN user_profiles up ON up.user_id = u.id
        LEFT JOIN calculation_cache c ON c.cache_key = $2 || u.id::text

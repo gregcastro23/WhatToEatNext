@@ -232,7 +232,7 @@ def calculate_positional_ascendant_vessel(sign: str, degree: float = 0.0) -> Dic
 
 def calculate_alchemical_from_planets(
     planetary_positions: Dict[str, Any],
-    is_diurnal: bool = True,
+    is_diurnal: bool,
     aspects: Optional[List[Dict[str, Any]]] = None,
     inject_ascendant: bool = False,
 ) -> Dict[str, float]:

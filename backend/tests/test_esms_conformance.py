@@ -35,10 +35,13 @@ def load_conformance_fixture():
 
 class TestEsmsConformance(unittest.TestCase):
     def test_canonical_engine_applies_dignity_aspects_and_nonzero_pluto(self):
-        square = calculate_alchemical_from_planets({
-            "Sun": {"sign": "aries", "degree": 0, "exactLongitude": 0},
-            "Moon": {"sign": "cancer", "degree": 0, "exactLongitude": 90},
-        })
+        square = calculate_alchemical_from_planets(
+            {
+                "Sun": {"sign": "aries", "degree": 0, "exactLongitude": 0},
+                "Moon": {"sign": "cancer", "degree": 0, "exactLongitude": 90},
+            },
+            is_diurnal=True,
+        )
         # 5-fold dignity, diurnal:
         #   Sun 0 aries  - exaltation +4, Fire day triplicity +3 = +7 -> x1.14
         #   Moon 0 cancer - domicile +5, Water participating triplicity +3 = +8 -> x1.16
@@ -144,10 +147,13 @@ class TestEsmsConformance(unittest.TestCase):
         scales order OPPOSITELY: a Sun sign must now outweigh a Pluto sign in
         the elemental balance.
         """
-        res = calculate_natal_alchemical_quantities({
-            "Sun": {"sign": "aries", "degree": 0, "exactLongitude": 0},
-            "Pluto": {"sign": "cancer", "degree": 0, "exactLongitude": 90},
-        })
+        res = calculate_natal_alchemical_quantities(
+            {
+                "Sun": {"sign": "aries", "degree": 0, "exactLongitude": 0},
+                "Pluto": {"sign": "cancer", "degree": 0, "exactLongitude": 90},
+            },
+            is_diurnal=True,
+        )
         balance = res["elemental_balance"]
         # Sun (aries -> Fire) carries weight 1.0; Pluto (cancer -> Water) ~0.109.
         # Under the deleted period scale this ordering was INVERTED.

@@ -137,5 +137,73 @@ describe("triplicatePricing", () => {
       expect(evalResult.takerRebateAmount).toBeCloseTo(10 * evalResult.beta, 3);
       expect(evalResult.windowKey).toMatch(/^triplicate_window:maker-1:taker-2:/);
     });
+
+    it("differentiates diurnal vs nocturnal transit and attested natal sects on traded axes", () => {
+      // Mars (Spirit by day, Matter by night) and Saturn (Spirit by day, Matter by night)
+      const natalA = [
+        { planet: "Mars", sign: "aries", degree: 10, exactLongitude: 10 },
+      ];
+      const natalB = [
+        { planet: "Saturn", sign: "leo", degree: 10, exactLongitude: 130 },
+      ];
+      const transitPositions = {
+        Venus: { sign: "sagittarius", degree: 10, exactLongitude: 250 },
+      };
+
+      const dayEval = evaluateTriplicateSynastry({
+        makerId: "maker-day",
+        takerId: "taker-day",
+        makerNatal: natalA,
+        takerNatal: natalB,
+        makerBirthData: {
+          dateTime: "1991-06-23T10:24:00.000Z",
+          utcInstant: "1991-06-23T14:24:00.000Z",
+          latitude: 40.6526,
+          longitude: -73.9497,
+        },
+        takerBirthData: {
+          dateTime: "1991-06-23T11:00:00.000Z",
+          utcInstant: "1991-06-23T15:00:00.000Z",
+          latitude: 40.6526,
+          longitude: -73.9497,
+        },
+        giveToken: "Spirit",
+        giveAmount: 10,
+        wantToken: "Essence",
+        wantAmount: 10,
+        date: new Date("2026-06-21T16:00:00.000Z"), // 12:00 EDT (diurnal NY sky)
+        transitPositions,
+      });
+
+      const nightEval = evaluateTriplicateSynastry({
+        makerId: "maker-day",
+        takerId: "taker-day",
+        makerNatal: natalA,
+        takerNatal: natalB,
+        makerBirthData: {
+          dateTime: "1991-06-23T23:30:00.000Z",
+          utcInstant: "1991-06-24T03:30:00.000Z",
+          latitude: 40.6526,
+          longitude: -73.9497,
+        },
+        takerBirthData: {
+          dateTime: "1991-06-23T23:45:00.000Z",
+          utcInstant: "1991-06-24T03:45:00.000Z",
+          latitude: 40.6526,
+          longitude: -73.9497,
+        },
+        giveToken: "Spirit",
+        giveAmount: 10,
+        wantToken: "Essence",
+        wantAmount: 10,
+        date: new Date("2026-06-21T05:00:00.000Z"), // 01:00 EDT (nocturnal NY sky)
+        transitPositions,
+      });
+
+      expect(dayEval.elementalConcentration).toBeGreaterThan(
+        nightEval.elementalConcentration,
+      );
+      expect(dayEval.beta).toBeGreaterThan(nightEval.beta);
+    });
   });
 });
