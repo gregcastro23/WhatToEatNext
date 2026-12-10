@@ -183,7 +183,7 @@ const inlineSpiceOverrides: Record<string, Record<string, unknown>> = {
     },
   },
   cayenne: {
-    image_url: "ingredients/cayenne_pepper.png",
+    image_url: "ingredients/cayenne.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["hot", "pungent"],
