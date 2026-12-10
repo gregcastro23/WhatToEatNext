@@ -204,6 +204,6 @@ describe("cuisineScoringEngine overhaul", () => {
     const withImage = snap.cuisines
       .flatMap((c) => c.recipes)
       .filter((r) => typeof r.imageUrl === "string" && r.imageUrl.startsWith("/api/assets/recipes/"));
-    expect(withImage.length).toBe(572);
+    expect(withImage.length).toBe(578);
   });
 });

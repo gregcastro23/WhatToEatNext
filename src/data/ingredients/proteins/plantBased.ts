@@ -415,7 +415,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   tofu_varieties: createIngredientMapping("tofu_varieties", {
-    image_url: "ingredients/firm_tofu.png",
+    image_url: "ingredients/tofu_varieties.webp",
     aliases: ["tofu", "firm tofu", "silken tofu"],
     culinaryProfile: {
       flavorProfile: {
@@ -628,7 +628,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   legumes_protein: createIngredientMapping("legumes_protein", {
-    image_url: "ingredients/lentils.webp",
+    image_url: "ingredients/legumes_protein.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["earthy", "savory"],
@@ -1040,7 +1040,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   ),
 
   jackfruit_young: createIngredientMapping("jackfruit_young", {
-    image_url: "ingredients/jackfruit.webp",
+    image_url: "ingredients/jackfruit_young.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["neutral", "mild"],
@@ -1194,7 +1194,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   quinoa_protein: createIngredientMapping("quinoa_protein", {
-    image_url: "ingredients/quinoa.webp",
+    image_url: "ingredients/quinoa_protein.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["nutty", "earthy"],
@@ -1491,7 +1491,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   pea_protein: createIngredientMapping("pea_protein", {
-    image_url: "ingredients/peas.webp",
+    image_url: "ingredients/pea_protein.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["savory", "mild"],
@@ -1617,7 +1617,7 @@ const rawPlantBased: Record<string, Partial<IngredientMapping>> = {
   }),
 
   chickpea_protein: createIngredientMapping("chickpea_protein", {
-    image_url: "ingredients/chickpeas.webp",
+    image_url: "ingredients/chickpea_protein.webp",
     culinaryProfile: {
       flavorProfile: {
         primary: ["nutty", "savory"],
