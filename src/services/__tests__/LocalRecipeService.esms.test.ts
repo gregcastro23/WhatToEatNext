@@ -96,7 +96,7 @@ describe("a live recipe's alchemical quantities", () => {
     expect(rest).toEqual(without);
   });
 
-  it("propagates valid read_model.physicsVersion and omits null or unknown values", async () => {
+  it("propagates valid read_model.physicsVersion ('esms-v2.0') and omits legacy, null, or unknown values", async () => {
     const [v2, v1, nullVer, badVer] = await load([
       row("v2", { alchemical_quantities: STORED, physicsVersion: "esms-v2.0" }),
       row("v1", { alchemical_quantities: STORED, physicsVersion: "v1" }),
@@ -104,7 +104,7 @@ describe("a live recipe's alchemical quantities", () => {
       row("bad", { alchemical_quantities: STORED, physicsVersion: "bogus" }),
     ]);
     expect(v2?.physicsVersion).toBe("esms-v2.0");
-    expect(v1?.physicsVersion).toBe("v1");
+    expect(v1).not.toHaveProperty("physicsVersion");
     expect(nullVer).not.toHaveProperty("physicsVersion");
     expect(badVer).not.toHaveProperty("physicsVersion");
   });

@@ -12,6 +12,12 @@
       "static": 1
     }
   },
+  "epoch": {
+    "startUtc": "2026-01-01T00:00:00Z",
+    "samples": 1460,
+    "stepHours": 6,
+    "source": "astronomy-engine GeoVector, re-derived by esmsConformanceV2.test.ts"
+  },
   "epoch_mean_geocentric_au": {
     "Sun": 1.0001517506922113,
     "Moon": 0.002571016680904456,

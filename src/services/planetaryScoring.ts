@@ -807,6 +807,10 @@ export class PlanetaryScoringService {
           minute: Number(arcDegrees.minutes ?? pos.minute ?? 0),
           exactLongitude: Number(ecliptic.DecimalDegrees ?? pos.exactLongitude ?? 0),
           isRetrograde: Boolean(pos.isRetrograde ?? false),
+          ...(typeof pos.longitudeSpeed === "number"
+            ? { longitudeSpeed: pos.longitudeSpeed }
+            : {}),
+          ...(typeof pos.distance === "number" ? { distance: pos.distance } : {}),
         });
       }
     }
@@ -832,6 +836,10 @@ export class PlanetaryScoringService {
             minute: minuteInt,
             exactLongitude: pos.exactLongitude,
             isRetrograde: pos.isRetrograde,
+            ...(pos.longitudeSpeed !== undefined
+              ? { longitudeSpeed: pos.longitudeSpeed }
+              : {}),
+            ...(pos.distance !== undefined ? { distance: pos.distance } : {}),
             planet,
           };
         }

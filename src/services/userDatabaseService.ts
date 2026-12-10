@@ -241,8 +241,8 @@ class UserDatabaseService {
           }
 
           await client.query(
-            `INSERT INTO user_profiles (user_id, name, dietary_preferences, birth_data, natal_chart, natal_positions, group_members, dining_groups)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
+            `INSERT INTO user_profiles (user_id, name, dietary_preferences, birth_data, natal_chart, natal_positions, group_members, dining_groups, physics_model_version)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, 'esms-v2.0')
              ON CONFLICT (user_id) DO UPDATE SET
                name = EXCLUDED.name,
                dietary_preferences = EXCLUDED.dietary_preferences,
@@ -250,6 +250,7 @@ class UserDatabaseService {
                -- COALESCE the other way round would let a re-run overwrite a
                -- richer stored chart with whatever this caller happened to hold.
                natal_positions = COALESCE(user_profiles.natal_positions, EXCLUDED.natal_positions),
+               physics_model_version = 'esms-v2.0',
                updated_at = CURRENT_TIMESTAMP`,
             [
               userId,
@@ -670,14 +671,15 @@ class UserDatabaseService {
         await client.query(
           `INSERT INTO user_profiles
              (user_id, name, monica_method, monica_constant, monica_single,
-              monica_two_body, monica_diurnal, monica_nocturnal)
+              monica_two_body, monica_diurnal, monica_nocturnal, physics_model_version)
            VALUES
              ($1, $2, $3,
               CASE WHEN $3 = 'single-body' THEN $4::numeric END,
               CASE WHEN $3 = 'single-body' THEN $4::numeric END,
               CASE WHEN $3 = 'two-body'    THEN $4::numeric END,
               CASE WHEN $3 IS NOT NULL     THEN $5::numeric END,
-              CASE WHEN $3 IS NOT NULL     THEN $6::numeric END)
+              CASE WHEN $3 IS NOT NULL     THEN $6::numeric END,
+              'esms-v2.0')
            ON CONFLICT (user_id) DO UPDATE
              SET name = COALESCE(
                    CASE WHEN user_profiles.name ~ '[^[:space:]]' THEN user_profiles.name END,
@@ -699,6 +701,7 @@ class UserDatabaseService {
                    WHEN user_profiles.monica_method IS NULL AND $3 IS NOT NULL
                    THEN $6::numeric ELSE user_profiles.monica_nocturnal END,
                  monica_method = COALESCE(user_profiles.monica_method, $3),
+                 physics_model_version = 'esms-v2.0',
                  updated_at = CURRENT_TIMESTAMP`,
           [
             finalId,
@@ -879,13 +882,14 @@ class UserDatabaseService {
                user_id, name, birth_data, natal_chart, natal_positions,
                birth_local_wall_time, birth_true_utc_instant,
                birth_timezone, birth_timezone_basis, birth_instant_migrated_at,
-               dietary_preferences, group_members, dining_groups, onboarding_completed
+               dietary_preferences, group_members, dining_groups, onboarding_completed,
+               physics_model_version
              )
              VALUES (
                $1, $2, $3, $4, $5,
                $6::timestamp, $7::timestamptz,
                $8, $9, $10::timestamptz,
-               $11, $12, $13, $14
+               $11, $12, $13, $14, 'esms-v2.0'
              )
              ON CONFLICT (user_id) DO UPDATE SET
                name = EXCLUDED.name,
@@ -908,6 +912,7 @@ class UserDatabaseService {
                dining_groups = EXCLUDED.dining_groups,
                onboarding_completed = EXCLUDED.onboarding_completed,
                onboarding_completed_at = CASE WHEN EXCLUDED.onboarding_completed AND NOT COALESCE(user_profiles.onboarding_completed, false) THEN CURRENT_TIMESTAMP ELSE user_profiles.onboarding_completed_at END,
+               physics_model_version = 'esms-v2.0',
                updated_at = CURRENT_TIMESTAMP`,
             [
               userId,

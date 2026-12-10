@@ -48,6 +48,8 @@ export interface NatalPositionRow {
   sign?: string;
   degree?: number;
   position?: number;
+  longitudeSpeed?: number;
+  distance?: number;
 }
 
 /**
@@ -133,6 +135,12 @@ export function parseNatalPositions(
       degree: longitude % 30,
       minute: 0,
       exactLongitude: longitude,
+      ...(typeof entry.longitudeSpeed === "number" && Number.isFinite(entry.longitudeSpeed)
+        ? { longitudeSpeed: entry.longitudeSpeed }
+        : {}),
+      ...(typeof entry.distance === "number" && Number.isFinite(entry.distance) && entry.distance > 0
+        ? { distance: entry.distance }
+        : {}),
     };
   }
   return Object.keys(positions).length >= MIN_CHART_BODIES ? positions : null;
@@ -259,7 +267,22 @@ export function natalPositionsFromStoredChart(
         : Number.NaN;
     if (!Number.isFinite(absolute)) continue;
 
-    rows.push({ planet, sign, degree: absolute % 30, position: absolute });
+    const longitudeSpeed =
+      typeof body.longitudeSpeed === "number" && Number.isFinite(body.longitudeSpeed)
+        ? body.longitudeSpeed
+        : undefined;
+    const distance =
+      typeof body.distance === "number" && Number.isFinite(body.distance) && body.distance > 0
+        ? body.distance
+        : undefined;
+    rows.push({
+      planet,
+      sign,
+      degree: absolute % 30,
+      position: absolute,
+      ...(longitudeSpeed !== undefined ? { longitudeSpeed } : {}),
+      ...(distance !== undefined ? { distance } : {}),
+    });
   }
 
   return rows.length >= MIN_CHART_BODIES ? rows : null;

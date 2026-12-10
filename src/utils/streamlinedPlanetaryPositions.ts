@@ -51,17 +51,18 @@ export function getCurrentPlanetaryPositions(): {
         "sign" in position &&
         typeof position.sign === "string"
       ) {
-        const posData = position as {
-          sign: string;
-          degree?: number;
-          exactLongitude?: number;
-          isRetrograde?: boolean;
-        };
+        const rawDegree: unknown = Reflect.get(position, "degree");
+        const rawExactLon: unknown = Reflect.get(position, "exactLongitude");
+        const rawRetrograde: unknown = Reflect.get(position, "isRetrograde");
+        const rawSpeed: unknown = Reflect.get(position, "longitudeSpeed");
+        const rawDistance: unknown = Reflect.get(position, "distance");
         convertedPositions[planetName] = {
-          sign: posData.sign,
-          degree: posData.degree ?? 0,
-          exactLongitude: posData.exactLongitude ?? 0,
-          isRetrograde: posData.isRetrograde ?? false,
+          sign: position.sign,
+          degree: typeof rawDegree === "number" ? rawDegree : 0,
+          exactLongitude: typeof rawExactLon === "number" ? rawExactLon : 0,
+          isRetrograde: Boolean(rawRetrograde),
+          ...(typeof rawSpeed === "number" ? { longitudeSpeed: rawSpeed } : {}),
+          ...(typeof rawDistance === "number" ? { distance: rawDistance } : {}),
         };
       }
     }

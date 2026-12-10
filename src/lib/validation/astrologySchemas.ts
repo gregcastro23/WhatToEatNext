@@ -23,6 +23,8 @@ export const AstrologizePlanetDataSchema = z
       }),
     }),
     isRetrograde: z.boolean(),
+    longitudeSpeed: z.number().finite().optional(),
+    distance: z.number().finite().optional(),
   })
   .passthrough();
 

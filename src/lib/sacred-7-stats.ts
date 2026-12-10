@@ -347,7 +347,9 @@ export const MONICA_POPULATION_SCALE: Partial<Record<MonicaMethod, number>> = {
   // load-bearing only for DISPLAY, and the tie is structural (one vessel shape
   // repeating across signs) rather than one anomalous row — but re-audit it, not
   // just re-run it, after any change to kalchm or the vessel.
-  'two-body': 2.208277339500193,
+  // ⚠️ RE-DERIVED [MEASURED] under canonical esms-v2.0 (dual-axis Moon):
+  // |max| 5.401970835823263 / 2 over the 5760-cell two-body grid.
+  'two-body': 2.7009854179116317,
   // ⚠️ RE-DERIVED [MEASURED 2026-11-22, n=64 distinct / 72 total, 8 ancient clones excluded].
   // Earlier values: 0.016851 (dominated by the degenerate Aries-0° Jung/Kahlo clone),
   // then 0.0047205 (|max| 0.009441 / 2, measured 2026-07-25 over n=61 distinct pre-ADR-009).

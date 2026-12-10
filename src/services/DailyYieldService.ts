@@ -95,7 +95,7 @@ const getDbModule = async (): Promise<typeof import("@/lib/database") | null> =>
  * the OTHER scales onto it does not move these weights (proven by probe: zero
  * Scale-B calls in this path). This guard exists for the change after that one.
  */
-export const YIELD_WEIGHT_SCALE_VERSION = "untethered-faucet-v2";
+export const YIELD_WEIGHT_SCALE_VERSION = "esms-v2.0";
 
 /**
  * Create a SHA-256 hash of natal chart positions for cache invalidation.

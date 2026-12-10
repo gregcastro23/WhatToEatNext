@@ -124,7 +124,7 @@ describe('excluded aspect bodies', () => {
         (sum, contribution) => sum + contribution.esms[axis],
         0,
       );
-      expect(planetSum + detailed.aspectModifications[axis]).toBeCloseTo(
+      expect(planetSum + detailed.residual[axis]).toBeCloseTo(
         detailed.esms[axis],
         12,
       );

@@ -96,6 +96,8 @@ interface RawPlanetEntry {
   minute?: unknown;
   isRetrograde?: unknown;
   exactLongitude?: unknown;
+  longitudeSpeed?: unknown;
+  distance?: unknown;
 }
 
 function toRecord(
@@ -111,6 +113,10 @@ function toRecord(
       ...(typeof p?.exactLongitude === "number"
         ? { exactLongitude: p.exactLongitude }
         : {}),
+      ...(typeof p?.longitudeSpeed === "number"
+        ? { longitudeSpeed: p.longitudeSpeed }
+        : {}),
+      ...(typeof p?.distance === "number" ? { distance: p.distance } : {}),
     };
   }
   return out;

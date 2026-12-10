@@ -18,6 +18,8 @@ export interface CelestialBody {
   Sign: { key: string; zodiac: string; label: string };
   ChartPosition: { Ecliptic: { DecimalDegrees: number; ArcDegrees: ArcDegrees } };
   isRetrograde: boolean;
+  longitudeSpeed?: number;
+  distance?: number;
 }
 
 export interface AscendantData {
@@ -157,6 +159,12 @@ export function formatRailwayResponse(
         },
       },
       isRetrograde: Boolean(pd.isRetrograde ?? pd.retrograde ?? false),
+      ...(typeof pd.longitudeSpeed === "number" && Number.isFinite(pd.longitudeSpeed)
+        ? { longitudeSpeed: pd.longitudeSpeed }
+        : {}),
+      ...(typeof pd.distance === "number" && Number.isFinite(pd.distance)
+        ? { distance: pd.distance }
+        : {}),
     };
 
     bodies[key] = body;
@@ -205,19 +213,31 @@ export function calculateLocally(params: PlanetaryRequest): AstrologizeResponse 
   const allBodies: CelestialBody[] = [];
   const bodies: Record<string, CelestialBody> = {};
 
+  const dtDays = 1 / 24;
+  const astroTimeFuture = new Astronomy.AstroTime(
+    new Date(date.getTime() + 60 * 60 * 1000),
+  );
+
   for (const [planet, body] of Object.entries(PLANET_MAPPING)) {
-    let longitude: number;
-    if (planet === "Sun") {
-       longitude = (Astronomy.EclipticLongitude(Astronomy.Body.Earth, astroTime) + 180) % 360;
-    } else {
-       const geoVector = Astronomy.GeoVector(body, astroTime, true);
-       const ecliptic = Astronomy.Ecliptic(geoVector);
-       longitude = ecliptic.elon;
-    }
-    
+    const vecNow =
+      body === Astronomy.Body.Moon
+        ? Astronomy.GeoMoon(astroTime)
+        : Astronomy.GeoVector(body, astroTime, true);
+    const vecFuture =
+      body === Astronomy.Body.Moon
+        ? Astronomy.GeoMoon(astroTimeFuture)
+        : Astronomy.GeoVector(body, astroTimeFuture, true);
+    const longitude = Astronomy.Ecliptic(vecNow).elon;
+    const futureLon = Astronomy.Ecliptic(vecFuture).elon;
+    let diffLon = futureLon - longitude;
+    if (diffLon > 180) diffLon -= 360;
+    else if (diffLon < -180) diffLon += 360;
+    const longitudeSpeed = diffLon / dtDays;
+    const distance = Math.hypot(vecNow.x, vecNow.y, vecNow.z);
+
     const isRetrograde = isPlanetRetrograde(body, date);
     const { sign, degree: degreeInSign } = getSignFromLongitude(longitude);
-    
+
     const degrees = Math.floor(degreeInSign);
     const minutes = Math.floor((degreeInSign - degrees) * 60);
     const seconds = Math.round(((degreeInSign - degrees) * 60 - minutes) * 60);
@@ -237,6 +257,8 @@ export function calculateLocally(params: PlanetaryRequest): AstrologizeResponse 
         },
       },
       isRetrograde,
+      longitudeSpeed,
+      distance,
     };
 
     bodies[planet.toLowerCase()] = celBody;

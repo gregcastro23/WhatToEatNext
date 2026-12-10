@@ -193,12 +193,13 @@ async function handlePost(req: NextRequest) {
       // Done as a separate statement (with ON CONFLICT) so it's a no-op for concurrent inserts.
       // A profile written concurrently keeps its name; Monica is derived from it.
       await executeQuery(
-        `INSERT INTO user_profiles (user_id, name)
-         VALUES ($1, $2)
+        `INSERT INTO user_profiles (user_id, name, physics_model_version)
+         VALUES ($1, $2, 'esms-v2.0')
          ON CONFLICT (user_id) DO UPDATE
            SET name = COALESCE(
                  CASE WHEN user_profiles.name ~ '[^[:space:]]' THEN user_profiles.name END,
                  EXCLUDED.name),
+               physics_model_version = COALESCE(user_profiles.physics_model_version, 'esms-v2.0'),
                updated_at = now()`,
         [insertedUser.id, displayName],
       );
@@ -383,6 +384,7 @@ async function handlePost(req: NextRequest) {
            monica_nocturnal = CASE WHEN monica_method IS NULL AND $13 IS NOT NULL
                                    THEN $12::numeric ELSE monica_nocturnal END,
            monica_method    = COALESCE(monica_method, $13),
+           physics_model_version = 'esms-v2.0',
            birth_data       = CASE WHEN $9::boolean THEN $10::jsonb ELSE birth_data END,
            updated_at       = now()
          WHERE user_id = $1`,

@@ -103,6 +103,7 @@ export interface PlanetaryPosition {
   isRetrograde?: boolean;
   exactLongitude?: number;
   distance?: number;
+  longitudeSpeed?: number;
 }
 export interface ThermodynamicProperties {
   heat: number;
@@ -154,6 +155,9 @@ function toCanonicalESMSPositions(
       degree: position.degree,
       ...(exactLongitude !== undefined ? { exactLongitude } : {}),
       ...(position.distance !== undefined ? { distance: position.distance } : {}),
+      ...(typeof position.longitudeSpeed === "number" && Number.isFinite(position.longitudeSpeed)
+        ? { longitudeSpeed: position.longitudeSpeed }
+        : {}),
     };
   }
   return positions;
@@ -467,8 +471,15 @@ export interface PerPlanetBreakdown {
 export type DetailedAlchemicalResult = StandardizedAlchemicalResult & {
   /** Each contributing planet's decomposition. Keyed by planet name. */
   perPlanet: Record<string, PerPlanetBreakdown>;
-  /** Layer-3 field; perPlanet ESMS plus this vector equals the returned ESMS. */
+  /** Layer-3 field; perPlanet ESMS plus this vector plus residual equals returned ESMS. */
   aspectModifications: {
+    Spirit: number;
+    Essence: number;
+    Matter: number;
+    Substance: number;
+  };
+  /** Decision 16 channel-clamp + IEEE-754 rounding residual R_fp. */
+  residual: {
     Spirit: number;
     Essence: number;
     Matter: number;
@@ -655,6 +666,7 @@ export function alchemizeDetailed(
     },
     perPlanet,
     aspectModifications: engine.aspectModifications,
+    residual: engine.residual,
     ...(degraded ? { degraded } : {}),
   };
 }
@@ -715,6 +727,12 @@ export function loadPlanetaryPositionsWithMeta(): {
           minute: Math.floor((planetData.degree - Math.floor(planetData.degree)) * 60),
           isRetrograde: planetData.isRetrograde,
           exactLongitude: planetData.exactLongitude,
+          ...(typeof planetData.longitudeSpeed === "number"
+            ? { longitudeSpeed: planetData.longitudeSpeed }
+            : {}),
+          ...(typeof planetData.distance === "number"
+            ? { distance: planetData.distance }
+            : {}),
         };
       }
       return { positions: convertedPositions, degraded };

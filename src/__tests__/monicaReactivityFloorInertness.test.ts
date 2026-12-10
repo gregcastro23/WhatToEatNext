@@ -179,7 +179,7 @@ describe("MONICA_REACTIVITY_FLOOR inertness (§18k k26)", () => {
     for (const inert of [0, 0.0001, 0.001, 0.01, 0.05, 0.1, 0.2]) {
       expect([inert, changedAt(inert)]).toEqual([inert, 0]);
     }
-    expect(changedAt(0.5)).toBe(306);
-    expect(changedAt(1)).toBe(1430);
+    expect(changedAt(0.5)).toBe(291);
+    expect(changedAt(1)).toBe(1362);
   });
 });

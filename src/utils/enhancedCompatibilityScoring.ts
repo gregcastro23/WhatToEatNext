@@ -179,9 +179,9 @@ function logarithmicCompatibility(value1: number, value2: number): number {
 // corpus that does not yet exist.
 export const FALLBACK_METRICS: Record<string, { mean: number; stdDev: number }> = {
   // MEASURED — re-derive with fallbackMetricsDerivation.test.ts, never by hand.
-  heat: { mean: 0.123, stdDev: 0.076 },
-  entropy: { mean: 0.393, stdDev: 0.262 },
-  reactivity: { mean: 14.45, stdDev: 21.87 },
+  heat: { mean: 0.118, stdDev: 0.081 },
+  entropy: { mean: 0.392, stdDev: 0.271 },
+  reactivity: { mean: 7.73, stdDev: 8.19 },
   // RULED equilibrium anchors.
   kalchm: { mean: 1.0, stdDev: 0.5 },
   monica: { mean: 1.0, stdDev: 0.5 },

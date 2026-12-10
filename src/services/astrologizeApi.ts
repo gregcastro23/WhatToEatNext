@@ -316,6 +316,12 @@ export async function fetchPlanetaryPositions(
           minute: arcDegrees.minutes,
           exactLongitude: calculateExactLongitude(decimalDegrees),
           isRetrograde: Boolean(planetData.isRetrograde),
+          ...(typeof planetData.longitudeSpeed === "number"
+            ? { longitudeSpeed: planetData.longitudeSpeed }
+            : {}),
+          ...(typeof planetData.distance === "number"
+            ? { distance: planetData.distance }
+            : {}),
         };
       }
     });

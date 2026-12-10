@@ -138,7 +138,7 @@ describe("esmsCouplingGain", () => {
   });
 
   it("modulates the Moon naturally across perigee and apogee (~0.79–1.16) instead of clamping at 100", () => {
-    // 2026 perigee from esms_conformance.json (0.002384073736896684 AU) and
+    // 2026 perigee from esms_conformance_v2.json (0.002384073736896684 AU) and
     // extreme lunar apogee (~0.002718 AU / 406,700 km).
     const perigeeAu = 0.002384073736896684;
     const apogeeAu = 0.002718;

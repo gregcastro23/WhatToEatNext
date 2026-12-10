@@ -59,16 +59,16 @@ export const ESMS_BASELINE: Record<
   Record<EsmsKey, { mean: number; sd: number }>
 > = {
   diurnal: {
-    spirit: { mean: 41.89, sd: 2.84 },
-    essence: { mean: 33.34, sd: 2.81 },
-    matter: { mean: 14.88, sd: 3.07 },
-    substance: { mean: 9.89, sd: 2.25 },
+    spirit: { mean: 42.27, sd: 2.98 },
+    essence: { mean: 27.86, sd: 2.97 },
+    matter: { mean: 19.91, sd: 2.91 },
+    substance: { mean: 9.96, sd: 2.39 },
   },
   nocturnal: {
-    spirit: { mean: 23.87, sd: 2.86 },
-    essence: { mean: 17.99, sd: 2.86 },
-    matter: { mean: 39.22, sd: 3.19 },
-    substance: { mean: 18.93, sd: 2.32 },
+    spirit: { mean: 21.65, sd: 2.92 },
+    essence: { mean: 26.18, sd: 2.99 },
+    matter: { mean: 31.83, sd: 3 },
+    substance: { mean: 20.34, sd: 2.47 },
   },
 };
 

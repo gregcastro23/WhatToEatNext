@@ -127,8 +127,8 @@ export async function POST(request: NextRequest) {
           ],
         );
         await client.query(
-          `INSERT INTO user_profiles (user_id, name, birth_data, natal_chart, group_members, dining_groups, onboarding_completed)
-           VALUES ($1, $2, $3, $4, $5, $6, $7)
+          `INSERT INTO user_profiles (user_id, name, birth_data, natal_chart, group_members, dining_groups, onboarding_completed, physics_model_version)
+           VALUES ($1, $2, $3, $4, $5, $6, $7, 'esms-v2.0')
            ON CONFLICT (user_id) DO UPDATE SET
              name = EXCLUDED.name,
              birth_data = EXCLUDED.birth_data,
@@ -137,6 +137,7 @@ export async function POST(request: NextRequest) {
              dining_groups = EXCLUDED.dining_groups,
              onboarding_completed = EXCLUDED.onboarding_completed,
              onboarding_completed_at = CASE WHEN EXCLUDED.onboarding_completed AND NOT COALESCE(user_profiles.onboarding_completed, false) THEN CURRENT_TIMESTAMP ELSE user_profiles.onboarding_completed_at END,
+             physics_model_version = 'esms-v2.0',
              updated_at = CURRENT_TIMESTAMP`,
           [
             user.id,

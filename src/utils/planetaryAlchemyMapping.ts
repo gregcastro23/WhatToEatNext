@@ -15,34 +15,22 @@
  * night. These sectarian elements drive the dynamic elemental profile of the sky.
  */
 
-import {
-  dignityFoldsAtLongitude,
-  dignityFoldsForSign,
-  toLegacyDignityType,
-  toLegacyEsmsScale,
-  MANIFEST_PLANETS,
-  type DignityFoldSummary,
-  type ManifestPlanet,
-} from "@/calculations/dignityManifest";
+import type { DignityFoldSummary } from "@/calculations/dignityManifest";
 import { PLANET_WEIGHTS } from "@/data/planets";
 import { _logger } from "@/lib/logger";
 import type { DignityType, ElementalProperties } from "@/types/alchemy";
 import type { AlchemicalProperties } from "@/types/celestial";
-import { buildAspectsWithStrength } from "./aspectCalculator";
-import { calculateAspectESMSModifications } from "./aspectESMSEffects";
 // The real sect primitive: the Sun's altitude above a given observer's horizon.
 // `positions` imports only astronomy-engine, the logger and types, so this
 // direction introduces no cycle.
 import { isDiurnalAt } from "./astrology/positions";
 import {
-  resolvePhysicsModelVersion,
-  type PhysicsModelVersion,
-} from "./physicsModelVersion";
-import {
   aggregateZodiacElementalsV2,
   calculateAlchemicalFromPlanetsDetailedV2,
+  PLANETARY_SECTARIAN_ESMS_V2,
   type V2AspectContribution,
 } from "./physicsV2";
+import type { PhysicsModelVersion } from "./physicsModelVersion";
 
 export type { AlchemicalProperties };
 
@@ -92,64 +80,7 @@ export const PLANETARY_ALCHEMY = {
  *   - Jupiter → Essence
  *   - Sun → always Spirit
  */
-export const PLANETARY_SECTARIAN_ESMS = {
-  Sun: {
-    diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, // Sun always contributes Spirit
-  },
-  Moon: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  Mercury: {
-    diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, // Day: Spirit
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 0, Substance: 1 }, // Night: Substance
-  },
-  Venus: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  Mars: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  Jupiter: {
-    diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, // Day: Spirit
-    nocturnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, // Night: Essence
-  },
-  Saturn: {
-    diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, // Day: Spirit
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  Uranus: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  Neptune: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 0, Substance: 1 }, // Night: Substance
-  },
-  Pluto: {
-    diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 },
-    nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 }, // Night: Matter
-  },
-  /**
-   * Ascendant — Physical Vessel / Grounding Constant
-   *
-   * The Ascendant (column AJ in Dignity Tables) contributes (+++) to ALL
-   * principles. It represents the "Physical Vessel" — the embodied reality
-   * that grounds Spirit/Essence into the material world.
-   *
-   * Critically, this provides the baseline Matter and Substance values that
-   * prevent the Reactivity formula from division-by-zero in pure Day charts.
-   * The Ascendant's sect-invariance (same day and night) reflects that the
-   * physical body exists in both states equally.
-   */
-  Ascendant: {
-    diurnal:   { Spirit: 1, Essence: 1, Matter: 1, Substance: 1 }, // (+++) to all
-    nocturnal: { Spirit: 1, Essence: 1, Matter: 1, Substance: 1 }, // sect-invariant
-  },
-} as const;
+export const PLANETARY_SECTARIAN_ESMS = PLANETARY_SECTARIAN_ESMS_V2;
 
 /**
  * Zodiac Sign to Element Mapping
@@ -244,16 +175,16 @@ export function getSectElements(planet: string): SectElementPair | undefined {
 }
 
 export const PLANETARY_SECTARIAN_ALCHEMICAL = {
-  Sun:     { diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 } },
-  Moon:    { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
-  Mercury: { diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 0, Substance: 1 } },
-  Venus:   { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
-  Mars:    { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
-  Jupiter: { diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 } },
-  Saturn:  { diurnal: { Spirit: 1, Essence: 0, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
-  Uranus:  { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
-  Neptune: { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 0, Substance: 1 } },
-  Pluto:   { diurnal: { Spirit: 0, Essence: 1, Matter: 0, Substance: 0 }, nocturnal: { Spirit: 0, Essence: 0, Matter: 1, Substance: 0 } },
+  Sun:     PLANETARY_SECTARIAN_ESMS_V2.Sun,
+  Moon:    PLANETARY_SECTARIAN_ESMS_V2.Moon,
+  Mercury: PLANETARY_SECTARIAN_ESMS_V2.Mercury,
+  Venus:   PLANETARY_SECTARIAN_ESMS_V2.Venus,
+  Mars:    PLANETARY_SECTARIAN_ESMS_V2.Mars,
+  Jupiter: PLANETARY_SECTARIAN_ESMS_V2.Jupiter,
+  Saturn:  PLANETARY_SECTARIAN_ESMS_V2.Saturn,
+  Uranus:  PLANETARY_SECTARIAN_ESMS_V2.Uranus,
+  Neptune: PLANETARY_SECTARIAN_ESMS_V2.Neptune,
+  Pluto:   PLANETARY_SECTARIAN_ESMS_V2.Pluto,
 } as const;
 
 /**
@@ -623,57 +554,23 @@ export type AlchemicalPlanetPositions = Record<
   string | AlchemicalPlanetPosition
 >;
 
-const ZODIAC_ORDER = [
-  "aries", "taurus", "gemini", "cancer", "leo", "virgo",
-  "libra", "scorpio", "sagittarius", "capricorn", "aquarius", "pisces",
-];
-
-/** The Ascendant and any unrecognised body carry no essential dignity. */
-const NO_DIGNITY_FOLDS: DignityFoldSummary = {
-  domicile: 0, exaltation: 0, triplicity: 0, term: 0, face: 0,
-  detriment: 0, fall: 0, score: 0, multiplier: 1.0, resolution: "degree",
-};
-
-function isManifestBody(body: string): body is ManifestPlanet {
-  return (MANIFEST_PLANETS as readonly string[]).includes(body);
-}
-
-/**
- * Absolute ecliptic longitude for dignity, or null when the position genuinely
- * does not carry one.
- *
- * Returning null — rather than 0 — is the whole point. `exactLongitude ??
- * degree ?? 0` would be wrong twice over: a real 0° Aries body short-circuits
- * the chain at a legitimate zero, and a sign-only body silently becomes 0°
- * Aries, inheriting Jupiter's term and Mars' face. Both failures are on record
- * in this codebase, so every branch below tests for a finite number explicitly.
- */
-function resolveDignityLongitude(
-  position: AlchemicalPlanetPosition,
-  sign: string,
-): number | null {
-  if (typeof position.exactLongitude === "number" && Number.isFinite(position.exactLongitude)) {
-    return position.exactLongitude;
-  }
-  const signIndex = ZODIAC_ORDER.indexOf(String(sign).toLowerCase());
-  if (signIndex < 0) return null;
-  if (typeof position.degree === "number" && Number.isFinite(position.degree)) {
-    return signIndex * 30 + position.degree;
-  }
-  return null;
-}
-
 export interface AlchemicalCalculationOptions {
   /** Inject the historical Aries vessel when a legacy surface lacks an Ascendant. */
   injectAscendant?: boolean;
-  /** Unified Physics model version ("v1" default; "esms-v2.0" routes to Track B). */
+  /** Canonical Unified Physics model version (`"esms-v2.0"`). */
   modelVersion?: PhysicsModelVersion | string | null;
 }
 
-/** One body's Layer-1 × Layer-2 contribution to the ESMS totals. */
+/** One body's Layer-1 × Layer-2 contribution and OP1 aspect share to the ESMS totals. */
 export interface EnhancedPlanetContribution {
-  /** baseESMS(sect) × inertia × dignityMultiplier — this body's share. */
+  /** Final clamped per-body ESMS (`esms-v2.0`). */
   esms: AlchemicalProperties;
+  /** Layer 1 × Layer 2 intrinsic body contribution (`base × Λ_k × D_k`). */
+  layer12Esms?: AlchemicalProperties;
+  /** OP1 susceptibility-attributed aspect share (`Σ α_{k <- (a,b)} Δ_{ab}`). */
+  aspectShareEsms?: AlchemicalProperties;
+  /** Unclamped sum `layer12Esms + aspectShareEsms` prior to `1e-6` floor. */
+  unclampedEsms?: AlchemicalProperties;
   /** The sign fed in (as provided). */
   sign: string;
   /**
@@ -684,23 +581,16 @@ export interface EnhancedPlanetContribution {
   /**
    * Legacy 5-state dignity, degraded from {@link dignityFolds} by the historic
    * precedence chain (Domicile → Exaltation → Detriment → Fall → Neutral).
-   * Retained unchanged so existing consumers cannot break; it can no longer
-   * express everything the engine computes — read `dignityFolds` for that.
    */
   dignityType: DignityType;
   /**
    * Percentage form of the applied multiplier: (𝒟 − 1) × 100.
-   * Consumers contract on this being a /100 percentage — agentMonica.ts:107 and
-   * agentMonicaTwoBody.ts:665 compute `1 + dignityEsmsScale/100`, and
-   * planetaryFBD.ts:741 renders it as "+10%".
    */
   dignityEsmsScale: number;
   /** The multiplier actually applied: 1 + esmsScale/100. */
   dignityMultiplier: number;
   /**
-   * Full cumulative 5-fold dignity from the degree manifest — domicile,
-   * exaltation, triplicity, term, face, detriment, fall — with the resolution
-   * that produced it ('degree', or 'sign-mean' for legacy sign-only input).
+   * Full cumulative 5-fold dignity from the degree manifest.
    */
   dignityFolds: DignityFoldSummary;
   /** True for the Physical-Vessel Ascendant grounding constant. */
@@ -710,198 +600,36 @@ export interface EnhancedPlanetContribution {
 export interface EnhancedAlchemicalDetail {
   /** Identical to what {@link calculateAlchemicalFromPlanets} returns. */
   totals: AlchemicalProperties;
-  /** Per-body Layer 1×2 contributions (v1) or susceptibility-attributed totals (v2). */
+  /** Per-body OP1 susceptibility-attributed contributions (`esms-v2.0`). */
   perPlanet: Record<string, EnhancedPlanetContribution>;
   /** Layer-3 total (0 when no aspects were supplied). */
   aspectModifications: AlchemicalProperties;
   /** True when the grounding Ascendant was injected rather than supplied. */
   ascendantInjected: boolean;
-  /** Populated on `esms-v2.0` outputs ("esms-v2.0"). */
-  physicsVersion?: PhysicsModelVersion;
+  /** Canonical physics version stamp (`"esms-v2.0"`). */
+  physicsVersion: PhysicsModelVersion;
   /** Unclamped totals prior to `1e-6` floor clamp (`esms-v2.0`). */
-  rawTotals?: AlchemicalProperties;
+  rawTotals: AlchemicalProperties;
   /** Explicit Decision 16 reconciliation residual `totals - Σ perPlanet.esms` (`esms-v2.0`). */
-  residual?: AlchemicalProperties;
+  residual: AlchemicalProperties;
   /** Evaluated 5-major aspect interaction records (`esms-v2.0`). */
-  aspects?: V2AspectContribution[];
-}
-
-const CANONICAL_ESMS_BODY_BY_LOWER = new Map<
-  string,
-  keyof typeof PLANETARY_SECTARIAN_ESMS
->(
-  Object.keys(PLANETARY_SECTARIAN_ESMS).map((body) => [
-    body.toLowerCase(),
-    body as keyof typeof PLANETARY_SECTARIAN_ESMS,
-  ]),
-);
-
-const IGNORED_ALCHEMICAL_BODY_KEYS = new Set([
-  "midheaven",
-  "truenode",
-  "northnode",
-  "southnode",
-  "chiron",
-  "lilith",
-  "vertex",
-  "parsfortune",
-  "meannode",
-  "mc",
-  "lunarphase",
-  "moonphase",
-]);
-
-function canonicalESMSBodyName(
-  body: string,
-): keyof typeof PLANETARY_SECTARIAN_ESMS | undefined {
-  return CANONICAL_ESMS_BODY_BY_LOWER.get(body.trim().toLowerCase());
-}
-
-function compactBodyKey(body: string): string {
-  return body.replace(/\s+/g, "").toLowerCase();
+  aspects: V2AspectContribution[];
 }
 
 /**
- * The canonical three-layer ESMS calculation, exposing its decomposition.
- * Rich positions derive aspects internally; sign-only legacy inputs still get
- * sect, dignity and the non-annihilating inertial mass scale.
- *   Σ perPlanet[*].esms + aspectModifications === totals
+ * The canonical three-layer `esms-v2.0` ESMS calculation, exposing its decomposition.
+ *   Σ perPlanet[*].esms + residual === totals
  */
 export function calculateAlchemicalFromPlanetsDetailed(
   planetaryPositions: AlchemicalPlanetPositions,
   diurnal: boolean,
   options: AlchemicalCalculationOptions = {},
 ): EnhancedAlchemicalDetail {
-  if (resolvePhysicsModelVersion(options.modelVersion) === "esms-v2.0") {
-    return calculateAlchemicalFromPlanetsDetailedV2(
-      planetaryPositions,
-      diurnal,
-      options,
-    );
-  }
-
-  const totals: AlchemicalProperties = {
-    Spirit: 0,
-    Essence: 0,
-    Matter: 0,
-    Substance: 0,
-  };
-  const perPlanet: Record<string, EnhancedPlanetContribution> = {};
-
-  const canonicalPositions: AlchemicalPlanetPositions = {};
-  for (const [rawBody, position] of Object.entries(planetaryPositions)) {
-    const body = canonicalESMSBodyName(rawBody);
-    if (body) {
-      canonicalPositions[body] = position;
-    } else if (!IGNORED_ALCHEMICAL_BODY_KEYS.has(compactBodyKey(rawBody))) {
-      _logger.error(`Unknown planet in alchemical calculation: ${rawBody}`);
-    }
-  }
-
-  const ascendantInjected = Boolean(
-    options.injectAscendant && !canonicalPositions.Ascendant,
+  return calculateAlchemicalFromPlanetsDetailedV2(
+    planetaryPositions,
+    diurnal,
+    options,
   );
-  const positions: AlchemicalPlanetPositions = ascendantInjected
-    ? { ...canonicalPositions, Ascendant: { sign: "aries", degree: 0 } }
-    : canonicalPositions;
-
-  for (const planet in positions) {
-    const rawPosition = positions[planet];
-    if (rawPosition === undefined) {
-      _logger.error(`Planet has no position in alchemical calculation: ${planet}`);
-      continue;
-    }
-    const position =
-      typeof rawPosition === "string" ? { sign: rawPosition } : rawPosition;
-    const { sign } = position;
-    if (!sign) {
-      _logger.error(`Planet has no sign in alchemical calculation: ${planet}`);
-      continue;
-    }
-
-    const body = planet as keyof typeof PLANETARY_SECTARIAN_ESMS;
-    const sectEntry = PLANETARY_SECTARIAN_ESMS[body];
-
-    const baseESMS =
-      body === "Ascendant"
-        ? calculatePositionalAscendantVessel(sign, position.degree ?? 0)
-        : diurnal
-          ? sectEntry.diurnal
-          : sectEntry.nocturnal;
-
-    const distance = position.distance ?? position.distanceAu;
-    const inertia = getGravitationalInertia(body, distance);
-
-    let dignityFolds: DignityFoldSummary;
-    if (!isManifestBody(body)) {
-      dignityFolds = NO_DIGNITY_FOLDS;
-    } else {
-      const longitude = resolveDignityLongitude(position, sign);
-      dignityFolds =
-        longitude !== null
-          ? dignityFoldsAtLongitude(body, longitude, diurnal ? "diurnal" : "nocturnal")
-          : dignityFoldsForSign(body, sign, diurnal ? "diurnal" : "nocturnal");
-    }
-
-    const dignityMultiplier = dignityFolds.multiplier;
-
-    const contribution: AlchemicalProperties = {
-      Spirit: baseESMS.Spirit * inertia * dignityMultiplier,
-      Essence: baseESMS.Essence * inertia * dignityMultiplier,
-      Matter: baseESMS.Matter * inertia * dignityMultiplier,
-      Substance: baseESMS.Substance * inertia * dignityMultiplier,
-    };
-
-    totals.Spirit += contribution.Spirit;
-    totals.Essence += contribution.Essence;
-    totals.Matter += contribution.Matter;
-    totals.Substance += contribution.Substance;
-
-    perPlanet[body] = {
-      esms: contribution,
-      sign,
-      alchmWeight: inertia,
-      dignityType: toLegacyDignityType(dignityFolds),
-      dignityEsmsScale: toLegacyEsmsScale(dignityFolds.score),
-      dignityMultiplier,
-      dignityFolds,
-      isGroundingVessel: body === "Ascendant",
-    };
-  }
-
-  const aspectModifications: AlchemicalProperties = {
-    Spirit: 0,
-    Essence: 0,
-    Matter: 0,
-    Substance: 0,
-  };
-  const aspectPositions: Record<string, AlchemicalPlanetPosition> = {};
-  for (const [key, pos] of Object.entries(canonicalPositions)) {
-    if (typeof pos === "object") {
-      aspectPositions[key] = pos;
-    }
-  }
-  const aspects = buildAspectsWithStrength(aspectPositions);
-  if (aspects.length > 0) {
-    const aspectMods = calculateAspectESMSModifications(aspects);
-
-    aspectModifications.Spirit = aspectMods.Spirit;
-    aspectModifications.Essence = aspectMods.Essence;
-    aspectModifications.Matter = aspectMods.Matter;
-    aspectModifications.Substance = aspectMods.Substance;
-
-    totals.Spirit += aspectMods.Spirit;
-    totals.Essence += aspectMods.Essence;
-    totals.Matter += aspectMods.Matter;
-    totals.Substance += aspectMods.Substance;
-  }
-
-  return {
-    totals,
-    perPlanet,
-    aspectModifications,
-    ascendantInjected,
-  };
 }
 
 /**
@@ -983,51 +711,18 @@ export function aggregateZodiacElementals(planetaryPositions: {
 }
 
 /**
- * Enhanced Aggregate Elemental Properties from Zodiac Sign Positions
- * Includes sectarian shifts in the calculation:
- * Elemental mix = 60% sign element + 40% sect element.
- * Excluded bodies carry no mass and are filtered with `isExcludedAspectBody`.
+ * Enhanced Aggregate Elemental Properties from Zodiac Sign Positions (`esms-v2.0`).
+ * Splits the 0.60 sign spine into 0.50 natal sign + 0.10 decan modulation
+ * (0.06 Chaldean face-ruler sect + 0.04 36-decan cycle) + 0.40 sect element
+ * when degree/longitude is present; degrades to 0.60 sign + 0.40 sect for
+ * sign-only inputs.
  */
 export function aggregateEnhancedZodiacElementals(
   planetaryPositions: AlchemicalPlanetPositions,
   isDiurnal: boolean,
-  modelVersion?: PhysicsModelVersion | string | null,
+  _modelVersion?: PhysicsModelVersion | string | null,
 ): ElementalProperties {
-  if (resolvePhysicsModelVersion(modelVersion) === "esms-v2.0") {
-    return aggregateZodiacElementalsV2(planetaryPositions, isDiurnal);
-  }
-
-  const totals: Record<AlchemicalElement, number> = { Fire: 0, Water: 0, Earth: 0, Air: 0 };
-  let count = 0;
-
-  for (const planet in planetaryPositions) {
-    const raw = planetaryPositions[planet];
-    const sign = typeof raw === "string" ? raw : raw?.sign ?? "";
-    const signElement = lookupZodiacElement(sign);
-
-    const sectInfo = getSectElements(planet);
-    const sectElement = sectInfo ? (isDiurnal ? sectInfo.diurnal : sectInfo.nocturnal) : signElement;
-
-    if (!signElement || !sectElement || isExcludedAspectBody(planet)) {
-      continue;
-    }
-
-    const w = inertialMassWeight(planet);
-    totals[signElement] += w * 0.6;
-    totals[sectElement] += w * 0.4;
-    count += w;
-  }
-
-  if (count === 0) {
-    return { Fire: 0.25, Water: 0.25, Earth: 0.25, Air: 0.25 };
-  }
-
-  return {
-    Fire: totals.Fire / count,
-    Water: totals.Water / count,
-    Earth: totals.Earth / count,
-    Air: totals.Air / count,
-  };
+  return aggregateZodiacElementalsV2(planetaryPositions, isDiurnal);
 }
 
 /**

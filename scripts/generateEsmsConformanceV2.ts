@@ -32,11 +32,14 @@ function isRecord(val: unknown): val is Record<string, unknown> {
 function parseBaseFixture(rawText: string): BaseFixtureFile {
   const parsed: unknown = JSON.parse(rawText);
   if (!isRecord(parsed) || !Array.isArray(parsed.charts)) {
-    throw new Error("Invalid base esms_conformance.json fixture");
+    throw new Error("Invalid base esms_conformance_v2.json fixture");
   }
+  const targetedIds = new Set(TARGETED_V2_CHARTS.map((chart) => chart.id));
   const charts: BaseFixtureChart[] = [];
   for (const item of parsed.charts) {
     if (!isRecord(item) || !isRecord(item.planetary_positions)) continue;
+    const id = String(item.id);
+    if (targetedIds.has(id)) continue;
     const positions: Record<string, V2PlanetPosition> = {};
     for (const [body, rawPos] of Object.entries(item.planetary_positions)) {
       if (!isRecord(rawPos) || typeof rawPos.sign !== "string") continue;
@@ -55,7 +58,7 @@ function parseBaseFixture(rawText: string): BaseFixtureFile {
       };
     }
     charts.push({
-      id: String(item.id),
+      id,
       name: String(item.name),
       ...(typeof item.is_diurnal === "boolean"
         ? { is_diurnal: item.is_diurnal }
@@ -82,11 +85,10 @@ function parseBaseFixture(rawText: string): BaseFixtureFile {
 
 function main(): void {
   const repoRoot = resolve(import.meta.dirname, "..");
-  const v1Path = resolve(repoRoot, "docs/physics/esms_conformance.json");
   const v2Path = resolve(repoRoot, "docs/physics/esms_conformance_v2.json");
 
-  const v1Raw = parseBaseFixture(readFileSync(v1Path, "utf8"));
-  const allCharts: BaseFixtureChart[] = [...v1Raw.charts, ...TARGETED_V2_CHARTS];
+  const baseRaw = parseBaseFixture(readFileSync(v2Path, "utf8"));
+  const allCharts: BaseFixtureChart[] = [...baseRaw.charts, ...TARGETED_V2_CHARTS];
 
   const evaluatedCharts = allCharts.map((chart) => {
     const isDiurnal = chart.is_diurnal ?? true;
@@ -160,8 +162,14 @@ function main(): void {
       substance_matter_gram_coupling: computeGramCoupling([0, 0, 1, 0], [0, 0, 0, 1]),
       motion_multipliers: { applying: 8 / 7, stationary: 1.0, separating: 6 / 7, static: 1.0 },
     },
-    epoch_mean_geocentric_au: v1Raw.epoch_mean_geocentric_au,
-    mass_weights: v1Raw.mass_weights,
+    epoch: {
+      startUtc: "2026-01-01T00:00:00Z",
+      samples: 1460,
+      stepHours: 6,
+      source: "astronomy-engine GeoVector, re-derived by esmsConformanceV2.test.ts",
+    },
+    epoch_mean_geocentric_au: baseRaw.epoch_mean_geocentric_au,
+    mass_weights: baseRaw.mass_weights,
     charts: evaluatedCharts,
   };
 

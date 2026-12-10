@@ -203,14 +203,16 @@ export async function POST(req: Request): Promise<NextResponse> {
         matter_balance,
         substance_balance,
         base_archetype,
+        physics_model_version,
         last_transit_sync
-      ) VALUES ($1, $2, $3, $4, $5, $6, NOW())
+      ) VALUES ($1, $2, $3, $4, $5, $6, 'esms-v2.0', NOW())
       ON CONFLICT (user_id) DO UPDATE SET
         spirit_balance = EXCLUDED.spirit_balance,
         essence_balance = EXCLUDED.essence_balance,
         matter_balance = EXCLUDED.matter_balance,
         substance_balance = EXCLUDED.substance_balance,
         base_archetype = EXCLUDED.base_archetype,
+        physics_model_version = 'esms-v2.0',
         last_transit_sync = NOW(),
         updated_at = NOW()
     `, [userId, spirit, essence, matter, substance, baseArchetype]);

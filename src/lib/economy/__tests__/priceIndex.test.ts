@@ -338,18 +338,16 @@ describe("[GOLDEN] fixture-sky pins", () => {
     // up to the last 4dp digit, since the four indices round independently
     // before averaging (the ±1e-3 identity is asserted separately above).
     //
-    // Re-derived 2026-08-15 for ADR-012's A_NUMBER_CENTER 20 → 5.84 and
-    // A_NUMBER_SPREAD 100 → 6.1. `aNumber` and the weights are engine facts
-    // and did NOT move; only the multiplier-scaled quotes did.
-    expect(snapshot.aNumber).toBe(6.3484);
-    expect(snapshot.multiplier).toBe(1.0833);
+    // Re-derived under canonical esms-v2.0 (A_NUMBER_CENTER = 5.46, A_NUMBER_SPREAD = 8.2).
+    expect(snapshot.aNumber).toBe(5.1687);
+    expect(snapshot.multiplier).toBe(0.9645);
     expect(snapshot.tokens.map((t) => t.index)).toEqual([
-      1.0149, 1.0483, 1.1302, 1.1401,
+      0.8963, 0.9487, 0.9882, 1.0248,
     ]);
     expect(snapshot.tokens.map((t) => t.weight)).toEqual([
-      0.5029, 0.3795, 0.0772, 0.0404,
+      0.5328, 0.3154, 0.1517, 0,
     ]);
-    expect(snapshot.compositeIndex).toBe(1.0834);
+    expect(snapshot.compositeIndex).toBe(0.9645);
     expect(snapshot.sunSign).toBe("cancer");
     expect(snapshot.dominantElement).toBe("Air");
     expect(snapshot.isDiurnal).toBe(true);
@@ -389,7 +387,7 @@ describe("getLiveOracleQuote — the feed the Swapping Bridge prices with", () =
     expect(quote.bucketStartUtc).toBe(snapshot.bucketStartUtc);
     // Pinned against the golden row above, so a drift in either path shows.
     expect(TOKEN_TYPES.map((t) => quote.prices[t])).toEqual([
-      1.0149, 1.0483, 1.1302, 1.1401,
+      0.8963, 0.9487, 0.9882, 1.0248,
     ]);
   });
 

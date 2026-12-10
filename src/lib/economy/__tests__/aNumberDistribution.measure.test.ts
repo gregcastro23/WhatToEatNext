@@ -148,7 +148,7 @@ describe("A-number distribution — measured basis for the pricing constants", (
     // fail every time its own output was adopted. Asserting it against
     // `globalMultiplierForANumber` still proves the wiring.
     const sample = computeSkySample(fixtureSky(), new Date("2026-07-20T12:00:00.000Z"));
-    expect(sample.aNumber).toBe(6.3484);
+    expect(sample.aNumber).toBe(5.1687);
     expect(sample.multiplier).toBe(
       Math.round(globalMultiplierForANumber(sample.aNumber) * 10000) / 10000,
     );

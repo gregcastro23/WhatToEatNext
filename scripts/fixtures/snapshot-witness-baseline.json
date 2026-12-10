@@ -424,10 +424,10 @@
         "exactLongitude": 0.000299
       },
       "Moon": {
-        "sign": "virgo",
-        "degree": 29,
-        "minute": 57,
-        "exactLongitude": 179.956308
+        "sign": "aries",
+        "degree": 20,
+        "minute": 30,
+        "exactLongitude": 20.516362
       },
       "Mercury": {
         "sign": "pisces",
@@ -486,10 +486,10 @@
         "exactLongitude": 89.999245
       },
       "Moon": {
-        "sign": "sagittarius",
-        "degree": 29,
-        "minute": 51,
-        "exactLongitude": 269.860709
+        "sign": "virgo",
+        "degree": 23,
+        "minute": 16,
+        "exactLongitude": 173.271771
       },
       "Mercury": {
         "sign": "cancer",
@@ -548,10 +548,10 @@
         "exactLongitude": 179.958787
       },
       "Moon": {
-        "sign": "pisces",
-        "degree": 29,
-        "minute": 51,
-        "exactLongitude": 359.858369
+        "sign": "aquarius",
+        "degree": 15,
+        "minute": 12,
+        "exactLongitude": 315.204422
       },
       "Mercury": {
         "sign": "libra",
@@ -610,10 +610,10 @@
         "exactLongitude": 269.999835
       },
       "Moon": {
-        "sign": "gemini",
-        "degree": 29,
-        "minute": 55,
-        "exactLongitude": 89.93333
+        "sign": "taurus",
+        "degree": 28,
+        "minute": 59,
+        "exactLongitude": 58.998915
       },
       "Mercury": {
         "sign": "sagittarius",
@@ -685,10 +685,10 @@
         },
         {
           "name": "Moon",
-          "sign": "virgo",
-          "signElement": "Earth",
+          "sign": "aries",
+          "signElement": "Fire",
           "sectElement": "Water",
-          "signQuality": "Mutable",
+          "signQuality": "Cardinal",
           "esms": {
             "Spirit": 0,
             "Essence": 1,
@@ -706,7 +706,7 @@
             "Spirit": 1,
             "Essence": 0,
             "Matter": 0,
-            "Substance": 1
+            "Substance": 0
           }
         },
         {
@@ -718,7 +718,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -731,7 +731,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -743,7 +743,7 @@
           "signQuality": "Cardinal",
           "esms": {
             "Spirit": 1,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 0,
             "Substance": 0
           }
@@ -757,7 +757,7 @@
           "esms": {
             "Spirit": 1,
             "Essence": 0,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -769,7 +769,7 @@
           "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -784,7 +784,7 @@
             "Spirit": 0,
             "Essence": 1,
             "Matter": 0,
-            "Substance": 1
+            "Substance": 0
           }
         },
         {
@@ -796,7 +796,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         }
@@ -821,8 +821,8 @@
         },
         {
           "name": "Moon",
-          "sign": "sagittarius",
-          "signElement": "Fire",
+          "sign": "virgo",
+          "signElement": "Earth",
           "sectElement": "Water",
           "signQuality": "Mutable",
           "esms": {
@@ -842,7 +842,7 @@
             "Spirit": 1,
             "Essence": 0,
             "Matter": 0,
-            "Substance": 1
+            "Substance": 0
           }
         },
         {
@@ -854,7 +854,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -867,7 +867,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -879,7 +879,7 @@
           "signQuality": "Cardinal",
           "esms": {
             "Spirit": 1,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 0,
             "Substance": 0
           }
@@ -893,7 +893,7 @@
           "esms": {
             "Spirit": 1,
             "Essence": 0,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -905,7 +905,7 @@
           "signQuality": "Mutable",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -920,7 +920,7 @@
             "Spirit": 0,
             "Essence": 1,
             "Matter": 0,
-            "Substance": 1
+            "Substance": 0
           }
         },
         {
@@ -932,7 +932,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         }
@@ -957,10 +957,10 @@
         },
         {
           "name": "Moon",
-          "sign": "pisces",
-          "signElement": "Water",
+          "sign": "aquarius",
+          "signElement": "Air",
           "sectElement": "Water",
-          "signQuality": "Mutable",
+          "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
             "Essence": 1,
@@ -975,7 +975,7 @@
           "sectElement": "Earth",
           "signQuality": "Cardinal",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 0,
             "Matter": 0,
             "Substance": 1
@@ -989,7 +989,7 @@
           "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1002,7 +1002,7 @@
           "signQuality": "Cardinal",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1014,7 +1014,7 @@
           "sectElement": "Fire",
           "signQuality": "Fixed",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 1,
             "Matter": 0,
             "Substance": 0
@@ -1027,7 +1027,7 @@
           "sectElement": "Earth",
           "signQuality": "Cardinal",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 0,
             "Matter": 1,
             "Substance": 0
@@ -1042,7 +1042,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -1054,7 +1054,7 @@
           "signQuality": "Cardinal",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 0,
             "Substance": 1
           }
@@ -1067,7 +1067,7 @@
           "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1093,10 +1093,10 @@
         },
         {
           "name": "Moon",
-          "sign": "gemini",
-          "signElement": "Air",
+          "sign": "taurus",
+          "signElement": "Earth",
           "sectElement": "Water",
-          "signQuality": "Mutable",
+          "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
             "Essence": 1,
@@ -1111,7 +1111,7 @@
           "sectElement": "Earth",
           "signQuality": "Mutable",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 0,
             "Matter": 0,
             "Substance": 1
@@ -1125,7 +1125,7 @@
           "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1138,7 +1138,7 @@
           "signQuality": "Mutable",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1150,7 +1150,7 @@
           "sectElement": "Fire",
           "signQuality": "Fixed",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 1,
             "Matter": 0,
             "Substance": 0
@@ -1163,7 +1163,7 @@
           "sectElement": "Earth",
           "signQuality": "Cardinal",
           "esms": {
-            "Spirit": 1,
+            "Spirit": 0,
             "Essence": 0,
             "Matter": 1,
             "Substance": 0
@@ -1178,7 +1178,7 @@
           "esms": {
             "Spirit": 0,
             "Essence": 1,
-            "Matter": 1,
+            "Matter": 0,
             "Substance": 0
           }
         },
@@ -1190,7 +1190,7 @@
           "signQuality": "Cardinal",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 0,
             "Substance": 1
           }
@@ -1203,7 +1203,7 @@
           "signQuality": "Fixed",
           "esms": {
             "Spirit": 0,
-            "Essence": 1,
+            "Essence": 0,
             "Matter": 1,
             "Substance": 0
           }
@@ -1746,7 +1746,7 @@
       },
       {
         "name": "stir-frying",
-        "score": 0.739,
+        "score": 0.74,
         "heat": 0.8
       },
       {

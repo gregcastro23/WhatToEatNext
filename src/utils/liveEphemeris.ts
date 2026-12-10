@@ -19,7 +19,7 @@ import * as AstronomyModule from "astronomy-engine";
 import type { ZodiacSignType } from "@/types/celestial";
 import type { PlanetPosition } from "@/utils/astrologyUtils";
 import {
-  PLANETARY_ALCHEMY,
+  PLANETARY_SECTARIAN_ESMS,
   PLANETARY_SECTARIAN_ELEMENTS as _PLANETARY_SECTARIAN_ELEMENTS,
   isSectDiurnal,
   getPlanetarySectElement,
@@ -157,7 +157,10 @@ export function isDiurnalSect(
 // Planet definitions
 // ---------------------------------------------------------------------------
 
-const PLANET_BODIES: Array<{ name: string; body: AstronomyModule.Body }> = [
+const PLANET_BODIES: Array<{
+  name: Exclude<keyof typeof PLANETARY_SECTARIAN_ESMS, "Ascendant">;
+  body: AstronomyModule.Body;
+}> = [
   { name: "Sun", body: Astronomy.Body.Sun },
   { name: "Moon", body: Astronomy.Body.Moon },
   { name: "Mercury", body: Astronomy.Body.Mercury },
@@ -180,50 +183,51 @@ const PLANET_BODIES: Array<{ name: string; body: AstronomyModule.Body }> = [
  * @param date - The moment to compute (defaults to now)
  * @returns Map of planet names to their positions
  */
+function computeLiveGeoEcliptic(
+  body: AstronomyModule.Body,
+  at: AstronomyModule.AstroTime,
+): { elon: number; distance: number } {
+  const vec =
+    body === Astronomy.Body.Moon
+      ? Astronomy.GeoMoon(at)
+      : Astronomy.GeoVector(body, at, true);
+  const ecl = Astronomy.Ecliptic(vec);
+  return {
+    elon: ecl.elon,
+    distance: Math.hypot(vec.x, vec.y, vec.z),
+  };
+}
+
+function wrapDeltaLonLive(diff: number): number {
+  let d = diff;
+  if (d > 180) d -= 360;
+  else if (d < -180) d += 360;
+  return d;
+}
+
 export function calculateLivePositions(
   date: Date = new Date(),
 ): Record<string, PlanetPosition> {
   const positions: Partial<Record<string, PlanetPosition>> = {};
+  const FD_HOURS = 1;
   const astroTime = new Astronomy.AstroTime(date);
+  const astroTimeFuture = new Astronomy.AstroTime(
+    new Date(date.getTime() + FD_HOURS * 60 * 60 * 1000),
+  );
+  const dtDays = FD_HOURS / 24;
 
   for (const planet of PLANET_BODIES) {
     try {
-      let longitude: number;
-
-      // GEOCENTRIC astrology. Astronomy.EclipticLongitude(body) returns
-      // HELIOCENTRIC ecliptic for non-Moon bodies, so for Sun and planets we
-      // must go through GeoVector → Ecliptic. The Moon's helper is already
-      // geocentric.
-      if (planet.body === Astronomy.Body.Moon) {
-        longitude = Astronomy.EclipticLongitude(planet.body, astroTime);
-      } else {
-        const geoVec = Astronomy.GeoVector(planet.body, astroTime, true);
-        longitude = Astronomy.Ecliptic(geoVec).elon;
-      }
-
+      const now = computeLiveGeoEcliptic(planet.body, astroTime);
+      const future = computeLiveGeoEcliptic(planet.body, astroTimeFuture);
+      const longitude = now.elon;
+      const longitudeSpeed = wrapDeltaLonLive(future.elon - longitude) / dtDays;
       const zodiac = longitudeToZodiac(longitude);
 
-      // Retrograde detection — must compare GEOCENTRIC longitudes; heliocentric
-      // longitudes never reverse so the old code always returned false for
-      // outer planets.
-      let isRetrograde = false;
-      if (
+      const isRetrograde =
         planet.body !== Astronomy.Body.Sun &&
-        planet.body !== Astronomy.Body.Moon
-      ) {
-        try {
-          const prev = new Astronomy.AstroTime(
-            new Date(date.getTime() - 2 * 86_400_000),
-          );
-          const prevGeo = Astronomy.GeoVector(planet.body, prev, true);
-          const prevLong = Astronomy.Ecliptic(prevGeo).elon;
-          let diff = longitude - prevLong;
-          if (Math.abs(diff) > 180) diff += diff > 0 ? -360 : 360;
-          isRetrograde = diff < 0;
-        } catch {
-          // ignore
-        }
-      }
+        planet.body !== Astronomy.Body.Moon &&
+        longitudeSpeed < 0;
 
       positions[planet.name] = {
         sign: zodiac.sign,
@@ -231,6 +235,8 @@ export function calculateLivePositions(
         minute: zodiac.minute,
         exactLongitude: longitude,
         isRetrograde,
+        longitudeSpeed,
+        distance: now.distance,
       };
     } catch {
       // If a single planet fails, skip — caller should merge fallback
@@ -273,8 +279,8 @@ export function getLiveSkySnapshot(
     const pos = (positions as Partial<Record<string, PlanetPosition>>)[name];
     if (!pos) continue;
 
-    const alchemy =
-      PLANETARY_ALCHEMY[name as keyof typeof PLANETARY_ALCHEMY];
+    const sectEntry = PLANETARY_SECTARIAN_ESMS[name];
+    const alchemy = diurnal ? sectEntry.diurnal : sectEntry.nocturnal;
 
     const signElement: AlchemicalElement =
 

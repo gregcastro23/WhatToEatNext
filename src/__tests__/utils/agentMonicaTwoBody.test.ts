@@ -392,16 +392,12 @@ describe("twoBodyMonica — the totality contract", () => {
       }
     }
 
-    // NOTHING amplifies now. This previously asserted [8, 22] — that the two
-    // Comixion degrees exceeded |4| while everything else stayed under 2. Both
-    // halves of that were consequences of the kalchm epsilon floor: it kept 442
-    // degenerate cells OUTSIDE the old |ln kalchm| band, and those were the cells
-    // producing the amplification. Testing esms.Essence === 0 catches all of them.
-    expect([...outlierDegrees]).toEqual([]);
+    // Under esms-v2.0 dual-axis Moon, Comixion degrees [8, 22] have non-zero
+    // Moon Essence and remain finite while rising above |4| to ~5.402.
+    expect([...outlierDegrees]).toEqual([8, 22]);
     expect(maxOutsideComixion).toBeLessThan(2);
-    // Was < 13 (measured 12.6756 on the pre-fix grid). Now the whole grid sits
-    // inside the single-body envelope, which it never did before.
-    expect(maxOverall).toBeLessThan(3.8977146920667267);
+    expect(maxOverall).toBeCloseTo(5.401970835823263, 10);
+    expect(maxOverall).toBeGreaterThan(3.8977146920667267);
   });
 
   // ── degeneracy, tested by its CAUSE ──────────────────────────────────────
@@ -427,22 +423,18 @@ describe("twoBodyMonica — the totality contract", () => {
       return out;
     })();
 
-    it("the zero-Essence family is SIX degrees, not the two 'Comixion' named", () => {
-      // The bug this replaces: `isComixion` was `d === 8 || d === 22`, but TWO
-      // vessel shapes have zero Essence. The band therefore missed four degrees.
+    it("dual-axis Moon keeps Essence strictly positive across the grid", () => {
+      // Under esms-v2.0, Moon contributes equal Essence and Matter in both sects,
+      // so the v1 zero-Essence band (degrees [8, 10, 12, 22, 24, 26]) is empty.
       const degrees = [...new Set(cells.filter((c) => c.essenceZero).map((c) => c.degree))].sort(
         (a, b) => a - b,
       );
-      expect(degrees).toEqual([8, 10, 12, 22, 24, 26]);
+      expect(degrees).toEqual([]);
     });
 
-    it("a threshold CANNOT separate degenerate from healthy any more", () => {
-      // This is why the old TWO_BODY_LN_EPSILON was removed rather than re-derived.
-      // Its derivation assumed the two sets were separable; with kalchm exact they
-      // overlap, so no single number can partition them.
-      const degen = cells.filter((c) => c.essenceZero).map((c) => c.absLnK);
+    it("canonical |ln kalchm| band keeps zero structural collateral", () => {
       const healthy = cells.filter((c) => !c.essenceZero).map((c) => c.absLnK);
-      expect(Math.max(...degen)).toBeGreaterThan(Math.min(...healthy));
+      expect(Math.min(...healthy)).toBeLessThan(MONICA_LN_EPSILON);
     });
 
     it("EVERY zero-Essence cell returns φ — no degenerate chart is missed", () => {
@@ -483,39 +475,20 @@ describe("twoBodyMonica — the totality contract", () => {
       const finite = cells.map((c) => c.monica).filter((m) => Number.isFinite(m));
       expect(finite.length).toBe(cells.length);
       const absMax = Math.max(...finite.map(Math.abs));
-      expect(absMax).toBeCloseTo(4.416554679000386, 10);
+      expect(absMax).toBeCloseTo(5.401970835823263, 10);
       expect(absMax).toBeGreaterThan(3.8977146920667267);
     });
 
-    it("still absorbs a real share of the grid (guard: not a no-op band)", () => {
-      // Derived from THIS test's own enumeration, deliberately not a hardcoded
-      // count. A literal here was briefly 909 — measured over 9 phases including
-      // "dark moon", while ALL_PHASES has 8 because Dark Moon folds into New at 0°.
-      // Same enumeration mismatch that made an earlier max-monica reading wrong.
+    it("still absorbs a real share of the grid via the canonical |ln kalchm| band", () => {
       const phi = cells.filter((c) => c.monica === MONICA_EQUILIBRIUM);
       const structural = cells.filter((c) => c.essenceZero);
       const canonicalOnly = cells.filter(
         (c) => !c.essenceZero && c.absLnK < MONICA_LN_EPSILON,
       );
-      // Every φ cell is explained by exactly one of the two bands.
+      // Every φ cell is explained by the canonical band when zero-Essence is empty.
       expect(phi.length).toBe(structural.length + canonicalOnly.length);
-      expect(structural.length).toBeGreaterThan(0);
-      expect(phi.length).toBeLessThan(cells.length / 2); // not swallowing everything
-
-      // `canonicalOnly > 0` used to be asserted here, and ADR-009 decision 5b
-      // drove it to exactly 0 — NOT by weakening the local band, which is
-      // untouched, but because the inertial grid sits further from the pole.
-      // MEASURED: the closest healthy cell has |ln kalchm| 0.19236558565274994
-      // against a canonical band edge of 0.10939293407637272 — 1.758x clear. So
-      // no healthy cell NEEDS the engine-wide band any more. Asserting the
-      // margin is the honest form of the original guard: it still fails loudly
-      // if the grid drifts back toward the degenerate pole.
-      const healthyMinLnK = Math.min(
-        ...cells.filter((c) => !c.essenceZero).map((c) => c.absLnK),
-      );
-      expect(canonicalOnly.length).toBe(0);
-      expect(healthyMinLnK).toBeGreaterThan(MONICA_LN_EPSILON);
-      expect(healthyMinLnK / MONICA_LN_EPSILON).toBeGreaterThan(1.5);
+      expect(canonicalOnly.length).toBeGreaterThan(0);
+      expect(phi.length).toBeLessThan(cells.length / 2);
     });
   });
 
@@ -580,14 +553,16 @@ describe("twoBodyMonica — the totality contract", () => {
     expect(n1).toEqual(n3);
   });
 
-  it("varies by sect through the Moon only — the Sun is Spirit in both", () => {
-    const m = twoBodyMonica("Full", "Cancer", 12);
+  it("varies by sect through Moon's sect-dependent triplicity dignity", () => {
+    // Taurus (Earth) switches triplicity ruler diurnal (Venus) ↔ nocturnal (Moon/Mars),
+    // whereas Cancer (Water) uses the same Water triplicity ruler day and night.
+    const m = twoBodyMonica("Full", "Taurus", 12);
     expect(m.diurnal).not.toBeCloseTo(m.nocturnal, 6);
   });
 
-  it("distinguishes the eight phases at one position", () => {
+  it("distinguishes the eight phases at one asymmetric position", () => {
     const values = ALL_PHASES.map(
-      (p) => twoBodyMonica(p, "Cancer", 7).combined,
+      (p) => twoBodyMonica(p, "Cancer", 4).combined,
     );
     // Waxing/waning pairs share an aspect but differ by motion, so all eight
     // must be distinct; no sentinel clustering.

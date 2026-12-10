@@ -102,8 +102,8 @@ describe("unified ESMS engine characterization", () => {
 // same new numbers, so the parity this file exists to pin is intact — the test
 // above asserting real === canonical still passes untouched.
 const GOLDEN_UNIFIED: Record<string, number> = {
-  Spirit: 0.4344,
-  Essence: 0.2793,
-  Matter: 0.2061,
-  Substance: 0.0801,
+  Spirit: 0.4956,
+  Essence: 0.2735,
+  Matter: 0.231,
+  Substance: 0,
 };

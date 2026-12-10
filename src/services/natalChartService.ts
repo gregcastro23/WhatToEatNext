@@ -20,6 +20,7 @@ import {
   validateBirthChartAgainstEstimates,
   detectStaticFallback,
 } from "@/utils/astrology/birthChartSignEstimator";
+import { CANONICAL_PHYSICS_MODEL_VERSION } from "@/utils/physicsModelVersion";
 import {
   calculateAlchemicalFromPlanets,
   aggregateEnhancedZodiacElementals,
@@ -28,32 +29,6 @@ import {
 } from "@/utils/planetaryAlchemyMapping";
 import { getSelfBaseUrl } from "@/utils/urlUtils";
 import { getModalityForZodiac } from "@/utils/zodiacUtils";
-
-/**
- * Interface for the astrologize API response (simplified)
- */
-interface AstrologizePlanetData {
-  key: string;
-  label: string;
-  Sign: {
-    key: string;
-    zodiac: string;
-    label: string;
-  };
-  ChartPosition: {
-    Ecliptic: {
-      DecimalDegrees: number;
-      ArcDegrees: {
-        degrees: number;
-        minutes: number;
-        seconds: number;
-      };
-    };
-  };
-  isRetrograde: boolean;
-}
-
-
 
 // Resolve an absolute astrologize URL when running on the server (where
 // `fetch` rejects relative paths) and stay relative in the browser.
@@ -160,6 +135,8 @@ function calculateApproximateAscendant(
 interface PositionWithLongitude {
   sign: ZodiacSignType;
   exactLongitude: number;
+  longitudeSpeed?: number;
+  distance?: number;
 }
 
 export interface NatalChartRequestOptions {
@@ -316,22 +293,35 @@ async function fetchPlanetaryPositions(
       _logger.info(`Ascendant calculated locally: ${ascendant.sign}`);
     }
 
-    // Helper to extract longitude from a celestial body entry
-    const getLongitude = (body: AstrologizePlanetData): number =>
-      body?.ChartPosition?.Ecliptic?.DecimalDegrees ?? 0;
+    // Helper to extract longitude, speed, and distance from a celestial body entry
+    const toPosition = (body: {
+      Sign: { label: string };
+      ChartPosition?: { Ecliptic?: { DecimalDegrees?: number } };
+      longitudeSpeed?: unknown;
+      distance?: unknown;
+    }): PositionWithLongitude => ({
+      sign: normalizeSignName(body.Sign.label),
+      exactLongitude: body.ChartPosition?.Ecliptic?.DecimalDegrees ?? 0,
+      ...(typeof body.longitudeSpeed === "number" && Number.isFinite(body.longitudeSpeed)
+        ? { longitudeSpeed: body.longitudeSpeed }
+        : {}),
+      ...(typeof body.distance === "number" && Number.isFinite(body.distance) && body.distance > 0
+        ? { distance: body.distance }
+        : {}),
+    });
 
-    // Extract planetary positions with exact longitudes
+    // Extract planetary positions with exact longitudes and kinematics
     const positions: Record<Planet, PositionWithLongitude> = {
-      Sun: { sign: normalizeSignName(data._celestialBodies.sun.Sign.label), exactLongitude: getLongitude(data._celestialBodies.sun) },
-      Moon: { sign: normalizeSignName(data._celestialBodies.moon.Sign.label), exactLongitude: getLongitude(data._celestialBodies.moon) },
-      Mercury: { sign: normalizeSignName(data._celestialBodies.mercury.Sign.label), exactLongitude: getLongitude(data._celestialBodies.mercury) },
-      Venus: { sign: normalizeSignName(data._celestialBodies.venus.Sign.label), exactLongitude: getLongitude(data._celestialBodies.venus) },
-      Mars: { sign: normalizeSignName(data._celestialBodies.mars.Sign.label), exactLongitude: getLongitude(data._celestialBodies.mars) },
-      Jupiter: { sign: normalizeSignName(data._celestialBodies.jupiter.Sign.label), exactLongitude: getLongitude(data._celestialBodies.jupiter) },
-      Saturn: { sign: normalizeSignName(data._celestialBodies.saturn.Sign.label), exactLongitude: getLongitude(data._celestialBodies.saturn) },
-      Uranus: { sign: normalizeSignName(data._celestialBodies.uranus.Sign.label), exactLongitude: getLongitude(data._celestialBodies.uranus) },
-      Neptune: { sign: normalizeSignName(data._celestialBodies.neptune.Sign.label), exactLongitude: getLongitude(data._celestialBodies.neptune) },
-      Pluto: { sign: normalizeSignName(data._celestialBodies.pluto.Sign.label), exactLongitude: getLongitude(data._celestialBodies.pluto) },
+      Sun: toPosition(data._celestialBodies.sun),
+      Moon: toPosition(data._celestialBodies.moon),
+      Mercury: toPosition(data._celestialBodies.mercury),
+      Venus: toPosition(data._celestialBodies.venus),
+      Mars: toPosition(data._celestialBodies.mars),
+      Jupiter: toPosition(data._celestialBodies.jupiter),
+      Saturn: toPosition(data._celestialBodies.saturn),
+      Uranus: toPosition(data._celestialBodies.uranus),
+      Neptune: toPosition(data._celestialBodies.neptune),
+      Pluto: toPosition(data._celestialBodies.pluto),
       Ascendant: ascendant,
     };
 
@@ -419,20 +409,14 @@ export async function calculateNatalChart(
       );
     }
 
-    // Convert to format expected by planetary alchemy mapping
-    const positionsForAlchemy: Record<string, string> = {};
-    Object.entries(signPositions).forEach(([planet, sign]) => {
-      positionsForAlchemy[planet] = sign;
-    });
-
     // Calculate all three ESMS layers from the same longitude-bearing chart.
     const alchemicalProperties = calculateAlchemicalFromPlanets(
       planetaryPositions,
       diurnal,
     );
 
-    // Calculate elemental balance from zodiac signs WITH sect logic
-    const elementalBalance = aggregateEnhancedZodiacElementals(positionsForAlchemy, diurnal);
+    // Calculate elemental balance with esms-v2.0 decan modulation (0.50 sign + 0.10 decan + 0.40 sect)
+    const elementalBalance = aggregateEnhancedZodiacElementals(planetaryPositions, diurnal);
 
     // Determine dominant element and modality
     const dominantElement = getDominantElement(elementalBalance);
@@ -443,6 +427,8 @@ export async function calculateNatalChart(
         name: name as Planet,
         sign: data.sign,
         position: data.exactLongitude,
+        ...(data.longitudeSpeed !== undefined ? { longitudeSpeed: data.longitudeSpeed } : {}),
+        ...(data.distance !== undefined ? { distance: data.distance } : {}),
       }),
     );
 
@@ -457,6 +443,7 @@ export async function calculateNatalChart(
       elementalBalance,
       alchemicalProperties,
       calculatedAt: new Date().toISOString(),
+      physicsVersion: CANONICAL_PHYSICS_MODEL_VERSION,
     };
 
     return natalChart;
