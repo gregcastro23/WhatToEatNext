@@ -329,7 +329,11 @@ export async function main(argv: readonly string[] = process.argv.slice(2)): Pro
       };
 
     const birthData = agentData.birthData || dietProfile?.birthData || null;
-    const natalChart = agentData.consciousness?.natalChart || null;
+    const rawChart = agentData.consciousness?.natalChart || null;
+    const natalChart =
+      rawChart && typeof rawChart === "object"
+        ? { ...rawChart, physicsVersion: "esms-v2.0" }
+        : rawChart;
     const derivedPositions = derivePositionsFromChart(natalChart);
     const fullChart = derivedPositions.length > 0 ? fullChartMonica(derivedPositions) : null;
     const monicaDiurnal = fullChart ? Number(fullChart.diurnal.toFixed(6)) : null;
@@ -492,11 +496,11 @@ export async function main(argv: readonly string[] = process.argv.slice(2)): Pro
         `INSERT INTO user_profiles (
            user_id, name, bio, birth_data, natal_chart, natal_positions,
            monica_full_chart, monica_diurnal, monica_nocturnal, monica_method,
-           dominant_element, dietary_preferences, updated_at
+           dominant_element, dietary_preferences, physics_model_version, updated_at
          ) VALUES (
            $1, $2, $3, $4::jsonb, $5::jsonb, $6::jsonb,
            $7::numeric, $8::numeric, $9::numeric, $10,
-           $11, $12::jsonb, now()
+           $11, $12::jsonb, 'esms-v2.0', now()
          )
          ON CONFLICT (user_id) DO UPDATE SET
            name = COALESCE(EXCLUDED.name, user_profiles.name),
@@ -523,6 +527,7 @@ export async function main(argv: readonly string[] = process.argv.slice(2)): Pro
            END,
            monica_method = COALESCE(user_profiles.monica_method, EXCLUDED.monica_method),
            dietary_preferences = EXCLUDED.dietary_preferences,
+           physics_model_version = 'esms-v2.0',
            updated_at = now()`,
         [
           userId,

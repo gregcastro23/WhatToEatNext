@@ -29,6 +29,8 @@ export const RailwayPlanetDataSchema = z
     degree: z.number().optional(),
     isRetrograde: z.boolean().optional(),
     retrograde: z.boolean().optional(),
+    longitudeSpeed: z.number().finite().optional(),
+    distance: z.number().finite().optional(),
   })
   .passthrough(); // allow extra backend fields without stripping them
 

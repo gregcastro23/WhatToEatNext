@@ -2,7 +2,7 @@
 
 This is the Python port of ``src/calculations/dignityManifest.ts``. Keep the
 tables byte-for-byte equivalent: dignity is Layer 2 of the cross-runtime ESMS
-conformance contract, and ``docs/physics/esms_conformance.json`` is generated
+conformance contract, and ``docs/physics/esms_conformance_v2.json`` is generated
 from THIS runtime and asserted by both.
 
 D(theta) = diag( D_1(theta_1), ..., D_N(theta_N) ) modulates the gravitational

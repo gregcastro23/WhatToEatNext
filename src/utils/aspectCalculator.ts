@@ -1,11 +1,8 @@
 import { _logger } from "@/lib/logger";
 import type { AspectType } from "@/types/alchemy";
 import { computeAspectKinematics } from "./aspectKinematics";
-import {
-  resolvePhysicsModelVersion,
-  type PhysicsModelVersion,
-} from "./physicsModelVersion";
 import type { AspectWithStrength } from "./aspectESMSEffects";
+import type { PhysicsModelVersion } from "./physicsModelVersion";
 
 /**
  * Utility for calculating comprehensive aspects between planets
@@ -362,19 +359,11 @@ function toV2KinematicAspect(
 
 export function buildAspectsWithStrength(
   positions: Record<string, unknown>,
-  modelVersion?: PhysicsModelVersion | string | null,
+  _modelVersion?: PhysicsModelVersion | string | null,
 ): AspectWithStrength[] {
   const normalized = normalizeAspectInputPositions(positions);
   if (Object.keys(normalized).length < 2) return [];
   const computed = calculateComprehensiveAspects(normalized);
-  if (resolvePhysicsModelVersion(modelVersion) !== "esms-v2.0") {
-    return computed.map((aspect) => ({
-      planet1: aspect.planet1,
-      planet2: aspect.planet2,
-      type: aspect.type,
-      strength: aspect.strength,
-    }));
-  }
   return computed.map((aspect) => toV2KinematicAspect(aspect, normalized));
 }
 

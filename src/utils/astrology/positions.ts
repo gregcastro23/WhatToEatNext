@@ -95,6 +95,10 @@ export interface PlanetPositionData {
   degree: number;
   exactLongitude: number;
   isRetrograde: boolean;
+  /** Signed daily ecliptic motion in deg/day (negative while retrograde). */
+  longitudeSpeed?: number;
+  /** Geocentric distance in AU for Λ = M̂(r̄/r)². */
+  distance?: number;
 }
 
 // Map our planet names to astronomy-engine bodies (Capitalized per casing convention)
@@ -118,7 +122,7 @@ let positionsCache: PositionsCache | null = null;
 const CACHE_EXPIRATION = 15 * 60 * 1000;
 
 // Zodiac signs in order
-const ZODIAC_SIGNS = [
+const ZODIAC_SIGNS: readonly ZodiacSignType[] = [
   "aries",
   "taurus",
   "gemini",
@@ -148,7 +152,7 @@ function dmsToDecimal(
  * Convert a zodiac sign to its starting degree (0-330)
  */
 function zodiacStartDegree(sign: string): number {
-  const index = ZODIAC_SIGNS.indexOf(sign);
+  const index = ZODIAC_SIGNS.findIndex((s) => s === sign);
   return index * 30;
 }
 
@@ -209,6 +213,7 @@ export function getFallbackPlanetaryPositions(date: Date): Record<string, Planet
       degree: parseFloat(degree.toFixed(2)),
       exactLongitude: newLongitude,
       isRetrograde,
+      longitudeSpeed: adjustedMotion,
     };
   }
 
@@ -321,6 +326,28 @@ export function isCurrentSkyDiurnal(date: Date = new Date()): boolean {
  * Callers that don't need the signal should use {@link getAccuratePlanetaryPositions}.
  * @param date Date to calculate positions for
  */
+function computeGeocentricEcliptic(
+  body: Astronomy.Body,
+  at: Astronomy.AstroTime,
+): { elon: number; distance: number } {
+  const vec =
+    body === Astronomy.Body.Moon
+      ? Astronomy.GeoMoon(at)
+      : Astronomy.GeoVector(body, at, true);
+  const ecl = Astronomy.Ecliptic(vec);
+  return {
+    elon: ecl.elon,
+    distance: Math.hypot(vec.x, vec.y, vec.z),
+  };
+}
+
+function wrapDeltaLon(diff: number): number {
+  let d = diff;
+  if (d > 180) d -= 360;
+  else if (d < -180) d += 360;
+  return d;
+}
+
 export function getAccuratePlanetaryPositionsWithMeta(date: Date): {
   positions: { [key: string]: PlanetPositionData };
   degraded: DegradedInfo | null;
@@ -341,52 +368,34 @@ export function getAccuratePlanetaryPositionsWithMeta(date: Date): {
       };
     }
 
+    const FD_HOURS = 1;
     const astroTime = new Astronomy.AstroTime(date);
+    const astroTimeFuture = new Astronomy.AstroTime(
+      new Date(date.getTime() + FD_HOURS * 60 * 60 * 1000),
+    );
+    const dtDays = FD_HOURS / 24;
     const positions: { [key: string]: PlanetPositionData } = {};
 
-    // Calculate position for each planet
+    // Calculate position + 1-hour finite-difference kinematics for each planet
     for (const [planet, body] of Object.entries(PLANET_MAPPING)) {
       try {
-        // Special handling for the Sun - can't calculate heliocentric longitude of the Sun
-        if (planet === "Sun") {
-          // For the Sun we'll use a different approach - get ecliptic coordinates directly
-          // The Sun is always at the opposite ecliptic longitude from earth's heliocentric longitude
-          const earthLong = Astronomy.EclipticLongitude(
-            Astronomy.Body.Earth,
-            astroTime,
-          );
-          // Sun is 180 degrees opposite earth's heliocentric position
-          const sunLong = (earthLong + 180) % 360;
+        const now = computeGeocentricEcliptic(body, astroTime);
+        const future = computeGeocentricEcliptic(body, astroTimeFuture);
+        const longitudeSpeed = wrapDeltaLon(future.elon - now.elon) / dtDays;
+        const isRetrograde =
+          planet === "Sun" || planet === "Moon"
+            ? false
+            : isPlanetRetrograde(body, date);
+        const { sign, degree } = getSignFromLongitude(now.elon);
 
-          // Check if the Sun is retrograde (it never is from earth's perspective)
-          const isRetrograde = false;
-
-          // Get sign and degree
-          const { sign, degree } = getSignFromLongitude(sunLong);
-
-          positions[planet] = {
-            sign: sign.toLowerCase() as ZodiacSignType,
-            degree,
-            exactLongitude: sunLong,
-            isRetrograde,
-          };
-        } else {
-          // For other planets, use geocentric ecliptic longitude and motion direction
-          const geoVector = Astronomy.GeoVector(body, astroTime, true);
-          const ecliptic = Astronomy.Ecliptic(geoVector);
-          const longitude = ecliptic.elon;
-          const isRetrograde = isPlanetRetrograde(body, date);
-
-          // Get sign and degree
-          const { sign, degree } = getSignFromLongitude(longitude);
-
-          positions[planet] = {
-            sign: sign.toLowerCase() as ZodiacSignType,
-            degree,
-            exactLongitude: longitude,
-            isRetrograde,
-          };
-        }
+        positions[planet] = {
+          sign,
+          degree,
+          exactLongitude: now.elon,
+          isRetrograde,
+          longitudeSpeed,
+          distance: now.distance,
+        };
       } catch (error) {
         debugLog(
           `Error calculating position for ${planet}:`,
@@ -497,7 +506,7 @@ export function getNodeInfo(nodeLongitude: number): PlanetPositionData {
  * @returns Object with sign and degree
  */
 export function getSignFromLongitude(longitude: number): {
-  sign: string;
+  sign: ZodiacSignType;
   degree: number;
 } {
   return getLongitudeToZodiacPosition(longitude);
@@ -572,7 +581,7 @@ export function validatePositionsStructure(positions: {
  * @returns Object with sign and degree
  */
 export function getLongitudeToZodiacPosition(longitude: number): {
-  sign: string;
+  sign: ZodiacSignType;
   degree: number;
 } {
   // Normalize longitude to 0-360 range

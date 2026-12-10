@@ -199,9 +199,9 @@ describe("the Sacred-7 monica scales are derived from their populations", () => 
       // the orbital-period scale to inertial mass]. Was 1.4054 from |max| 2.8108,
       // and before that 2.7095 from |max| 5.4191 while the degeneracy band was an
       // |ln kalchm| threshold instead of a structural test.
-      expect(TWO.absMax).toBeCloseTo(4.416554679000386, 12);
+      expect(TWO.absMax).toBeCloseTo(5.401970835823263, 12);
       // Literal-against-literal — exact, and engine-independent.
-      expect(MONICA_POPULATION_SCALE["two-body"]).toBe(2.208277339500193);
+      expect(MONICA_POPULATION_SCALE["two-body"]).toBe(2.7009854179116317);
     });
 
     it("exceeds the single-body raw maximum — and that is FINE, measured", () => {
@@ -246,7 +246,7 @@ describe("the Sacred-7 monica scales are derived from their populations", () => 
       // DOES restore nesting but hands φ to 576 healthy charts — the exact
       // fabrication TWO_BODY_LN_EPSILON was deleted for.
       expect(TWO.absMax).toBeGreaterThan(SINGLE.absMax);
-      expect(TWO.absMax / SINGLE.absMax).toBeCloseTo(1.074036, 5);
+      expect(TWO.absMax / SINGLE.absMax).toBeCloseTo(1.3136735708846208, 5);
     });
 
     it("but is NOT reachable on the single-body scale — the display is what protects the hierarchy", () => {

@@ -138,35 +138,24 @@ describe("parseAgentPlacement", () => {
       expect(agentMonicaWithMethod("Moon Cancer")).toEqual({
         method: "single-body",
         monica: {
-          diurnal: 0.09186116374961706,
-          nocturnal: -0.06886676129181878,
-          combined: 0.011497201228899141,
+          diurnal: 1.618,
+          nocturnal: 1.618,
+          combined: 1.618,
         },
       });
     });
 
-    it("⚠️ rejects 15 as the midpoint — it computes a degenerate zero", () => {
-      // This is the whole reason the constant is 14.5 and not the intuitive
-      // "midpoint of a 30° sign". `groundingVessel` FLOORS its argument, so 15.0
-      // and 15.5 both select pillar (15-1)%14 = 0, Solution {0,2,2,0} — one of
-      // only five degrees in thirty that yield exactly 0.
-      //
-      // If this test ever goes green with a nonzero value, the pillar mapping
-      // moved and the choice of 14.5 needs re-deriving, not re-typing.
-      expect(agentMonicaWithMethod("Moon Cancer 15")?.monica.combined).toBe(0);
+    it("pins the equilibrium degrees under dual-axis Moon (v2) at S=Su & E=M pillars", () => {
+      // Under esms-v2.0, Moon contributes equal Essence and Matter in both
+      // sects, so any symmetric vessel pillar (S=Su and E=M) yields kalchm === 1
+      // and lands cleanly on MONICA_EQUILIBRIUM (1.618), including midpoint 14.5.
+      expect(agentMonicaWithMethod("Moon Cancer 15")?.monica.combined).toBe(1.618);
+      expect(agentMonicaWithMethod("Moon Cancer")?.monica.combined).toBe(1.618);
 
-      // CONTROL: the zero is a property of degree 15, not of this agent. The
-      // shipped midpoint on the same row is a real number.
-      expect(agentMonicaWithMethod("Moon Cancer")?.monica.combined).toBe(
-        0.011497201228899141,
+      const eqDegrees = Array.from({ length: 30 }, (_, d) => d).filter(
+        (d) => agentMonicaWithMethod(`Moon Cancer ${d}`)?.monica.combined === 1.618,
       );
-
-      // CONTROL: exactly five of the thirty degrees do this, so a mapping that
-      // started zeroing everything (or nothing) fails here.
-      const zeroDegrees = Array.from({ length: 30 }, (_, d) => d).filter(
-        (d) => agentMonicaWithMethod(`Moon Cancer ${d}`)?.monica.combined === 0,
-      );
-      expect(zeroDegrees).toEqual([1, 7, 15, 21, 29]);
+      expect(eqDegrees).toEqual([0, 1, 6, 7, 14, 15, 20, 21, 28, 29]);
     });
 
     it("never overrides a degree the name actually states", () => {

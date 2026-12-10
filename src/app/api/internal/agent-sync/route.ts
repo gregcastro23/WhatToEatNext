@@ -66,13 +66,14 @@ function resolveSyncMonica(
 const NEW_USER_PROFILE_INSERT_SQL = `INSERT INTO user_profiles (
              user_id, name, bio, birth_data, natal_chart, natal_positions,
              monica_constant, monica_single, monica_two_body, monica_full_chart,
-             monica_diurnal, monica_nocturnal, monica_method, dominant_element
+             monica_diurnal, monica_nocturnal, monica_method, dominant_element,
+             physics_model_version
            ) VALUES ($1, $2, $3, $4, $5, $6,
              CASE WHEN $10 = 'single-body' THEN $7::numeric END,
              CASE WHEN $10 = 'single-body' THEN $7::numeric END,
              CASE WHEN $10 = 'two-body'    THEN $7::numeric END,
              CASE WHEN $10 = 'full-chart'  THEN $7::numeric END,
-             $8, $9, $10, $11)`;
+             $8, $9, $10, $11, 'esms-v2.0')`;
 
 const EXISTING_USER_PROFILE_UPSERT_SQL = `${NEW_USER_PROFILE_INSERT_SQL}
            ON CONFLICT (user_id) DO UPDATE SET
@@ -119,6 +120,7 @@ const EXISTING_USER_PROFILE_UPSERT_SQL = `${NEW_USER_PROFILE_INSERT_SQL}
                ELSE user_profiles.monica_method
              END,
              dominant_element = COALESCE(EXCLUDED.dominant_element, user_profiles.dominant_element),
+             physics_model_version = 'esms-v2.0',
              updated_at = now()`;
 
 /** `{}` and `[]` mean "absent" here, exactly as jsonbOrNull treats them. */

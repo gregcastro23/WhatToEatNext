@@ -177,15 +177,15 @@ describe("MONICA_LN_EPSILON is derived from a measured gap", () => {
     const zeroAxis = cells.filter((c) => c.hasZeroAxis);
     const degenerate = cells.filter((c) => c.kalchm === 1);
 
-    expect(zeroAxis.length).toBe(5400);
-    expect(degenerate.length).toBe(660); // same 660 the classification test counts
+    expect(zeroAxis.length).toBe(5328);
+    expect(degenerate.length).toBe(900); // same 900 the classification test counts
 
     // NOT SUFFICIENT: most zeroed-axis charts have a perfectly ordinary kalchm.
-    expect(zeroAxis.filter((c) => c.kalchm !== 1).length).toBe(4980);
+    expect(zeroAxis.filter((c) => c.kalchm !== 1).length).toBe(4788);
 
-    // NOT NECESSARY: 240 charts reach kalchm === 1 with every axis non-zero.
-    expect(degenerate.filter((c) => !c.hasZeroAxis).length).toBe(240);
-    expect(degenerate.filter((c) => c.hasZeroAxis).length).toBe(420);
+    // NOT NECESSARY: 360 charts reach kalchm === 1 with every axis non-zero.
+    expect(degenerate.filter((c) => !c.hasZeroAxis).length).toBe(360);
+    expect(degenerate.filter((c) => c.hasZeroAxis).length).toBe(540);
   });
 
   it("sits strictly inside the gap, with real margin on both sides", () => {
@@ -200,7 +200,7 @@ describe("MONICA_LN_EPSILON is derived from a measured gap", () => {
     const withOld = GRID.filter((v) => v < 0.05).length;
     const withNew = GRID.filter((v) => v < MONICA_LN_EPSILON).length;
     expect(withNew).toBe(withOld);
-    expect(withNew).toBe(660);
+    expect(withNew).toBe(900);
 
     // Non-vacuity: the band must actually exclude most of the grid, or "identical
     // classification" would be trivially true.
@@ -220,6 +220,6 @@ describe("MONICA_LN_EPSILON is derived from a measured gap", () => {
     const TWO_BODY_LN_EPSILON = 0.1244355;
     expect(TWO_BODY_LN_EPSILON).toBeGreaterThan(GAP.lo);
     expect(TWO_BODY_LN_EPSILON).toBeLessThan(GAP.hi);
-    expect(GRID.filter((v) => v < TWO_BODY_LN_EPSILON).length).toBe(660);
+    expect(GRID.filter((v) => v < TWO_BODY_LN_EPSILON).length).toBe(900);
   });
 });

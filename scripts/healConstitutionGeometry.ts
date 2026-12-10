@@ -453,8 +453,8 @@ async function healRow(
     );
 
     await client.query(
-      `INSERT INTO user_profiles (user_id, name, birth_data, natal_chart, natal_positions, onboarding_completed)
-       VALUES ($1::uuid, $2, $3::jsonb, $4::jsonb, $5::jsonb, true)
+      `INSERT INTO user_profiles (user_id, name, birth_data, natal_chart, natal_positions, onboarding_completed, physics_model_version)
+       VALUES ($1::uuid, $2, $3::jsonb, $4::jsonb, $5::jsonb, true, 'esms-v2.0')
        ON CONFLICT (user_id) DO UPDATE SET
          name = COALESCE(NULLIF(EXCLUDED.name, ''), user_profiles.name),
          birth_data = EXCLUDED.birth_data,
@@ -462,6 +462,7 @@ async function healRow(
          natal_positions = COALESCE(EXCLUDED.natal_positions, user_profiles.natal_positions),
          onboarding_completed = true,
          onboarding_completed_at = COALESCE(user_profiles.onboarding_completed_at, CURRENT_TIMESTAMP),
+         physics_model_version = 'esms-v2.0',
          updated_at = CURRENT_TIMESTAMP`,
       [
         row.user_id,
@@ -476,7 +477,8 @@ async function healRow(
       `UPDATE alchemical_constitutions SET
          spirit_balance = $2, essence_balance = $3,
          matter_balance = $4, substance_balance = $5,
-         base_archetype = $6, last_transit_sync = NOW(), updated_at = NOW()
+         base_archetype = $6, physics_model_version = 'esms-v2.0',
+         last_transit_sync = NOW(), updated_at = NOW()
        WHERE user_id = $1::uuid`,
       [row.user_id, ...rebuilt.esms, rebuilt.baseArchetype],
     );
@@ -518,6 +520,7 @@ async function refreshChartOnly(
       `UPDATE user_profiles
           SET natal_chart = $2::jsonb,
               natal_positions = COALESCE($3::jsonb, natal_positions),
+              physics_model_version = 'esms-v2.0',
               updated_at = CURRENT_TIMESTAMP
         WHERE user_id = $1::uuid`,
       [row.user_id, JSON.stringify(rebuilt.chart), natalPositionsJson(rebuilt.chart)],

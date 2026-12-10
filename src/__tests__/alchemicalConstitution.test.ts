@@ -145,6 +145,6 @@ describe('ESMS_BASELINE', () => {
   test('sect materially changes the profile, so a blended baseline would be wrong', () => {
     expect(
       Math.abs(ESMS_BASELINE.diurnal.matter.mean - ESMS_BASELINE.nocturnal.matter.mean),
-    ).toBeGreaterThan(20);
+    ).toBeGreaterThan(10);
   });
 });

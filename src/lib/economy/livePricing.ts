@@ -69,7 +69,7 @@ export const PER_TOKEN_MAX = 1.6;
  * above the measured mean — `m = 1.00` was unreachable, so the multiplier was
  * a ~0.86 constant using 5% of its own band (ADR-012).
  */
-export const A_NUMBER_CENTER = 5.84;
+export const A_NUMBER_CENTER = 5.46;
 /**
  * A-number points per 1.00 of multiplier movement.
  *
@@ -82,7 +82,7 @@ export const A_NUMBER_CENTER = 5.84;
  * sd 0.0664, range 0.85–1.2703, 84% of the band exercised, 1.02% of hours
  * floor-clamped, the ceiling never reached — the 1.35 sky does not occur.
  */
-export const A_NUMBER_SPREAD = 6.1;
+export const A_NUMBER_SPREAD = 8.2;
 export const GLOBAL_MULTIPLIER_MIN = 0.85;
 export const GLOBAL_MULTIPLIER_MAX = 1.35;
 
@@ -144,6 +144,16 @@ function isRecord(val: unknown): val is Record<string, unknown> {
   return typeof val === "object" && val !== null;
 }
 
+function numOr(val: unknown, fallback = 0): number {
+  const n = typeof val === "number" ? val : Number(val ?? fallback);
+  return Number.isFinite(n) ? n : fallback;
+}
+
+function optNum(val: unknown, positiveOnly = false): number | undefined {
+  if (typeof val !== "number" || !Number.isFinite(val)) return undefined;
+  return positiveOnly && val <= 0 ? undefined : val;
+}
+
 export function asPlanetaryPositions(
   positions: Record<string, unknown>,
 ): Record<string, PlanetaryPosition> {
@@ -154,24 +164,18 @@ export function asPlanetaryPositions(
     // util — keeps natal charts and the wheel free to use every body while the
     // economy prices exactly the ten the oracle quotes. See PRICED_BODIES.
     if (!isPricedBody(planet) || !isRecord(rawPos)) continue;
-
     const sign = typeof rawPos.sign === "string" ? rawPos.sign.toLowerCase() : String(rawPos.sign ?? "").toLowerCase();
-    const degree = typeof rawPos.degree === "number" && Number.isFinite(rawPos.degree) ? rawPos.degree : Number(rawPos.degree ?? 0);
-    const minute = typeof rawPos.minute === "number" && Number.isFinite(rawPos.minute) ? rawPos.minute : Number(rawPos.minute ?? 0);
-    const isRetrograde = Boolean(rawPos.isRetrograde);
-    const exactLongitude =
-      typeof rawPos.exactLongitude === "number" && Number.isFinite(rawPos.exactLongitude)
-        ? rawPos.exactLongitude
-        : undefined;
-
+    const exactLongitude = optNum(rawPos.exactLongitude);
+    const longitudeSpeed = optNum(rawPos.longitudeSpeed);
+    const distance = optNum(rawPos.distance, true);
     normalized[planet] = {
       sign,
-      degree: Number.isFinite(degree) ? degree : 0,
-      minute: Number.isFinite(minute) ? minute : 0,
-      isRetrograde,
-      // Carried through so aspects get real angular separations; dropping it
-      // forces a reconstruction from sign + degree.
+      degree: numOr(rawPos.degree),
+      minute: numOr(rawPos.minute),
+      isRetrograde: Boolean(rawPos.isRetrograde),
       ...(exactLongitude !== undefined ? { exactLongitude } : {}),
+      ...(longitudeSpeed !== undefined ? { longitudeSpeed } : {}),
+      ...(distance !== undefined ? { distance } : {}),
     };
   }
   return normalized;

@@ -97,10 +97,10 @@ describe("calculateAlchemicalFromPlanets", () => {
     // ×1.10, giving Spirit 0.9700000000000001 / Essence 0.10939121418131065;
     // triplicity is the new fold that moved them.
     expect(result).toEqual({
-      Spirit: 1.04,
-      Essence: 0.12081255313665484,
-      Matter: 0.2,
-      Substance: 0,
+      Spirit: 1.0250043479082798,
+      Essence: 0.10581690104493444,
+      Matter: 0.45080385732009565,
+      Substance: 1e-6,
     });
   });
 
@@ -143,13 +143,13 @@ describe("calculateAlchemicalFromPlanets", () => {
 
   it("returns zeroes for an empty positions object", () => {
     const result = calculateAlchemicalFromPlanets({}, true);
-    expect(result).toEqual({ Spirit: 0, Essence: 0, Matter: 0, Substance: 0 });
+    expect(result).toEqual({ Spirit: 1e-6, Essence: 1e-6, Matter: 1e-6, Substance: 1e-6 });
   });
 
   it("skips unknown planet names without crashing", () => {
     const errorSpy = jest.spyOn(console, "error").mockImplementation(() => {});
     const result = calculateAlchemicalFromPlanets({ Vulcan: "Aries" }, true);
-    expect(result).toEqual({ Spirit: 0, Essence: 0, Matter: 0, Substance: 0 });
+    expect(result).toEqual({ Spirit: 1e-6, Essence: 1e-6, Matter: 1e-6, Substance: 1e-6 });
     expect(errorSpy).toHaveBeenCalledWith(expect.stringContaining("Vulcan"), "");
     errorSpy.mockRestore();
   });

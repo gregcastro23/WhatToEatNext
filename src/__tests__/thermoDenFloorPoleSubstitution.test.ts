@@ -104,7 +104,7 @@ describe("THERMO_DEN_FLOOR is a pole substitution (§18k k30)", () => {
   it("only the reactivity denominator ever reaches zero", () => {
     expect(CELLS.filter((c) => c.heatDen === 0).length).toBe(0);
     expect(CELLS.filter((c) => c.entropyDen === 0).length).toBe(0);
-    expect(CELLS.filter((c) => c.reactDen === 0).length).toBe(1008);
+    expect(CELLS.filter((c) => c.reactDen === 0).length).toBe(936);
 
     // The heat and entropy floors are inert: their minima sit far above 0.01.
     expect(Math.min(...CELLS.map((c) => c.heatDen))).toBe(3.24);

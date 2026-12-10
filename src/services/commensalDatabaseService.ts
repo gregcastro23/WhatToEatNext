@@ -1018,11 +1018,12 @@ class CommensalDatabaseService {
 
     if (db) {
       try {
+        const stampedChart = { ...data.natalChart, physicsVersion: "esms-v2.0" as const };
         await db.executeQuery(
           `INSERT INTO manual_companion_charts (id, owner_id, name, relationship, birth_data, natal_chart)
            VALUES ($1, $2::uuid, $3, $4, $5, $6)`,
           [id, data.ownerId, data.name, data.relationship ?? "friend",
-           JSON.stringify(data.birthData), JSON.stringify(data.natalChart)],
+           JSON.stringify(data.birthData), JSON.stringify(stampedChart)],
         );
         const relationship = normalizeGroupRelationship(data.relationship);
         return {
@@ -1078,6 +1079,7 @@ class CommensalDatabaseService {
         const created: GroupMember[] = [];
         for (const c of companions) {
           const id = `commensal_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+          const stampedChart = { ...c.natalChart, physicsVersion: "esms-v2.0" as const };
           await client.query(
             `INSERT INTO manual_companion_charts (id, owner_id, name, relationship, birth_data, natal_chart)
              VALUES ($1, $2::uuid, $3, $4, $5, $6)`,
@@ -1087,7 +1089,7 @@ class CommensalDatabaseService {
               c.name,
               c.relationship ?? "friend",
               JSON.stringify(c.birthData),
-              JSON.stringify(c.natalChart),
+              JSON.stringify(stampedChart),
             ],
           );
           const relationship = normalizeGroupRelationship(c.relationship);
@@ -1161,7 +1163,7 @@ class CommensalDatabaseService {
     }
     if (patch.natalChart !== undefined) {
       sets.push(`natal_chart = $${n}`);
-      params.push(JSON.stringify(patch.natalChart));
+      params.push(JSON.stringify({ ...patch.natalChart, physicsVersion: "esms-v2.0" }));
     }
 
     if (sets.length === 0) return null;

@@ -94,14 +94,20 @@ describe("buildFreeBodyDiagrams — reconciliation invariant", () => {
         expect(cards).toHaveLength(10);
       });
 
-      test("Σ cards[].esms + groundingVessel.esms === totals.esms on all four axes", () => {
+      test("Σ cards[].esms + groundingVessel.esms + residual === totals.esms on all four axes", () => {
         const vessel = totals.groundingVessel;
         expect(vessel).not.toBeNull();
         const summed = sumCardEsms(cards);
 
         for (const axis of AXES) {
-          const reconciled = summed[axis] + (vessel?.esms[axis] ?? 0);
+          const reconciled =
+            summed[axis] +
+            (vessel?.esms[axis] ?? 0) +
+            totals.residual[axis];
           expect(Math.abs(reconciled - totals.esms[axis])).toBeLessThan(EPSILON);
+          expect(
+            Math.abs(summed[axis] + totals.unattributed[axis] - totals.esms[axis]),
+          ).toBeLessThan(EPSILON);
         }
       });
 
@@ -121,13 +127,13 @@ describe("buildFreeBodyDiagrams — reconciliation invariant", () => {
         for (const axis of AXES) {
           expect(Number.isFinite(totals.aspectModifications[axis])).toBe(true);
         }
-        // Σ cards already carries the FULL aspect layer: each pair effect is
-        // split in half across two cards, so the halves re-add to the whole.
+        // Σ cards already carries the FULL aspect layer via OP1 susceptibility
+        // attribution (plus Decision 16 floor-clamp residual when a channel is clamped).
         const summed = sumCardEsms(cards);
         const vessel = totals.groundingVessel;
         for (const axis of AXES) {
           const planetBaseLayer =
-            summed[axis] - totals.aspectModifications[axis];
+            summed[axis] + totals.residual[axis] - totals.aspectModifications[axis];
           const engineBaseLayer =
             totals.esms[axis] - totals.aspectModifications[axis] - (vessel?.esms[axis] ?? 0);
           expect(planetBaseLayer).toBeCloseTo(engineBaseLayer, 9);
@@ -136,23 +142,22 @@ describe("buildFreeBodyDiagrams — reconciliation invariant", () => {
     });
   }
 
-  test("in a DAY chart Matter/Substance come entirely from the grounding vessel", () => {
-    // Every planet maps to Spirit/Essence in the diurnal sect, so the planets'
-    // base Matter/Substance is 0 and the whole material floor is the vessel.
-    // A regression that drops the vessel makes the cards claim Q = 0 for the
-    // entire sky — which is why this is asserted separately from the sum.
+  test("in a DAY chart Substance comes from the grounding vessel while dual-axis Moon and Uranus contribute Matter", () => {
     const { cards, totals } = buildFreeBodyDiagrams({
       positions: RICH_SKY_POSITIONS,
       diurnal: true,
     });
     const summed = sumCardEsms(cards);
 
-    for (const axis of ["Matter", "Substance"] as Axis[]) {
-      // Whatever Matter/Substance the cards carry is purely the aspect layer.
-      expect(summed[axis]).toBeCloseTo(totals.aspectModifications[axis], 9);
-      // …and the vessel supplies a real, non-zero material floor.
-      expect(totals.groundingVessel?.esms[axis]).toBeGreaterThan(0);
-    }
+    // Under esms-v2.0, Substance has 0 diurnal planetary base terms (vessel-anchored);
+    // Moon (dual-axis Essence+Matter) and diurnal Uranus (Matter) contribute diurnal Matter.
+    expect(summed.Substance + totals.residual.Substance).toBeCloseTo(
+      totals.aspectModifications.Substance,
+      9,
+    );
+    expect(totals.groundingVessel?.esms.Substance).toBeGreaterThan(0);
+    expect(byPlanet(cards, "Moon").esms.Matter).toBeGreaterThan(0);
+    expect(byPlanet(cards, "Uranus").esms.Matter).toBeGreaterThan(0);
   });
 
   test("in a NIGHT chart the planets themselves carry Matter", () => {
@@ -183,7 +188,10 @@ describe("buildFreeBodyDiagrams — reconciliation invariant", () => {
 
     const summed = sumCardEsms(cards);
     for (const axis of AXES) {
-      const reconciled = summed[axis] + (totals.groundingVessel?.esms[axis] ?? 0);
+      const reconciled =
+        summed[axis] +
+        (totals.groundingVessel?.esms[axis] ?? 0) +
+        totals.residual[axis];
       expect(Math.abs(reconciled - totals.esms[axis])).toBeLessThan(EPSILON);
     }
   });
@@ -286,15 +294,23 @@ describe("aspect vectors (exact trine)", () => {
     expect(trine?.aspect?.offsetDeg).toBeCloseTo(-120, 9);
   });
 
-  test("each card carries HALF the pair's ESMS delta, so the pair re-adds to one", () => {
+  test("each card carries its OP1 susceptibility-attributed share of the pair's ESMS delta", () => {
     const mars = byPlanet(cards, "Mars");
     const venus = byPlanet(cards, "Venus");
     const strength = mars.vectors.find((v) => v.kind === "aspect")?.aspect?.strength ?? NaN;
-    const effect = getAspectESMSEffect("Mars", "Venus", "trine");
+    const effect = getAspectESMSEffect("Mars", "Venus", "trine", true);
 
     const marsDelta = mars.vectors.find((v) => v.kind === "aspect")?.aspect?.esmsDelta;
-    expect(marsDelta?.Spirit).toBeCloseTo(effect.Spirit * strength, 9);
-    expect(marsDelta?.Essence).toBeCloseTo(effect.Essence * strength, 9);
+    expect(marsDelta?.Spirit).toBeCloseTo(
+      mars.aspectShare.Spirit + venus.aspectShare.Spirit,
+      9,
+    );
+    expect(marsDelta?.Essence).toBeCloseTo(
+      mars.aspectShare.Essence + venus.aspectShare.Essence,
+      9,
+    );
+    expect(marsDelta?.Essence ?? 0).toBeGreaterThan(0);
+    expect(effect.description).toContain("Mars-Venus trine");
     expect(mars.vectors.find((v) => v.kind === "aspect")?.aspect?.description).toBe(
       effect.description,
     );
@@ -846,7 +862,10 @@ describe("excluded aspect bodies", () => {
     // invariant still closes.
     const summed = sumCardEsms(cards);
     for (const axis of AXES) {
-      const reconciled = summed[axis] + (totals.groundingVessel?.esms[axis] ?? 0);
+      const reconciled =
+        summed[axis] +
+        (totals.groundingVessel?.esms[axis] ?? 0) +
+        totals.residual[axis];
       expect(Math.abs(reconciled - totals.esms[axis])).toBeLessThan(EPSILON);
     }
   });

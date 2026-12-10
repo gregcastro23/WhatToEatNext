@@ -262,6 +262,9 @@ function asPlanetaryPositions(
       ...(typeof pos.exactLongitude === "number"
         ? { exactLongitude: pos.exactLongitude }
         : {}),
+      ...(typeof pos.longitudeSpeed === "number" && Number.isFinite(pos.longitudeSpeed)
+        ? { longitudeSpeed: pos.longitudeSpeed }
+        : {}),
       ...(typeof pos.distance === "number" ? { distance: pos.distance } : {}),
     };
   }
@@ -331,7 +334,13 @@ export function computeSkySample(
   date: Date,
   incomingDegraded: DegradedInfo | null = null,
 ): SkySample {
-  const alch = alchemize(asPlanetaryPositions(positions), null, date, {
+  const pricedPositions = asPlanetaryPositions(positions);
+  if (Object.keys(pricedPositions).length === 0) {
+    throw new Error(
+      "price-index: engine returned unusable ESMS total (no priced bodies)",
+    );
+  }
+  const alch = alchemize(pricedPositions, null, date, {
     incomingDegraded,
   });
   const continuousK: Record<TokenType, number> = {

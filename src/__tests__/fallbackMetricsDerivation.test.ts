@@ -85,12 +85,12 @@ describe("FALLBACK_METRICS round-trips from alchemicalSamples.json", () => {
     const entropy = meanAndSd(column("entropy"));
     const reactivity = meanAndSd(column("reactivity"));
 
-    expect(heat.mean).toBeCloseTo(0.122523942888523, 12);
-    expect(heat.sd).toBeCloseTo(0.076266646038866, 12);
-    expect(entropy.mean).toBeCloseTo(0.392861153212521, 12);
-    expect(entropy.sd).toBeCloseTo(0.262027323027900, 12);
-    expect(reactivity.mean).toBeCloseTo(14.454043717737505, 10);
-    expect(reactivity.sd).toBeCloseTo(21.865234800984545, 10);
+    expect(heat.mean).toBeCloseTo(0.11771231191652945, 12);
+    expect(heat.sd).toBeCloseTo(0.08096325353273982, 12);
+    expect(entropy.mean).toBeCloseTo(0.3921673531026911, 12);
+    expect(entropy.sd).toBeCloseTo(0.27099518250442217, 12);
+    expect(reactivity.mean).toBeCloseTo(7.728156644700717, 10);
+    expect(reactivity.sd).toBeCloseTo(8.193360176128452, 10);
   });
 
   it("NEGATIVE CONTROL: the tolerance is tight enough to reject the STALE priors", () => {

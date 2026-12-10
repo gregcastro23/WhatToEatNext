@@ -42,6 +42,7 @@ import {
   computeAspectKinematics,
   type AspectKinematics,
 } from "@/utils/aspectKinematics";
+import type { V2AspectContribution } from "@/utils/physicsV2";
 import {
   calculateAlchemicalFromPlanetsDetailed,
   getPlanetarySectElement,
@@ -67,6 +68,8 @@ export interface FBDPositionInput {
    * no applying/separating verdicts, no momentum vector.
    */
   longitudeSpeed?: number;
+  /** Geocentric distance in AU for Λ = M̂(r̄/r)². */
+  distance?: number;
 }
 
 export interface BuildFBDInput {
@@ -109,7 +112,14 @@ export interface FBDSkyTotals {
     Matter: number;
     Substance: number;
   };
-  /** The grounding vessel's own Layer-1×2 term, part of `unattributed`. */
+  /** Decision 16 floor-clamp reconciliation residual `esms - Σ perPlanet.esms`. */
+  residual: {
+    Spirit: number;
+    Essence: number;
+    Matter: number;
+    Substance: number;
+  };
+  /** The grounding vessel's own Layer-1×2 + OP1 term, part of `unattributed`. */
   groundingVessel: {
     esms: { Spirit: number; Essence: number; Matter: number; Substance: number };
     injected: boolean;
@@ -496,6 +506,12 @@ export function buildFreeBodyDiagrams(input: BuildFBDInput): FBDResult {
           sign: String(pos.sign).toLowerCase(),
           degree: pos.degree,
           ...(longitudes[name] !== undefined ? { exactLongitude: longitudes[name] } : {}),
+          ...(typeof pos.longitudeSpeed === "number" && Number.isFinite(pos.longitudeSpeed)
+            ? { longitudeSpeed: pos.longitudeSpeed }
+            : {}),
+          ...(typeof pos.distance === "number" && Number.isFinite(pos.distance)
+            ? { distance: pos.distance }
+            : {}),
         },
       ]),
   );
@@ -522,6 +538,7 @@ export function buildFreeBodyDiagrams(input: BuildFBDInput): FBDResult {
         contribution,
         diurnal,
         allAspects: aspects,
+        engineAspects: engine.aspects,
         longitudes,
         positions,
       });
@@ -548,8 +565,8 @@ export function buildFreeBodyDiagrams(input: BuildFBDInput): FBDResult {
   }
 
   const vessel = engine.perPlanet.Ascendant;
-  // Whatever the cards don't carry — the vessel's own term plus the far half
-  // of any aspect whose partner has no card — is reported, never dropped.
+  // Whatever the cards don't carry — the vessel's own term plus any far-side
+  // shares or Decision 16 residual — is reported, never dropped.
   const unattributed = { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
   for (const axis of ["Spirit", "Essence", "Matter", "Substance"] as const) {
     const carried = cards.reduce((sum, card) => sum + card.esms[axis], 0);
@@ -562,6 +579,7 @@ export function buildFreeBodyDiagrams(input: BuildFBDInput): FBDResult {
       esms: engine.totals,
       aspectModifications: engine.aspectModifications,
       unattributed,
+      residual: engine.residual,
       groundingVessel: vessel
         ? { esms: vessel.esms, injected: engine.ascendantInjected }
         : null,
@@ -583,6 +601,7 @@ interface BuildCardInput {
   contribution: EnhancedPlanetContribution;
   diurnal: boolean;
   allAspects: AspectData[];
+  engineAspects: V2AspectContribution[];
   longitudes: Record<string, number>;
   positions: Record<string, FBDPositionInput>;
 }
@@ -594,6 +613,7 @@ function buildCard({
   contribution,
   diurnal,
   allAspects,
+  engineAspects,
   longitudes,
   positions,
 }: BuildCardInput): PlanetFBD {
@@ -628,7 +648,12 @@ function buildCard({
       : null;
 
   const vectors: FBDVector[] = [];
-  const aspectEsmsShare = { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
+  const aspectEsmsShare = contribution.aspectShareEsms ?? {
+    Spirit: 0,
+    Essence: 0,
+    Matter: 0,
+    Substance: 0,
+  };
   let netHarmony = 0;
   // Card-level flag: does THIS planet carry a daily motion? Individual aspects
   // additionally need the partner's motion and carry their own kinematics|null.
@@ -670,18 +695,20 @@ function buildCard({
           )
         : null;
 
-    const rawEffect = getAspectESMSEffect(aspect.planet1, aspect.planet2, aspect.type);
-    const esmsDelta = {
-      Spirit: rawEffect.Spirit * aspect.strength,
-      Essence: rawEffect.Essence * aspect.strength,
-      Matter: rawEffect.Matter * aspect.strength,
-      Substance: rawEffect.Substance * aspect.strength,
-    };
-    // Half of the pair effect belongs to this card (see FBDResultant.esms).
-    aspectEsmsShare.Spirit += esmsDelta.Spirit / 2;
-    aspectEsmsShare.Essence += esmsDelta.Essence / 2;
-    aspectEsmsShare.Matter += esmsDelta.Matter / 2;
-    aspectEsmsShare.Substance += esmsDelta.Substance / 2;
+    const v2Match = engineAspects.find(
+      (entry) =>
+        (entry.planet1 === planet && entry.planet2 === other) ||
+        (entry.planet2 === planet && entry.planet1 === other),
+    );
+    const rawEffect = getAspectESMSEffect(
+      aspect.planet1,
+      aspect.planet2,
+      aspect.type,
+      diurnal,
+    );
+    const esmsDelta = v2Match
+      ? { ...v2Match.delta }
+      : { Spirit: 0, Essence: 0, Matter: 0, Substance: 0 };
 
     // Round to whole arc-minutes FIRST, then split — rounding the minutes
     // independently of a floored degree renders 2.999° as "2°60′".
@@ -812,10 +839,10 @@ function buildCard({
 
   // --- Resultant: ESMS tendency ---------------------------------------------
   const esms = {
-    Spirit: contribution.esms.Spirit + aspectEsmsShare.Spirit,
-    Essence: contribution.esms.Essence + aspectEsmsShare.Essence,
-    Matter: contribution.esms.Matter + aspectEsmsShare.Matter,
-    Substance: contribution.esms.Substance + aspectEsmsShare.Substance,
+    Spirit: contribution.esms.Spirit,
+    Essence: contribution.esms.Essence,
+    Matter: contribution.esms.Matter,
+    Substance: contribution.esms.Substance,
   };
   const rx = esms.Essence - esms.Substance;
   const ry = esms.Spirit - esms.Matter;

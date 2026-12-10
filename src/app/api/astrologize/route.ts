@@ -178,6 +178,12 @@ function formatRailwayResponse(
         },
       },
       isRetrograde: Boolean(pd.isRetrograde ?? pd.retrograde ?? false),
+      ...(typeof pd.longitudeSpeed === "number" && Number.isFinite(pd.longitudeSpeed)
+        ? { longitudeSpeed: pd.longitudeSpeed }
+        : {}),
+      ...(typeof pd.distance === "number" && Number.isFinite(pd.distance)
+        ? { distance: pd.distance }
+        : {}),
     };
 
     bodies[key] = body;
@@ -291,6 +297,12 @@ function calculateLocally(params: PlanetaryRequest): AstrologizeResponse {
         },
       },
       isRetrograde: pos.isRetrograde,
+      ...(typeof pos.longitudeSpeed === "number" && Number.isFinite(pos.longitudeSpeed)
+        ? { longitudeSpeed: pos.longitudeSpeed }
+        : {}),
+      ...(typeof pos.distance === "number" && Number.isFinite(pos.distance)
+        ? { distance: pos.distance }
+        : {}),
     };
 
     bodies[apiKey] = body;

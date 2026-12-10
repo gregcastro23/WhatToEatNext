@@ -16,7 +16,9 @@ import { calculateAlchemicalFromPlanetsV2 } from "./engineV2";
 import { aggregateZodiacElementalsV2 } from "./sectAndDecansV2";
 import type { V2PlanetPositions } from "./planetaryPrimitives";
 
-export function buildChartPositionsV2(chart: NatalChart): V2PlanetPositions {
+export function buildChartPositionsV2(
+  chart: Pick<NatalChart, "planets" | "ascendant">,
+): V2PlanetPositions {
   const positions: V2PlanetPositions = {};
   const entries = [
     ...chart.planets,
@@ -55,12 +57,13 @@ export function buildChartPositionsV2(chart: NatalChart): V2PlanetPositions {
 }
 
 export function calculateNatalAlchemicalStateV2(
-  chart: NatalChart,
+  chart: Omit<NatalChart, "birthData"> & { birthData?: NatalChart["birthData"] },
   resolveBirthDiurnal: (birth: NatalChart["birthData"]) => boolean,
 ): AlchemicalState {
   const positions = buildChartPositionsV2(chart);
-  const diurnal = chart.birthData.dateTime
-    ? resolveBirthDiurnal(chart.birthData)
+  const { birthData } = chart;
+  const diurnal = birthData?.dateTime
+    ? resolveBirthDiurnal(birthData)
     : isNewYorkSkyDiurnalLite();
 
   const quantities: AlchemicalProperties =

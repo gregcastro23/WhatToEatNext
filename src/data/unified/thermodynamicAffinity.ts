@@ -168,9 +168,9 @@ export const THERMO_AFFINITY_EPOCH = {
  * exactly the kind the old `Math.abs(a - b) / 2` divisor smuggled in.
  */
 export const THERMO_AFFINITY_SD: Readonly<ThermoState> = {
-  heat: 0.3378390648554481,
-  entropy: 0.3746538534296866,
-  reactivity: 2.3097837830440806,
+  heat: 0.3800447646826774,
+  entropy: 0.4316728727824363,
+  reactivity: 1.4863191901285626,
 };
 
 /**
@@ -210,7 +210,7 @@ export const THERMO_AFFINITY_SD: Readonly<ThermoState> = {
  * AGAINST the new SD. Taking both from one pass gives D0 wrong by ~0.02 because
  * D0 is measured in whitened units and the whitening must land first.
  */
-export const THERMO_AFFINITY_D0 = 1.0838506639865946;
+export const THERMO_AFFINITY_D0 = 0.9784107886006845;
 
 /**
  * Whitened, asinh-space Euclidean distance between two thermodynamic states.
