@@ -42,6 +42,18 @@ export function readBool(v: unknown): boolean | undefined {
   return typeof v === "boolean" ? v : undefined;
 }
 
+export function readSafeImageUrl(v: unknown): string | undefined {
+  const s = readString(v);
+  if (!s) return undefined;
+  if (s.startsWith("/") && !s.startsWith("//") && !s.includes("..")) {
+    return s;
+  }
+  if (s.startsWith("https://") && !s.includes("..")) {
+    return s;
+  }
+  return undefined;
+}
+
 export function readScore(v: unknown): number | undefined {
   const n = readFiniteNumber(v);
   return n !== undefined && n >= 0 && n <= 100 ? n : undefined;
@@ -152,7 +164,7 @@ export function parseRecipe(v: unknown): ScoredCuisineRecipeWire | undefined {
   }
   const regionalVariant = readString(v.regionalVariant);
   const dominantEsms = readEnum(v.dominantEsms, ESMS_LIST);
-  const imageUrl = readString(v.imageUrl);
+  const imageUrl = readSafeImageUrl(v.imageUrl);
   return {
     id, name, cuisine,
     ...(regionalVariant ? { regionalVariant } : {}),

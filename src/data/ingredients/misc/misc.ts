@@ -4134,6 +4134,7 @@ const rawMisc: Record<string, Partial<IngredientMapping>> = {
       storage: { pantry: "Airtight, cool dry.", notes: "1-2 years sealed." }
 },
   hazelnuts: {
+    image_url: "ingredients/hazelnuts.webp",
     name: "Hazelnuts",
     description:
       "Spherical tree nuts (*Corylus avellana*) encased in a thin, tannic brown skin that blisters away easily after dry-roasting. Prized across Piedmontese pastry, Catalan romesco, and savory autumn salads for their sweet, buttery crunch and warm, woodsy aroma.",
@@ -4205,6 +4206,7 @@ const rawMisc: Record<string, Partial<IngredientMapping>> = {
     },
   },
   sunflower_seeds: {
+    image_url: "ingredients/sunflower_seeds.webp",
     name: "Sunflower Seeds",
     description:
       "Hulled teardrop kernels of *Helianthus annuus* with a mild, buttery-nutty flavor and tender crunch. Rich in vitamin E and unsaturated oils, they toast quickly in a dry skillet and grind cleanly into plant-based pâtés, grain burgers, seed crusts, and bakery loaves.",

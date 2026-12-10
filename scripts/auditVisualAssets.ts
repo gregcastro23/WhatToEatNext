@@ -148,6 +148,10 @@ function readRecipeIndexCounts(repoRoot: string): Record<string, number> {
 }
 
 const STEP_7_SET: ReadonlySet<string> = new Set<string>(STEP_7_KEYS);
+const INTENTIONAL_INGREDIENT_ALIAS_KEYS: ReadonlySet<string> = new Set<string>([
+  "flaxseed",
+  "flax_seeds",
+]);
 
 async function auditIngredients(
   repoRoot: string,
@@ -164,7 +168,8 @@ async function auditIngredients(
   const out: AuditedAsset[] = [];
   for (const e of catalog.entries) {
     const ref = e.imageUrl;
-    const isDup = ref !== null && (refFreq.get(ref) ?? 0) > 1;
+    const isIntentionalAlias = INTENTIONAL_INGREDIENT_ALIAS_KEYS.has(e.key);
+    const isDup = ref !== null && (refFreq.get(ref) ?? 0) > 1 && !isIntentionalAlias;
     let techReasons: string[] = [];
     if (ref && !isExternalUrl(ref)) {
       if (ref.startsWith("/api/assets/")) {
@@ -194,6 +199,7 @@ async function auditIngredients(
         slug: e.slug,
         recipeCount: countsMap[e.key] ?? countsMap[e.slug] ?? 0,
         isStep7: STEP_7_SET.has(e.key),
+        intentionalAlias: isIntentionalAlias,
       },
     });
   }
@@ -209,7 +215,7 @@ async function main(): Promise<void> {
   const methods = await auditCookingMethods(publicRoot);
   const cuisines = await auditCuisines(publicRoot);
   const ingredients = await auditIngredients(repoRoot, publicRoot, r2.sizesByKey, r2.reachable);
-  const recipes = await auditRecipes(publicRoot);
+  const recipes = await auditRecipes(publicRoot, r2.sizesByKey, r2.reachable);
   const labs = auditSaucesAndLabs(repoRoot);
   const publicRasters = await auditPublicRasters(publicRoot);
   const codeRefs = scanStaticCodeImageRefs(repoRoot);
@@ -233,7 +239,12 @@ async function main(): Promise<void> {
       ingredients: { total: ingredients.length, ...summarizeCounts(ingredients) },
       recipes_public: { total: recipes.publicRecipes.length, ...summarizeCounts(recipes.publicRecipes) },
       recipes_catalog_all: { total: recipes.allRecipesTotal, withImage: recipes.allRecipesWithImage },
-      sauces_and_labs: { ...labs, butcherMode: "custom_inline_svg_diagrams_zero_rasters" },
+      sauces_and_labs: {
+        ...labs,
+        sauceLabUiMode: "svg_rheology_and_icon_only_zero_rasters",
+        bakingLabUiMode: "svg_thermal_curves_and_icon_only_zero_rasters",
+        butcherMode: "custom_inline_svg_diagrams_zero_rasters",
+      },
       public_rasters: { total: publicRasters.length, ...summarizeCounts(publicRasters) },
       static_code_refs: {
         total: codeRefs.length,

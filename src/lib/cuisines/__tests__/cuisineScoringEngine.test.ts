@@ -198,4 +198,12 @@ describe("cuisineScoringEngine overhaul", () => {
       expect(spread).toBeGreaterThanOrEqual(18);
     }
   });
+
+  it("populates verified /api/assets/recipes/*.webp imageUrls on public snapshot recipes", async () => {
+    const snap = await getCuisineCatalogSnapshot();
+    const withImage = snap.cuisines
+      .flatMap((c) => c.recipes)
+      .filter((r) => typeof r.imageUrl === "string" && r.imageUrl.startsWith("/api/assets/recipes/"));
+    expect(withImage.length).toBe(572);
+  });
 });

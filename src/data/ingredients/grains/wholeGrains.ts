@@ -1466,7 +1466,7 @@ const rawWholeGrains = {
 },
 
   rolled_oats: {
-    image_url: "ingredients/oats.png",
+    image_url: "ingredients/rolled_oats.webp",
     name: "rolled oats",
     description: "Whole oat groats that have been steamed, then flattened between heavy rollers. Cook faster than steel-cut (~5 min) while keeping more texture and beta-glucan fiber than instant. The everyday workhorse of overnight oats, oatmeal, granola, energy bites, and homemade oat milk.",
     origin: ["Northern Europe"],
