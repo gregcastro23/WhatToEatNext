@@ -10,12 +10,13 @@
 import {
   createWalletClient,
   encodeFunctionData,
-  http,
   parseUnits,
   type Address,
   type Hex,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
+import { resolveAlchemyBsoConfig, sendAlchemySponsoredCall } from '@/lib/alchemy/bso'
+import { serverTransportFor } from '@/lib/alchemy/serverRpc'
 import { getPrivyClient } from '@/lib/privy/server'
 import {
   ESMS_ABI,
@@ -25,7 +26,7 @@ import {
   esmsContractAddress,
   esmsRpcUrl,
 } from './contract'
-import { preflightEsmsClaimMint, type MintPreflightResult } from './operatorWallet'
+import { parsePrivateKey, preflightEsmsClaimMint, type MintPreflightResult } from './operatorWallet'
 
 export { preflightEsmsClaimMint, type MintPreflightResult }
 
@@ -43,6 +44,31 @@ export function minterConfigured(): boolean {
     (process.env.PRIVY_MINTER_WALLET_ID && getPrivyClient()) ??
     process.env.MINTER_PRIVATE_KEY
   )
+}
+
+async function sendWithFallbackKey(
+  hexKey: Hex,
+  to: Address,
+  data: Hex,
+): Promise<Hex> {
+  const chain = esmsChain()
+  const bso = resolveAlchemyBsoConfig(chain.id)
+  if (bso.enabled) {
+    const sponsored = await sendAlchemySponsoredCall({
+      privateKey: hexKey,
+      chain,
+      to,
+      data,
+    })
+    return sponsored.txHash
+  }
+  const account = privateKeyToAccount(hexKey)
+  const client = createWalletClient({
+    account,
+    chain,
+    transport: serverTransportFor(chain, esmsRpcUrl()),
+  })
+  return client.sendTransaction({ to, data })
 }
 
 /**
@@ -83,17 +109,10 @@ export async function mintEsmsClaim(params: {
     return hash
   }
 
-  // Fallback: viem private-key signer (local/testnet).
-  const pk = process.env.MINTER_PRIVATE_KEY
-  if (pk) {
-    const account = privateKeyToAccount(pk as Hex)
-    const client = createWalletClient({
-      account,
-      chain: esmsChain(),
-      transport: http(esmsRpcUrl()),
-    })
-    return client.sendTransaction({ to: contract, data })
-  }
+  // Fallback: Alchemy EIP-7702 BSO sponsored call when configured, else viem
+  // private-key EOA signer (local/testnet).
+  const hexKey = parsePrivateKey(process.env.MINTER_PRIVATE_KEY)
+  if (hexKey) return sendWithFallbackKey(hexKey, contract, data)
 
   throw new Error('ESMS minter not configured (set PRIVY_MINTER_WALLET_ID or MINTER_PRIVATE_KEY)')
 }

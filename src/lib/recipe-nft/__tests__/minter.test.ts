@@ -9,6 +9,8 @@
  * else that is not a confirmed mint is `minting` (a transaction was, or may have been, sent),
  * and a `minting` mint must never be refunded.
  */
+jest.mock("server-only", () => ({}));
+
 import {
   BaseError,
   HttpRequestError,
@@ -31,6 +33,12 @@ const mockReadContract = jest.fn();
 const mockSimulate = jest.fn();
 const mockWaitForReceipt = jest.fn();
 const mockWriteContract = jest.fn();
+const mockSendSponsoredCall = jest.fn();
+
+jest.mock("@/lib/alchemy/bso", () => ({
+  ...jest.requireActual("@/lib/alchemy/bso"),
+  sendAlchemySponsoredCall: (...args: unknown[]) => mockSendSponsoredCall(...args),
+}));
 
 jest.mock("@/lib/recipe-nft/contract", () => ({
   ...jest.requireActual("@/lib/recipe-nft/contract"),
@@ -66,12 +74,36 @@ const INPUT: MintOnChainInput = {
 
 const registry: { now: bigint | Error; atBlock: bigint | Error } = { now: 0n, atBlock: 0n };
 
+const BSO_ENV_KEYS = [
+  "ALCHEMY_API_KEY",
+  "ALCHEMY_GAS_POLICY_ID_TESTNET",
+  "ALCHEMY_GAS_POLICY_ID",
+  "ALCHEMY_GAS_POLICY_ID_MAINNET",
+  "ALLOW_MAINNET_ANCHOR_RELAY",
+  "NEXT_PUBLIC_RECIPE_NFT_CHAIN",
+] as const;
+
+const savedBsoEnv: Record<string, string | undefined> = {};
+
 beforeAll(() => {
   process.env.RECIPE_MINTER_PRIVATE_KEY = hash("55");
+  for (const key of BSO_ENV_KEYS) {
+    savedBsoEnv[key] = process.env[key];
+  }
+});
+
+afterAll(() => {
+  for (const key of BSO_ENV_KEYS) {
+    if (savedBsoEnv[key] === undefined) delete process.env[key];
+    else process.env[key] = savedBsoEnv[key];
+  }
 });
 
 beforeEach(() => {
   jest.clearAllMocks();
+  for (const key of BSO_ENV_KEYS) {
+    delete process.env[key];
+  }
   registry.now = 0n;
   registry.atBlock = 0n;
   mockReadContract.mockImplementation(async (request: { functionName: string; blockNumber?: bigint }) => {
@@ -364,5 +396,49 @@ describe("when the transaction reverts", () => {
     registry.atBlock = new Error("header not found");
 
     await expect(mintRecipeOnChain(INPUT)).resolves.toMatchObject({ status: "minting", txHash: "0xtxhash" });
+  });
+});
+
+describe("when Alchemy EIP-7702 BSO is configured", () => {
+  it("delegates testnet mints to sendAlchemySponsoredCall and settles from returned receiptLogs", async () => {
+    process.env.ALCHEMY_API_KEY = "test_alchemy_key_not_real";
+    process.env.ALCHEMY_GAS_POLICY_ID_TESTNET = "62928432-e213-43f3-a236-bcf7fcb2bcfc";
+    const sponsoredTxHash = hash("ab");
+    mockSendSponsoredCall.mockResolvedValue({
+      txHash: sponsoredTxHash,
+      sponsored: true,
+      receiptLogs: [recipeMintedLog(77n)],
+    });
+
+    const result = await mintRecipeOnChain(INPUT);
+
+    expect(mockSendSponsoredCall).toHaveBeenCalledTimes(1);
+    expect(mockWriteContract).not.toHaveBeenCalled();
+    expect(result).toEqual({
+      status: "minted",
+      chain: "Base Sepolia",
+      txHash: sponsoredTxHash,
+      tokenId: "77",
+    });
+  });
+
+  it("falls back cleanly to EOA writeContract when BSO policy env is unset", async () => {
+    process.env.ALCHEMY_API_KEY = "test_alchemy_key_not_real";
+    mockWaitForReceipt.mockResolvedValue({
+      status: "success",
+      logs: [recipeMintedLog(88n)],
+      blockNumber: 901n,
+    });
+
+    const result = await mintRecipeOnChain(INPUT);
+
+    expect(mockSendSponsoredCall).not.toHaveBeenCalled();
+    expect(mockWriteContract).toHaveBeenCalledTimes(1);
+    expect(result).toEqual({
+      status: "minted",
+      chain: "Base Sepolia",
+      txHash: "0xtxhash",
+      tokenId: "88",
+    });
   });
 });

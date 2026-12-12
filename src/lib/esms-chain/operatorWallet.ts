@@ -20,6 +20,7 @@ import {
   type Address,
   type Hex,
 } from "viem";
+import { resolveAlchemyBsoConfig } from "@/lib/alchemy/bso";
 import { memoize } from "@/lib/cache/memoryCache";
 import {
   ESMS_ABI,
@@ -211,6 +212,10 @@ async function verifyMinterReadiness(
     client.getBalance({ address: wallet.address }).catch(() => null),
   ]);
 
+  const bsoSponsored =
+    wallet.custody === "private-key" &&
+    resolveAlchemyBsoConfig(esmsChain().id).enabled;
+
   if (hasRole === false) {
     return {
       ok: false,
@@ -220,7 +225,7 @@ async function verifyMinterReadiness(
       custody: wallet.custody,
     };
   }
-  if (balance === 0n) {
+  if (balance === 0n && !bsoSponsored) {
     return {
       ok: false,
       code: "minter_unfunded",
@@ -229,7 +234,7 @@ async function verifyMinterReadiness(
       custody: wallet.custody,
     };
   }
-  if (hasRole === null || balance === null) {
+  if (hasRole === null || (!bsoSponsored && balance === null)) {
     return {
       ok: false,
       code: "rpc_unavailable",

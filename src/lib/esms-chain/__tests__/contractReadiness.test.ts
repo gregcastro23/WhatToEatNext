@@ -1,5 +1,7 @@
 /** @jest-environment node */
 
+jest.mock("server-only", () => ({}));
+
 import { probeEsmsContract } from "@/lib/esms-chain/contract";
 
 const ADDRESS = "0x124ECa1bb1E106D3614A22A256f9A412FfeEAd8F";

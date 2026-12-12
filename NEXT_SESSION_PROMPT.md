@@ -1,8 +1,8 @@
-<session_handoff version="5.57" date="2026-12-11">
+<session_handoff version="5.58" date="2026-12-11">
 
   <metadata>
     <repository>/Users/cookingwithcastro/Desktop/WhatToEatNext-master</repository>
-    <base_branch commit="5b47a33e32566aab3493d0a6f4261ad04762fb78">master</base_branch>
+    <base_branch commit="5dc7ae43583d38a8168b0a40467df23bd6585356">master</base_branch>
     <hardware_profile>Apple Silicon M5 / 16 GB Unified Memory</hardware_profile>
     <runtime_policy>Bun-strict (`bun run ...`, `bunx ...`, `bun --bun run dev`). Never invoke npm or npx for project scripts.</runtime_policy>
   </metadata>
@@ -382,9 +382,28 @@
       <item>Verified read-only WTEN production `esms-v2.0` zero-regression &amp; live health (`2026-12-11T05:15:52Z`): `0` unstamped or non-`esms-v2.0` rows across `5,676/5,676` `user_profiles.physics_model_version` (including `+2` live-created moon-phase agents `Moon Phase Waxing Crescent 278` &amp; `279` and `5,662` live-updated rows since `2026-12-10T15:41Z`), `8/8` `alchemical_constitutions`, `1,113/1,113` `recipes.read_model`, `1/1` `manual_companion_charts`, and `192/192` `daily_ephemeris_cache` (`2026-06-01`..`2026-12-11`, `0` null `transit_esms`); `https://alchm.kitchen/api/health` `healthy` (`database: "healthy"`, `cache: "memory"`), `system_health_snapshots` (`#4791`, `05:05:06Z`) `overall: "OK"` / `coreOverall: "OK"` / `asyncOverall: "OK"`, `18/18` latest synthetic probes `success` (`346/346` = `100.00%` over trailing 24h; `cron:chain-reconcile` `success` in `1,230 ms` at `2026-12-11T04:45:49Z`), and `economy_debit_refusals` at `0` refusals in `04:00Z` &amp; `05:00Z` (as of `05:15Z`; pre-deploy cumulative `7,003` across `406` buckets through `2026-12-11T03:00Z`).</item>
       <item>Completed repo housekeeping &amp; eliminated the stale `main` drift trap (`0bd9cd66`, `1,097` commits behind `origin/master` `5b47a33e`, `0` unique unmerged commits; GitHub `default_branch == "master"`): PR `#1156` (`docs/handoff-v5.56`) merged (`5b47a33e`, remote branch deleted), superseded PR `#1144` (`docs/handoff-v5.47`) closed with remote branch deleted, local `main` &amp; `origin/main` confirmed absent, `23` stale remote-tracking refs pruned via `git fetch --prune origin`, and all `3` clean `0bd9cd66` Antigravity worktrees (`cuisine_recommender_overhaul`, `esms_v2_full_cutover`, `unified_physics_zod_triage`) + their local branches removed.</item>
     </track>
+    <track id="75" name="ASOL Philosopher's Stone Omnichain Seal + WTEN Alchemy EIP-7702 BSO Catch-Up (`chore/alchemy-omnichain-parity`, v5.58)">
+      <item>Sibling `AlchmAgentsSolana` (ASOL) landed the Philosopher's Stone Omnichain Seal + Alchemy Gas Manager EIP-7702 BSO upgrade on `feat/philosophers-stone-omnichain-anchor` (`bb616ea` + `6697cd1`, `@alchemy/wallet-apis@5.3.0`), wiring key-free `rpcFor()` vs server-only `serverTransportFor()` and sponsored testnet ERC-8004 registration relays.</item>
+      <item>Audited WTEN (`Path A`: WTEN directly submits server-side EVM transactions via `src/lib/esms-chain/{minter,redeemer}.ts` and `src/lib/recipe-nft/minter.ts`) and confirmed zero client-bundle key leakage (`0` `NEXT_PUBLIC_*` RPC secrets, `0` client imports of server EVM modules, `/admin/chain` origin-only redaction via `rpcRedaction.ts`) and zero stale NameStone paths (`0` repo hits, `0` Vercel env vars).</item>
+      <item>Installed `@alchemy/wallet-apis@5.3.0` in WTEN and created strictly server-only `src/lib/alchemy/serverRpc.ts` (`serverTransportFor`, key-free `publicRpcUrlForChain`, explicit `BASE_RPC_URL` / `BASE_SEPOLIA_RPC_URL` override precedence) and `src/lib/alchemy/bso.ts` (lazy-loaded `@alchemy/wallet-apis`, testnet `ALCHEMY_GAS_POLICY_ID_TESTNET` / `ALCHEMY_GAS_POLICY_ID`, mainnet-isolated `ALCHEMY_GAS_POLICY_ID_MAINNET` gated by `ALLOW_MAINNET_ANCHOR_RELAY === "true"` + `adminAuthorized === true`, Arc gated by `ALCHEMY_ARC_BSO_ENABLED === "true"`).</item>
+      <item>Wired `serverTransportFor` and `sendAlchemySponsoredCall` (with clean EOA/Privy fallback when BSO env vars are unset) across `src/lib/esms-chain/{contract,minter,redeemer,operatorWallet}.ts` and `src/lib/recipe-nft/{contract,minter}.ts`; added unit + static client-bundle safety tests (`src/lib/alchemy/__tests__/{bso,clientBundleSafety}.test.ts` plus `operatorWallet.test.ts` and `minter.test.ts` coverage); updated `.env.example`; and synced standard App RPC `ALCHEMY_API_KEY` + `ALCHEMY_GAS_POLICY_ID_TESTNET` to `.env.local` and Vercel `alchm-kitchen-pro` Preview/Development only (Production left untouched).</item>
+      <item>Verified shared Alchemy &amp; Gas Manager topology: multi-chain EVM app `Alchm.kitchen` (`adsumiduas079tum`, currently `ETH_SEPOLIA` + `ARC_TESTNET` active; live probe showed `BASE_SEPOLIA` &amp; `BASE_MAINNET` `403` disabled on `adsumiduas079tum`), Gas Manager policy `62928432-e213-43f3-a236-bcf7fcb2bcfc` (`alchm-omnichain-seal-testnet`, `networks: ["ARC_TESTNET", "BASE_SEPOLIA", "ETH_SEPOLIA"]`, `senderAllowlist: ["0x0e5abBe92E72013BFf9E09f7A8D9F9dc6db7a7e4"]`), dedicated `WTEN Base Sepolia - Prod V2` (kept active via Production `BASE_SEPOLIA_RPC_URL`), and Solana `Alchm.kitchenSOL-v2` (`ltam402sbch5ct1c`, powering `SOLANA_DEVNET_RPC_URL` in WTEN and `SOLANA_RPC_URL` in ASOL — untouched).</item>
+    </track>
   </completed_state>
 
   <next_horizon_backlog priority_ordered="true">
+
+    <objective priority="P1" id="alchemy_production_consolidation">
+      <title>Approve Alchemy Base Sepolia Enablement &amp; Production BSO Env Sync (Operator Action)</title>
+      <context>
+        WTEN `chore/alchemy-omnichain-parity` synced `ALCHEMY_API_KEY` and `ALCHEMY_GAS_POLICY_ID_TESTNET` (`62928432-e213-43f3-a236-bcf7fcb2bcfc`) to `.env.local` and Vercel `alchm-kitchen-pro` Preview/Development only. Live probing of `Alchm.kitchen` (`adsumiduas079tum`) returned `403: BASE_SEPOLIA is not enabled for this app` (and `403` for `BASE_MAINNET`), so Production currently stays on `WTEN Base Sepolia - Prod V2` via explicit `BASE_SEPOLIA_RPC_URL` override.
+      </context>
+      <deliverables>
+        <item>Enable `BASE_SEPOLIA` on `https://dashboard.alchemy.com/apps/adsumiduas079tum/networks` before converging `BASE_SEPOLIA_RPC_URL` off `WTEN Base Sepolia - Prod V2`.</item>
+        <item>Add WTEN operator EOA (`0x8a332B96232f443931cc423DaC86403a6c752475`) to Gas Manager policy `62928432-e213-43f3-a236-bcf7fcb2bcfc`'s `senderAllowlist` (currently only ASOL's `0x0e5abBe92E72013BFf9E09f7A8D9F9dc6db7a7e4`), or provision a dedicated WTEN policy.</item>
+        <item>Explicitly approve and add `ALCHEMY_API_KEY` (standard App RPC key, NOT `ALCHEMY_ACCESS_TOKEN`) and `ALCHEMY_GAS_POLICY_ID_TESTNET` to Vercel Production (`alchm-kitchen-pro`), and decide whether to keep or retire Production `BASE_SEPOLIA_RPC_URL` (`WTEN Base Sepolia - Prod V2`).</item>
+      </deliverables>
+    </objective>
 
     <objective priority="P1" id="upstash_fixed_plan_limit">
       <title>Upgrade or Reset Upstash Redis Fixed Plan Quota (Operator Action)</title>

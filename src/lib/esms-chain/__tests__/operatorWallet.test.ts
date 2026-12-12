@@ -5,6 +5,8 @@
  * claimMint preflight simulation checks.
  */
 
+jest.mock("server-only", () => ({}));
+
 const mockGetWallet = jest.fn();
 const mockGetPrivyClient = jest.fn();
 
@@ -36,6 +38,11 @@ const ENV_KEYS = [
   "REDEEMER_PRIVATE_KEY",
   "ESMS_CONTRACT_ADDRESS",
   "NEXT_PUBLIC_ESMS_CHAIN",
+  "ALCHEMY_API_KEY",
+  "ALCHEMY_GAS_POLICY_ID_TESTNET",
+  "ALCHEMY_GAS_POLICY_ID",
+  "ALCHEMY_GAS_POLICY_ID_MAINNET",
+  "ALLOW_MAINNET_ANCHOR_RELAY",
 ] as const;
 
 describe("operatorWallet & preflightEsmsClaimMint", () => {
@@ -183,5 +190,49 @@ describe("operatorWallet & preflightEsmsClaimMint", () => {
 
     expect(res).toEqual({ ok: true, minterAddress: PRIVY_MINTER_ADDR, custody: "privy" });
     expect(client.simulateContract).toHaveBeenCalledTimes(1);
+  });
+
+  it("allows 0 ETH private-key minter on base-sepolia when Alchemy EIP-7702 BSO is configured", async () => {
+    process.env.NEXT_PUBLIC_ESMS_CHAIN = "base-sepolia";
+    process.env.ALCHEMY_API_KEY = "test_rpc_key_not_real";
+    process.env.ALCHEMY_GAS_POLICY_ID_TESTNET = "62928432-e213-43f3-a236-bcf7fcb2bcfc";
+    const client = makeClient({ getBalance: jest.fn().mockResolvedValue(0n) });
+    const pkMinter: ActiveEsmsWallet = {
+      role: "minter",
+      custody: "private-key",
+      walletId: null,
+      address: TEST_PK_ADDR,
+      configured: true,
+    };
+
+    const res = await preflightEsmsClaimMint(sampleParams, {
+      client,
+      resolveWallet: async () => pkMinter,
+    });
+
+    expect(res).toEqual({ ok: true, minterAddress: TEST_PK_ADDR, custody: "private-key" });
+    expect(client.simulateContract).toHaveBeenCalledTimes(1);
+  });
+
+  it("still blocks 0 ETH private-key minter on base mainnet when ALLOW_MAINNET_ANCHOR_RELAY is unset", async () => {
+    process.env.NEXT_PUBLIC_ESMS_CHAIN = "base";
+    process.env.ALCHEMY_API_KEY = "test_rpc_key_not_real";
+    process.env.ALCHEMY_GAS_POLICY_ID_MAINNET = "mainnet-policy-id";
+    const client = makeClient({ getBalance: jest.fn().mockResolvedValue(0n) });
+    const pkMinter: ActiveEsmsWallet = {
+      role: "minter",
+      custody: "private-key",
+      walletId: null,
+      address: TEST_PK_ADDR,
+      configured: true,
+    };
+
+    const res = await preflightEsmsClaimMint(sampleParams, {
+      client,
+      resolveWallet: async () => pkMinter,
+    });
+
+    expect(res).toMatchObject({ ok: false, code: "minter_unfunded", custody: "private-key" });
+    expect(client.simulateContract).not.toHaveBeenCalled();
   });
 });

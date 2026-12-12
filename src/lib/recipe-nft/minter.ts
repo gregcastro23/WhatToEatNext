@@ -24,19 +24,26 @@ import {
   TipAboveFeeCapError,
   TransactionTypeNotSupportedError,
   createWalletClient,
-  decodeEventLog,
-  http,
+  encodeFunctionData,
+  isHex,
   type Address,
+  type Chain,
   type Hex,
   type Log,
 } from "viem";
-import { privateKeyToAccount } from "viem/accounts";
+import { privateKeyToAccount, type PrivateKeyAccount } from "viem/accounts";
+import {
+  resolveAlchemyBsoConfig,
+  sendAlchemySponsoredCall,
+  type SponsoredCallReceiptLog,
+} from "@/lib/alchemy/bso";
+import { serverTransportFor } from "@/lib/alchemy/serverRpc";
 import { _logger } from "@/lib/logger";
 import {
-  RECIPE_RELATION,
-  RECIPE_ROYALTY_BPS,
   RIGHTS_HOLDER,
   alchmRightsId,
+  buildMintRecipeTuple,
+  decodeMintedTokenIdFromEntries,
   recipeNftChain,
   recipeNftEnabled,
   recipeNftPublicClient,
@@ -45,6 +52,7 @@ import {
   recipeRegistryAddress,
   rightsRegistryAbi,
   rightsRegistryAddress,
+  type MintRecipeInputTuple,
 } from "./contract";
 import type { RecipeNftCommitments } from "./content";
 
@@ -114,10 +122,10 @@ export interface MintOnChainInput {
   metadataURI: string;
 }
 
-function minterAccount() {
+function minterPrivateKey(): Hex | null {
   const pk = process.env.RECIPE_MINTER_PRIVATE_KEY ?? process.env.MINTER_PRIVATE_KEY;
-  if (!pk?.startsWith("0x")) return null;
-  return privateKeyToAccount(pk as Hex);
+  if (!pk || !isHex(pk)) return null;
+  return pk;
 }
 
 type RecipeNftPublicClient = ReturnType<typeof recipeNftPublicClient>;
@@ -138,6 +146,24 @@ async function readRegisteredToken(
   });
 }
 
+async function dispatchMintTx(params: {
+  pk: Hex; account: PrivateKeyAccount; chain: Chain; registry: Address;
+  mintArg: MintRecipeInputTuple;
+  request: Parameters<ReturnType<typeof createWalletClient>["writeContract"]>[0];
+  timeoutMs: number;
+}): Promise<{ txHash: Hex; receiptLogs?: readonly SponsoredCallReceiptLog[] }> {
+  if (resolveAlchemyBsoConfig(params.chain.id).enabled) {
+    const data = encodeFunctionData({ abi: recipeRegistryAbi, functionName: "mintRecipe", args: [params.mintArg] });
+    return sendAlchemySponsoredCall({
+      privateKey: params.pk, chain: params.chain, to: params.registry, data, timeoutMs: params.timeoutMs,
+    });
+  }
+  const walletClient = createWalletClient({
+    account: params.account, chain: params.chain, transport: serverTransportFor(params.chain, recipeNftRpcUrl()),
+  });
+  return { txHash: await walletClient.writeContract(params.request) };
+}
+
 /**
  * Mint the recipe on-chain via the sponsor wallet. Heavily gated: returns
  * `pending_chain` (never throws) whenever the protocol isn't fully wired, so the
@@ -151,20 +177,15 @@ export async function mintRecipeOnChain(
   input: MintOnChainInput,
   options: MintOptions = REQUEST_MINT,
 ): Promise<MintOnChainResult> {
-  if (!recipeNftEnabled()) {
-    return { status: "pending_chain", reason: "protocol-not-deployed" };
-  }
+  if (!recipeNftEnabled()) return { status: "pending_chain", reason: "protocol-not-deployed" };
   const registry = recipeRegistryAddress();
   const rights = rightsRegistryAddress();
   const rightsId = alchmRightsId();
-  const account = minterAccount();
-  if (!registry || !rights || !rightsId) {
-    return { status: "pending_chain", reason: "addresses-missing" };
-  }
-  if (!account) {
-    return { status: "pending_chain", reason: "sponsor-wallet-unconfigured" };
-  }
+  const pk = minterPrivateKey();
+  if (!registry || !rights || !rightsId) return { status: "pending_chain", reason: "addresses-missing" };
+  if (!pk) return { status: "pending_chain", reason: "sponsor-wallet-unconfigured" };
 
+  const account = privateKeyToAccount(pk);
   const chain = recipeNftChain();
   const publicClient = recipeNftPublicClient();
   const { contentHash } = input.commitments;
@@ -179,38 +200,28 @@ export async function mintRecipeOnChain(
 
   // Nothing is in flight until a transaction is sent, so a failure here is safe to refund.
   let request;
+  let mintArg: MintRecipeInputTuple;
   try {
     const registered = await readRegisteredToken(publicClient, registry, contentHash);
     if (registered !== 0n) return whenRegistered(registered);
 
     // The mint's licenseHash MUST equal the anchor's, or the contract reverts.
     const licenseHash = await publicClient.readContract({
-      address: rights,
-      abi: rightsRegistryAbi,
-      functionName: "licenseHashOf",
-      args: [rightsId],
+      address: rights, abi: rightsRegistryAbi, functionName: "licenseHashOf", args: [rightsId],
+    });
+    mintArg = buildMintRecipeTuple({
+      recipient: input.recipient,
+      rightsId,
+      contentHash,
+      computationHash: input.commitments.computationHash,
+      ingredientCatalogRoot: input.commitments.ingredientCatalogRoot,
+      licenseHash,
+      engineVersion: input.engineVersion,
+      contentURI: input.contentURI,
+      metadataURI: input.metadataURI,
     });
     ({ request } = await publicClient.simulateContract({
-      account,
-      address: registry,
-      abi: recipeRegistryAbi,
-      functionName: "mintRecipe",
-      args: [
-        {
-          recipient: input.recipient,
-          rightsId,
-          contentHash,
-          computationHash: input.commitments.computationHash,
-          ingredientCatalogRoot: input.commitments.ingredientCatalogRoot,
-          licenseHash,
-          parentTokenId: 0n,
-          engineVersion: BigInt(input.engineVersion),
-          relation: RECIPE_RELATION.Original,
-          royaltyBps: BigInt(RECIPE_ROYALTY_BPS),
-          contentURI: input.contentURI,
-          metadataURI: input.metadataURI,
-        },
-      ],
+      account, address: registry, abi: recipeRegistryAbi, functionName: "mintRecipe", args: [mintArg],
     }));
   } catch (err) {
     // The client sees a short reason, not the error: a transport error names the RPC URL.
@@ -218,15 +229,13 @@ export async function mintRecipeOnChain(
     return { status: "failed", chain: chain.name, reason: "not-sent" };
   }
 
-  // Route writes through the configured RPC (falls back to the chain's
-  // default public RPC when unset) — previously http() ignored
-  // BASE_RPC_URL/BASE_SEPOLIA_RPC_URL for the mint tx.
-  const walletClient = createWalletClient({ account, chain, transport: http(recipeNftRpcUrl()) });
-
   // From here a transaction may exist: whatever goes wrong, the mint is unconfirmed, not failed.
   let txHash: Hex;
+  let sponsoredLogs: readonly SponsoredCallReceiptLog[] | undefined;
   try {
-    txHash = await walletClient.writeContract(request);
+    ({ txHash, receiptLogs: sponsoredLogs } = await dispatchMintTx({
+      pk, account, chain, registry, mintArg, request, timeoutMs: options.receiptWaitMs,
+    }));
   } catch (err) {
     if (wasRefusedByNode(err)) {
       _logger.error("[recipe-nft] mint send refused by the node; nothing was sent:", err);
@@ -235,6 +244,9 @@ export async function mintRecipeOnChain(
     _logger.error("[recipe-nft] mint send did not answer; left unconfirmed:", err);
     return { status: "minting", chain: chain.name, reason: "send-unconfirmed" };
   }
+
+  const sponsoredTokenId = sponsoredLogs ? decodeMintedTokenIdFromEntries(sponsoredLogs, registry, contentHash) : undefined;
+  if (sponsoredTokenId !== undefined) return { status: "minted", chain: chain.name, txHash, tokenId: sponsoredTokenId };
 
   try {
     const receipt = await publicClient.waitForTransactionReceipt({ hash: txHash, timeout: options.receiptWaitMs });
@@ -276,21 +288,5 @@ export function defaultRecipient(): Address {
  * its token is not this recipe's.
  */
 export function decodeMintedTokenId(logs: readonly Log[], registry: Address, contentHash?: Hex): string | undefined {
-  const target = registry.toLowerCase();
-  for (const log of logs) {
-    if (log.address.toLowerCase() !== target) continue;
-    try {
-      const ev = decodeEventLog({
-        abi: recipeRegistryAbi,
-        data: log.data,
-        topics: log.topics,
-      });
-      if (ev.eventName !== "RecipeMinted") continue;
-      if (contentHash !== undefined && ev.args.contentHash.toLowerCase() !== contentHash.toLowerCase()) continue;
-      return ev.args.tokenId.toString();
-    } catch {
-      // not the RecipeMinted event — keep scanning
-    }
-  }
-  return undefined;
+  return decodeMintedTokenIdFromEntries(logs, registry, contentHash);
 }

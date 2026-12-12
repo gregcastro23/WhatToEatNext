@@ -15,6 +15,8 @@
  *   4. A mint with on-chain enabled could commit a localhost/protected-preview
  *      contentURI permanently — now refused via isPublicCommitmentBase.
  */
+jest.mock("server-only", () => ({}));
+
 import {
   buildRecipeNftContent,
   computeCommitments,
