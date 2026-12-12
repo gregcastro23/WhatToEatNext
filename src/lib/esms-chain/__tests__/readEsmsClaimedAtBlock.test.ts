@@ -1,5 +1,7 @@
 /** @jest-environment node */
 
+jest.mock("server-only", () => ({}));
+
 import { readEsmsClaimed } from "@/lib/esms-chain/contract";
 
 const mockReadContract = jest.fn();

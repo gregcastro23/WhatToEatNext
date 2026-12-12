@@ -18,12 +18,13 @@ import {
   createWalletClient,
   decodeEventLog,
   encodeFunctionData,
-  http,
   parseUnits,
   type Address,
   type Hex,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
+import { resolveAlchemyBsoConfig, sendAlchemySponsoredCall } from '@/lib/alchemy/bso'
+import { serverTransportFor } from '@/lib/alchemy/serverRpc'
 import { _logger } from "@/lib/logger";
 import { getPrivyClient } from '@/lib/privy/server'
 import {
@@ -35,6 +36,7 @@ import {
   esmsPublicClient,
   esmsRpcUrl,
 } from './contract'
+import { parsePrivateKey } from './operatorWallet'
 
 /** ESMS amounts as decimal strings (from the off-chain Decimal(12,4) ledger). */
 export interface EsmsAmounts { spirit: string; essence: string; matter: string; substance: string }
@@ -52,6 +54,31 @@ export function redeemerConfigured(): boolean {
     process.env.REDEEMER_PRIVATE_KEY ??
     process.env.MINTER_PRIVATE_KEY
   )
+}
+
+async function sendWithFallbackKey(
+  hexKey: Hex,
+  to: Address,
+  data: Hex,
+): Promise<Hex> {
+  const chain = esmsChain()
+  const bso = resolveAlchemyBsoConfig(chain.id)
+  if (bso.enabled) {
+    const sponsored = await sendAlchemySponsoredCall({
+      privateKey: hexKey,
+      chain,
+      to,
+      data,
+    })
+    return sponsored.txHash
+  }
+  const account = privateKeyToAccount(hexKey)
+  const client = createWalletClient({
+    account,
+    chain,
+    transport: serverTransportFor(chain, esmsRpcUrl()),
+  })
+  return client.sendTransaction({ to, data })
 }
 
 /**
@@ -95,17 +122,10 @@ export async function redeemEsmsFor(params: {
     return hash
   }
 
-  // Fallback: viem private-key signer (local/testnet).
-  const pk = process.env.REDEEMER_PRIVATE_KEY ?? process.env.MINTER_PRIVATE_KEY
-  if (pk) {
-    const account = privateKeyToAccount(pk as Hex)
-    const client = createWalletClient({
-      account,
-      chain: esmsChain(),
-      transport: http(esmsRpcUrl()),
-    })
-    return client.sendTransaction({ to: contract, data })
-  }
+  // Fallback: Alchemy EIP-7702 BSO sponsored call when configured, else viem
+  // private-key EOA signer (local/testnet).
+  const hexKey = parsePrivateKey(process.env.REDEEMER_PRIVATE_KEY ?? process.env.MINTER_PRIVATE_KEY)
+  if (hexKey) return sendWithFallbackKey(hexKey, contract, data)
 
   throw new Error(
     'ESMS redeemer not configured (set PRIVY_REDEEMER_WALLET_ID/PRIVY_MINTER_WALLET_ID or REDEEMER_PRIVATE_KEY/MINTER_PRIVATE_KEY)'

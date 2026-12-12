@@ -4,8 +4,9 @@
  * ledger stays authoritative; on-chain is a claim/mirror.
  */
 
-import { createPublicClient, http, isAddress, type Address } from 'viem'
+import { createPublicClient, isAddress, type Address } from 'viem'
 import { base, baseSepolia } from 'viem/chains'
+import { serverTransportFor } from '@/lib/alchemy/serverRpc'
 import { readRpcUrl } from '@/lib/rpcUrl'
 
 /** Token ids on the ERC-1155 (must match EsmsToken.sol). */
@@ -145,7 +146,8 @@ export function esmsRpcUrl(): string | undefined {
 }
 
 export function esmsPublicClient() {
-  return createPublicClient({ chain: esmsChain(), transport: http(esmsRpcUrl()) })
+  const chain = esmsChain()
+  return createPublicClient({ chain, transport: serverTransportFor(chain, esmsRpcUrl()) })
 }
 
 export type EsmsContractStatus =

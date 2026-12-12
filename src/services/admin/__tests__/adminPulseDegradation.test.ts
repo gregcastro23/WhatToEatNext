@@ -8,6 +8,8 @@
  * @file src/services/admin/__tests__/adminPulseDegradation.test.ts
  */
 
+jest.mock("server-only", () => ({}));
+
 jest.mock("@/lib/database/connection", () => ({
   executeQuery: jest.fn(),
 }));

@@ -7,8 +7,10 @@
  * the mint mechanic in a "wiring after deploy" state.
  */
 
-import { createPublicClient, http, type Address, type Hex } from "viem";
+import { createPublicClient, decodeEventLog, isHex, type Address, type Hex } from "viem";
 import { base, baseSepolia } from "viem/chains";
+import type { SponsoredCallReceiptLog } from "@/lib/alchemy/bso";
+import { serverTransportFor } from "@/lib/alchemy/serverRpc";
 import { readRpcUrl } from "@/lib/rpcUrl";
 
 /** Genesis rights holder + first recipe recipient (chosen during design). */
@@ -172,5 +174,79 @@ export function recipeNftRpcUrl(): string | undefined {
 
 export function recipeNftPublicClient() {
   const chain = recipeNftChain();
-  return createPublicClient({ chain, transport: http(recipeNftRpcUrl()) });
+  return createPublicClient({ chain, transport: serverTransportFor(chain, recipeNftRpcUrl()) });
+}
+
+function toHexTopics(topics: readonly string[]): [Hex, ...Hex[]] | null {
+  const [first, ...rest] = topics;
+  if (!first || !isHex(first)) return null;
+  const hexRest: Hex[] = [];
+  for (const topic of rest) {
+    if (!isHex(topic)) return null;
+    hexRest.push(topic);
+  }
+  return [first, ...hexRest];
+}
+
+export interface MintRecipeInputTuple {
+  recipient: Address;
+  rightsId: Hex;
+  contentHash: Hex;
+  computationHash: Hex;
+  ingredientCatalogRoot: Hex;
+  licenseHash: Hex;
+  parentTokenId: bigint;
+  engineVersion: bigint;
+  relation: number;
+  royaltyBps: bigint;
+  contentURI: string;
+  metadataURI: string;
+}
+
+export function buildMintRecipeTuple(params: {
+  recipient: Address;
+  rightsId: Hex;
+  contentHash: Hex;
+  computationHash: Hex;
+  ingredientCatalogRoot: Hex;
+  licenseHash: Hex;
+  engineVersion: number;
+  contentURI: string;
+  metadataURI: string;
+}): MintRecipeInputTuple {
+  return {
+    recipient: params.recipient,
+    rightsId: params.rightsId,
+    contentHash: params.contentHash,
+    computationHash: params.computationHash,
+    ingredientCatalogRoot: params.ingredientCatalogRoot,
+    licenseHash: params.licenseHash,
+    parentTokenId: 0n,
+    engineVersion: BigInt(params.engineVersion),
+    relation: RECIPE_RELATION.Original,
+    royaltyBps: BigInt(RECIPE_ROYALTY_BPS),
+    contentURI: params.contentURI,
+    metadataURI: params.metadataURI,
+  };
+}
+
+export function decodeMintedTokenIdFromEntries(
+  logs: readonly SponsoredCallReceiptLog[],
+  registry: Address,
+  contentHash?: Hex,
+): string | undefined {
+  const target = registry.toLowerCase();
+  for (const log of logs) {
+    if (log.address.toLowerCase() !== target || !isHex(log.data)) continue;
+    const topics = toHexTopics(log.topics);
+    if (!topics) continue;
+    try {
+      const ev = decodeEventLog({ abi: recipeRegistryAbi, data: log.data, topics });
+      if (contentHash !== undefined && ev.args.contentHash.toLowerCase() !== contentHash.toLowerCase()) continue;
+      return ev.args.tokenId.toString();
+    } catch {
+      // not the RecipeMinted event — keep scanning
+    }
+  }
+  return undefined;
 }
