@@ -50,6 +50,13 @@ jest.mock("@/lib/database", () => ({
   executeQuery: jest.fn().mockResolvedValue({ rows: [] }),
 }));
 
+// Which items may be sold is pinned against the REAL rule in
+// shopPurchaseGate.test.ts; these tests pin the order-id and body paths behind
+// that gate, so every item here counts as fulfillable.
+jest.mock("@/lib/economy/shopFulfillment", () => ({
+  isShopItemFulfillable: (): boolean => true,
+}));
+
 describe("POST /api/economy/shop/purchase isOneTime null-guard regression", () => {
   beforeEach(() => {
     jest.clearAllMocks();

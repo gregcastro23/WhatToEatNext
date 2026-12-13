@@ -38,6 +38,12 @@ jest.mock("@/lib/database", () => ({
 jest.mock("@/lib/logger", () => ({
   _logger: { error: jest.fn(), warn: jest.fn(), info: jest.fn(), debug: jest.fn() },
 }));
+// Which items may be sold is pinned against the REAL rule in
+// shopPurchaseGate.test.ts; quantization sits behind that gate, so every item
+// here counts as fulfillable. A corrupt cost must still fail closed on its own.
+jest.mock("@/lib/economy/shopFulfillment", () => ({
+  isShopItemFulfillable: (): boolean => true,
+}));
 
 import { POST } from "../route";
 
@@ -63,6 +69,7 @@ describe("POST /api/economy/shop/purchase ESMS quantization", () => {
       costEssence: 10,
       costMatter: 0.0003,
       costSubstance: 0,
+      isActive: true,
     });
 
     const signReq = new NextRequest("http://localhost/api/economy/shop/purchase", {
@@ -107,6 +114,7 @@ describe("POST /api/economy/shop/purchase ESMS quantization", () => {
       costEssence: Number.NaN,
       costMatter: 0,
       costSubstance: 0,
+      isActive: true,
     });
 
     const req = new NextRequest("http://localhost/api/economy/shop/purchase", {

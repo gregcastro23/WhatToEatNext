@@ -5,6 +5,7 @@ import {
   economyErrorResponseSchema,
   purchaseResponseSchema,
   shopResponseSchema,
+  shopSignedOutResponseSchema,
   type ShopResponse,
 } from "@/lib/economy/clientSchemas";
 
@@ -35,6 +36,14 @@ export default function TokenShopModal() {
         return;
       }
       const payload: unknown = await res.json();
+      // The catalog is public now: a signed-out caller gets 200 with
+      // `authenticated: false` instead of a 401, and still needs to sign in
+      // before buying anything here.
+      if (shopSignedOutResponseSchema.safeParse(payload).success) {
+        window.dispatchEvent(new Event("open-signin-modal"));
+        setOpen(false);
+        return;
+      }
       const parsed = shopResponseSchema.safeParse(payload);
       if (!res.ok || !parsed.success) {
         const errorResponse = economyErrorResponseSchema.safeParse(payload);

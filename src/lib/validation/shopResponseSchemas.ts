@@ -24,6 +24,12 @@ export interface ShopItemWire {
   baseCost: CoinAmountsWire;
   liveCost: CoinAmountsWire;
   owned: boolean;
+  /**
+   * Whether an on-chain burn of this item grants something a live consumer
+   * reads (src/lib/economy/shopFulfillment.ts). Absent on older producers;
+   * consumers must treat absence as NOT purchasable (fail closed).
+   */
+  fulfillable?: boolean;
 }
 
 export const ShopItemSchema: z.ZodType<ShopItemWire> = z.object({
@@ -36,10 +42,16 @@ export const ShopItemSchema: z.ZodType<ShopItemWire> = z.object({
   baseCost: CoinAmountsSchema,
   liveCost: CoinAmountsSchema,
   owned: z.boolean(),
+  fulfillable: z.boolean().exactOptional(),
 });
 
+/**
+ * `authenticated: false` marks the public (signed-out) catalog: same items,
+ * no balances, nothing owned. Older producers omit it.
+ */
 export const RawShopItemsResponseSchema = z
   .object({
+    authenticated: z.boolean().exactOptional(),
     items: z.array(z.unknown()).optional(),
   })
   .passthrough();
@@ -54,17 +66,7 @@ export const ShopItemsResponseSchema = z
 
 export type ShopItemsResponseWire = z.infer<typeof ShopItemsResponseSchema>;
 
-export function toDomainShopItem(wire: ShopItemWire): {
-  id: string;
-  slug: string;
-  title: string;
-  description: string | null;
-  category: string;
-  isOneTime: boolean;
-  baseCost: CoinAmountsWire;
-  liveCost: CoinAmountsWire;
-  owned: boolean;
-} {
+export function toDomainShopItem(wire: ShopItemWire): ShopItemWire {
   return {
     id: wire.id,
     slug: wire.slug,
@@ -75,6 +77,9 @@ export function toDomainShopItem(wire: ShopItemWire): {
     baseCost: { ...wire.baseCost },
     liveCost: { ...wire.liveCost },
     owned: wire.owned,
+    // Key presence mirrors the wire: an older producer's item round-trips
+    // without a `fulfillable` key rather than gaining a guessed one.
+    ...(wire.fulfillable === undefined ? {} : { fulfillable: wire.fulfillable }),
   };
 }
 
@@ -120,6 +125,9 @@ export const ShopPurchaseResponseSchema = z
     ok: z.boolean().optional(),
     alreadyOwned: z.boolean().optional(),
     reconciled: z.boolean().optional(),
+    /** The burn is on-chain but the entitlement write failed; retry with the same nonce. */
+    entitlementPending: z.boolean().optional(),
+    retryable: z.boolean().optional(),
     txHash: z.string().optional(),
     mode: z.string().optional(),
     orderId: z.string().optional(),
@@ -135,6 +143,10 @@ export type ShopPurchaseResponseWire = z.infer<typeof ShopPurchaseResponseSchema
 export const ShopPurchaseSettleResponseSchema = z
   .object({
     ok: z.boolean().optional(),
+    reconciled: z.boolean().optional(),
+    entitlementPending: z.boolean().optional(),
+    retryable: z.boolean().optional(),
+    orderId: z.string().optional(),
     txHash: z.string().optional(),
     error: z.string().optional(),
     code: z.string().optional(),

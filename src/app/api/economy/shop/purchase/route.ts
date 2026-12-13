@@ -1,210 +1,283 @@
-import { NextResponse, type NextRequest } from 'next/server'
-import { keccak256, toHex } from 'viem'
+/**
+ * POST /api/economy/shop/purchase: buy a Bazaar item by BURNING the buyer's
+ * claimed on-chain ESMS (EsmsToken.redeemFor, sponsored by the settlement
+ * wallet). The burn is the payment and the source of truth; the entitlement
+ * row is granted only after the {Redeemed} receipt for this exact order id
+ * verifies.
+ *
+ * Two steps: a POST without a signature returns an EIP-712
+ * RedeemAuthorization challenge (`mode: "sign"`); a POST with
+ * `{ signature, deadline }` submits the burn. Repeatable items must send the
+ * SAME per-attempt `nonce` on both steps; it is part of the order id, so two
+ * purchases never collide and a retry of one never burns twice.
+ */
+
+import { NextResponse, type NextRequest } from "next/server";
+import { isHex } from "viem";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import { formatStoredLedgerEsms } from "@/lib/economy/esmsQuantization";
+import { grantShopEntitlement, resolveBuyerWallet } from "@/lib/economy/shopEntitlement";
+import { isShopItemFulfillable } from "@/lib/economy/shopFulfillment";
+import { normalizeRepeatableNonce, shopOrderId } from "@/lib/economy/shopOrder";
 import {
   buildRedeemAuthChallenge,
   esmsOnchainConfigured,
   readEsmsBalances,
   readEsmsRedeemed,
-} from '@/lib/esms-chain/contract'
+} from "@/lib/esms-chain/contract";
 import {
   redeemEsmsFor,
   redeemerConfigured,
   toOnchainAmounts,
   verifyRedeem,
-} from '@/lib/esms-chain/redeemer'
+} from "@/lib/esms-chain/redeemer";
 import { _logger } from "@/lib/logger";
-import { EconomyShopPurchaseRequestSchema } from "@/lib/validation/apiSchemas";
+import {
+  EconomyShopPurchaseRequestSchema,
+  type ParsedEconomyShopPurchaseRequest,
+} from "@/lib/validation/apiSchemas";
 import { tokenEconomy } from "@/services/TokenEconomyService";
-import type { Address, Hex } from 'viem'
+import type { Address, Hex } from "viem";
 
-export const dynamic = 'force-dynamic'
-// The sponsored burn now waits for its receipt before granting.
-export const maxDuration = 60
+export const dynamic = "force-dynamic";
+// The sponsored burn waits for its receipt before granting.
+export const maxDuration = 60;
 
-const TX_PATTERN = /^0x[0-9a-f]{64}$/i
+const TX_PATTERN = /^0x[0-9a-f]{64}$/i;
+const SIGNATURE_PATTERN = /^0x[0-9a-fA-F]+$/;
 
-export async function POST(request: NextRequest): Promise<NextResponse> {
-  const user = await getDatabaseUserFromRequest(request);
-  const userId = user?.id;
-  if (!userId) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 })
+type ShopItemRow = NonNullable<Awaited<ReturnType<typeof tokenEconomy.getShopItem>>>;
 
+interface LedgerAmounts {
+  spirit: string;
+  essence: string;
+  matter: string;
+  substance: string;
+}
+
+interface PurchaseContext {
+  userId: string;
+  item: ShopItemRow;
+  isOneTime: boolean;
+  wallet: Address;
+  orderId: Hex;
+  amounts: LedgerAmounts;
+}
+
+type Gate = { response: NextResponse } | { isOneTime: boolean; nonce: string };
+
+function asTxHash(value: string | undefined): Hex | null {
+  return value !== undefined && TX_PATTERN.test(value) && isHex(value) ? value : null;
+}
+
+function asSignature(value: string | undefined): Hex | null {
+  return value !== undefined && SIGNATURE_PATTERN.test(value) && isHex(value) ? value : null;
+}
+
+async function readBody(
+  request: NextRequest,
+): Promise<ParsedEconomyShopPurchaseRequest | NextResponse> {
   let rawBody: unknown;
   try {
     rawBody = await request.json();
   } catch {
-    return NextResponse.json({ error: 'Invalid JSON body' }, { status: 400 })
+    return NextResponse.json({ error: "Invalid JSON body" }, { status: 400 });
   }
-
-  const parseResult = EconomyShopPurchaseRequestSchema.safeParse(rawBody);
-  if (!parseResult.success) {
+  const parsed = EconomyShopPurchaseRequestSchema.safeParse(rawBody);
+  if (!parsed.success) {
     return NextResponse.json(
       {
-        error: 'Invalid request body',
-        message: 'itemId is required',
-        details: parseResult.error.flatten().fieldErrors,
+        error: "Invalid request body",
+        message: "itemId is required",
+        details: parsed.error.flatten().fieldErrors,
       },
-      { status: 400 }
+      { status: 400 },
     );
   }
+  return parsed.data;
+}
 
-  const body = parseResult.data;
-  const shopItemSlug = body.itemId;
-
-  const item = await tokenEconomy.getShopItem(shopItemSlug);
-  if (!item) return NextResponse.json({ error: 'Unknown item' }, { status: 404 })
-
+/** Refusals that must happen before any wallet, chain or signing work. */
+async function gateItem(
+  userId: string,
+  item: ShopItemRow,
+  body: ParsedEconomyShopPurchaseRequest,
+): Promise<Gate> {
+  if (!item.isActive) {
+    return { response: NextResponse.json({ error: "This item is not on sale.", code: "item_unavailable" }, { status: 404 }) };
+  }
   const isOneTime = item.isOneTime ?? true;
-
-  if (isOneTime && (await tokenEconomy.hasActivePurchase(userId, shopItemSlug))) {
-    return NextResponse.json({ ok: true, alreadyOwned: true, itemId: shopItemSlug })
+  if (isOneTime && (await tokenEconomy.hasActivePurchase(userId, item.slug))) {
+    return { response: NextResponse.json({ ok: true, alreadyOwned: true, itemId: item.slug }) };
   }
-
-  if (!esmsOnchainConfigured()) {
-    return NextResponse.json(
-      { error: 'On-chain ESMS is not deployed.', code: 'onchain_unconfigured' },
-      { status: 503 }
-    )
+  const cost = { spirit: item.costSpirit, essence: item.costEssence, matter: item.costMatter, substance: item.costSubstance };
+  if (!isShopItemFulfillable({ slug: item.slug, isOneTime, cost })) {
+    const error = "This item can't be bought with an on-chain burn yet. Nothing was spent.";
+    return { response: NextResponse.json({ error, code: "item_not_fulfillable" }, { status: 409 }) };
   }
-
-  // Find user's privy wallet address
-  // In WTEN, the `user` object might not have `privyWalletAddress` mapped cleanly
-  // If not, we will fallback to query token_balances / user table
-  let wallet = (user as { walletAddress?: Address }).walletAddress;
-  if (!wallet) {
-    const db = await import("@/lib/database");
-    if (typeof db.executeQuery === 'function') {
-      const uRes = await db.executeQuery("SELECT wallet_address FROM users WHERE id = $1", [userId]);
-      if (uRes.rows.length > 0) {
-        const row = uRes.rows[0] as { wallet_address?: Address };
-        wallet = row.wallet_address;
-      }
-    }
+  if (isOneTime) return { isOneTime, nonce: "" };
+  const nonce = normalizeRepeatableNonce(body.nonce);
+  if (nonce === null) {
+    const error = "Repeatable items need a per-purchase nonce (8-64 letters, digits or hyphens).";
+    return { response: NextResponse.json({ error, code: "missing_nonce" }, { status: 400 }) };
   }
+  return { isOneTime, nonce };
+}
 
-  if (!wallet) {
-    return NextResponse.json(
-      { error: 'Connect your wallet and claim ESMS to chain before spending.', code: 'no_wallet' },
-      { status: 400 }
-    )
-  }
-
-  // Deterministic bytes32 order id, mirroring the Agents shopOrderId (keccak256 of a
-  // stable string). One-time items key on (user, item) so a re-purchase reconciles to
-  // the same order; repeatable items fold in a nonce. The same id guards the on-chain
-  // burn (EsmsToken.redeemedOrders) AND the off-chain entitlement, so retries never
-  // double-burn or double-grant.
-  //
-  // NOTE: the previous Buffer.from(...).slice(0,64) construction was broken — a userId
-  // UUID alone is 72 hex chars, so the slice dropped the slug/nonce and every item the
-  // same user bought collided to one orderId (free unlocks after the first burn).
-  const safeNonce = isOneTime ? '' : String(body.nonce ?? '');
-  const orderId = keccak256(toHex(`shop:${userId}:${shopItemSlug}:${safeNonce}`));
-  
-  let amounts: { spirit: string; essence: string; matter: string; substance: string };
+function quantize(item: ShopItemRow): LedgerAmounts | null {
   try {
-    amounts = {
-      spirit: formatStoredLedgerEsms(item.costSpirit || 0),
-      essence: formatStoredLedgerEsms(item.costEssence || 0),
-      matter: formatStoredLedgerEsms(item.costMatter || 0),
-      substance: formatStoredLedgerEsms(item.costSubstance || 0),
+    return {
+      spirit: formatStoredLedgerEsms(item.costSpirit),
+      essence: formatStoredLedgerEsms(item.costEssence),
+      matter: formatStoredLedgerEsms(item.costMatter),
+      substance: formatStoredLedgerEsms(item.costSubstance),
     };
   } catch (err) {
-    _logger.error('[api/shop/purchase] invalid item ESMS cost for quantization:', err);
+    _logger.error("[api/shop/purchase] invalid item ESMS cost for quantization:", err);
+    return null;
+  }
+}
+
+async function buildContext(
+  user: { id: string; walletAddress?: string },
+  item: ShopItemRow,
+  gate: { isOneTime: boolean; nonce: string },
+): Promise<PurchaseContext | NextResponse> {
+  if (!esmsOnchainConfigured()) {
+    return NextResponse.json({ error: "On-chain ESMS is not deployed.", code: "onchain_unconfigured" }, { status: 503 });
+  }
+  const wallet = await resolveBuyerWallet(user);
+  if (!wallet) {
     return NextResponse.json(
-      { error: 'Shop item ESMS cost could not be quantized safely.', code: 'invalid_item_cost' },
+      { error: "Connect your wallet and claim ESMS to chain before spending.", code: "no_wallet" },
+      { status: 400 },
+    );
+  }
+  const amounts = quantize(item);
+  if (!amounts) {
+    return NextResponse.json(
+      { error: "Shop item ESMS cost could not be quantized safely.", code: "invalid_item_cost" },
       { status: 500 },
     );
   }
+  const orderId = shopOrderId(user.id, item.slug, gate.nonce);
+  return { userId: user.id, item, isOneTime: gate.isOneTime, wallet, orderId, amounts };
+}
 
-  // Record the entitlement. user_purchases.transaction_group_id is UUID NOT NULL, so we
-  // mint a fresh uuid (the on-chain {Redeemed} event + orderId are the canonical spend
-  // record; there is no tx-hash column here). Idempotent on (user, item) via WHERE NOT
-  // EXISTS so a retry / reconcile never inserts a duplicate row. Errors are swallowed:
-  // the on-chain burn is canonical, and the redeemedOrders reconcile branch re-grants on
-  // the next attempt if this write fails.
-  //
-  // NOTE: the previous insert passed the tx hash (or null) into a UUID NOT NULL column,
-  // so the entitlement write threw on every path and the unlock never persisted.
-  const grantPurchase = async (): Promise<void> => {
-    try {
-      const db = await import("@/lib/database");
-      if (typeof db.executeQuery === 'function') {
-        await db.executeQuery(
-          `INSERT INTO user_purchases (user_id, shop_item_id, transaction_group_id)
-           SELECT $1, $2, uuid_generate_v4()
-           WHERE NOT EXISTS (
-             SELECT 1 FROM user_purchases WHERE user_id = $1 AND shop_item_id = $2
-           )`,
-          [userId, item.id]
-        );
-      }
-    } catch (err) {
-      _logger.error('[api/shop/purchase] grantPurchase failed:', err);
-    }
-  };
-
+/**
+ * Grant after a VERIFIED burn. A failed write is reported as pending, never
+ * as complete: the burn already happened, and a retry with the same order id
+ * reconciles through `redeemedOrders` without burning again.
+ */
+async function finishGrant(
+  ctx: PurchaseContext,
+  extra: { txHash?: Hex; reconciled?: true },
+): Promise<NextResponse> {
+  const base = { itemId: ctx.item.slug, orderId: ctx.orderId, ...extra };
   try {
-    if (await readEsmsRedeemed(orderId)) {
-      await grantPurchase();
-      return NextResponse.json({ ok: true, itemId: shopItemSlug, orderId, reconciled: true })
-    }
+    await grantShopEntitlement({ userId: ctx.userId, itemId: ctx.item.id, orderId: ctx.orderId, isOneTime: ctx.isOneTime });
   } catch (err) {
-    _logger.warn('[api/shop/purchase] redeemedOrders read failed:', err)
+    _logger.error("[api/shop/purchase] entitlement write failed after a verified burn:", err);
+    const error = "Your ESMS burn is confirmed on-chain, but recording the unlock failed. Retry to finish; nothing will be burned again.";
+    return NextResponse.json(
+      { ...base, ok: false, entitlementPending: true, retryable: true, code: "entitlement_pending", error },
+      { status: 202 },
+    );
   }
+  return NextResponse.json({ ...base, ok: true });
+}
 
-  const txHash = typeof body.txHash === 'string' && TX_PATTERN.test(body.txHash) ? (body.txHash as Hex) : null
-  if (txHash) {
-    const ok = await verifyRedeem({ txHash, orderId, from: wallet })
-    if (!ok) {
-      return NextResponse.json({ error: 'Could not verify the on-chain ESMS burn.', code: 'verify_failed' }, { status: 502 })
-    }
-    await grantPurchase();
-    return NextResponse.json({ ok: true, itemId: shopItemSlug, orderId, txHash })
+async function alreadyRedeemed(orderId: Hex): Promise<boolean> {
+  try {
+    return await readEsmsRedeemed(orderId);
+  } catch (err) {
+    _logger.warn("[api/shop/purchase] redeemedOrders read failed:", err);
+    return false;
   }
+}
 
+function signChallenge(ctx: PurchaseContext): NextResponse {
+  const deadline = BigInt(Math.floor(Date.now() / 1000) + 600);
+  return NextResponse.json({
+    mode: "sign",
+    itemId: ctx.item.slug,
+    orderId: ctx.orderId,
+    deadline: deadline.toString(),
+    challenge: buildRedeemAuthChallenge({
+      from: ctx.wallet,
+      orderId: ctx.orderId,
+      values: toOnchainAmounts(ctx.amounts),
+      deadline,
+    }),
+  });
+}
+
+async function settleClientBurn(ctx: PurchaseContext, txHash: Hex): Promise<NextResponse> {
+  const ok = await verifyRedeem({ txHash, orderId: ctx.orderId, from: ctx.wallet });
+  if (!ok) {
+    return NextResponse.json({ error: "Could not verify the on-chain ESMS burn.", code: "verify_failed" }, { status: 502 });
+  }
+  return finishGrant(ctx, { txHash });
+}
+
+async function settleSponsoredBurn(ctx: PurchaseContext, sig: Hex, deadline: bigint): Promise<NextResponse> {
+  let burnTx: Hex;
+  try {
+    burnTx = await redeemEsmsFor({ from: ctx.wallet, orderId: ctx.orderId, amounts: ctx.amounts, deadline, sig });
+  } catch (err) {
+    _logger.error("[api/shop/purchase] sponsored burn failed:", err);
+    return NextResponse.json({ error: "On-chain ESMS burn failed.", code: "burn_failed", retryable: true }, { status: 502 });
+  }
+  // Never grant on an unverified send: require the {Redeemed} event for this
+  // exact order id. A receipt timeout is safe to retry because redeemedOrders
+  // reconciles at the top of the next attempt.
+  let burned = false;
+  try {
+    burned = await verifyRedeem({ txHash: burnTx, orderId: ctx.orderId, from: ctx.wallet });
+  } catch (err) {
+    _logger.error("[api/shop/purchase] burn receipt verification failed:", err);
+  }
+  if (!burned) {
+    return NextResponse.json(
+      { error: "The on-chain ESMS burn did not confirm. Nothing was granted.", code: "burn_unconfirmed", retryable: true, txHash: burnTx },
+      { status: 502 },
+    );
+  }
+  return finishGrant(ctx, { txHash: burnTx });
+}
+
+async function runPurchase(
+  ctx: PurchaseContext,
+  body: ParsedEconomyShopPurchaseRequest,
+): Promise<NextResponse> {
+  if (await alreadyRedeemed(ctx.orderId)) return finishGrant(ctx, { reconciled: true });
+  const txHash = asTxHash(body.txHash);
+  if (txHash) return settleClientBurn(ctx, txHash);
   if (!redeemerConfigured()) {
-    return NextResponse.json({ error: 'ESMS settlement wallet not configured.', code: 'redeemer_unconfigured' }, { status: 503 })
+    return NextResponse.json({ error: "ESMS settlement wallet not configured.", code: "redeemer_unconfigured" }, { status: 503 });
   }
-
-  // Liveness check: fail fast with 502 if the chain RPC is unreachable, before we hand
-  // the buyer a signing challenge they couldn't settle anyway.
+  // Liveness: fail fast if the chain RPC is unreachable, before handing the
+  // buyer a challenge they couldn't settle anyway.
   try {
-    await readEsmsBalances(wallet)
+    await readEsmsBalances(ctx.wallet);
   } catch {
-    return NextResponse.json({ error: 'Could not read on-chain ESMS balance.', code: 'balance_unavailable' }, { status: 502 })
+    return NextResponse.json({ error: "Could not read on-chain ESMS balance.", code: "balance_unavailable" }, { status: 502 });
   }
+  const sig = asSignature(body.signature);
+  if (!sig || body.deadline === undefined) return signChallenge(ctx);
+  return settleSponsoredBurn(ctx, sig, BigInt(String(body.deadline)));
+}
 
-  const sig = typeof body.signature === 'string' && /^0x[0-9a-fA-F]+$/.test(body.signature) ? (body.signature as Hex) : null
-  if (!sig || body.deadline === undefined) {
-    const deadline = BigInt(Math.floor(Date.now() / 1000) + 600)
-    return NextResponse.json({
-      mode: 'sign',
-      itemId: shopItemSlug,
-      orderId,
-      deadline: deadline.toString(),
-      challenge: buildRedeemAuthChallenge({ from: wallet, orderId, values: toOnchainAmounts(amounts), deadline })
-    })
-  }
-
-  try {
-    const burnTx = await redeemEsmsFor({ from: wallet, orderId, amounts, deadline: BigInt(String(body.deadline)), sig })
-    // Never grant on an unverified send: wait for the receipt and require the
-    // {Redeemed} event for this exact orderId. A reverted burn (insufficient
-    // balance, expired deadline) must not unlock the item — and a receipt
-    // timeout is safe to retry because redeemedOrders reconciles at the top.
-    const burned = await verifyRedeem({ txHash: burnTx, orderId, from: wallet })
-    if (!burned) {
-      return NextResponse.json(
-        { error: 'The on-chain ESMS burn did not confirm — nothing was granted.', code: 'burn_unconfirmed', retryable: true, txHash: burnTx },
-        { status: 502 }
-      )
-    }
-    await grantPurchase();
-    return NextResponse.json({ ok: true, itemId: shopItemSlug, orderId, txHash: burnTx })
-  } catch (err) {
-    _logger.error('[api/shop/purchase] sponsored burn failed:', err)
-    return NextResponse.json({ error: 'On-chain ESMS burn failed.', code: 'burn_failed', retryable: true }, { status: 502 })
-  }
+export async function POST(request: NextRequest): Promise<NextResponse> {
+  const user = await getDatabaseUserFromRequest(request);
+  if (!user) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+  const body = await readBody(request);
+  if (body instanceof NextResponse) return body;
+  const item = await tokenEconomy.getShopItem(body.itemId);
+  if (!item) return NextResponse.json({ error: "Unknown item" }, { status: 404 });
+  const gate = await gateItem(user.id, item, body);
+  if ("response" in gate) return gate.response;
+  const ctx = await buildContext(user, item, gate);
+  if (ctx instanceof NextResponse) return ctx;
+  return runPurchase(ctx, body);
 }
