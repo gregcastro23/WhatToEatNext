@@ -65,6 +65,10 @@ export interface LaunchReadinessReport {
 const isSet = (name: string): boolean => Boolean(process.env[name]?.trim());
 const isEnabled = (name: string): boolean =>
   process.env[name]?.trim().toLowerCase() === "true";
+const isBareApiKey = (name: string): boolean => {
+  const v = process.env[name]?.trim();
+  return Boolean(v && !isRpcUrl(v));
+};
 
 function check(
   label: string,
@@ -80,15 +84,22 @@ function check(
   };
 }
 
-/** rpcEndpoint — passes if ANY of the given vars (e.g. the mainnet OR testnet
- * RPC url) holds an http(s) URL. Presence alone is not enough: a bare provider
- * key is "set" yet fails every RPC call. Collapses to a boolean like isSet. */
-function rpcEndpoint(label: string, sources: string[]): ReadinessCheck {
+/** rpcEndpoint — passes if ANY of `urlSources` holds an http(s) URL, or any
+ * of `keySources` (e.g. `ALCHEMY_API_KEY`) holds a non-URL provider API key.
+ * Presence alone is not enough: a bare key in a `*_RPC_URL` var fails every
+ * RPC call, and a full URL in `ALCHEMY_API_KEY` is rejected by serverRpc.ts. */
+function rpcEndpoint(
+  label: string,
+  urlSources: string[],
+  keySources: string[] = [],
+): ReadinessCheck {
   return {
     label,
-    source: sources.join(" / "),
+    source: [...urlSources, ...keySources].join(" / "),
     kind: "config",
-    ok: sources.some((s) => isRpcUrl(process.env[s])),
+    ok:
+      urlSources.some((s) => isRpcUrl(process.env[s])) ||
+      keySources.some((s) => isBareApiKey(s)),
     isPublic: false,
   };
 }
@@ -182,7 +193,11 @@ export async function getLaunchReadiness(): Promise<LaunchReadinessReport> {
         check("On-chain enabled", "NEXT_PUBLIC_ESMS_ONCHAIN_ENABLED", "flag"),
         check("Chain", "NEXT_PUBLIC_ESMS_CHAIN", "config"),
         check("Token contract", "ESMS_CONTRACT_ADDRESS", "config"),
-        rpcEndpoint("RPC endpoint", ["BASE_RPC_URL", "BASE_SEPOLIA_RPC_URL"]),
+        rpcEndpoint(
+          "RPC endpoint",
+          ["BASE_RPC_URL", "BASE_SEPOLIA_RPC_URL"],
+          ["ALCHEMY_API_KEY"],
+        ),
         check("Minter key", "MINTER_PRIVATE_KEY", "secret"),
       ],
     ),
