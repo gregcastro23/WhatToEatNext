@@ -284,16 +284,6 @@ export async function readEsmsClaimed(claimId: `0x${string}`, atBlock?: bigint):
   })
 }
 
-/** Whether a shop redeem order has already been burned on-chain (idempotency read). */
-export async function readEsmsRedeemed(orderId: `0x${string}`): Promise<boolean> {
-  return esmsPublicClient().readContract({
-    address: esmsContractAddress(),
-    abi: ESMS_ABI,
-    functionName: 'redeemedOrders',
-    args: [orderId],
-  })
-}
-
 /** True when the on-chain ESMS contract is configured (deployed + address set). */
 export function esmsOnchainConfigured(): boolean {
   return Boolean(process.env.ESMS_CONTRACT_ADDRESS)

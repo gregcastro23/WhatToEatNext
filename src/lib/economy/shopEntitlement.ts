@@ -32,8 +32,9 @@ export interface EntitlementOrder {
 
 /**
  * Record the entitlement for a VERIFIED burn. Idempotent per order:
- * - one-time items keep at most one row per (user, item), the same rule
- *   chainReconcileService uses when it heals a burned-but-ungranted pair;
+ * - one-time items keep at most one row per (user, item); the hourly heal of
+ *   burned-but-ungranted pairs (src/services/shopBurnHeal.ts) grants through
+ *   this function too, with the same order and so the same row;
  * - repeatable items keep one row per order (transaction_group_id is derived
  *   from the order id), so each distinct burn grants its own row and a retry
  *   of the same order never inserts a second.

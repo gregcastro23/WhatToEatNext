@@ -10,8 +10,10 @@
  */
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { NextRequest } from "next/server";
+import type { ShopBurnOrder } from "@/lib/economy/shopBurnProof";
 import type { FulfillmentSubject } from "@/lib/economy/shopFulfillment";
 import { shopOrderId } from "@/lib/economy/shopOrder";
+import type { RedeemProof } from "@/lib/esms-chain/redeemProof";
 import {
   ShopPurchaseResponseSchema,
   type ShopPurchaseResponseWire,
@@ -23,7 +25,7 @@ import { POST } from "../route";
 type ShopItemRow = NonNullable<Awaited<ReturnType<typeof tokenEconomy.getShopItem>>>;
 
 const mockGetShopItem = jest.fn<(slug: string) => Promise<ShopItemRow | null>>();
-const mockReadRedeemed = jest.fn<(orderId: string) => Promise<boolean>>();
+const mockProve = jest.fn<(order: ShopBurnOrder) => Promise<RedeemProof>>();
 const mockRedeem = jest.fn<() => Promise<string>>();
 const mockFulfillable = jest.fn<(subject: FulfillmentSubject) => boolean>();
 
@@ -38,7 +40,6 @@ jest.mock("@/lib/auth/validateRequest", () => ({
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: (): boolean => true,
-  readEsmsRedeemed: (orderId: string): Promise<boolean> => mockReadRedeemed(orderId),
   readEsmsBalances: (): Promise<Record<string, bigint>> =>
     Promise.resolve({ spirit: 10n ** 20n, essence: 10n ** 20n, matter: 10n ** 20n, substance: 10n ** 20n }),
   buildRedeemAuthChallenge: (params: { from: string; orderId: string }): SignChallengeWire => challengeFor(params),
@@ -48,6 +49,10 @@ jest.mock("@/lib/esms-chain/redeemer", () => ({
   toOnchainAmounts: (): bigint[] => [0n, 0n, 0n, 0n],
   redeemEsmsFor: (): Promise<string> => mockRedeem(),
   verifyRedeem: (): Promise<boolean> => Promise.resolve(true),
+}));
+jest.mock("@/lib/economy/shopBurnProof", () => ({
+  ...jest.requireActual<typeof import("@/lib/economy/shopBurnProof")>("@/lib/economy/shopBurnProof"),
+  proveShopBurn: (order: ShopBurnOrder): Promise<RedeemProof> => mockProve(order),
 }));
 jest.mock("@/lib/database", () => ({
   executeQuery: (): Promise<{ rows: unknown[] }> => Promise.resolve({ rows: [] }),
@@ -102,8 +107,8 @@ async function purchase(body: Record<string, string>): Promise<{ status: number;
 
 beforeEach(() => {
   mockGetShopItem.mockReset();
-  mockReadRedeemed.mockReset();
-  mockReadRedeemed.mockResolvedValue(false);
+  mockProve.mockReset();
+  mockProve.mockResolvedValue({ state: "unredeemed" });
   mockRedeem.mockReset();
   mockFulfillable.mockReset();
   mockFulfillable.mockImplementation(actualFulfillable);
@@ -119,7 +124,7 @@ describe("items an on-chain burn cannot honestly sell", () => {
     const { status, body } = await purchase({ itemId: item.slug, nonce: "nonce-0001" });
     expect(status).toBe(409);
     expect(body.code).toBe("item_not_fulfillable");
-    expect(mockReadRedeemed).not.toHaveBeenCalled();
+    expect(mockProve).not.toHaveBeenCalled();
     expect(mockRedeem).not.toHaveBeenCalled();
   });
 
@@ -143,7 +148,7 @@ describe("repeatable items need a per-attempt nonce", () => {
     const { status, body } = await purchase({ itemId: "streak-freeze", ...extra });
     expect(status).toBe(400);
     expect(body.code).toBe("missing_nonce");
-    expect(mockReadRedeemed).not.toHaveBeenCalled();
+    expect(mockProve).not.toHaveBeenCalled();
   });
 
   it("binds each attempt to its own order id, and a retry to the same one", async () => {
@@ -158,5 +163,7 @@ describe("repeatable items need a per-attempt nonce", () => {
     expect(again.body.orderId).toBe(first.body.orderId);
     expect(other.body.orderId).toBe(shopOrderId(USER.id, "streak-freeze", "nonce-bbbb2"));
     expect(other.body.orderId).not.toBe(first.body.orderId);
+    // Control for the refusals above: a sellable item does reach the on-chain check.
+    expect(mockProve).toHaveBeenCalledTimes(3);
   });
 });

@@ -9,10 +9,12 @@
  *    and so is one whose refund is already in the ledger: it is never minted.
  *    The mint goes to the user's current linked wallet, as in the route; a user
  *    with none leaves the claim waiting.
- * 2. healBurnedPurchases — one-time shop items burn against a DETERMINISTIC
- *    orderId (keccak of shop:<user>:<slug>:), so "burned on-chain but never
- *    granted" is directly discoverable: recompute ids for wallet-linked users'
- *    ungranted one-time items, read redeemedOrders(), grant what burned.
+ * 2. healBurnedPurchases (src/services/shopBurnHeal.ts) — one-time shop items
+ *    burn against a DETERMINISTIC orderId (keccak of shop:<user>:<slug>:), so
+ *    "burned on-chain but never granted" is directly discoverable: recompute
+ *    ids for wallet-linked users' ungranted fulfillable one-time items, and
+ *    grant only an order whose {Redeemed} event pays for it (the user's
+ *    wallet, the item's exact amounts).
  * 3. checkWalletInvariants — per wallet: on-chain balance must never EXCEED
  *    the sum of ledger-minted claims (burns only decrease it). A violation
  *    means tokens were minted outside the ledger → loud alert, no auto-fix.
@@ -24,16 +26,13 @@
  * Everything is capped per run and returns a summary the cron reports.
  */
 
-import { keccak256, toHex, formatUnits, isAddress } from "viem";
+import { formatUnits, isAddress } from "viem";
 import { executeQuery } from "@/lib/database";
 import { formatStoredLedgerEsms } from "@/lib/economy/esmsQuantization";
 import {
   esmsOnchainConfigured,
-  probeEsmsContract,
   readEsmsBalancesMany,
   readEsmsClaimed,
-  readEsmsRedeemed,
-  type EsmsContractStatus,
   type OnchainEsms,
 } from "@/lib/esms-chain/contract";
 import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint } from "@/lib/esms-chain/minter";
@@ -51,6 +50,8 @@ import {
 import { getSelfBaseUrl } from "@/utils/urlUtils";
 import type { Address, Hex } from "viem";
 
+export { healBurnedPurchases, type BurnHealSummary } from "@/services/shopBurnHeal";
+
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const HEX32 = /^0x[0-9a-fA-F]{64}$/;
 
@@ -61,14 +62,6 @@ export interface ClaimSettlerSummary {
   held: number; // waiting for the user to link a wallet: nothing an operator can fix, so not a failure
   failures: number;
   firstError?: string;
-}
-
-export interface BurnHealSummary {
-  pairsChecked: number;
-  healed: number; // burned on-chain, grant inserted
-  failures: number;
-  firstError?: string;
-  preflight?: EsmsContractStatus;
 }
 
 export interface InvariantSummary {
@@ -214,82 +207,6 @@ export async function settleStaleClaims(rail: string, limit = 25): Promise<Claim
       summary.failures++;
       summary.firstError ??= msg;
       await esmsOnchainClaimService.recordError(claim.id, `reconcile: ${msg}`);
-    }
-  }
-  return summary;
-}
-
-/** Deterministic one-time shop orderId — must mirror the purchase route. */
-function oneTimeOrderId(userId: string, slug: string): Hex {
-  return keccak256(toHex(`shop:${userId}:${slug}:`));
-}
-
-/** 2. Grant one-time purchases whose burn confirmed but whose grant was lost. */
-export async function healBurnedPurchases(maxReads = 40): Promise<BurnHealSummary> {
-  const summary: BurnHealSummary = { pairsChecked: 0, healed: 0, failures: 0 };
-  if (!esmsOnchainConfigured()) return summary;
-
-  // A broken deployment setting affects every pair. Diagnose it once before
-  // enumerating users, instead of producing forty identical read failures.
-  const check = await probeEsmsContract();
-  summary.preflight = check.status;
-  if (check.status !== "ready") {
-    summary.failures = 1;
-    summary.firstError = check.message;
-    return summary;
-  }
-
-  let pairs: Array<{ user_id: string; slug: string; item_id: string }>;
-  try {
-    // Wallet-linked users × active one-time items they DON'T own. The hourly
-    // hash shuffle rotates which slice of a large pair-space each run scans;
-    // healed pairs drop out of the set, so the scan always makes progress.
-    const res = await executeQuery<{ user_id: string; slug: string; item_id: string }>(
-      `SELECT u.id AS user_id, si.slug, si.id AS item_id
-       FROM users u
-       CROSS JOIN shop_items si
-       WHERE u.wallet_address IS NOT NULL
-         AND si.is_active = true AND si.is_one_time = true
-         AND NOT EXISTS (
-           SELECT 1 FROM user_purchases up
-           WHERE up.user_id = u.id AND up.shop_item_id = si.id
-         )
-       ORDER BY md5(u.id::text || si.slug || to_char(now(), 'YYYY-MM-DD-HH24'))
-       LIMIT $1`,
-      [Math.min(Math.max(maxReads, 1), 100)],
-    );
-    pairs = res.rows;
-  } catch (err) {
-    _logger.error("[chainReconcile] pair enumeration failed:", err);
-    summary.failures++;
-    summary.firstError = `Shop pair enumeration failed: ${err instanceof Error ? err.message : String(err)}`;
-    return summary;
-  }
-
-  for (const pair of pairs) {
-    summary.pairsChecked++;
-    try {
-      const burned = await readEsmsRedeemed(oneTimeOrderId(pair.user_id, pair.slug));
-      if (!burned) continue;
-      await executeQuery(
-        `INSERT INTO user_purchases (user_id, shop_item_id, transaction_group_id)
-         SELECT $1, $2, uuid_generate_v4()
-         WHERE NOT EXISTS (
-           SELECT 1 FROM user_purchases WHERE user_id = $1 AND shop_item_id = $2
-         )`,
-        [pair.user_id, pair.item_id],
-      );
-      summary.healed++;
-    } catch (err) {
-      summary.failures++;
-      const errMessage = err instanceof Error ? err.message : String(err);
-      if (!summary.firstError) {
-        summary.firstError = errMessage;
-        _logger.error(
-          `[chainReconcile] healBurnedPurchases failed for pair (${pair.user_id}, ${pair.slug}):`,
-          err,
-        );
-      }
     }
   }
   return summary;

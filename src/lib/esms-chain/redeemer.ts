@@ -16,9 +16,7 @@
 
 import {
   createWalletClient,
-  decodeEventLog,
   encodeFunctionData,
-  parseUnits,
   type Address,
   type Hex,
 } from 'viem'
@@ -36,15 +34,11 @@ import {
   esmsPublicClient,
   esmsRpcUrl,
 } from './contract'
+import { toOnchainAmounts, type EsmsAmounts } from './esmsAmounts'
 import { parsePrivateKey } from './operatorWallet'
+import { paysForOrder } from './redeemProof'
 
-/** ESMS amounts as decimal strings (from the off-chain Decimal(12,4) ledger). */
-export interface EsmsAmounts { spirit: string; essence: string; matter: string; substance: string }
-
-/** Scale ledger decimals → 18-dp on-chain bigints, ordered [spirit, essence, matter, substance]. */
-export function toOnchainAmounts(a: EsmsAmounts): bigint[] {
-  return [a.spirit, a.essence, a.matter, a.substance].map(v => parseUnits(v || '0', 18))
-}
+export { toOnchainAmounts, type EsmsAmounts }
 
 /** True when a backend settlement (BURNER) wallet is configured for sponsored burns. */
 export function redeemerConfigured(): boolean {
@@ -133,38 +127,28 @@ export async function redeemEsmsFor(params: {
 }
 
 /**
- * Confirm a user-signed (or sponsored) redeem actually burned ESMS for `orderId`.
- * Waits for the receipt and verifies a {Redeemed} event with the expected
- * orderId (and optional buyer) was emitted by the ESMS contract. Returns false
- * on any mismatch, revert, or timeout — the caller must NOT fulfill without it.
+ * Confirm that `txHash` PAID for this order: waits for the receipt and requires
+ * the ESMS contract's {Redeemed} event for `orderId`, burned from `from`, with
+ * exactly the ids and amounts `toOnchainAmounts(amounts)` gives. A redeem of the
+ * right order id for other amounts (EsmsToken.redeem accepts any, even zero) or
+ * from another wallet does not verify. Returns false on any mismatch, revert or
+ * timeout: the caller must NOT fulfill without it.
  */
 export async function verifyRedeem(params: {
   txHash: Hex
   orderId: Hex
-  from?: Address
+  from: Address
+  amounts: EsmsAmounts
 }): Promise<boolean> {
-  const { txHash, orderId, from } = params
-  const contract = esmsContractAddress().toLowerCase()
+  const { txHash, orderId, from, amounts } = params
+  const contract = esmsContractAddress()
   try {
     const receipt = await esmsPublicClient().waitForTransactionReceipt({
       hash: txHash,
       timeout: 60_000,
     })
     if (receipt.status !== 'success') return false
-    for (const log of receipt.logs) {
-      if (log.address.toLowerCase() !== contract) continue
-      try {
-        const ev = decodeEventLog({ abi: ESMS_ABI, data: log.data, topics: log.topics })
-        if (ev.eventName !== 'Redeemed') continue
-        const args = ev.args as { from: Address; orderId: Hex }
-        if (args.orderId.toLowerCase() !== orderId.toLowerCase()) continue
-        if (from && args.from.toLowerCase() !== from.toLowerCase()) continue
-        return true
-      } catch {
-        // not the Redeemed event — keep scanning
-      }
-    }
-    return false
+    return paysForOrder(receipt.logs, contract, { orderId, from, values: toOnchainAmounts(amounts) })
   } catch (err) {
     _logger.error('[esms/redeemer] verifyRedeem failed:', err)
     return false

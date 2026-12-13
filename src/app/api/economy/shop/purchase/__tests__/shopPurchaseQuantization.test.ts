@@ -10,6 +10,7 @@ const getDatabaseUserFromRequestMock = jest.fn();
 const readEsmsBalancesMock = jest.fn();
 const toOnchainAmountsMock = jest.fn();
 const redeemEsmsForMock = jest.fn();
+const proveShopBurnMock = jest.fn();
 
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -22,7 +23,6 @@ jest.mock("@/lib/auth/validateRequest", () => ({
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => true,
-  readEsmsRedeemed: jest.fn().mockResolvedValue(false),
   readEsmsBalances: (...args: unknown[]) => readEsmsBalancesMock(...args),
   buildRedeemAuthChallenge: jest.fn().mockReturnValue("0xchallenge"),
 }));
@@ -31,6 +31,10 @@ jest.mock("@/lib/esms-chain/redeemer", () => ({
   toOnchainAmounts: (...args: unknown[]) => toOnchainAmountsMock(...args),
   verifyRedeem: jest.fn().mockResolvedValue(true),
   redeemEsmsFor: (...args: unknown[]) => redeemEsmsForMock(...args),
+}));
+jest.mock("@/lib/economy/shopBurnProof", () => ({
+  ...jest.requireActual("@/lib/economy/shopBurnProof"),
+  proveShopBurn: (...args: unknown[]) => proveShopBurnMock(...args),
 }));
 jest.mock("@/lib/database", () => ({
   executeQuery: jest.fn().mockResolvedValue({ rows: [] }),
@@ -58,6 +62,7 @@ describe("POST /api/economy/shop/purchase ESMS quantization", () => {
     readEsmsBalancesMock.mockResolvedValue({ spirit: 100n, essence: 100n, matter: 100n, substance: 100n });
     toOnchainAmountsMock.mockReturnValue([10n, 0n, 0n, 0n]);
     redeemEsmsForMock.mockResolvedValue("0xburntx");
+    proveShopBurnMock.mockResolvedValue({ state: "unredeemed" });
   });
 
   it("formats item ESMS costs to exact 4-dp strings for challenge signing and sponsored burns", async () => {
@@ -79,6 +84,12 @@ describe("POST /api/economy/shop/purchase ESMS quantization", () => {
     });
     const signRes = await POST(signReq);
     expect(signRes.status).toBe(200);
+    // The on-chain proof checks the same quantized amounts the buyer signs and burns.
+    expect(proveShopBurnMock).toHaveBeenCalledWith(
+      expect.objectContaining({
+        amounts: { spirit: "0.0029", essence: "10.0000", matter: "0.0003", substance: "0.0000" },
+      }),
+    );
     expect(toOnchainAmountsMock).toHaveBeenCalledWith({
       spirit: "0.0029",
       essence: "10.0000",
@@ -127,6 +138,7 @@ describe("POST /api/economy/shop/purchase ESMS quantization", () => {
     expect(res.status).toBe(500);
     expect(body.code).toBe("invalid_item_cost");
     expect(readEsmsBalancesMock).not.toHaveBeenCalled();
+    expect(proveShopBurnMock).not.toHaveBeenCalled();
     expect(redeemEsmsForMock).not.toHaveBeenCalled();
   });
 });

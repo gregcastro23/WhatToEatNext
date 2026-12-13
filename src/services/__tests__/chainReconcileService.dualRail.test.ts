@@ -18,7 +18,6 @@ jest.mock("@/lib/esms-chain/contract", () => ({
   probeEsmsContract: () => mockProbeEsmsContract(),
   readEsmsBalancesMany: (wallets: string[]) => mockReadEsmsBalancesMany(wallets),
   readEsmsClaimed: (claimId: string) => mockReadEsmsClaimed(claimId),
-  readEsmsRedeemed: jest.fn(),
 }));
 
 const mockMintEsmsClaim = jest.fn();

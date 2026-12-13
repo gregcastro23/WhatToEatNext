@@ -1,9 +1,32 @@
 # Shop burn audit: contract read failures
 
 The hourly `chain-reconcile` job checks whether a one-time shop item was burned
-on-chain but never granted in Postgres. A successful `redeemedOrders(bytes32)`
-read returns an ABI-encoded boolean, including `false` for an order that was not
-burned. An empty `0x` response means the audit could not verify that order.
+on-chain but never granted in Postgres (`src/services/shopBurnHeal.ts`). It
+checks wallet-linked users' ungranted items that a live reader honours
+(`FULFILLABLE_SHOP_SLUGS`). A successful `redeemedOrders(bytes32)` read at the
+chain head returns an ABI-encoded boolean, including `false` for an order that
+was not burned. An empty `0x` response means the audit could not verify that
+order.
+
+`redeemedOrders` alone proves nothing about payment: `EsmsToken.redeem` lets any
+holder redeem any order id with any amounts. For a redeemed order the job finds
+the block where it became redeemed, by a binary search over historical state
+(the RPC must serve archive reads). It then reads that block's `Redeemed` event,
+and grants only when the event pays for the order: burned from the user's linked
+wallet, ids `[0, 1, 2, 3]`, and exactly the item's amounts. The run details
+count what it found:
+
+- `healed`: the burn pays for the order, and the grant was written.
+- `unpaid`: the order is redeemed, but by another address or for other amounts.
+  Nothing is granted, and this is not counted as a failure. The error log line
+  `a one-time shop order is redeemed on-chain, but not by a burn that pays for
+  it` names the user, slug, order id and block. That user's one-time order id
+  is now used up, so they cannot buy the item through `/shop`. Inspect the event
+  in the explorer before anyone decides on a manual grant.
+- `deferred`: redeemed orders beyond the per-run search cap
+  (`MAX_BURN_SEARCHES_PER_RUN`). They are checked on a later run.
+- `failures` with `The order's burn could not be verified`: the search or the
+  log read failed. The RPC may not serve historical state.
 
 ## Triage
 
@@ -36,5 +59,9 @@ contract card reads **ready**, the job records a successful run, and its shop
 details show `preflight: ready` with zero failures. The alert changes from
 Degraded to Healthy once. An unconfigured audit does not claim recovery.
 
-Do not grant purchases from the alert alone. The contract burn is the proof of
-payment; the reconciliation job grants only after a successful on-chain read.
+Do not grant purchases from the alert alone. The proof of payment is the
+order's `Redeemed` event, with its burner and amounts, not `redeemedOrders`. The
+job grants only after reading that event, through the same grant as
+`POST /api/economy/shop/purchase`. It uses the order's deterministic
+`transaction_group_id`, so the route and the job never write two rows for one
+order.

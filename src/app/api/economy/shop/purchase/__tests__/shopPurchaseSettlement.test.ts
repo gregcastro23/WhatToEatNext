@@ -2,21 +2,27 @@
  * @jest-environment node
  *
  * POST /api/economy/shop/purchase settlement safety. An entitlement is granted
- * only after the {Redeemed} receipt for THIS order verifies. A failed grant
- * after a verified burn answers 202 entitlementPending, and a retry of the
- * same order reconciles through redeemedOrders without a second burn. Bodies
- * are parsed with the storefront's own response schema.
+ * only after the {Redeemed} event that PAYS for this order verifies: from the
+ * buyer's wallet, with the item's amounts. A failed grant after a verified
+ * burn answers 202 entitlementPending, and a retry of the same order
+ * reconciles through that event without a second burn; an order redeemed by
+ * another wallet or for other amounts is never granted. Bodies are parsed with
+ * the storefront's own response schema.
  */
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { NextRequest } from "next/server";
+import type { ShopBurnOrder } from "@/lib/economy/shopBurnProof";
 import type { FulfillmentSubject } from "@/lib/economy/shopFulfillment";
 import { orderTransactionGroupId, shopOrderId } from "@/lib/economy/shopOrder";
+import type { EsmsAmounts } from "@/lib/esms-chain/esmsAmounts";
+import type { RedeemProof } from "@/lib/esms-chain/redeemProof";
 import {
   ShopPurchaseResponseSchema,
   type ShopPurchaseResponseWire,
   type SignChallengeWire,
 } from "@/lib/validation/shopResponseSchemas";
 import type { tokenEconomy } from "@/services/TokenEconomyService";
+import type { Address } from "viem";
 import { POST } from "../route";
 
 type ShopItemRow = NonNullable<Awaited<ReturnType<typeof tokenEconomy.getShopItem>>>;
@@ -24,10 +30,11 @@ interface VerifyArgs {
   txHash: string;
   orderId: string;
   from: string;
+  amounts: EsmsAmounts;
 }
 
 const mockGetShopItem = jest.fn<(slug: string) => Promise<ShopItemRow | null>>();
-const mockReadRedeemed = jest.fn<(orderId: string) => Promise<boolean>>();
+const mockProve = jest.fn<(order: ShopBurnOrder) => Promise<RedeemProof>>();
 const mockRedeem = jest.fn<() => Promise<string>>();
 const mockVerify = jest.fn<(args: VerifyArgs) => Promise<boolean>>();
 const mockExecute = jest.fn<(sql: string, params: unknown[]) => Promise<{ rows: unknown[] }>>();
@@ -44,7 +51,6 @@ jest.mock("@/lib/auth/validateRequest", () => ({
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: (): boolean => true,
-  readEsmsRedeemed: (orderId: string): Promise<boolean> => mockReadRedeemed(orderId),
   readEsmsBalances: (): Promise<Record<string, bigint>> =>
     Promise.resolve({ spirit: 10n ** 20n, essence: 10n ** 20n, matter: 10n ** 20n, substance: 10n ** 20n }),
   buildRedeemAuthChallenge: (): SignChallengeWire => ({
@@ -60,6 +66,10 @@ jest.mock("@/lib/esms-chain/redeemer", () => ({
   redeemEsmsFor: (): Promise<string> => mockRedeem(),
   verifyRedeem: (args: VerifyArgs): Promise<boolean> => mockVerify(args),
 }));
+jest.mock("@/lib/economy/shopBurnProof", () => ({
+  ...jest.requireActual<typeof import("@/lib/economy/shopBurnProof")>("@/lib/economy/shopBurnProof"),
+  proveShopBurn: (order: ShopBurnOrder): Promise<RedeemProof> => mockProve(order),
+}));
 jest.mock("@/lib/database", () => ({
   executeQuery: (sql: string, params: unknown[]): Promise<{ rows: unknown[] }> => mockExecute(sql, params),
 }));
@@ -71,12 +81,17 @@ const { isShopItemFulfillable: actualFulfillable } = jest.requireActual<
   typeof import("@/lib/economy/shopFulfillment")
 >("@/lib/economy/shopFulfillment");
 
-const USER = { id: "5b1f0c9e-2d4a-4b8e-9c3f-7a6d5e4c3b2a", walletAddress: "0x1234567890123456789012345678901234567890" };
+const USER: { id: string; walletAddress: Address } = {
+  id: "5b1f0c9e-2d4a-4b8e-9c3f-7a6d5e4c3b2a",
+  walletAddress: "0x1234567890123456789012345678901234567890",
+};
 const SIGNED = { signature: `0x${"11".repeat(65)}`, deadline: "1999999999" };
 const BURN_TX = `0x${"ab".repeat(32)}`;
 const NONCE = "3f2b8c1e-9a4d-4e6f-b2c3-1d2e3f4a5b6c";
 const ONE_TIME_GUARD = "WHERE user_id = $1::uuid AND shop_item_id = $2::uuid";
 const ORDER_GUARD = "WHERE transaction_group_id = $3::uuid";
+/** ONE_TIME's cost as the ledger strings a burn for it must carry. */
+const ONE_TIME_AMOUNTS: EsmsAmounts = { spirit: "0.0000", essence: "25.0000", matter: "0.0000", substance: "0.0000" };
 
 const ONE_TIME: ShopItemRow = {
   id: "c0ffee00-0000-4000-8000-000000000001",
@@ -113,10 +128,10 @@ async function purchase(body: Record<string, string>): Promise<{ status: number;
 }
 
 beforeEach(() => {
-  for (const mock of [mockGetShopItem, mockReadRedeemed, mockRedeem, mockVerify, mockExecute, mockFulfillable]) {
+  for (const mock of [mockGetShopItem, mockProve, mockRedeem, mockVerify, mockExecute, mockFulfillable]) {
     mock.mockReset();
   }
-  mockReadRedeemed.mockResolvedValue(false);
+  mockProve.mockResolvedValue({ state: "unredeemed" });
   mockRedeem.mockResolvedValue(BURN_TX);
   mockVerify.mockResolvedValue(true);
   mockExecute.mockResolvedValue({ rows: [] });
@@ -136,7 +151,7 @@ describe("a verified burn whose grant fails", () => {
       ok: false, entitlementPending: true, retryable: true, code: "entitlement_pending", orderId, txHash: BURN_TX,
     });
 
-    mockReadRedeemed.mockResolvedValue(true); // redeemedOrders now records the burn
+    mockProve.mockResolvedValue({ state: "paid", block: 42n }); // the burn's {Redeemed} event pays for the order
     const retried = await purchase({ itemId: REPEATABLE.slug, nonce: NONCE });
     expect(retried).toMatchObject({ status: 200, body: { ok: true, reconciled: true, orderId } });
     expect(mockRedeem).toHaveBeenCalledTimes(1);
@@ -153,7 +168,7 @@ describe("a verified burn whose grant fails", () => {
     const pending = await purchase({ itemId: ONE_TIME.slug, ...SIGNED });
     expect(pending).toMatchObject({ status: 202, body: { entitlementPending: true, retryable: true, orderId } });
 
-    mockReadRedeemed.mockResolvedValue(true);
+    mockProve.mockResolvedValue({ state: "paid", block: 42n });
     const retried = await purchase({ itemId: ONE_TIME.slug });
     expect(retried).toMatchObject({ status: 200, body: { ok: true, reconciled: true, orderId } });
     expect(mockRedeem).toHaveBeenCalledTimes(1);
@@ -216,7 +231,45 @@ describe("no grant without a verified burn", () => {
     const orderId = shopOrderId(USER.id, ONE_TIME.slug, "");
     const res = await purchase({ itemId: ONE_TIME.slug, ...SIGNED });
     expect(res).toMatchObject({ status: 200, body: { ok: true, txHash: BURN_TX, orderId } });
-    expect(mockVerify).toHaveBeenCalledWith({ txHash: BURN_TX, orderId, from: USER.walletAddress });
+    expect(mockVerify).toHaveBeenCalledWith({ txHash: BURN_TX, orderId, from: USER.walletAddress, amounts: ONE_TIME_AMOUNTS });
     expect(mockExecute).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("an order already redeemed on-chain", () => {
+  const orderId = shopOrderId(USER.id, ONE_TIME.slug, "");
+
+  it("asks for proof against the buyer's wallet and the item's own ledger amounts", async () => {
+    mockGetShopItem.mockResolvedValue(ONE_TIME);
+    await purchase({ itemId: ONE_TIME.slug });
+    expect(mockProve).toHaveBeenCalledWith({ orderId, wallet: USER.walletAddress, amounts: ONE_TIME_AMOUNTS });
+  });
+
+  it("409s redeem_mismatch, and neither burns nor grants, when the burn does not pay for the order", async () => {
+    mockGetShopItem.mockResolvedValue(ONE_TIME);
+    mockProve.mockResolvedValue({ state: "mismatch", block: 42n });
+    const res = await purchase({ itemId: ONE_TIME.slug, ...SIGNED });
+    expect(res).toMatchObject({ status: 409, body: { code: "redeem_mismatch" } });
+    expect(res.body).not.toHaveProperty("retryable");
+    expect(mockRedeem).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it("502s redeem_unverified (retryable), and neither burns nor grants, when its burn cannot be checked", async () => {
+    mockGetShopItem.mockResolvedValue(ONE_TIME);
+    mockProve.mockResolvedValue({ state: "unverified", reason: "eth_getLogs failed" });
+    const res = await purchase({ itemId: ONE_TIME.slug, ...SIGNED });
+    expect(res).toMatchObject({ status: 502, body: { code: "redeem_unverified", retryable: true } });
+    expect(mockRedeem).not.toHaveBeenCalled();
+    expect(mockExecute).not.toHaveBeenCalled();
+  });
+
+  it("grants nothing from an unreadable order state; only its own verified burn grants", async () => {
+    mockGetShopItem.mockResolvedValue(ONE_TIME);
+    mockProve.mockRejectedValue(new Error("RPC down"));
+    mockVerify.mockResolvedValue(false);
+    const res = await purchase({ itemId: ONE_TIME.slug, ...SIGNED });
+    expect(res).toMatchObject({ status: 502, body: { code: "burn_unconfirmed" } });
+    expect(mockExecute).not.toHaveBeenCalled();
   });
 });

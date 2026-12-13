@@ -31,7 +31,6 @@ jest.mock("@/lib/esms-chain/contract", () => ({
   probeEsmsContract: jest.fn(),
   readEsmsBalancesMany: jest.fn(),
   readEsmsClaimed: jest.fn(),
-  readEsmsRedeemed: jest.fn(),
 }));
 jest.mock("@/lib/esms-chain/minter", () => ({ mintEsmsClaim: jest.fn(), minterConfigured: () => false, preflightEsmsClaimMint: jest.fn() }));
 jest.mock("@/lib/recipe-nft/contract", () => ({ recipeNftEnabled: () => true }));
