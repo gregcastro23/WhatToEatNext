@@ -120,6 +120,15 @@ export const shopResponseSchema = z.object({
   items: z.array(shopItemSchema),
 });
 
+/**
+ * GET /api/economy/shop for a signed-out caller: the public catalog with no
+ * balances. Consumers that need a wallet treat it like the old 401.
+ */
+export const shopSignedOutResponseSchema = z.object({
+  success: z.literal(true),
+  authenticated: z.literal(false),
+});
+
 export const purchaseResponseSchema = z.discriminatedUnion("success", [
   z.object({ success: z.literal(true) }),
   economyErrorResponseSchema,

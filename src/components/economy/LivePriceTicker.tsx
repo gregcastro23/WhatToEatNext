@@ -545,16 +545,19 @@ export default function LivePriceTicker({
         }
         .epx-card-head { display: flex; align-items: center; gap: 8px; }
         .epx-card-name { font-size: 13px; letter-spacing: 0.04em; }
-        .epx-card-weight { margin-left: auto; font-size: 11px; color: var(--fg-mute, #6e6884); }
+        .epx-card-weight { margin-left: auto; font-size: 11px; color: var(--fg-dim, #b5adcc); }
         .epx-card-quote { display: flex; align-items: baseline; gap: 10px; }
         .epx-mint { font-size: 10px; color: var(--fg-dim, #b5adcc); text-decoration: none; }
         .epx-mint:hover { text-decoration: underline; }
         .epx-foot {
           display: flex; flex-wrap: wrap; gap: 8px 18px; align-items: baseline;
-          margin-top: 12px; font-size: 11px; color: var(--fg-mute, #6e6884);
+          margin-top: 12px; font-size: 11px; color: var(--fg-dim, #b5adcc);
           font-family: var(--font-mono, ui-monospace, monospace);
         }
-        .epx-supply { margin-left: 8px; }
+        /* WCAG AA: --fg-mute is 3.7:1 on a card, --fg-dim 9.2:1 (4.9:1 at .epx-basis 0.7). */
+        .epx-cards .epx-meta, .epx-cards .epx-flat, .epx-cards .epx-chip-loading { color: var(--fg-dim, #b5adcc); }
+        /* Atomic inline: a coin glyph never wraps away from its number. */
+        .epx-supply { margin-left: 8px; display: inline-block; white-space: nowrap; }
         .epx-basis { margin-left: auto; opacity: 0.7; }
       `}</style>
     </section>

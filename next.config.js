@@ -66,6 +66,10 @@ const getSecurityHeaders = () => {
     "https://vercel.live",
     "https://*.vercel.live",
     "https://static.cloudflareinsights.com",
+    // @vercel/analytics loads its script from here when Vercel's same-origin
+    // /_vercel/insights proxy isn't in front of it: always in development
+    // (script.debug.js), which the CSP blocked before.
+    "https://va.vercel-scripts.com",
   ];
 
   const connectSrcParts = [
@@ -80,6 +84,12 @@ const getSecurityHeaders = () => {
     // whether NEXT_PUBLIC_SPACETIME_URI was present at *build* time. The token
     // POST to https://maincloud.spacetimedb.com is already covered by `https:`.
     "wss://maincloud.spacetimedb.com",
+    // Privy's documented relays for external-wallet login (WalletConnect and
+    // Coinbase Wallet). Like SpacetimeDB above, `wss:` is not covered by the
+    // bare `https:` source. https://docs.privy.io/security/implementation-guide/content-security-policy
+    "wss://relay.walletconnect.com",
+    "wss://relay.walletconnect.org",
+    "wss://www.walletlink.org",
   ];
 
   // Local self-hosted SpacetimeDB (ws://) needs both the WebSocket origin and
@@ -108,7 +118,12 @@ const getSecurityHeaders = () => {
     `connect-src ${connectSrcParts.join(" ")}`,
     "media-src 'self' https:",
     "object-src 'none'",
-    "frame-src 'self' https://accounts.google.com https://vercel.live https://*.vercel.live",
+    // Privy's embedded wallet runs in an auth.privy.io iframe (wallet init and
+    // eth_signTypedData_v4 on /shop and /account); WalletConnect's verify
+    // iframes back external wallets. Privy also lists child-src, but frame-src
+    // is set here and wins for frames, and a child-src with no worker-src
+    // would silently become the worker fallback.
+    "frame-src 'self' https://accounts.google.com https://vercel.live https://*.vercel.live https://auth.privy.io https://verify.walletconnect.com https://verify.walletconnect.org",
     "frame-ancestors 'none'",
     "upgrade-insecure-requests",
   ].join("; ");
