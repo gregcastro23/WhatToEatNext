@@ -29,10 +29,7 @@ import { parseAgentPlacement } from "@/utils/agentMonicaResolver";
 import { twoBodyMonica } from "@/utils/agentMonicaTwoBody";
 import { MONICA_EQUILIBRIUM } from "@/data/unified/alchemicalCalculations";
 import { fullChartMonica } from "@/utils/fullChartMonica";
-
-/** Max share of a population allowed to sit at φ before it is reported. φ means
- *  the engine DECLINED to compute; a rising share is a health signal (§18p). */
-const PHI_THRESHOLD = 0.10;
+import { evaluatePhiShares, type DriftPopulation } from "./lib/monicaDriftThresholds";
 
 /**
  * Agents allowed to exist with NO `user_profiles` row at all.
@@ -132,13 +129,13 @@ interface Tally {
   missing: number;
   wrongMethod: number;
 }
-const tally: Record<"single" | "phase" | "fullChart", Tally> = {
+const tally: Record<DriftPopulation, Tally> = {
   single: { checked: 0, drifted: 0, missing: 0, wrongMethod: 0 },
   phase: { checked: 0, drifted: 0, missing: 0, wrongMethod: 0 },
   fullChart: { checked: 0, drifted: 0, missing: 0, wrongMethod: 0 },
 };
 /** Stored values per population, for the φ-share assertion. */
-const values: Record<"single" | "phase" | "fullChart", number[]> = { single: [], phase: [], fullChart: [] };
+const values: Record<DriftPopulation, number[]> = { single: [], phase: [], fullChart: [] };
 let notAPlacementNoChart = 0;
 const examples: string[] = [];
 let unparseable = 0;
@@ -372,17 +369,16 @@ if (notAPlacementNoChart > NOT_A_PLACEMENT_BUDGET) {
 
 // 2. φ share per population. φ is the engine declining to compute; a rising
 //    share is a health signal that is otherwise invisible.
-console.log(`φ share per population (threshold ${(PHI_THRESHOLD * 100).toFixed(0)}%):`);
-for (const [k, xs] of Object.entries(values)) {
-  if (!xs.length) continue;
-  const phi = xs.filter((v) => Math.abs(v - MONICA_EQUILIBRIUM) < 1e-9).length;
-  const share = phi / xs.length;
-  console.log(`  ${k.padEnd(12)} ${phi} / ${xs.length} = ${(share * 100).toFixed(1)}%` +
-    (share > PHI_THRESHOLD ? "   *** ABOVE THRESHOLD ***" : ""));
-  if (share > PHI_THRESHOLD) {
-    problems.push(`${k}: φ share ${(share * 100).toFixed(1)}% exceeds ${(PHI_THRESHOLD * 100).toFixed(0)}%`);
-  }
+const phiEval = evaluatePhiShares(values, MONICA_EQUILIBRIUM);
+console.log("φ share per population:");
+for (const s of phiEval.summaries) {
+  console.log(
+    `  ${s.population.padEnd(12)} ${s.phiCount} / ${s.total} = ${(s.share * 100).toFixed(1)}% ` +
+      `(threshold ${(s.threshold * 100).toFixed(0)}%)` +
+      (s.exceeded ? "   *** ABOVE THRESHOLD ***" : ""),
+  );
 }
+problems.push(...phiEval.problems);
 
 // ── Two different things were being reported as one ─────────────────────────
 //
@@ -415,8 +411,9 @@ const MISSING_QUEUE_THRESHOLD = 150;
 // the two is reported loudly and passes.
 
 const defects = (t: Tally) => t.drifted + t.wrongMethod;
-const totalDefects =
-  defects(tally.single) + defects(tally.phase) + defects(tally.fullChart) + problems.length;
+const rowDefects =
+  defects(tally.single) + defects(tally.phase) + defects(tally.fullChart);
+const totalDefects = rowDefects + problems.length;
 const totalMissing = tally.single.missing + tally.phase.missing + tally.fullChart.missing;
 const queueOverflowed = totalMissing > MISSING_QUEUE_THRESHOLD;
 const bad = totalDefects + (queueOverflowed ? totalMissing : 0);
@@ -455,9 +452,9 @@ if (bad === 0) {
   // `monica_method = 'two-body'|'full-chart'`, which the
   // `monica_constant_single_body_only` CHECK rejects. A gate that reports a
   // problem and then names the wrong fix is worse than one that stays quiet.
-  if (totalDefects > 0) {
+  if (rowDefects > 0) {
     console.error(
-      `\n*** ${totalDefects} DEFECT(s): a stored value disagrees with a fresh\n` +
+      `\n*** ${rowDefects} DEFECT(s): a stored value disagrees with a fresh\n` +
         `    computation, or sits in the wrong column. Neither happens through\n` +
         `    ordinary operation — something overwrote a value it should not have.\n` +
         `    Remedy:\n` +
