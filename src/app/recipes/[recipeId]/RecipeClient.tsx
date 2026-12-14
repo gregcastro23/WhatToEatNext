@@ -1020,6 +1020,8 @@ export default function RecipeClient({ recipe, recommendedSauces, recommendedRec
             fill
             sizes="100vw"
             priority
+            fetchPriority="high"
+            unoptimized={heroImageUrl.toLowerCase().endsWith(".webp")}
             onError={() => setHeroImageFailed(true)}
             className="object-cover"
           />

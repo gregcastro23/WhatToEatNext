@@ -165,20 +165,22 @@ function attachResizeAndLoop(
   refs: StageMutableRefs,
   shouldStop: () => boolean,
   setRafId: (id: number) => void,
-): { readonly observer: ResizeObserver | null; readonly startLoop: () => void } {
-  const handleResize = (): void => {
+): { readonly stopResize: () => void; readonly startLoop: () => void } {
+  let lastW = 0; let lastH = 0; let resizeRaf: number | null = null;
+  const applyResize = (): void => {
+    if (shouldStop()) return;
     const rect = wrap.getBoundingClientRect();
-    const width = Math.max(240, Math.floor(rect.width || 600));
-    const height = Math.max(220, Math.floor(rect.height || 280));
-    session.camera.aspect = width / height;
-    session.camera.updateProjectionMatrix();
-    session.renderer.setSize(width, height, false);
+    const w = Math.max(240, Math.floor(rect.width || 600));
+    const h = Math.max(220, Math.floor(rect.height || 280));
+    if (w === lastW && h === lastH) return;
+    lastW = w; lastH = h; session.camera.aspect = w / h; session.camera.updateProjectionMatrix(); session.renderer.setSize(w, h, false);
   };
-  handleResize();
-
-  const observer = typeof ResizeObserver === "function" ? new ResizeObserver(handleResize) : null;
+  applyResize();
+  const observer = typeof ResizeObserver === "function" ? new ResizeObserver(() => {
+    if (resizeRaf !== null || shouldStop()) return;
+    if (typeof requestAnimationFrame === "function") { resizeRaf = requestAnimationFrame(() => { resizeRaf = null; applyResize(); }); } else { applyResize(); }
+  }) : null;
   observer?.observe(wrap);
-
   let lastTs = performance.now();
   const tick = (ts: number): void => {
     if (shouldStop() || !refs.sceneRef.current || !refs.cameraRef.current) return;
@@ -188,12 +190,9 @@ function attachResizeAndLoop(
     session.renderer.render(refs.sceneRef.current, refs.cameraRef.current);
     setRafId(requestAnimationFrame(tick));
   };
-  const startLoop = (): void => {
-    lastTs = performance.now();
-    setRafId(requestAnimationFrame(tick));
-  };
+  const startLoop = (): void => { lastTs = performance.now(); setRafId(requestAnimationFrame(tick)); };
   startLoop();
-  return { observer, startLoop };
+  return { stopResize: (): void => { if (resizeRaf !== null) { cancelAnimationFrame(resizeRaf); resizeRaf = null; } observer?.disconnect(); }, startLoop };
 }
 
 interface MountedSessionHandles {
@@ -252,7 +251,7 @@ function wireSessionLifecycle(
   return (): void => {
     handles.disposed = true;
     if (handles.rafId !== null) cancelAnimationFrame(handles.rafId);
-    loop.observer?.disconnect();
+    loop.stopResize();
     detachContext();
     disposeSessionResources(session, refs, envTarget);
   };

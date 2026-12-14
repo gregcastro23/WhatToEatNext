@@ -102,3 +102,12 @@ describe("the login page sign-in button", () => {
     });
   });
 });
+
+describe("the login page initial paint (LCP)", () => {
+  it("renders the sign-in heading and Google button immediately while session status is loading", () => {
+    mockStatus = "loading";
+    render(<LoginPage />);
+    expect(screen.getByRole("heading", { name: "Alchm.kitchen" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /continue with google/i })).toBeInTheDocument();
+  });
+});
