@@ -18,7 +18,7 @@ const getShopItemMock = jest.fn();
 const hasActivePurchaseMock = jest.fn();
 const getDatabaseUserFromRequestMock = jest.fn();
 const esmsOnchainConfiguredMock = jest.fn();
-const readEsmsRedeemedMock = jest.fn();
+const proveShopBurnMock = jest.fn();
 
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -34,7 +34,6 @@ jest.mock("@/lib/auth/validateRequest", () => ({
 
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => esmsOnchainConfiguredMock(),
-  readEsmsRedeemed: (...args: unknown[]) => readEsmsRedeemedMock(...args),
   readEsmsBalances: jest.fn().mockResolvedValue({ spirit: 100n, essence: 100n, matter: 100n, substance: 100n }),
   buildRedeemAuthChallenge: jest.fn().mockReturnValue("0xchallenge"),
 }));
@@ -44,6 +43,11 @@ jest.mock("@/lib/esms-chain/redeemer", () => ({
   toOnchainAmounts: jest.fn().mockReturnValue([0n, 0n, 0n, 0n]),
   verifyRedeem: jest.fn(),
   redeemEsmsFor: jest.fn(),
+}));
+
+jest.mock("@/lib/economy/shopBurnProof", () => ({
+  ...jest.requireActual("@/lib/economy/shopBurnProof"),
+  proveShopBurn: (...args: unknown[]) => proveShopBurnMock(...args),
 }));
 
 jest.mock("@/lib/database", () => ({
@@ -65,7 +69,7 @@ describe("POST /api/economy/shop/purchase isOneTime null-guard regression", () =
       walletAddress: "0x1234567890123456789012345678901234567890",
     });
     esmsOnchainConfiguredMock.mockReturnValue(true);
-    readEsmsRedeemedMock.mockResolvedValue(false);
+    proveShopBurnMock.mockResolvedValue({ state: "unredeemed" });
   });
 
   it("treats null isOneTime as true, triggering alreadyOwned check if active purchase exists", async () => {

@@ -68,6 +68,7 @@ jobs:
       TOKEN_DEBIT_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       CLAIM_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
       RECIPE_MINT_LEDGER_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
+      SHOP_GRANT_TEST_DATABASE_URL: postgresql://postgres:postgres@127.0.0.1:5432/cosmic_refund_test
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
@@ -106,6 +107,11 @@ jobs:
         run: |
           test -n "$RECIPE_MINT_LEDGER_TEST_DATABASE_URL"
           bun run jest --runInBand --runTestsByPath src/services/__tests__/recipeNftMintLedger.postgres.test.ts
+      - name: A shop order is granted once, and only for a burn that pays for it
+        # The suite skips without its database, so an empty variable fails the step.
+        run: |
+          test -n "$SHOP_GRANT_TEST_DATABASE_URL"
+          bun run jest --runInBand --runTestsByPath src/services/__tests__/shopBurnGrant.postgres.test.ts
 
   # The deployed backend, executed. The Python steps in fabricated-fallback-scan read the source or run extracted handlers
   # against stand-ins; none imports the app or runs a migration, so a bad import, a package requirements.txt does not install,

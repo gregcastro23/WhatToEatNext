@@ -16,8 +16,8 @@ export function normalizeRepeatableNonce(raw: string | number | undefined): stri
 /**
  * The bytes32 order id that guards BOTH the on-chain burn
  * (EsmsToken.redeemedOrders) and the entitlement grant. One-time items pass an
- * empty nonce, so a re-purchase reconciles to the same order (the same string
- * chainReconcileService's oneTimeOrderId hashes); repeatable items fold in
+ * empty nonce, so a re-purchase reconciles to the same order (the order the
+ * hourly heal in src/services/shopBurnHeal.ts recomputes); repeatable items fold in
  * their per-attempt nonce, so two distinct purchases never share an order.
  */
 export function shopOrderId(userId: string, slug: string, nonce: string): Hex {

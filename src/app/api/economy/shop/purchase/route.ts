@@ -1,9 +1,10 @@
 /**
  * POST /api/economy/shop/purchase: buy a Bazaar item by BURNING the buyer's
  * claimed on-chain ESMS (EsmsToken.redeemFor, sponsored by the settlement
- * wallet). The burn is the payment and the source of truth; the entitlement
- * row is granted only after the {Redeemed} receipt for this exact order id
- * verifies.
+ * wallet). The burn is the payment and the source of truth: an entitlement is
+ * granted only for a {Redeemed} event that PAYS for this exact order, burned
+ * from the buyer's wallet with exactly the item's ids and amounts. A merely
+ * redeemed order id proves nothing (EsmsToken.redeem accepts any amounts).
  *
  * Two steps: a POST without a signature returns an EIP-712
  * RedeemAuthorization challenge (`mode: "sign"`); a POST with
@@ -15,22 +16,19 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { isHex } from "viem";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
-import { formatStoredLedgerEsms } from "@/lib/economy/esmsQuantization";
+import { proveShopBurn, shopBurnAmounts } from "@/lib/economy/shopBurnProof";
 import { grantShopEntitlement, resolveBuyerWallet } from "@/lib/economy/shopEntitlement";
 import { isShopItemFulfillable } from "@/lib/economy/shopFulfillment";
 import { normalizeRepeatableNonce, shopOrderId } from "@/lib/economy/shopOrder";
-import {
-  buildRedeemAuthChallenge,
-  esmsOnchainConfigured,
-  readEsmsBalances,
-  readEsmsRedeemed,
-} from "@/lib/esms-chain/contract";
+import { buildRedeemAuthChallenge, esmsOnchainConfigured, readEsmsBalances } from "@/lib/esms-chain/contract";
 import {
   redeemEsmsFor,
   redeemerConfigured,
   toOnchainAmounts,
   verifyRedeem,
+  type EsmsAmounts,
 } from "@/lib/esms-chain/redeemer";
+import type { RedeemProof } from "@/lib/esms-chain/redeemProof";
 import { _logger } from "@/lib/logger";
 import {
   EconomyShopPurchaseRequestSchema,
@@ -48,20 +46,13 @@ const SIGNATURE_PATTERN = /^0x[0-9a-fA-F]+$/;
 
 type ShopItemRow = NonNullable<Awaited<ReturnType<typeof tokenEconomy.getShopItem>>>;
 
-interface LedgerAmounts {
-  spirit: string;
-  essence: string;
-  matter: string;
-  substance: string;
-}
-
 interface PurchaseContext {
   userId: string;
   item: ShopItemRow;
   isOneTime: boolean;
   wallet: Address;
   orderId: Hex;
-  amounts: LedgerAmounts;
+  amounts: EsmsAmounts;
 }
 
 type Gate = { response: NextResponse } | { isOneTime: boolean; nonce: string };
@@ -124,14 +115,9 @@ async function gateItem(
   return { isOneTime, nonce };
 }
 
-function quantize(item: ShopItemRow): LedgerAmounts | null {
+function quantize(item: ShopItemRow): EsmsAmounts | null {
   try {
-    return {
-      spirit: formatStoredLedgerEsms(item.costSpirit),
-      essence: formatStoredLedgerEsms(item.costEssence),
-      matter: formatStoredLedgerEsms(item.costMatter),
-      substance: formatStoredLedgerEsms(item.costSubstance),
-    };
+    return shopBurnAmounts(item);
   } catch (err) {
     _logger.error("[api/shop/purchase] invalid item ESMS cost for quantization:", err);
     return null;
@@ -167,7 +153,7 @@ async function buildContext(
 /**
  * Grant after a VERIFIED burn. A failed write is reported as pending, never
  * as complete: the burn already happened, and a retry with the same order id
- * reconciles through `redeemedOrders` without burning again.
+ * reconciles through the burn's {Redeemed} event without burning again.
  */
 async function finishGrant(
   ctx: PurchaseContext,
@@ -187,13 +173,38 @@ async function finishGrant(
   return NextResponse.json({ ...base, ok: true });
 }
 
-async function alreadyRedeemed(orderId: Hex): Promise<boolean> {
+const REDEEM_MISMATCH =
+  "This order is already redeemed on-chain, but not by a burn of this item's price from your wallet. Nothing was granted or burned.";
+const REDEEM_UNVERIFIED =
+  "This order is already redeemed on-chain, but its burn couldn't be checked just now. Nothing was granted; retry shortly.";
+
+/** The order's on-chain proof, or null when its state can't be read at all. */
+async function readProof(ctx: PurchaseContext): Promise<RedeemProof | null> {
   try {
-    return await readEsmsRedeemed(orderId);
+    return await proveShopBurn({ orderId: ctx.orderId, wallet: ctx.wallet, amounts: ctx.amounts });
   } catch (err) {
-    _logger.warn("[api/shop/purchase] redeemedOrders read failed:", err);
-    return false;
+    _logger.warn("[api/shop/purchase] the order's on-chain state could not be read:", err);
+    return null;
   }
+}
+
+/**
+ * Before any new burn, an order already redeemed on-chain is granted only when
+ * its {Redeemed} event pays for it. Null when the order id is still free, or
+ * when its state can't be read: the burn path then fails closed, because
+ * redeemFor reverts on a redeemed order id.
+ */
+async function reconcile(ctx: PurchaseContext): Promise<NextResponse | null> {
+  const proof = await readProof(ctx);
+  if (proof?.state === "paid") return finishGrant(ctx, { reconciled: true });
+  if (proof?.state === "mismatch") {
+    return NextResponse.json({ error: REDEEM_MISMATCH, code: "redeem_mismatch" }, { status: 409 });
+  }
+  if (proof?.state === "unverified") {
+    _logger.error("[api/shop/purchase] a redeemed order could not be verified:", proof.reason);
+    return NextResponse.json({ error: REDEEM_UNVERIFIED, code: "redeem_unverified", retryable: true }, { status: 502 });
+  }
+  return null;
 }
 
 function signChallenge(ctx: PurchaseContext): NextResponse {
@@ -213,7 +224,7 @@ function signChallenge(ctx: PurchaseContext): NextResponse {
 }
 
 async function settleClientBurn(ctx: PurchaseContext, txHash: Hex): Promise<NextResponse> {
-  const ok = await verifyRedeem({ txHash, orderId: ctx.orderId, from: ctx.wallet });
+  const ok = await verifyRedeem({ txHash, orderId: ctx.orderId, from: ctx.wallet, amounts: ctx.amounts });
   if (!ok) {
     return NextResponse.json({ error: "Could not verify the on-chain ESMS burn.", code: "verify_failed" }, { status: 502 });
   }
@@ -228,12 +239,12 @@ async function settleSponsoredBurn(ctx: PurchaseContext, sig: Hex, deadline: big
     _logger.error("[api/shop/purchase] sponsored burn failed:", err);
     return NextResponse.json({ error: "On-chain ESMS burn failed.", code: "burn_failed", retryable: true }, { status: 502 });
   }
-  // Never grant on an unverified send: require the {Redeemed} event for this
-  // exact order id. A receipt timeout is safe to retry because redeemedOrders
-  // reconciles at the top of the next attempt.
+  // Never grant on an unverified send: require the {Redeemed} event that pays
+  // for this exact order. A receipt timeout is safe to retry: the next
+  // attempt's reconcile finds the burn's event and grants without burning.
   let burned = false;
   try {
-    burned = await verifyRedeem({ txHash: burnTx, orderId: ctx.orderId, from: ctx.wallet });
+    burned = await verifyRedeem({ txHash: burnTx, orderId: ctx.orderId, from: ctx.wallet, amounts: ctx.amounts });
   } catch (err) {
     _logger.error("[api/shop/purchase] burn receipt verification failed:", err);
   }
@@ -250,7 +261,8 @@ async function runPurchase(
   ctx: PurchaseContext,
   body: ParsedEconomyShopPurchaseRequest,
 ): Promise<NextResponse> {
-  if (await alreadyRedeemed(ctx.orderId)) return finishGrant(ctx, { reconciled: true });
+  const reconciled = await reconcile(ctx);
+  if (reconciled) return reconciled;
   const txHash = asTxHash(body.txHash);
   if (txHash) return settleClientBurn(ctx, txHash);
   if (!redeemerConfigured()) {
