@@ -31,7 +31,15 @@ import { getPlanetaryDayCharacteristics } from "@/utils/planetaryDayRecommendati
 
 const RecipeBuilderPanel = dynamic(
   () => import("@/components/recipe-builder/RecipeBuilderPanel"),
-  { ssr: false },
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        className="min-h-[320px] rounded-3xl border border-white/10 bg-white/[0.02]"
+      />
+    ),
+  },
 );
 const RecipeSuggestionCarousel = dynamic(
   () => import("@/components/recipe-builder/RecipeSuggestionCarousel"),

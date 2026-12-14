@@ -4,15 +4,11 @@
 
 import { ASSET_DOMAIN } from "@/constants";
 
-const upgradeIngredientPngToWebp = (path: string): string => {
-  if (
-    (path.startsWith("ingredients/") || path.startsWith("/api/assets/ingredients/")) &&
-    path.toLowerCase().endsWith(".png")
-  ) {
-    return `${path.slice(0, -4)}.webp`;
-  }
-  return path;
-};
+const R2_RASTER_PNG_RE =
+  /^((?:https:\/\/assets\.alchm\.kitchen\/|\/api\/assets\/)?(?:ingredients|recipes)\/[^/?#]+)\.png$/i;
+
+export const upgradeR2RasterPngToWebp = (path: string): string =>
+  path.replace(R2_RASTER_PNG_RE, "$1.webp");
 
 /**
  * Construct an asset URL (R2 bucket objects)
@@ -20,10 +16,10 @@ const upgradeIngredientPngToWebp = (path: string): string => {
 export const getAssetUrl = (path: string | null | undefined): string | undefined => {
   if (!path) return undefined;
 
-  // If it's already an absolute URL, return it
-  if (path.startsWith("http")) return path;
+  const normalized = upgradeR2RasterPngToWebp(path);
 
-  const normalized = upgradeIngredientPngToWebp(path);
+  // If it's already an absolute URL, return it
+  if (normalized.startsWith("http")) return normalized;
 
   // If it's a relative path starting with common asset folders, prefix with ASSET_DOMAIN
   if (

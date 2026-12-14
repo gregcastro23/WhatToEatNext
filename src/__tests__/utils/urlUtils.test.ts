@@ -3,7 +3,8 @@
  * server-side self-fetches from hitting Vercel's Deployment Protection
  * gate on the deployment URL.
  */
-import { getSelfBaseUrl } from "@/utils/urlUtils";
+import { ASSET_DOMAIN } from "@/constants";
+import { getAssetUrl, getSelfBaseUrl, upgradeR2RasterPngToWebp } from "@/utils/urlUtils";
 
 describe("getSelfBaseUrl", () => {
   const ENV_KEYS = [
@@ -71,5 +72,46 @@ describe("getSelfBaseUrl", () => {
   it("honors PORT in localhost fallback", () => {
     process.env.PORT = "4001";
     expect(getSelfBaseUrl()).toBe("http://localhost:4001");
+  });
+});
+
+describe("getAssetUrl & upgradeR2RasterPngToWebp", () => {
+  const SAMPLE_UUID = "09595b34-3c4a-443f-bade-6c71eeeecfdc";
+
+  it("upgrades absolute and relative R2 recipe and ingredient .png URLs to .webp", () => {
+    expect(getAssetUrl(`https://assets.alchm.kitchen/recipes/${SAMPLE_UUID}.png`)).toBe(
+      `https://assets.alchm.kitchen/recipes/${SAMPLE_UUID}.webp`,
+    );
+    expect(getAssetUrl("https://assets.alchm.kitchen/ingredients/garlic.png")).toBe(
+      "https://assets.alchm.kitchen/ingredients/garlic.webp",
+    );
+    expect(getAssetUrl(`recipes/${SAMPLE_UUID}.png`)).toBe(
+      `${ASSET_DOMAIN}/recipes/${SAMPLE_UUID}.webp`,
+    );
+    expect(getAssetUrl("ingredients/vanilla.png")).toBe(
+      `${ASSET_DOMAIN}/ingredients/vanilla.webp`,
+    );
+    expect(getAssetUrl(`/api/assets/recipes/${SAMPLE_UUID}.png`)).toBe(
+      `/api/assets/recipes/${SAMPLE_UUID}.webp`,
+    );
+    expect(getAssetUrl("/api/assets/ingredients/garlic.png")).toBe(
+      "/api/assets/ingredients/garlic.webp",
+    );
+    expect(upgradeR2RasterPngToWebp(`recipes/${SAMPLE_UUID}.PNG`)).toBe(
+      `recipes/${SAMPLE_UUID}.webp`,
+    );
+  });
+
+  it("preserves nested R2 .png paths (NFTs, avatars) and external URLs unchanged", () => {
+    expect(getAssetUrl("https://assets.alchm.kitchen/recipes/nft/recipe-1.png")).toBe(
+      "https://assets.alchm.kitchen/recipes/nft/recipe-1.png",
+    );
+    expect(getAssetUrl("https://assets.alchm.kitchen/avatars/u/abc.png")).toBe(
+      "https://assets.alchm.kitchen/avatars/u/abc.png",
+    );
+    expect(getAssetUrl("https://example.com/recipes/x.png")).toBe(
+      "https://example.com/recipes/x.png",
+    );
+    expect(getAssetUrl(null)).toBeUndefined();
   });
 });

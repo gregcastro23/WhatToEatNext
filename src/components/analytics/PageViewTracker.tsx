@@ -25,6 +25,10 @@ import {
   normalizeInteractionTag,
 } from "@/lib/analytics/interactionClassify";
 import { isOperatorPath } from "@/lib/analytics/operatorPath";
+import {
+  classifySlowLcpBucket,
+  isBenignRuntimeErrorMessage,
+} from "@/lib/analytics/webVitalsHelpers";
 
 const ENDPOINT = "/api/track/pageview";
 const FEEDBACK_ENDPOINT = "/api/track/feedback";
@@ -303,7 +307,11 @@ function extractDelegatedTag(target: Element, currentPathname: string): string |
 const INTERACTIVE_SELECTOR =
   "[data-track], a[href], button, [role='button'], [role='tab'], [role='menuitem'], summary, input, select, textarea, label, [contenteditable='true']";
 
-function attachWebVitalsObservers(routeSlug: string): () => void {
+function attachWebVitalsObservers(
+  routeSlug: string,
+  isInitialNavigation: boolean,
+  getFirstHiddenAtMs: () => number,
+): () => void {
   if (typeof PerformanceObserver === "undefined") {
     return (): void => {};
   }
@@ -312,21 +320,23 @@ function attachWebVitalsObservers(routeSlug: string): () => void {
   let recordedLcp = false;
   let inpCount = 0;
 
-  try {
-    lcpObserver = new PerformanceObserver((list) => {
-      if (recordedLcp) return;
-      for (const entry of list.getEntries()) {
-        if (entry.startTime > 2500) {
+  if (isInitialNavigation) {
+    try {
+      lcpObserver = new PerformanceObserver((list) => {
+        if (recordedLcp) return;
+        const entries = list.getEntries();
+        const latest = entries[entries.length - 1];
+        if (!latest) return;
+        const bucket = classifySlowLcpBucket(latest.startTime, getFirstHiddenAtMs());
+        if (bucket) {
           recordedLcp = true;
-          const bucket = entry.startTime > 4000 ? "gt4000ms" : "gt2500ms";
           dispatchViewAction(`perf:slow_lcp:${routeSlug}:${bucket}`, false);
-          break;
         }
-      }
-    });
-    lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
-  } catch {
-    lcpObserver = null;
+      });
+      lcpObserver.observe({ type: "largest-contentful-paint", buffered: true });
+    } catch {
+      lcpObserver = null;
+    }
   }
 
   try {
@@ -340,7 +350,7 @@ function attachWebVitalsObservers(routeSlug: string): () => void {
         }
       }
     });
-    inpObserver.observe({ type: "event", buffered: true });
+    inpObserver.observe({ type: "event", buffered: isInitialNavigation });
   } catch {
     inpObserver = null;
   }
@@ -353,6 +363,9 @@ function attachWebVitalsObservers(routeSlug: string): () => void {
 
 function onWindowErrorEvent(event: ErrorEvent): void {
   const msg = event.error instanceof Error ? event.error.name : event.message;
+  if (isBenignRuntimeErrorMessage(event.message) || isBenignRuntimeErrorMessage(msg) || !msg) {
+    return;
+  }
   trackClientError("runtime", msg);
 }
 
@@ -409,6 +422,7 @@ interface ActiveViewState {
 export default function PageViewTracker(): null {
   const pathname = usePathname();
   const firstView = useRef(true);
+  const firstHiddenTimeRef = useRef<number>(Number.POSITIVE_INFINITY);
   const lastSent = useRef<{ path: string; at: number } | null>(null);
   const activeView = useRef<ActiveViewState | null>(null);
   const lastDelegated = useRef<{ tag: string; at: number } | null>(null);
@@ -508,6 +522,10 @@ export default function PageViewTracker(): null {
     }
 
     const isVisible = typeof document === "undefined" || document.visibilityState === "visible";
+    const isInitialNavigation = firstView.current;
+    if (isInitialNavigation && !isVisible) {
+      firstHiddenTimeRef.current = 0;
+    }
 
     activeView.current = {
       viewId,
@@ -548,6 +566,8 @@ export default function PageViewTracker(): null {
       if (!v) return;
       const ts = Date.now();
       if (document.visibilityState === "hidden") {
+        const perfNow = typeof performance !== "undefined" ? performance.now() : 0;
+        firstHiddenTimeRef.current = Math.min(firstHiddenTimeRef.current, perfNow);
         if (v.visibleSince !== null) {
           v.accumulatedMs = Math.min(MAX_DURATION_MS, v.accumulatedMs + Math.max(0, ts - v.visibleSince));
           v.visibleSince = null;
@@ -672,7 +692,11 @@ export default function PageViewTracker(): null {
       dispatchViewAction(tag, false);
     };
 
-    const disconnectWebVitals = attachWebVitalsObservers(routeSlug);
+    const disconnectWebVitals = attachWebVitalsObservers(
+      routeSlug,
+      isInitialNavigation,
+      () => firstHiddenTimeRef.current,
+    );
 
     const timer = window.setInterval(() => {
       const v = activeView.current;
