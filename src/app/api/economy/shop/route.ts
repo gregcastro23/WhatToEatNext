@@ -9,11 +9,16 @@
  * Internal rows (recipe-nft-mint, priced per recipe by /api/recipes/mint) are
  * never listed. `fulfillable` says whether an on-chain burn on /shop can buy
  * the item (src/lib/economy/shopFulfillment.ts).
+ *
+ * `liveCost` is the off-chain price `POST /api/economy/purchase` would debit
+ * this viewer right now (src/lib/economy/purchaseQuote.ts): personalized by a
+ * signed-in viewer's natal chart, the global rate for everyone else.
  */
 
 import { NextResponse } from "next/server";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
-import { applyLivePricing, getLivePricingContext } from "@/lib/economy/livePricing";
+import type { PersonalizedPricingContext } from "@/lib/economy/livePricing";
+import { liveCostOf, pricingFor, storedCostOf } from "@/lib/economy/purchaseQuote";
 import { isShopItemFulfillable, isStorefrontListed } from "@/lib/economy/shopFulfillment";
 import { _logger } from "@/lib/logger";
 import type { ShopItemWire } from "@/lib/validation/shopResponseSchemas";
@@ -83,16 +88,11 @@ function covers(balances: Balances | null, cost: Coins): boolean {
 
 function toCatalogItem(
   item: ShopListRow,
-  multiplier: number,
+  pricing: PersonalizedPricingContext,
   viewer: Viewer,
 ): CatalogItem {
-  const baseCost: Coins = {
-    spirit: item.costSpirit,
-    essence: item.costEssence,
-    matter: item.costMatter,
-    substance: item.costSubstance,
-  };
-  const liveCost = applyLivePricing(baseCost, multiplier);
+  const baseCost = storedCostOf(item);
+  const liveCost = liveCostOf(item, pricing);
   const isOneTime = item.isOneTime ?? true;
   return {
     id: item.id,
@@ -120,13 +120,13 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         ...(category !== "all" ? { category } : {}),
         onlyActive: true,
       }),
-      getLivePricingContext(),
+      pricingFor(user),
       user ? readViewer(user.id) : Promise.resolve(SIGNED_OUT),
     ]);
 
     const shopItems = items
       .filter((item) => isStorefrontListed(item.slug))
-      .map((item) => toCatalogItem(item, pricing.multiplier, viewer));
+      .map((item) => toCatalogItem(item, pricing, viewer));
 
     return NextResponse.json({
       success: true,
