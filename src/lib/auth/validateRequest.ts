@@ -11,7 +11,6 @@ import { NextResponse } from "next/server";
 import { isAdminEmail } from "@/lib/auth/adminEmails";
 import { resolveAgentsBridgeUser } from "@/lib/auth/agentsBridge";
 import { UserRole } from "@/lib/auth/roles";
-import { applyRequestAuthOrigin } from "@/lib/auth/runtimeOrigin";
 import { _logger } from "@/lib/logger";
 import type { UserWithProfile } from "@/services/userDatabaseService";
 import type { NextRequest } from "next/server";
@@ -269,9 +268,6 @@ function allowlistedRoles(roles: string[], email: string | null | undefined): st
 export async function validateRequest(
   request: NextRequest,
 ): Promise<{ user: TokenPayload } | { error: NextResponse }> {
-  // Ensure AUTH_URL is correctly set for the current request to avoid 401 mismatches
-  applyRequestAuthOrigin(request);
-
   // 1. Try NextAuth session first (dynamically imported for edge compatibility)
   try {
     const auth = await getAuth();
@@ -365,9 +361,6 @@ export async function validateAdminRequest(
 export async function getUserIdFromRequest(
   request: NextRequest,
 ): Promise<string | null> {
-  // Ensure AUTH_URL is correctly set for the current request
-  applyRequestAuthOrigin(request);
-
   // Try NextAuth session first (dynamically imported for edge compatibility)
   try {
     const auth = await getAuth();
@@ -453,9 +446,6 @@ export async function getUserIdFromRequest(
 export async function getDatabaseUserFromRequest(
   request: NextRequest,
 ): Promise<UserWithProfile | null> {
-  // Ensure AUTH_URL is correctly set for the current request
-  applyRequestAuthOrigin(request);
-
   const userId = await getUserIdFromRequest(request);
   let user: UserWithProfile | null = null;
 

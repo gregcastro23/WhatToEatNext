@@ -11,7 +11,7 @@
  */
 
 import { handlers } from "@/lib/auth/auth";
-import { applyRequestAuthOrigin } from "@/lib/auth/runtimeOrigin";
+import { authHandlerRequest } from "@/lib/auth/authHandlerRequest";
 import { scheduleTouchFromSessionResponse } from "@/lib/auth/sessionResponseTouch";
 import { deriveAuthRouteName } from "@/lib/observability/authRouteName";
 import { withObservability } from "@/lib/observability/withObservability";
@@ -37,8 +37,7 @@ const authObservability = {
 export const GET = withObservability(
   authObservability,
   async (request: NextRequest) => {
-    applyRequestAuthOrigin(request);
-    const response = await handlers.GET(request);
+    const response = await handlers.GET(authHandlerRequest(request));
     const { pathname } = request.nextUrl;
     if (pathname.endsWith("/session") && response.ok) {
       scheduleTouchFromSessionResponse(response, request);
@@ -49,9 +48,6 @@ export const GET = withObservability(
 
 export const POST = withObservability(
   authObservability,
-  async (request: NextRequest) => {
-    applyRequestAuthOrigin(request);
-    return handlers.POST(request);
-  },
+  async (request: NextRequest) => handlers.POST(authHandlerRequest(request)),
 );
 
