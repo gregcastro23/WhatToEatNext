@@ -2,13 +2,10 @@
  * Chain reconciliation — heals every seam between the Postgres ledgers and
  * the Base (Sepolia) contracts. Four independent jobs, each safe to re-run:
  *
- * 1. settleStaleClaims — pending esms_onchain_claims older than 30min: if the
- *    contract says claimed(claimId), mark minted; otherwise, if the claim's
- *    debit is in the ledger, re-send the mint (the contract's claimId
- *    uniqueness makes retries idempotent). A claim without a debit is closed,
- *    and so is one whose refund is already in the ledger: it is never minted.
- *    The mint goes to the user's current linked wallet, as in the route; a user
- *    with none leaves the claim waiting.
+ * 1. settleStaleClaims (src/services/esmsClaimSettler.ts) — pending
+ *    esms_onchain_claims: record as minted those the contract says are claimed,
+ *    and re-send the mint of one nobody has touched for 30 minutes when its
+ *    debit is in the ledger and its refund is not.
  * 2. healBurnedPurchases (src/services/shopBurnHeal.ts) — one-time shop items
  *    burn against a DETERMINISTIC orderId (keccak of shop:<user>:<slug>:), so
  *    "burned on-chain but never granted" is directly discoverable: recompute
@@ -16,8 +13,9 @@
  *    grant only an order whose {Redeemed} event pays for it (the user's
  *    wallet, the item's exact amounts).
  * 3. checkWalletInvariants — per wallet: on-chain balance must never EXCEED
- *    the sum of ledger-minted claims (burns only decrease it). A violation
- *    means tokens were minted outside the ledger → loud alert, no auto-fix.
+ *    the sum of the claims recorded for that wallet, minted or with a mint in
+ *    flight (burns only decrease it). A violation means tokens were minted
+ *    outside the ledger → loud alert, no auto-fix.
  * 4. backfillPendingNfts — recipe_nft_mints stuck in pending_chain (created
  *    before the registry deployed, or whose request died after the debit) or
  *    minting (a transaction was sent and never confirmed): settle each from the
@@ -26,43 +24,22 @@
  * Everything is capped per run and returns a summary the cron reports.
  */
 
-import { formatUnits, isAddress } from "viem";
+import { formatUnits } from "viem";
 import { executeQuery } from "@/lib/database";
-import { formatStoredLedgerEsms } from "@/lib/economy/esmsQuantization";
-import {
-  esmsOnchainConfigured,
-  readEsmsBalancesMany,
-  readEsmsClaimed,
-  type OnchainEsms,
-} from "@/lib/esms-chain/contract";
-import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint } from "@/lib/esms-chain/minter";
+import { esmsOnchainConfigured, readEsmsBalancesMany, type OnchainEsms } from "@/lib/esms-chain/contract";
 import { _logger } from "@/lib/logger";
 import { recipeNftEnabled } from "@/lib/recipe-nft/contract";
 import { defaultRecipient, mintRecipeOnChain, type MintOnChainResult } from "@/lib/recipe-nft/minter";
-import { holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
-import { closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
-import { esmsOnchainClaimService, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
 import { recipeNftMintService } from "@/services/recipeNftMintService";
-import {
-  walletInvariantsSql,
-  walletInvariantsTotalCountSql,
-} from "@/services/tokenEconomyQueries";
+import { walletInvariantsSql, walletInvariantsTotalCountSql } from "@/services/tokenEconomyQueries";
 import { getSelfBaseUrl } from "@/utils/urlUtils";
 import type { Address, Hex } from "viem";
 
+export { settleStaleClaims, type ClaimSettlerSummary } from "@/services/esmsClaimSettler";
 export { healBurnedPurchases, type BurnHealSummary } from "@/services/shopBurnHeal";
 
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 const HEX32 = /^0x[0-9a-fA-F]{64}$/;
-
-export interface ClaimSettlerSummary {
-  scanned: number;
-  reconciled: number; // claimed() was already true (marked minted), or never debited or already refunded (closed)
-  retried: number; // mint re-sent
-  held: number; // waiting for the user to link a wallet: nothing an operator can fix, so not a failure
-  failures: number;
-  firstError?: string;
-}
 
 export interface InvariantSummary {
   walletsChecked: number;
@@ -78,138 +55,6 @@ export interface NftBackfillSummary {
   minted: number;
   failures: number;
   firstError?: string;
-}
-
-/** Only a claim whose debit is in the ledger may be minted; others are closed or held. */
-async function mayMint(claim: EsmsOnchainClaim, summary: ClaimSettlerSummary): Promise<boolean> {
-  const recorded = await readClaimDebit(claim);
-  if (recorded === "recorded") return true;
-  const held = await holdUndebitedClaim(claim, recorded);
-  summary[held === "closed" ? "reconciled" : "failures"]++;
-  return false;
-}
-
-/**
- * A claim that is minted on-chain, or whose refund is in the ledger, is settled without a
- * send. True when the claim was settled or has to wait (counted in the summary). A claim that is
- * minted AND refunded (`double`), or whose row could not be closed, counts as a failure, which is
- * what raises the "ESMS claim settler" alert: nothing else samples every wallet.
- */
-async function settledWithoutSending(
-  claim: EsmsOnchainClaim,
-  mintedOnchain: boolean,
-  summary: ClaimSettlerSummary,
-): Promise<boolean> {
-  const refund = await closeClaimRefundedInLedger(claim, mintedOnchain);
-  if (refund === "unreadable" || refund === "unclosed") {
-    await esmsOnchainClaimService.recordError(
-      claim.id,
-      refund === "unreadable" ? "The claim's refund could not be read" : "The claim's refund is in the ledger but the claim could not be closed",
-    );
-    summary.failures++;
-    return true;
-  }
-  if (refund === "double") {
-    summary.failures++;
-    return true;
-  }
-  if (refund === "closed") {
-    summary.reconciled++;
-    return true;
-  }
-  if (!mintedOnchain) return false;
-  const recorded = await recordClaimMinted(claim);
-  summary[recorded === "closed" || recorded === "already" ? "reconciled" : "failures"]++;
-  return true;
-}
-
-/**
- * The wallet a re-sent claim is minted to: the user's CURRENT linked wallet, exactly as the route
- * resolves it (the claim id carries no recipient commitment). Null when they have none. Both senders
- * must agree, since the first transaction to mine decides where the soulbound coins land, and the
- * route sends nothing for a user with no wallet: the coins are not minted to a wallet the user has
- * unlinked, which they may no longer hold and the wallet check no longer audits.
- */
-async function recipientOf(claim: EsmsOnchainClaim): Promise<Address | null> {
-  const current = await executeQuery<{ wallet_address: string | null }>(
-    "SELECT wallet_address FROM users WHERE id = $1",
-    [claim.userId],
-  );
-  const wallet = current.rows[0]?.wallet_address;
-  return wallet && isAddress(wallet, { strict: false }) ? wallet : null;
-}
-
-/** Settle one stale claim: record what the chain and the ledger already say, or re-send its mint. */
-async function settleStaleClaim(claim: EsmsOnchainClaim, summary: ClaimSettlerSummary): Promise<void> {
-  const mintedOnchain = await readEsmsClaimed(claim.claimId);
-  if (!mintedOnchain && !(await mayMint(claim, summary))) return;
-  if (await settledWithoutSending(claim, mintedOnchain, summary)) return;
-  // The mint is still owed. Closing a claim needs neither the minter nor the user's wallet; sending does.
-  if (!minterConfigured()) {
-    summary.failures++;
-    summary.firstError ??= "ESMS minter not configured";
-    return;
-  }
-  const recipient = await recipientOf(claim);
-  if (!recipient) {
-    // Not a failure: no operator can link the user's wallet. The claim waits, as it does for the route,
-    // and is counted so the heartbeat shows how many do.
-    await esmsOnchainClaimService.recordError(claim.id, "The user has no linked wallet; the claim waits until one is linked");
-    summary.held++;
-    return;
-  }
-  const amounts = {
-    spirit: formatStoredLedgerEsms(claim.amounts.spirit),
-    essence: formatStoredLedgerEsms(claim.amounts.essence),
-    matter: formatStoredLedgerEsms(claim.amounts.matter),
-    substance: formatStoredLedgerEsms(claim.amounts.substance),
-  };
-  const preflight = await preflightEsmsClaimMint({
-    to: recipient,
-    claimId: claim.claimId,
-    amounts,
-  });
-  if (!preflight.ok) {
-    await esmsOnchainClaimService.recordError(claim.id, `reconcile: ${preflight.reason}`);
-    summary.failures++;
-    summary.firstError ??= preflight.reason;
-    return;
-  }
-  // Another sender may be settling this claim right now; it sends only with the slot.
-  if (!(await esmsOnchainClaimService.acquireSendSlot(claim.id))) return;
-  // Not on-chain → re-send with the SAME claimId (contract-idempotent).
-  // Confirmation is next run's job: claimed() flips once it mines.
-  const txHash = await mintEsmsClaim({
-    to: recipient,
-    claimId: claim.claimId,
-    amounts,
-  });
-  await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
-  summary.retried++;
-}
-
-/** 1. Settle in-flight ESMS claims the request path lost track of on a specific rail. */
-export async function settleStaleClaims(rail: string, limit = 25): Promise<ClaimSettlerSummary> {
-  const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 };
-  if (rail.startsWith("eip155:") && !esmsOnchainConfigured()) return summary;
-  if (rail.startsWith("solana:")) {
-    // Solana settlement is handled by ASOL worker; WTEN does not hold Solana signing keys.
-    return summary;
-  }
-
-  const stale = await esmsOnchainClaimService.listStalePending(30, limit, rail);
-  for (const claim of stale) {
-    summary.scanned++;
-    try {
-      await settleStaleClaim(claim, summary);
-    } catch (err) {
-      const msg = err instanceof Error ? err.message : String(err);
-      summary.failures++;
-      summary.firstError ??= msg;
-      await esmsOnchainClaimService.recordError(claim.id, `reconcile: ${msg}`);
-    }
-  }
-  return summary;
 }
 
 interface InvariantRow {
@@ -250,7 +95,7 @@ async function readInvariantRows(rail: string, maxWallets: number, summary: Inva
 }
 
 /**
- * 3. On-chain balance must never exceed what the claim ledger minted.
+ * 3. On-chain balance must never exceed what the claim ledger minted to that wallet, or is minting.
  *
  * Scoped to EVM/Base contracts (`readEsmsBalancesMany` — one batched
  * balanceOfBatch for every wallet — with 18-dp `formatUnits` and

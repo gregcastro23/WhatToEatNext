@@ -100,11 +100,12 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
 
     // A completed cron with failed reads or grants did not complete its audit.
     // Keep counts in the heartbeat so /admin/jobs shows the actual coverage.
-    const auditFailed = claims.failures + shop.failures + invariants.failures + nfts.failures > 0;
+    const auditFailed =
+      claims.failures + shop.failures + invariants.failures + nfts.failures > 0 || claims.listError !== undefined;
     await recordCronRun("chain-reconcile", {
       status: auditFailed ? "failure" : "success",
       startedAt,
-      ...(auditFailed ? { error: claims.firstError ?? shop.firstError ?? invariants.firstError ?? nfts.firstError ?? "Chain audit had failed reads or writes" } : {}),
+      ...(auditFailed ? { error: claims.firstError ?? claims.listError ?? shop.firstError ?? invariants.firstError ?? nfts.firstError ?? "Chain audit had failed reads or writes" } : {}),
       details: {
         claims,
         shop,

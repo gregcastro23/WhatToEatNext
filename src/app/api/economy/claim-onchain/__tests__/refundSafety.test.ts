@@ -345,7 +345,7 @@ describe("when a pending claim is found", () => {
     expect(res.status).toBe(202);
     // The lease is 90 s; a client that retries sooner is told when to.
     expect(await res.json()).toMatchObject({ success: false, code: "mint_pending", retryable: true, retryAfterSeconds: 90 });
-    expect(mockAcquireSendSlot).toHaveBeenCalledWith("claim-row-9");
+    expect(mockAcquireSendSlot).toHaveBeenCalledWith("claim-row-9", WALLET);
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
   });
 
@@ -357,6 +357,17 @@ describe("when a pending claim is found", () => {
     expect(mockAcquireSendSlot.mock.invocationCallOrder[0]).toBeLessThan(
       mockMintEsmsClaim.mock.invocationCallOrder[0] ?? -Infinity,
     );
+  });
+
+  it("mints to the wallet linked now, and has the claim record it in place of the one it was opened for", async () => {
+    const linkedNow = "0x3333333333333333333333333333333333333333";
+    mockGetDatabaseUserFromRequest.mockResolvedValue({ id: "user-1", walletAddress: linkedNow });
+    mockWaitForTransactionReceipt.mockResolvedValue({ status: "success", transactionHash: "0xtxhash", blockNumber: 5n });
+
+    await POST(postReq());
+
+    expect(mockAcquireSendSlot).toHaveBeenCalledWith("claim-row-9", linkedNow);
+    expect(mockMintEsmsClaim).toHaveBeenCalledWith(expect.objectContaining({ to: linkedNow }));
   });
 
   it("still reconciles a claim that is already minted on-chain, without needing the right to send", async () => {

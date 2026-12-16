@@ -4,7 +4,8 @@
  * The claim ledger's SQL over real PostgreSQL, in a disposable schema: closing a claim
  * moves it out of `pending` exactly once and never flips it between `minted` and
  * `refunded`; the right to send a claim goes to exactly one of several racing callers;
- * and a refund written by the real credit service is the proof `readClaimRefund` finds.
+ * a refund written by the real credit service is the proof `readClaimRefund` finds; and the
+ * wallet check compares each wallet with the claims minted to it, whoever holds it now.
  */
 import { AsyncLocalStorage } from "node:async_hooks";
 import { randomUUID } from "node:crypto";
@@ -19,6 +20,7 @@ import {
   type EsmsOnchainClaim,
 } from "@/services/esmsOnchainClaimService";
 import { tokenEconomy } from "@/services/TokenEconomyService";
+import { walletInvariantsSql } from "@/services/tokenEconomyQueries";
 
 const mockExecute = jest.fn();
 const mockTransaction = jest.fn();
@@ -89,6 +91,7 @@ suite("the claim ledger on disposable PostgreSQL", () => {
     await control.query(requiredStatement(core, /CREATE TYPE user_role AS ENUM[^;]+;/));
     await control.query(requiredStatement(core, /CREATE TABLE users \([\s\S]*?\n\);/));
     for (const migration of [
+      "53-add-wallet-address.sql",
       "17-token-economy-schema.sql",
       "73-daily-yield-once-per-day.sql",
       "56-esms-onchain-claims.sql",
@@ -143,15 +146,24 @@ suite("the claim ledger on disposable PostgreSQL", () => {
     return id;
   }
 
-  async function newClaim(options: { ageSeconds?: number } = {}): Promise<EsmsOnchainClaim> {
-    const userId = await newUser();
+  interface NewClaim {
+    ageSeconds?: number;
+    /** The hash of a mint that was sent. */
+    txHash?: string;
+    userId?: string;
+    walletAddress?: string;
+    targetChain?: string;
+  }
+
+  async function newClaim(options: NewClaim = {}): Promise<EsmsOnchainClaim> {
     const claim = await esmsOnchainClaimService.createPending({
-      userId,
-      walletAddress: WALLET,
+      userId: options.userId ?? (await newUser()),
+      walletAddress: options.walletAddress ?? WALLET,
       amounts: { spirit: 1.5, essence: 0, matter: 2, substance: 0.25 },
-      targetChain: RAIL,
+      targetChain: options.targetChain ?? RAIL,
     });
     if (!claim) throw new Error("Claim not created");
+    if (options.txHash !== undefined) await esmsOnchainClaimService.recordTxHash(claim.id, options.txHash);
     if (options.ageSeconds !== undefined) {
       await db().query(
         "UPDATE esms_onchain_claims SET updated_at = now() - make_interval(secs => $2::double precision) WHERE id = $1",
@@ -262,20 +274,82 @@ suite("the claim ledger on disposable PostgreSQL", () => {
 
       expect(listed.map((claim) => claim.id)).not.toContain(fresh.id);
     });
+
+    it("lists a sent claim to confirm only between the two ages, and only when it was sent", async () => {
+      const tooFresh = await newClaim({ txHash: "0xfresh", ageSeconds: 30 });
+      const later = await newClaim({ txHash: "0xlater", ageSeconds: 5 * 60 });
+      const earlier = await newClaim({ txHash: "0xearlier", ageSeconds: 20 * 60 });
+      const resendable = await newClaim({ txHash: "0xold", ageSeconds: 40 * 60 });
+      const neverSent = await newClaim({ ageSeconds: 5 * 60 });
+      const otherRail = await newClaim({ txHash: "0xmainnet", ageSeconds: 5 * 60, targetChain: "eip155:8453" });
+      const closed = await newClaim({ txHash: "0xclosed" });
+      await esmsOnchainClaimService.markMinted(closed.id);
+      await db().query("UPDATE esms_onchain_claims SET updated_at = now() - interval '5 minutes' WHERE id = $1", [closed.id]);
+      const ours = new Set([tooFresh, later, earlier, resendable, neverSent, otherRail, closed].map((claim) => claim.id));
+
+      const toConfirm = await esmsOnchainClaimService.listSentPending({ minMinutes: 1, maxMinutes: 30 }, 100, RAIL);
+      const toResend = await esmsOnchainClaimService.listStalePending(30, 100, RAIL);
+
+      expect(toConfirm.map((claim) => claim.id).filter((id) => ours.has(id))).toEqual([earlier.id, later.id]);
+      expect(toResend.map((claim) => claim.id).filter((id) => ours.has(id))).toEqual([resendable.id]);
+    });
+
+    it.each([
+      ["to send again", () => esmsOnchainClaimService.listStalePending(30, 25, RAIL)],
+      ["to confirm", () => esmsOnchainClaimService.listSentPending({ minMinutes: 1, maxMinutes: 30 }, 25, RAIL)],
+    ])("fails, and is not empty, when the claims %s cannot be read", async (_which, list) => {
+      mockExecute.mockRejectedValueOnce(new Error("connection lost"));
+
+      await expect(list()).rejects.toThrow("connection lost");
+    });
+  });
+
+  describe("whether a user has a claim in flight", () => {
+    it("is pending while one is, on any chain, and none once it is closed", async () => {
+      const userId = await newUser();
+      await expect(esmsOnchainClaimService.pendingClaimState(userId)).resolves.toBe("none");
+
+      const claim = await newClaim({ userId, targetChain: "eip155:8453" });
+      await newClaim();
+      await expect(esmsOnchainClaimService.pendingClaimState(userId)).resolves.toBe("pending");
+
+      await esmsOnchainClaimService.markMinted(claim.id, "0xabc");
+      await expect(esmsOnchainClaimService.pendingClaimState(userId)).resolves.toBe("none");
+    });
+
+    it("is unreadable, not none, when the claims cannot be read", async () => {
+      mockExecute.mockRejectedValueOnce(new Error("connection lost"));
+
+      await expect(esmsOnchainClaimService.pendingClaimState(randomUUID())).resolves.toBe("unreadable");
+    });
   });
 
   describe("the right to send a claim", () => {
     it("is not given for a claim that was touched within the lease", async () => {
       const claim = await newClaim();
 
-      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id)).resolves.toBe(false);
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(false);
     });
 
     it("is given once for a claim that has been idle past the lease, then held", async () => {
       const claim = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5 });
 
-      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id)).resolves.toBe(true);
-      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id)).resolves.toBe(false);
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(true);
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(false);
+    });
+
+    it("makes the claim record the wallet its mint goes to, and only when it is given", async () => {
+      const linkedLater = "0x2222222222222222222222222222222222222222";
+      const claim = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5 });
+      const recorded = async (): Promise<string | undefined> =>
+        (await db().query<{ wallet_address: string }>("SELECT wallet_address FROM esms_onchain_claims WHERE id = $1", [claim.id]))
+          .rows[0]?.wallet_address;
+
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, linkedLater)).resolves.toBe(true);
+      expect(await recorded()).toBe(linkedLater);
+
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(false);
+      expect(await recorded()).toBe(linkedLater);
     });
 
     it("is given to exactly one of several callers asking at the same time", async () => {
@@ -289,7 +363,7 @@ suite("the claim ledger on disposable PostgreSQL", () => {
       await db().query("BEGIN");
       await db().query("SELECT 1 FROM esms_onchain_claims WHERE id = $1 FOR UPDATE", [claim.id]);
       const asking = Promise.all(
-        racers.map((client) => actorStore.run(client, () => esmsOnchainClaimService.acquireSendSlot(claim.id))),
+        racers.map((client) => actorStore.run(client, () => esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET))),
       );
       let allWaiting = false;
       try {
@@ -319,7 +393,84 @@ suite("the claim ledger on disposable PostgreSQL", () => {
         [claim.id, CLAIM_SEND_LEASE_SECONDS + 5],
       );
 
-      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id)).resolves.toBe(false);
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(false);
+    });
+  });
+
+  describe("the wallet check", () => {
+    let serial = 0;
+    /** A wallet no other case uses, with letters in both cases as a checksummed address has. */
+    const newWallet = (): string => `0xAbCdEf${String(++serial).padStart(34, "0")}`;
+    const link = async (userId: string, wallet: string | null): Promise<void> => {
+      await db().query("UPDATE users SET wallet_address = $2 WHERE id = $1", [userId, wallet]);
+    };
+    /** The Spirit the ledger allows a wallet to hold; undefined when the wallet is not checked at all. */
+    async function allowed(wallet: string): Promise<number | undefined> {
+      const { sql, values } = walletInvariantsSql({ rail: RAIL, maxWallets: 100 });
+      const rows = await db().query<{ wallet_address: string; spirit: string }>(sql, values);
+      const row = rows.rows.find((candidate) => candidate.wallet_address === wallet);
+      return row ? Number(row.spirit) : undefined;
+    }
+    async function mintedTo(userId: string, walletAddress: string, targetChain = RAIL): Promise<void> {
+      const claim = await newClaim({ userId, walletAddress, targetChain });
+      await esmsOnchainClaimService.markMinted(claim.id, "0xabc");
+    }
+
+    it("allows a wallet what was minted to it, for whoever held it then", async () => {
+      const [before, now, wallet] = [await newUser(), await newUser(), newWallet()];
+      await mintedTo(before, wallet);
+      await mintedTo(now, wallet);
+      await link(now, wallet);
+
+      expect(await allowed(wallet)).toBe(3);
+    });
+
+    it("does not allow a wallet what was minted to its holder's earlier one", async () => {
+      const [userId, earlier, current] = [await newUser(), newWallet(), newWallet()];
+      await mintedTo(userId, earlier);
+      await link(userId, current);
+
+      expect(await allowed(current)).toBe(0);
+      expect(await allowed(earlier)).toBeUndefined();
+    });
+
+    it("allows a claim in flight once its mint was sent, and not before", async () => {
+      const [userId, wallet] = [await newUser(), newWallet()];
+      const claim = await newClaim({ userId, walletAddress: wallet });
+      await link(userId, wallet);
+      expect(await allowed(wallet)).toBe(0);
+
+      await esmsOnchainClaimService.recordTxHash(claim.id, "0xsent");
+      expect(await allowed(wallet)).toBe(1.5);
+
+      await esmsOnchainClaimService.markRefunded(claim.id, "reverted");
+      expect(await allowed(wallet)).toBe(0);
+    });
+
+    it("matches a wallet whatever its letter case, and only on the rail it checks", async () => {
+      const [userId, wallet] = [await newUser(), newWallet()];
+      await mintedTo(userId, `0x${wallet.slice(2).toLowerCase()}`);
+      await mintedTo(userId, wallet, "eip155:8453");
+      await link(userId, wallet);
+
+      expect(await allowed(wallet)).toBe(1.5);
+    });
+
+    it("checks a wallet once when two users hold it, without counting its claims twice", async () => {
+      const [first, second, wallet] = [await newUser(), await newUser(), newWallet()];
+      await mintedTo(first, wallet);
+      await link(first, wallet);
+      await link(second, wallet);
+
+      expect(await allowed(wallet)).toBe(1.5);
+    });
+
+    it("does not check a user without a wallet, or with one that is not an EVM address", async () => {
+      const solana = "So11111111111111111111111111111111111111112";
+      await link(await newUser(), null);
+      await link(await newUser(), solana);
+
+      expect(await allowed(solana)).toBeUndefined();
     });
   });
 

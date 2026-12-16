@@ -1,6 +1,7 @@
 /**
- * Closing an on-chain claim row, and the right to send its mint. Kept apart from the claim
- * service so that file stays under its 300-line cap; it re-exports what callers import.
+ * Closing an on-chain claim row, the right to send its mint, and whether a user has one open.
+ * Kept apart from the claim service so that file stays under its 300-line cap; it re-exports
+ * what callers import.
  *
  * @file src/services/esmsOnchainClaimClosing.ts
  */
@@ -29,6 +30,31 @@ export type ClaimClose =
  */
 export const CLAIM_SEND_LEASE_SECONDS = 90;
 
+/**
+ * Take the right to send this claim's mint, for {@link CLAIM_SEND_LEASE_SECONDS}: given to exactly
+ * one of any callers asking at once, for a pending claim nobody touched within the lease. Every
+ * send of an existing claim asks first, so one sender's refund is never decided while another's
+ * transaction is in flight. `recipient` is the wallet the mint goes to. The user may have linked
+ * another since the claim was opened, so the claim records it: the wallet check compares each
+ * wallet's on-chain balance with the claims recorded for that wallet.
+ */
+export async function acquireSendSlot(id: string, recipient: string): Promise<boolean> {
+  try {
+    const taken = await executeQuery(
+      `UPDATE esms_onchain_claims
+       SET updated_at = now(), wallet_address = $3
+       WHERE id = $1 AND status = 'pending'
+         AND updated_at < now() - make_interval(secs => $2::double precision)
+       RETURNING id`,
+      [id, CLAIM_SEND_LEASE_SECONDS, recipient],
+    );
+    return taken.rows.length > 0;
+  } catch (err) {
+    _logger.error("[esmsOnchainClaimService] acquireSendSlot failed:", err);
+    return false;
+  }
+}
+
 /** The final status a claim row must not be moved to once it holds the other one. */
 const OPPOSITE_FINAL: Readonly<Record<"minted" | "refunded", "minted" | "refunded">> = {
   minted: "refunded",
@@ -56,5 +82,19 @@ export async function closeClaim(
   } catch (err) {
     _logger.error(`[esmsOnchainClaimService] closing claim ${id} as ${to} failed:`, err);
     return "failed";
+  }
+}
+
+/** Whether the user has a claim in flight on any chain. `unreadable` is never read as none. */
+export async function pendingClaimState(userId: string): Promise<"pending" | "none" | "unreadable"> {
+  try {
+    const open = await executeQuery(
+      "SELECT 1 FROM esms_onchain_claims WHERE user_id = $1 AND status = 'pending' LIMIT 1",
+      [userId],
+    );
+    return open.rows.length > 0 ? "pending" : "none";
+  } catch (err) {
+    _logger.error("[esmsOnchainClaimService] pendingClaimState failed:", err);
+    return "unreadable";
   }
 }

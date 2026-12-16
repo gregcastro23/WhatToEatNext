@@ -22,7 +22,7 @@
  */
 
 import { NextResponse } from "next/server";
-import { formatUnits } from "viem";
+import { formatUnits, isAddress } from "viem";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import { executeQuery } from "@/lib/database";
 import { formatStoredLedgerEsms, quantizeClaimAmounts } from "@/lib/economy/esmsQuantization";
@@ -31,12 +31,12 @@ import {
   esmsChain,
   esmsContractAddress,
   esmsOnchainConfigured,
-  esmsPublicClient,
   readEsmsBalances,
   readEsmsClaimed,
 } from "@/lib/esms-chain/contract";
 import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint, type MintPreflightResult } from "@/lib/esms-chain/minter";
 import { rateLimit } from "@/lib/rateLimit";
+import { confirmClaimMint } from "@/services/esmsClaimConfirm";
 import { claimDebitKey, holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
 import { claimRefundKey, closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
 import { settleRevertedClaim, type RevertedClaim } from "@/services/esmsClaimRevert";
@@ -51,7 +51,7 @@ import {
 import { tokenEconomy } from "@/services/TokenEconomyService";
 import { createLogger } from "@/utils/logger";
 import type { NextRequest } from "next/server";
-import type { Address, Hex } from "viem";
+import type { Address } from "viem";
 
 const logger = createLogger("economy:claim-onchain");
 
@@ -62,10 +62,10 @@ export const maxDuration = 60;
 
 const EVM_ADDRESS = /^0x[0-9a-fA-F]{40}$/;
 
-/** Resolve the user's linked wallet: session field first, then the users row. */
+/** The user's CURRENT linked wallet. `user` is the users row this request just read, so nothing here trusts the session. */
 async function resolveWallet(user: { id: string; walletAddress?: string | null }): Promise<Address | null> {
-  const fromSession = user.walletAddress;
-  if (fromSession && EVM_ADDRESS.test(fromSession)) return fromSession as Address;
+  const linked = user.walletAddress;
+  if (linked && isAddress(linked, { strict: false })) return linked;
   try {
     const res = await executeQuery<{ wallet_address: string | null }>(
       "SELECT wallet_address FROM users WHERE id = $1",
@@ -149,57 +149,8 @@ function claimToResponse(claim: EsmsOnchainClaim): EsmsClaimResponse {
   };
 }
 
-type MintConfirmation =
-  /** `txHash` is the transaction that minted the claim when it was this request's own, else null. */
-  | { status: "minted"; txHash: Hex | null }
-  | { status: "pending" }
-  /** `blockNumber` is the block that reverted: the chain is read as of it before any refund. */
-  | { status: "reverted"; blockNumber: bigint };
-
-/**
- * Confirm a sent claim mint: wait for the receipt, fall back to claimed() when
- * the receipt times out. Marks the row and returns the final status.
- */
-async function confirmMint(claim: EsmsOnchainClaim, txHash: Hex): Promise<MintConfirmation> {
-  await esmsOnchainClaimService.recordTxHash(claim.id, txHash);
-  // Set once a receipt for ANOTHER transaction arrived: this one never mined, whatever is read after.
-  let replaced = false;
-  try {
-    const receipt = await esmsPublicClient().waitForTransactionReceipt({
-      hash: txHash,
-      timeout: 45_000,
-    });
-    // viem answers with the REPLACEMENT transaction's receipt when this one's nonce was reused. That
-    // receipt, reverted or not, is about another transaction: this one never ran. A revert is this
-    // claim's only when it is this transaction's; a success is when it is, or claimed() says minted as of it.
-    const ours = receipt.transactionHash.toLowerCase() === txHash.toLowerCase();
-    replaced = !ours;
-    if (ours && receipt.status === "reverted") return { status: "reverted", blockNumber: receipt.blockNumber };
-    if (receipt.status === "success" && (ours || (await readEsmsClaimed(claim.claimId, receipt.blockNumber)))) {
-      // A replaced transaction never mined, so its hash is not the mint's: it is not recorded as it.
-      const mintedBy = ours ? txHash : null;
-      await recordClaimMinted(claim, mintedBy);
-      return { status: "minted", txHash: mintedBy };
-    }
-    await esmsOnchainClaimService.recordError(claim.id, "a receipt arrived for another transaction — reconciling on next request");
-    return { status: "pending" };
-  } catch {
-    // Timeout / RPC error — the tx may still mine. claimed() is the tiebreaker;
-    // if it is not yet visible the claim stays pending and reconciles later.
-    try {
-      if (await readEsmsClaimed(claim.claimId)) {
-        // Minted, but by this transaction only if no other one's receipt arrived in its place.
-        const mintedBy = replaced ? null : txHash;
-        await recordClaimMinted(claim, mintedBy);
-        return { status: "minted", txHash: mintedBy };
-      }
-    } catch {
-      // chain unreadable — stay pending
-    }
-    await esmsOnchainClaimService.recordError(claim.id, "receipt timeout — reconciling on next request");
-    return { status: "pending" };
-  }
-}
+/** How long a request waits for its own mint's receipt: what `maxDuration` leaves after the debit and the send. */
+const RECEIPT_WAIT_MS = 45_000;
 
 /** The answer for a pending claim whose debit is not (yet) in the ledger. */
 function undebitedClaimResponse(claim: EsmsOnchainClaim, held: "closed" | "waiting"): NextResponse {
@@ -376,7 +327,7 @@ async function resendPendingClaim(pending: EsmsOnchainClaim, wallet: Address): P
   const blocked = await preflightPendingClaim(pending, wallet, amounts);
   if (blocked) return blocked;
 
-  if (!(await esmsOnchainClaimService.acquireSendSlot(pending.id))) return mintPendingResponse(pending);
+  if (!(await esmsOnchainClaimService.acquireSendSlot(pending.id, wallet))) return mintPendingResponse(pending);
 
   // Mint to the user's current wallet — the claim id carries no recipient commitment.
   try {
@@ -385,7 +336,7 @@ async function resendPendingClaim(pending: EsmsOnchainClaim, wallet: Address): P
       claimId: pending.claimId,
       amounts,
     });
-    const confirmed = await confirmMint(pending, txHash);
+    const confirmed = await confirmClaimMint(pending, txHash, RECEIPT_WAIT_MS);
     if (confirmed.status === "minted") {
       return NextResponse.json({
         success: true,
@@ -541,7 +492,7 @@ export async function POST(request: NextRequest) {
       claimId: claim.claimId,
       amounts: quantized.decimalStrings,
     });
-    const confirmed = await confirmMint(claim, txHash);
+    const confirmed = await confirmClaimMint(claim, txHash, RECEIPT_WAIT_MS);
     if (confirmed.status === "minted") {
       const onchain = await readOnchainOrNull(wallet);
       return NextResponse.json({
