@@ -1,4 +1,8 @@
 import * as THREE from "three";
+import type { CarcassFabricationView } from "@/data/butcher/fabricationWalkthroughs";
+import type { ColorOverlayMode } from "@/lib/butcher/types";
+import { colorHexForOverlay } from "./overlayLegend";
+import type { CutRigNode } from "./carcassNodes";
 
 export { colorHexForOverlay } from "./overlayLegend";
 
@@ -137,4 +141,30 @@ export function applyCutVisualHighlight(
   grainMaterial.opacity = 0.35;
   grainMaterial.color.set("#fde68a");
   setButcherRimUniforms(mesh, { color: "#f59e0b", power: 2.8, intensity: 0.18 });
+}
+
+export interface CarcassColorOptions {
+  readonly mode: ColorOverlayMode;
+  readonly selectedCutId: string;
+  readonly hoveredCutId: string | null;
+  readonly targetCutId: string | null;
+  readonly fabrication?: CarcassFabricationView | undefined;
+}
+
+export function applyCarcassCutColors(nodes: ReadonlyMap<string, CutRigNode>, opts: CarcassColorOptions): void {
+  for (const [cutId, node] of nodes) {
+    const completed = opts.fabrication?.completedCutIds.includes(cutId) ?? false;
+    const contextual = opts.fabrication !== undefined && !opts.fabrication.cutIds.includes(cutId);
+    node.material.color.set(colorHexForOverlay(node.cut, opts.mode));
+    const highlight = completed ? "target"
+      : cutId === opts.selectedCutId ? "selected"
+      : cutId === opts.hoveredCutId ? "hovered"
+      : cutId === opts.targetCutId ? "target" : "default";
+    applyCutVisualHighlight(node.mesh, node.material, node.grainMaterial, highlight);
+    if (contextual) {
+      node.material.color.multiplyScalar(0.38);
+      node.grainMaterial.opacity = 0.08;
+      setButcherRimUniforms(node.mesh, { intensity: 0.06 });
+    }
+  }
 }

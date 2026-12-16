@@ -267,7 +267,45 @@ describe("Pentacles-derived 3D carcass engine", () => {
       expect(picked?.speciesId).toBe(species.id);
       expect(picked?.cutId).toBe(targetCut.id);
       expect(picked?.primalId).toBe(targetCut.primalId);
+      expect(pickButcherCut(raycaster, rig, [targetCut.id])?.cutId).toBe(targetCut.id);
+      expect(pickButcherCut(raycaster, rig, [])).toBeNull();
 
+      disposeCarcassRig(rig);
+    }
+  });
+
+  it("highlights produced cuts, dims context, and restores normal colors on exit", () => {
+    const rig = createCarcassRig("beef");
+    try {
+      const context = rig.getObjectByName("SubPrimalMesh_ribeye");
+      const completed = rig.getObjectByName("SubPrimalMesh_tenderloin-filet");
+      if (!(context instanceof THREE.Mesh) || !(context.material instanceof THREE.MeshStandardMaterial) ||
+          !(completed instanceof THREE.Mesh) || !(completed.material instanceof THREE.MeshStandardMaterial)) {
+        throw new Error("Missing fabrication test materials");
+      }
+
+      const options = { mode: "anatomical", selectedCutId: "ny-strip", hoveredCutId: null, targetCutId: null } as const;
+      applyCarcassColorMode(rig, options);
+      const original = context.material.color.getHex();
+      applyCarcassColorMode(rig, {
+        ...options,
+        fabrication: {
+          cutIds: ["tenderloin-filet", "ny-strip"], completedCutIds: ["tenderloin-filet"],
+          activePlane: { normal: [1, 0, 0], offset: 0 },
+        },
+      });
+      expect(context.material.color.getHex()).not.toBe(original);
+      expect(context.material.transparent).toBe(true);
+      expect(context.material.depthWrite).toBe(false);
+      expect(completed.material.transparent).toBe(false);
+      expect(completed.material.emissive.getHexString()).toBe("10b981");
+
+      applyCarcassColorMode(rig, options);
+      expect(context.material.color.getHex()).toBe(original);
+      expect(context.material.transparent).toBe(false);
+      expect(context.material.depthWrite).toBe(true);
+      expect(completed.material.emissive.getHex()).toBe(0);
+    } finally {
       disposeCarcassRig(rig);
     }
   });

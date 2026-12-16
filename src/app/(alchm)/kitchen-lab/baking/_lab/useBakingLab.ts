@@ -13,7 +13,7 @@ import { useDeferredValue, useMemo, useReducer, type Dispatch } from "react";
 import { elementalReading, type ElementalReading } from "@/lib/baking/elemental";
 import type { BakeProcess, BakingPreset, Formula, FormulaTelemetry, OvenSettings, ProductGeometry, Reading } from "@/lib/baking/formulaTypes";
 import { CURATED_PRESETS } from "@/lib/baking/recipes/catalogue";
-import { scaleToLimit, setLineGrams } from "@/lib/baking/scaling";
+import { scaleToBatchWeight, scaleToLimit, setLineGrams } from "@/lib/baking/scaling";
 import { prepareBatter, type PreparedBatter } from "@/lib/baking/sim/batter";
 import { browningExtent } from "@/lib/baking/sim/browning";
 import type { SimResult } from "@/lib/baking/sim/simTypes";
@@ -46,6 +46,7 @@ export type LabAction =
   | { type: "remove"; line: number }
   | { type: "lock"; line: number | null }
   | { type: "scale-to"; line: number; grams: number }
+  | { type: "scale-batch"; grams: number }
   | { type: "formula"; formula: Formula }
   | { type: "oven"; patch: Partial<OvenSettings> }
   | { type: "process"; patch: Partial<BakeProcess> }
@@ -74,7 +75,16 @@ export function isModifiedFromBaseline(state: LabState): boolean {
   if (state.oven.ovenC !== b.oven.ovenC || state.oven.bakeMinutes !== b.oven.bakeMinutes || state.oven.mode !== b.oven.mode) return true;
   if ((state.oven.stage2OvenC ?? null) !== (b.oven.stage2OvenC ?? null) || (state.oven.stage1Minutes ?? null) !== (b.oven.stage1Minutes ?? null)) return true;
   if (state.oven.steamFraction !== b.oven.steamFraction || state.oven.steamMinutes !== b.oven.steamMinutes) return true;
-  return state.doneCoreC !== b.doneCoreC;
+  return state.doneCoreC !== b.doneCoreC || setupChanged(state, b);
+}
+
+function setupChanged(state: LabState, baseline: BakingPreset): boolean {
+  const { geometry, oven, process } = state;
+  return geometry.shape !== baseline.geometry.shape || geometry.dimensionM !== baseline.geometry.dimensionM ||
+    geometry.spanM !== baseline.geometry.spanM || geometry.contactFraction !== baseline.geometry.contactFraction ||
+    process.densityGPerMl !== baseline.process.densityGPerMl || process.startC !== baseline.process.startC ||
+    oven.fanMs !== baseline.oven.fanMs || oven.elevationM !== baseline.oven.elevationM ||
+    oven.plate?.materialId !== baseline.oven.plate?.materialId || oven.plate?.thicknessMm !== baseline.oven.plate?.thicknessMm;
 }
 
 /** A curated formula by id; unknown ids throw (a caller bug, not a fact). */
@@ -104,6 +114,8 @@ function editFormula(state: LabState, action: LabAction): LabState | null {
       return { ...withLines(state, state.formula.lines.filter((_, i) => i !== action.line)), limitLine: null };
     case "scale-to":
       return { ...state, formula: scaleToLimit(state.formula, action.line, action.grams).formula };
+    case "scale-batch":
+      return { ...state, formula: scaleToBatchWeight(state.formula, action.grams) };
     case "formula":
       return { ...state, formula: action.formula };
     default:

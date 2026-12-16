@@ -66,8 +66,8 @@ const CATEGORY_RECORDS: Array<{
 ];
 
 function resolveMethodKey(slug: string): string | null {
-  const key = normalizeMethodKey(decodeURIComponent(slug));
-  if (METHODS[key]) return key;
+  const key = normalizeMethodKey(slug);
+  if (Object.hasOwn(METHODS, key)) return key;
   const match = Object.keys(METHODS).find(
     (k) => k.toLowerCase() === key.toLowerCase(),
   );

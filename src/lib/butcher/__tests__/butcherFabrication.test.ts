@@ -95,6 +95,12 @@ describe("fabrication yields", () => {
       expect(row.usableYieldPct).toBeLessThanOrEqual(100);
       expect(row.source.length).toBeGreaterThan(10);
       expect(row.basis === "LITERATURE").toBe(cut.id in LITERATURE_YIELDS);
+      if (row.inputType === "modeled-cut") expect(row.trimSpec).toBe("modeled-retail-trim");
+      if (row.inputType === "dressed-fish") expect(row.trimSpec).toBe("dressed-fish");
+      if (row.inputType === "retail-cut") {
+        const expected = /lean only/i.test(row.inputDescription) ? "usda-lean-only" : "usda-lean-and-fat";
+        expect(row.trimSpec).toBe(expected);
+      }
       if (!cut.geometry3d.hasBone && row.basis === "MODEL ESTIMATE") expect(row.boneWastePct).toBe(0);
     }
   });

@@ -140,6 +140,10 @@ describe("the ?tab=, ?species=, and ?cut= contracts of /kitchen-lab/butcher", ()
     ).toBe("https://x.test/kitchen-lab/butcher?species=pork");
 
     expect(
+      urlForButcherTab("https://x.test/kitchen-lab/butcher?tab=yield&cut=ribeye#bt-yield-batch-log", "breakdown"),
+    ).toBe("https://x.test/kitchen-lab/butcher?cut=ribeye");
+
+    expect(
       urlForButcherCut("https://x.test/kitchen-lab/butcher?tab=thermal", "beef", "flank-steak"),
     ).toBe("https://x.test/kitchen-lab/butcher?tab=thermal&species=beef&cut=flank-steak");
 

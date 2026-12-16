@@ -1,41 +1,23 @@
 "use client";
 
-import {
-  useEffect,
-  useRef,
-  useState,
-  type Dispatch,
-  type KeyboardEvent,
-  type PointerEvent,
-  type RefObject,
-  type SetStateAction,
-} from "react";
+import { useCallback, useEffect, useRef, useState, type Dispatch, type RefObject, type SetStateAction } from "react";
 import * as THREE from "three";
 import { BUTCHER_CAMERA_FRAMINGS } from "@/lib/butcher/stage/cameraFramings";
 import { createCarcassRig, disposeCarcassRig, getCutWorldPosition } from "@/lib/butcher/stage/carcassAvatar3d";
-import {
-  type DragState,
-  type StageMutableRefs,
-  mountButcherWebGLStage,
-  pickCutAtClientPoint,
-  syncCarcassRigOverlay,
-} from "./stageLoop";
+import { getFabricationCamera } from "@/lib/butcher/stage/fabricationMotion";
+import { type DragState, type StageMutableRefs, mountButcherWebGLStage, syncCarcassRigOverlay } from "./stageLoop";
+import { useStagePointerHandlers, type StagePointerHandlers } from "./stagePointerInteractions";
 import type { ButcherStageProps } from "./stageTypes";
 
 /**
- * React hook owning WebGL capability probing, camera refs, lifecycle effects,
- * and pointer orbit/knife-slicing interactions for `ButcherStageCanvas`.
+ * React hook owning WebGL capability probing, camera refs, zoom/focus controls,
+ * lifecycle effects, and pointer orbit/knife-slicing interactions.
  *
  * @file src/app/(alchm)/kitchen-lab/butcher/_lab/useStageRuntime.ts
  */
 
-export interface StagePointerHandlers {
-  readonly onPointerDown: (e: PointerEvent<HTMLCanvasElement>) => void;
-  readonly onPointerMove: (e: PointerEvent<HTMLCanvasElement>) => void;
-  readonly onPointerUp: (e: PointerEvent<HTMLCanvasElement>) => void;
-  readonly onPointerLeave: () => void;
-  readonly onKeyDown: (e: KeyboardEvent<HTMLCanvasElement>) => void;
-}
+export const STAGE_3D_MIN_ZOOM = 0.6;
+export const STAGE_3D_MAX_ZOOM = 2.5;
 
 export interface ButcherStageRuntime {
   readonly webglSupported: boolean;
@@ -43,9 +25,22 @@ export interface ButcherStageRuntime {
   readonly setForceSvg: Dispatch<SetStateAction<boolean>>;
   readonly motionPaused: boolean;
   readonly setMotionPaused: Dispatch<SetStateAction<boolean>>;
+  readonly zoomScale: number;
+  readonly focusCut: boolean;
+  readonly canResetView: boolean;
+  readonly zoomIn: () => void;
+  readonly zoomOut: () => void;
+  readonly toggleFocusCut: () => void;
+  readonly resetView: () => void;
   readonly wrapRef: RefObject<HTMLDivElement | null>;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
+  readonly boardLabelsRef: RefObject<HTMLDivElement | null>;
   readonly pointerHandlers: StagePointerHandlers;
+}
+
+export function clampStage3dZoom(next: number): number {
+  if (!Number.isFinite(next)) return 1;
+  return Math.round(Math.min(STAGE_3D_MAX_ZOOM, Math.max(STAGE_3D_MIN_ZOOM, next)) * 100) / 100;
 }
 
 export function canCreateWebGL(): boolean {
@@ -53,9 +48,7 @@ export function canCreateWebGL(): boolean {
   if (typeof navigator !== "undefined" && /jsdom/i.test(navigator.userAgent)) return false;
   try {
     const probe = document.createElement("canvas");
-    const gl =
-      probe.getContext("webgl2", { alpha: true, antialias: true }) ??
-      probe.getContext("webgl", { alpha: true, antialias: true });
+    const gl = probe.getContext("webgl2", { alpha: true, antialias: true }) ?? probe.getContext("webgl", { alpha: true, antialias: true });
     return gl !== null;
   } catch {
     return false;
@@ -67,24 +60,22 @@ function initialReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-const INITIAL_DRAG: DragState = {
-  active: false,
-  startX: 0,
-  startY: 0,
-  lastX: 0,
-  lastY: 0,
-  movedPx: 0,
-  slicingDrag: false,
-};
+const INITIAL_DRAG: DragState = { active: false, startX: 0, startY: 0, lastX: 0, lastY: 0, movedPx: 0, slicingDrag: false };
+const DEFAULT_PITCH = 0.08;
+const FOCUS_ZOOM = 1.65;
+const DEFAULT_VIEW = { zoomScale: 1, focusCut: false };
 
 interface StageRefsBundle extends StageMutableRefs {
   readonly wrapRef: RefObject<HTMLDivElement | null>;
   readonly canvasRef: RefObject<HTMLCanvasElement | null>;
+  readonly boardLabelsRef: RefObject<HTMLDivElement | null>;
+  readonly zoomScaleRef: { current: number };
 }
 
-function useStageCameraRefs(props: ButcherStageProps, motionPaused: boolean): StageRefsBundle {
+function useStageCameraRefs(props: ButcherStageProps, motionPaused: boolean, zoomScale: number): StageRefsBundle {
   const wrapRef = useRef<HTMLDivElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const boardLabelsRef = useRef<HTMLDivElement | null>(null);
   const rigRef = useRef<THREE.Group | null>(null);
   const sceneRef = useRef<THREE.Scene | null>(null);
   const cameraRef = useRef<THREE.PerspectiveCamera | null>(null);
@@ -92,6 +83,8 @@ function useStageCameraRefs(props: ButcherStageProps, motionPaused: boolean): St
   propsRef.current = props;
   const pausedRef = useRef(motionPaused);
   pausedRef.current = motionPaused;
+  const zoomScaleRef = useRef<number>(zoomScale);
+  zoomScaleRef.current = zoomScale;
 
   const base = BUTCHER_CAMERA_FRAMINGS["whole-carcass"];
   const camFromPos = useRef(new THREE.Vector3(...base.pos));
@@ -104,124 +97,23 @@ function useStageCameraRefs(props: ButcherStageProps, motionPaused: boolean): St
   const camToFov = useRef<number>(base.fov);
   const camTransElapsed = useRef<number>(0.48);
   const orbitYawRef = useRef<number>(0);
-  const orbitPitchRef = useRef<number>(0.08);
+  const orbitPitchRef = useRef<number>(DEFAULT_PITCH);
   const pointerXRef = useRef<number>(0);
   const pointerYRef = useRef<number>(0);
   const dragStateRef = useRef<DragState>({ ...INITIAL_DRAG });
 
   return {
-    wrapRef, canvasRef, rigRef, sceneRef, cameraRef, propsRef, pausedRef,
+    wrapRef, canvasRef, boardLabelsRef, rigRef, sceneRef, cameraRef, propsRef, pausedRef, zoomScaleRef,
     camFromPos, camToPos, camCurrPos, camFromLook, camToLook, camCurrLook,
-    camFromFov, camToFov, camTransElapsed, orbitYawRef, orbitPitchRef,
-    pointerXRef, pointerYRef, dragStateRef,
+    camFromFov, camToFov, camTransElapsed, orbitYawRef, orbitPitchRef, pointerXRef, pointerYRef, dragStateRef,
   };
 }
 
-function handleActiveDragMove(
-  e: PointerEvent<HTMLCanvasElement>,
-  props: ButcherStageProps,
-  refs: StageRefsBundle,
-): void {
-  const drag = refs.dragStateRef.current;
-  const dx = e.clientX - drag.lastX;
-  const dy = e.clientY - drag.lastY;
-  drag.lastX = e.clientX;
-  drag.lastY = e.clientY;
-  drag.movedPx += Math.hypot(dx, dy);
-  if (drag.slicingDrag) {
-    props.onSliceAngleChange(Math.min(90, Math.max(0, Math.round(props.sliceAngleDeg + dx * 0.4))));
-    return;
-  }
-  refs.orbitYawRef.current += dx * 0.008;
-  refs.orbitPitchRef.current = Math.min(0.65, Math.max(-0.35, refs.orbitPitchRef.current + dy * 0.005));
-}
-
-function handleCanvasKeyDown(
-  e: KeyboardEvent<HTMLCanvasElement>,
-  props: ButcherStageProps,
-  refs: StageRefsBundle,
-): void {
-  if (e.key === "ArrowLeft" || e.key === "ArrowRight") {
-    e.preventDefault();
-    const dir = e.key === "ArrowLeft" ? -1 : 1;
-    if (props.showSlicePlane && e.shiftKey) {
-      props.onSliceAngleChange(Math.min(90, Math.max(0, props.sliceAngleDeg + dir * 5)));
-      return;
-    }
-    refs.orbitYawRef.current += dir * 0.14;
-    return;
-  }
-  if (e.key === "ArrowUp" || e.key === "ArrowDown") {
-    e.preventDefault();
-    const delta = e.key === "ArrowUp" ? 0.08 : -0.08;
-    refs.orbitPitchRef.current = Math.min(0.65, Math.max(-0.35, refs.orbitPitchRef.current + delta));
-  }
-}
-
-function useStagePointerHandlers(
-  props: ButcherStageProps,
-  refs: StageRefsBundle,
-): StagePointerHandlers {
-  const raycasterRef = useRef(new THREE.Raycaster());
-  const ndcVecRef = useRef(new THREE.Vector2());
-  const pick = (x: number, y: number): string | null =>
-    pickCutAtClientPoint(
-      { canvas: refs.canvasRef.current, camera: refs.cameraRef.current, rig: refs.rigRef.current, ndcVec: ndcVecRef.current, raycaster: raycasterRef.current },
-      x,
-      y,
-    );
-
-  return {
-    onPointerDown: (e): void => {
-      refs.dragStateRef.current = {
-        active: true, startX: e.clientX, startY: e.clientY, lastX: e.clientX, lastY: e.clientY, movedPx: 0,
-        slicingDrag: props.showSlicePlane && e.shiftKey,
-      };
-    },
-    onPointerMove: (e): void => {
-      const rect = e.currentTarget.getBoundingClientRect();
-      if (rect.width > 0 && rect.height > 0) {
-        refs.pointerXRef.current = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-        refs.pointerYRef.current = ((e.clientY - rect.top) / rect.height) * 2 - 1;
-      }
-      if (refs.dragStateRef.current.active) {
-        handleActiveDragMove(e, props, refs);
-        return;
-      }
-      const hovered = pick(e.clientX, e.clientY);
-      if (hovered !== props.hoveredCutId) props.onHoverCut(hovered);
-    },
-    onPointerUp: (e): void => {
-      const wasClick = refs.dragStateRef.current.active && refs.dragStateRef.current.movedPx < 6;
-      refs.dragStateRef.current.active = false;
-      if (!wasClick) return;
-      const picked = pick(e.clientX, e.clientY);
-      if (picked) props.onSelectCut(picked);
-    },
-    onPointerLeave: (): void => {
-      refs.dragStateRef.current.active = false;
-      refs.pointerXRef.current = 0;
-      refs.pointerYRef.current = 0;
-      if (props.hoveredCutId !== null) props.onHoverCut(null);
-    },
-    onKeyDown: (e): void => handleCanvasKeyDown(e, props, refs),
-  };
-}
-
-function useStageRigSync(
-  props: ButcherStageProps,
-  refs: StageRefsBundle,
-  forceSvg: boolean,
-  webglSupported: boolean,
-): void {
+function useStageRigAndCameraSync(props: ButcherStageProps, refs: StageRefsBundle, forceSvg: boolean, webglSupported: boolean, motionPaused: boolean, focusCut: boolean): void {
   useEffect(() => {
     const scene = refs.sceneRef.current;
     if (!scene || forceSvg || !webglSupported) return;
-    if (refs.rigRef.current) {
-      scene.remove(refs.rigRef.current);
-      disposeCarcassRig(refs.rigRef.current);
-      refs.rigRef.current = null;
-    }
+    if (refs.rigRef.current) { scene.remove(refs.rigRef.current); disposeCarcassRig(refs.rigRef.current); refs.rigRef.current = null; }
     const nextRig = createCarcassRig(props.speciesId);
     syncCarcassRigOverlay(nextRig, refs.propsRef.current);
     scene.add(nextRig);
@@ -232,31 +124,15 @@ function useStageRigSync(
   useEffect(() => {
     if (refs.rigRef.current) syncCarcassRigOverlay(refs.rigRef.current, props);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.explodeFactor, props.colorMode, props.selectedCutId, props.hoveredCutId, props.targetCutId, props.showSlicePlane, props.sliceAngleDeg, props.showBoneLandmarks]);
-}
-
-export function useButcherStageRuntime(props: ButcherStageProps): ButcherStageRuntime {
-  const [webglSupported] = useState<boolean>(canCreateWebGL);
-  const [forceSvg, setForceSvg] = useState<boolean>(false);
-  const [motionPaused, setMotionPaused] = useState<boolean>(initialReducedMotion);
-  const refs = useStageCameraRefs(props, motionPaused);
+  }, [props.explodeFactor, props.colorMode, props.selectedCutId, props.hoveredCutId, props.targetCutId, props.fabrication, props.showSlicePlane, props.sliceAngleDeg, props.showBoneLandmarks]);
 
   useEffect(() => {
-    if (!webglSupported || forceSvg) return undefined;
-    const canvas = refs.canvasRef.current;
-    const wrap = refs.wrapRef.current;
-    if (!canvas || !wrap) return undefined;
-    return mountButcherWebGLStage(canvas, wrap, refs, () => setForceSvg(true));
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [webglSupported, forceSvg]);
-
-  useStageRigSync(props, refs, forceSvg, webglSupported);
-
-  useEffect(() => {
-    const spec = BUTCHER_CAMERA_FRAMINGS[props.framing];
-    // Butcher Block carve: aim at the cut on the block so its knife plane and section ring stay in frame.
+    if (forceSvg || !webglSupported) return;
     const rig = refs.rigRef.current;
-    const look = (props.framing === "butcher-block-slice" && rig ? getCutWorldPosition(rig, props.selectedCutId) : null) ?? spec.lookAt;
+    const block = rig && props.fabrication && !focusCut ? getFabricationCamera(rig) : undefined;
+    const spec = block ?? BUTCHER_CAMERA_FRAMINGS[props.framing];
+    const aimCut = !block && (props.framing === "butcher-block-slice" || focusCut);
+    const look = (aimCut && rig ? getCutWorldPosition(rig, props.selectedCutId) : null) ?? spec.lookAt;
     refs.camFromPos.current.copy(refs.camCurrPos.current);
     refs.camFromLook.current.copy(refs.camCurrLook.current);
     refs.camFromFov.current = refs.cameraRef.current ? refs.cameraRef.current.fov : refs.camToFov.current;
@@ -265,11 +141,93 @@ export function useButcherStageRuntime(props: ButcherStageProps): ButcherStageRu
     refs.camToFov.current = spec.fov;
     refs.camTransElapsed.current = motionPaused ? 0.48 : 0;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [props.framing, motionPaused, props.selectedCutId, props.speciesId]);
+  }, [props.framing, motionPaused, props.selectedCutId, props.speciesId, props.fabrication, focusCut, props.explodeFactor, forceSvg, webglSupported]);
+}
 
-  const pointerHandlers = useStagePointerHandlers(props, refs);
+function useCanvasWheelZoom(canvasRef: RefObject<HTMLCanvasElement | null>, enabled: boolean, focusCut: boolean, zoomScale: number, stepZoom: (increment: number) => void): void {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !enabled) return undefined;
+    const onWheel = (e: WheelEvent): void => {
+      const engaged = document.activeElement === canvas || e.ctrlKey || e.metaKey || focusCut || Math.abs(zoomScale - 1) > 0.02;
+      if (!engaged || e.deltaY === 0) return;
+      e.preventDefault();
+      stepZoom(e.deltaY < 0 ? 0.14 : -0.14);
+    };
+    canvas.addEventListener("wheel", onWheel, { passive: false });
+    return (): void => canvas.removeEventListener("wheel", onWheel);
+  }, [canvasRef, enabled, focusCut, zoomScale, stepZoom]);
+}
+
+interface StageView extends Pick<ButcherStageRuntime, "zoomScale" | "focusCut" | "canResetView" | "zoomIn" | "zoomOut" | "toggleFocusCut"> {
+  readonly stepZoom: (increment: number) => void;
+  readonly zoomTo: (scale: number) => void;
+  readonly focusOnCut: () => void;
+  readonly onManualOrbit: () => void;
+  readonly reset: () => void;
+}
+
+function useStageView(guiding: boolean): StageView {
+  const [view, setView] = useState(DEFAULT_VIEW);
+  const [orbited, setOrbited] = useState(false);
+  const [previousGuiding, setPreviousGuiding] = useState(guiding);
+  if (guiding !== previousGuiding) {
+    setPreviousGuiding(guiding);
+    setView(DEFAULT_VIEW);
+    setOrbited(false);
+  }
+  const stepZoom = useCallback((increment: number): void =>
+    setView((prev) => ({ ...prev, zoomScale: clampStage3dZoom(prev.zoomScale + increment) })), []);
+  const zoomTo = (scale: number): void =>
+    setView((prev) => ({ ...prev, zoomScale: clampStage3dZoom(scale) }));
+  const zoomIn = (): void => stepZoom(0.25);
+  const zoomOut = (): void => stepZoom(-0.25);
+  const focusOnCut = (): void =>
+    setView((prev) => ({ focusCut: true, zoomScale: Math.max(FOCUS_ZOOM, prev.zoomScale) }));
+  const toggleFocusCut = (): void =>
+    setView((prev) => (prev.focusCut ? DEFAULT_VIEW : { focusCut: true, zoomScale: Math.max(FOCUS_ZOOM, prev.zoomScale) }));
+  const reset = (): void => {
+    setView(DEFAULT_VIEW);
+    setOrbited(false);
+  };
+  const canResetView = orbited || view.focusCut || Math.abs(view.zoomScale - 1) > 0.01;
+  return { ...view, canResetView, stepZoom, zoomTo, zoomIn, zoomOut, focusOnCut, toggleFocusCut, reset, onManualOrbit: () => setOrbited(true) };
+}
+
+export function useButcherStageRuntime(props: ButcherStageProps): ButcherStageRuntime {
+  const [webglSupported] = useState<boolean>(canCreateWebGL);
+  const [forceSvg, setForceSvg] = useState<boolean>(false);
+  const [motionPaused, setMotionPaused] = useState<boolean>(initialReducedMotion);
+  const guiding = props.fabrication !== undefined;
+  const { zoomScale, focusCut, canResetView, stepZoom, zoomTo, zoomIn, zoomOut, focusOnCut, toggleFocusCut, reset, onManualOrbit } = useStageView(guiding);
+  const refs = useStageCameraRefs(props, motionPaused, zoomScale);
+  const { orbitPitchRef, orbitYawRef, pointerXRef, pointerYRef } = refs;
+  const resetOrbit = useCallback((): void => {
+    orbitYawRef.current = 0;
+    orbitPitchRef.current = DEFAULT_PITCH;
+    pointerXRef.current = 0;
+    pointerYRef.current = 0;
+  }, [orbitPitchRef, orbitYawRef, pointerXRef, pointerYRef]);
+
+  useEffect(() => { if (guiding) resetOrbit(); }, [guiding, resetOrbit]);
+  useEffect(() => {
+    if (!webglSupported || forceSvg || !refs.canvasRef.current || !refs.wrapRef.current) return undefined;
+    return mountButcherWebGLStage(refs.canvasRef.current, refs.wrapRef.current, refs, () => setForceSvg(true));
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [webglSupported, forceSvg]);
+
+  const resetView = (): void => {
+    reset();
+    resetOrbit();
+  };
+  useStageRigAndCameraSync(props, refs, forceSvg, webglSupported, motionPaused, focusCut);
+  useCanvasWheelZoom(refs.canvasRef, webglSupported && !forceSvg, focusCut, zoomScale, stepZoom);
+
+  const pointerHandlers = useStagePointerHandlers(props, refs, { zoomIn, zoomOut, zoomTo, toggleFocusCut, resetView, focusOnCut, onManualOrbit });
+
   return {
     webglSupported, forceSvg, setForceSvg, motionPaused, setMotionPaused,
-    wrapRef: refs.wrapRef, canvasRef: refs.canvasRef, pointerHandlers,
+    zoomScale, focusCut, canResetView, zoomIn, zoomOut, toggleFocusCut, resetView,
+    wrapRef: refs.wrapRef, canvasRef: refs.canvasRef, boardLabelsRef: refs.boardLabelsRef, pointerHandlers,
   };
 }

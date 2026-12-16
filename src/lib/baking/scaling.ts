@@ -19,6 +19,17 @@ export interface LimitScaling {
   factor: number;
 }
 
+export function formulaWeight(formula: Formula): number {
+  return formula.lines.reduce((total, line) => total + line.grams, 0);
+}
+
+/** Scale all ingredient quantities to the target weight while preserving their ratios. */
+export function scaleToBatchWeight(formula: Formula, targetGrams: number): Formula {
+  const currentGrams = formulaWeight(formula);
+  if (!Number.isFinite(currentGrams) || currentGrams <= 0) throw new RangeError("a formula needs a positive weight to scale");
+  return scaleFormula(formula, targetGrams / currentGrams);
+}
+
 /**
  * Scale every line so that line `lineIndex` becomes `availableGrams`.
  * @throws RangeError when the line is missing or holds zero grams (no ratio to keep).

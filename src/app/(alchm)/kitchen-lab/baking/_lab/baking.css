@@ -107,6 +107,32 @@
   outline: none;
   border-color: var(--accent);
 }
+.bl-batch-scaler {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  justify-content: space-between;
+  gap: 0.75rem 1rem;
+  padding: 0.75rem;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--accent) 7%, var(--bg));
+}
+.bl-batch-scaler label { width: min(100%, 11rem); }
+.bl-batch-scaler .bl-input,
+.bl-batch-scaler .bl-btn { min-block-size: 40px; }
+@media (max-width: 767px) {
+  .bl-formula-table { table-layout: fixed; }
+  .bl-formula-table :is(th, td) { padding-inline: 4px; }
+  .bl-formula-table th:nth-child(2) { width: 4.75rem; }
+  .bl-formula-table th:nth-child(4) { width: 3.5rem; }
+  .bl-formula-table th:nth-child(6) { width: 3.75rem; }
+  .bl-formula-table :is(th, td):is(:nth-child(2), :nth-child(4)) { text-align: right; }
+  .bl-formula-table td:nth-child(4) { font-size: 12px; overflow-wrap: anywhere; }
+  .bl-formula-table .bl-input { width: 100%; min-width: 0; padding-inline: 4px; }
+  .bl-formula-actions { display: grid; }
+  .bl-formula-actions .bl-btn { min-height: 32px; padding-inline: 4px; font-size: 11px; }
+}
 .bl-btn {
   appearance: none;
   border: 1px solid var(--line-hi, var(--line));

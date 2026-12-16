@@ -21,12 +21,13 @@ export interface PickedButcherCutResult {
 export function pickButcherCut(
   raycaster: THREE.Raycaster,
   rig: THREE.Object3D,
+  cutIds?: readonly string[],
 ): PickedButcherCutResult | null {
   const intersects = raycaster.intersectObjects(rig.children, true);
   for (const hit of intersects) {
     if (!(hit.object instanceof THREE.Mesh)) continue;
     const meta = meshMetaMap.get(hit.object);
-    if (meta) {
+    if (meta && (cutIds?.includes(meta.cutId) ?? true)) {
       return {
         speciesId: meta.speciesId,
         primalId: meta.primalId,

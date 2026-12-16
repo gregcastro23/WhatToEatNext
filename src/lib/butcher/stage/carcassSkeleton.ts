@@ -86,18 +86,19 @@ export function normalizeMuscleOpacity(raw: number | undefined): number {
  */
 export function applySkeletonXray(
   landmarks: readonly THREE.Object3D[],
-  muscles: readonly THREE.MeshStandardMaterial[],
+  muscles: ReadonlyArray<{ readonly material: THREE.MeshStandardMaterial; readonly contextual: boolean }>,
   visible: boolean,
   muscleOpacity: number,
 ): void {
   for (const mesh of landmarks) {
     mesh.visible = visible;
   }
-  for (const material of muscles) {
-    const flagsChanged = material.transparent !== visible || material.depthWrite === visible;
-    material.transparent = visible;
-    material.depthWrite = !visible;
-    material.opacity = visible ? muscleOpacity : 1;
+  for (const { material, contextual } of muscles) {
+    const transparent = visible || contextual;
+    const flagsChanged = material.transparent !== transparent || material.depthWrite === transparent;
+    material.transparent = transparent;
+    material.depthWrite = !transparent;
+    material.opacity = visible ? muscleOpacity : contextual ? 0.48 : 1;
     if (flagsChanged) material.needsUpdate = true;
   }
 }

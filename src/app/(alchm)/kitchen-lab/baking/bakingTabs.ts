@@ -14,7 +14,7 @@ import type { ComputationalSystem } from "@/config/navigation";
 export type BakingTab = "formula" | "swap" | "oven" | "elements" | "sources";
 
 export const BAKING_TABS: ReadonlyArray<[BakingTab, string, string, ComputationalSystem]> = [
-  ["formula", "Formula", "Grams, baker's percentages, true hydration and the limiting-ingredient scaler", "real"],
+  ["formula", "Formula", "Grams, baker's percentages, true hydration and batch scaling", "real"],
   ["swap", "Swap & patch", "Substitute an ingredient, see what broke, and apply the counter-balance patch", "real"],
   ["oven", "Oven simulator", "Core and crust through the five thermal zones, minute by minute", "real"],
   ["elements", "Elements", "The same formula read as Fire, Water, Earth and Air", "alchm"],

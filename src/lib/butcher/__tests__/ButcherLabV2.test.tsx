@@ -21,11 +21,15 @@ jest.mock("next/dynamic", () => (loader: () => unknown): unknown => {
   const LAZY_MODULES: Readonly<Record<string, string>> = {
     ButcherStageCanvas: "ButcherStageCanvas",
     ButchersBlockPanel: "ButchersBlockPanel",
+    YieldPlanningPanel: "YieldPlanningPanel",
     ThermalGrainPanel: "ThermalGrainPanel",
     ButcherElementsPanel: "ButcherElementsPanel",
     ButcherSourcesPanel: "ButcherSourcesPanel",
     BoneLandmarkNotes: "BoneLandmarkNotes",
+    FabricationWeightBreakdown: "FabricationWeightBreakdown",
     ComparisonTable: "CutComparisonTable",
+    CutBiophysicalMap: "CutBiophysicalMap",
+    CutSortableTable: "CutSortableTable",
   };
   const name = /\.then\(\(?(\w+)\)?\s*=>\s*\1\.(\w+)\)/.exec(String(loader))?.[2] ?? "";
   const file = LAZY_MODULES[name];

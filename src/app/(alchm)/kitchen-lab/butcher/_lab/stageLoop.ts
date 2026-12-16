@@ -17,6 +17,8 @@ import {
   setCarcassExplodeFactor,
   updateSlicingPlane,
 } from "@/lib/butcher/stage/carcassAvatar3d";
+import { stepFabricationMotion } from "@/lib/butcher/stage/fabricationMotion";
+import { positionFabricationLabels } from "./positionFabricationLabels";
 import { attachWebGLContextLifecycle, releaseRendererContext } from "./stageContext";
 import type { ButcherStageProps } from "./stageTypes";
 
@@ -57,28 +59,18 @@ export interface StageMutableRefs {
   readonly orbitPitchRef: { current: number };
   readonly pointerXRef: { current: number };
   readonly pointerYRef: { current: number };
+  readonly zoomScaleRef?: { current: number };
+  readonly boardLabelsRef?: { current: HTMLDivElement | null };
 }
 
-export function syncCarcassRigOverlay(
-  rig: THREE.Group,
-  props: Pick<
-    ButcherStageProps,
-    | "explodeFactor"
-    | "colorMode"
-    | "selectedCutId"
-    | "hoveredCutId"
-    | "targetCutId"
-    | "showSlicePlane"
-    | "sliceAngleDeg"
-    | "showBoneLandmarks"
-  >,
-): void {
+export function syncCarcassRigOverlay(rig: THREE.Group, props: ButcherStageProps): void {
   setCarcassExplodeFactor(rig, props.explodeFactor);
   applyCarcassColorMode(rig, {
     mode: props.colorMode,
     selectedCutId: props.selectedCutId,
     hoveredCutId: props.hoveredCutId,
     targetCutId: props.targetCutId,
+    fabrication: props.fabrication,
   });
   updateSlicingPlane(rig, {
     visible: props.showSlicePlane,
@@ -93,7 +85,7 @@ export function stepStageCamera(
   refs: StageMutableRefs,
   dt: number,
 ): void {
-  if (!refs.pausedRef.current && !refs.dragStateRef.current.active) {
+  if (!refs.propsRef.current.fabrication && !refs.pausedRef.current && !refs.dragStateRef.current.active) {
     refs.orbitYawRef.current += dt * 0.12;
   }
   if (refs.camTransElapsed.current < 0.48) {
@@ -113,9 +105,10 @@ export function stepStageCamera(
     refs.camCurrPos.current.x - refs.camCurrLook.current.x,
     refs.camCurrPos.current.z - refs.camCurrLook.current.z,
   );
+  const zoomScale = Math.min(2.6, Math.max(0.55, refs.zoomScaleRef?.current ?? 1));
   const radius = computeResponsiveStageRadius({
     baseRadius, aspect: camera.aspect, explodeFactor: refs.propsRef.current.explodeFactor, framing: refs.propsRef.current.framing,
-  });
+  }) / zoomScale;
   const totalYaw = refs.orbitYawRef.current + refs.pointerXRef.current * 0.1;
   const totalPitch = refs.orbitPitchRef.current - refs.pointerYRef.current * 0.06;
   camera.position.set(
@@ -184,10 +177,12 @@ function attachResizeAndLoop(
   let lastTs = performance.now();
   const tick = (ts: number): void => {
     if (shouldStop() || !refs.sceneRef.current || !refs.cameraRef.current) return;
-    const dt = Math.min(0.05, Math.max(0.001, (ts - lastTs) / 1000));
+    const dt = Math.max(0.001, (ts - lastTs) / 1000);
     lastTs = ts;
-    stepStageCamera(refs.cameraRef.current, refs, dt);
+    stepStageCamera(refs.cameraRef.current, refs, Math.min(0.05, dt));
+    if (refs.rigRef.current) stepFabricationMotion(refs.rigRef.current, dt, refs.pausedRef.current);
     session.renderer.render(refs.sceneRef.current, refs.cameraRef.current);
+    if (refs.boardLabelsRef?.current && refs.rigRef.current) positionFabricationLabels(refs.boardLabelsRef.current, refs.rigRef.current, refs.cameraRef.current);
     setRafId(requestAnimationFrame(tick));
   };
   const startLoop = (): void => { lastTs = performance.now(); setRafId(requestAnimationFrame(tick)); };
@@ -281,6 +276,7 @@ export function pickCutAtClientPoint(
     readonly rig: THREE.Group | null;
     readonly ndcVec: THREE.Vector2;
     readonly raycaster: THREE.Raycaster;
+    readonly cutIds?: readonly string[] | undefined;
   },
   clientX: number,
   clientY: number,
@@ -293,5 +289,5 @@ export function pickCutAtClientPoint(
     -((clientY - rect.top) / rect.height) * 2 + 1,
   );
   target.raycaster.setFromCamera(target.ndcVec, target.camera);
-  return pickButcherCut(target.raycaster, target.rig)?.cutId ?? null;
+  return pickButcherCut(target.raycaster, target.rig, target.cutIds)?.cutId ?? null;
 }

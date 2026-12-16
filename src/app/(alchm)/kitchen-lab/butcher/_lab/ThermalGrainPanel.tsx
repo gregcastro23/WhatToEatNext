@@ -207,7 +207,7 @@ export function ThermalGrainPanel({ lab }: { readonly lab: ButcherLabState }): J
       <DonenessBandBar method={method} onSelectMethod={setMethod} result={trajectory} />
       {trajectory.column.boneNeeds3d ? <BoneConduction3dPanel cut={cut} method={method} targetCoreTempC={lab.coreTempC} /> : null}
       <GrainShearSection sliceAngleDeg={lab.sliceAngleDeg} slice={slice} onAngleChange={lab.setSliceAngleDeg} />
-      <CutCompareDrawer cut={cut} comparePins={lab.comparePins} onTogglePin={lab.togglePin} />
+      <CutCompareDrawer cut={cut} comparePins={lab.comparePins} onTogglePin={lab.togglePin} onComparePair={lab.comparePair} />
     </div>
   );
 }
