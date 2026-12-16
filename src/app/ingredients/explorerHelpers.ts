@@ -10,19 +10,12 @@ import {
 import { resolveAsin } from "@/data/amazon/ingredientAsins";
 import { formatIngredientDisplayName } from "@/lib/ingredients/coverageQuality";
 import { ingredientHref, ingredientSlug } from "@/lib/ingredients/ingredientSlug";
-import {
-  buildMatchRationale,
-  evaluateSeasonality,
-  normalizeSeasonList,
-  scoreIngredientForMoment,
-  type MomentScoringContext,
-  type SeasonalEvaluation,
-  type SeasonalityInput,
-} from "@/lib/ingredients/recommendationScoring";
+import { normalizeSeasonList, type SeasonalityInput } from "@/lib/ingredients/recommendationScoring";
 import type { Ingredient } from "@/types";
 import type { AmazonSearchResult } from "@/types/amazon";
 import { classifyIngredientDiet, type DietaryClassification } from "@/utils/ingredientDietaryClassification";
 import { looseIncludes } from "@/utils/searchNormalize";
+import { matchForMoment, type ExplorerMoment, type MomentMatch } from "./explorerMoment";
 
 export type ExplorerIngredient = Ingredient & {
   slug?: string;
@@ -47,22 +40,18 @@ export interface CulinaryDetailsSummary {
   prepTips: string[];
 }
 
-export interface DerivedIngredientRow {
+export interface DerivedIngredientRow extends MomentMatch {
   ingredient: ExplorerIngredient;
   displayName: string;
   dossierHref: string;
   culinary: CulinaryDetailsSummary;
   diet: DietaryClassification;
-  dominant: ElementKey;
   asin: string | null;
   asinSource?: AmazonSearchResult["source"];
   amazon: AmazonFreshIngredientMapping;
   lookup?: AmazonSearchResult;
-  score: number;
   isPeakInSeason: boolean;
-  seasonalEval: SeasonalEvaluation;
   seasons: string[];
-  rationale: string;
   lookupPending: boolean;
   searchHaystack: string[];
 }
@@ -143,8 +132,7 @@ export function parseExplorerUrlParams<A extends string, C extends string, S ext
 export function deriveIngredientRow(
   ing: ExplorerIngredient,
   culinary: CulinaryDetailsSummary,
-  currentSeason: string,
-  skyContext: MomentScoringContext,
+  moment: ExplorerMoment,
   amazonLookups: Readonly<Record<string, AmazonSearchResult>>,
   lookupStatus: "idle" | "loading" | "rate_limited" | "error",
 ): DerivedIngredientRow {
@@ -154,7 +142,7 @@ export function deriveIngredientRow(
   const liveLookup = amazonLookups[normalizeAmazonIngredientKey(ing.name)];
   const asin = staticAsin ?? liveLookup?.asin ?? null;
   const amazon = getAmazonFreshMapping(ing, asin);
-  const scored = scoreIngredientForMoment(
+  const match = matchForMoment(
     {
       name: ing.name,
       category: ing.category,
@@ -163,7 +151,7 @@ export function deriveIngredientRow(
       ...(ing.qualities ? { qualities: ing.qualities } : {}),
       ...(rawSeason !== undefined ? { seasonality: rawSeason } : {}),
     },
-    skyContext,
+    moment,
   );
   const asinSource = staticAsin ? "verified_static_asin_map" : liveLookup?.source;
   const searchHaystack = [
@@ -174,12 +162,10 @@ export function deriveIngredientRow(
   ].filter((field): field is string => typeof field === "string" && field.length > 0);
   return {
     ingredient: ing, displayName, dossierHref: ingredientHref(ing.slug ?? ingredientSlug(ing.name)),
-    culinary, diet: classifyIngredientDiet(ing), dominant: scored.dominantElement, asin,
+    culinary, diet: classifyIngredientDiet(ing), asin,
     ...(asinSource !== undefined ? { asinSource } : {}),
     amazon, ...(liveLookup !== undefined ? { lookup: liveLookup } : {}),
-    score: scored.score, isPeakInSeason: scored.isInSeason,
-    seasonalEval: evaluateSeasonality(rawSeason, currentSeason), seasons: normalizeSeasonList(rawSeason),
-    rationale: buildMatchRationale(scored, skyContext),
+    ...match, isPeakInSeason: match.seasonalEval.isPeakInSeason, seasons: normalizeSeasonList(rawSeason),
     lookupPending: lookupStatus === "loading" && !staticAsin && !liveLookup, searchHaystack,
   };
 }
