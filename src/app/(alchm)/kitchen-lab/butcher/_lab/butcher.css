@@ -754,6 +754,24 @@
   border-block-start-color: rgb(56 189 248 / 0.35);
 }
 
+/* The active cut's readout holds the height; the hovered cut's draws over it,
+   growing up over the stage, so hovering never moves the page. */
+.bt-stage-inspector-slot {
+  position: relative;
+}
+
+.bt-stage-inspector-slot > [data-mode="compare"] {
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: 0;
+  min-block-size: 100%;
+  pointer-events: none;
+}
+
+.bt-stage-inspector-slot[data-mode="compare"] > [data-mode="active"] {
+  visibility: hidden;
+}
+
 .bt-delta-chip {
   display: inline-flex;
   align-items: center;

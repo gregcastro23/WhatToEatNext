@@ -70,7 +70,7 @@ export function syncCarcassRigOverlay(rig: THREE.Group, props: ButcherStageProps
     selectedCutId: props.selectedCutId,
     hoveredCutId: props.hoveredCutId,
     targetCutId: props.targetCutId,
-    fabrication: props.fabrication,
+    ...(props.fabrication ? { fabrication: props.fabrication } : {}),
   });
   updateSlicingPlane(rig, {
     visible: props.showSlicePlane,
@@ -276,7 +276,7 @@ export function pickCutAtClientPoint(
     readonly rig: THREE.Group | null;
     readonly ndcVec: THREE.Vector2;
     readonly raycaster: THREE.Raycaster;
-    readonly cutIds?: readonly string[] | undefined;
+    readonly cutIds: readonly string[] | undefined;
   },
   clientX: number,
   clientY: number,

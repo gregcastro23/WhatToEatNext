@@ -18,9 +18,9 @@ export interface ButcherStageProps {
   readonly selectedCutId: string;
   readonly hoveredCutId: string | null;
   readonly targetCutId: string | null;
-  readonly fabrication?: CarcassFabricationView | undefined;
-  readonly inspectedCutId?: string | null | undefined;
-  readonly inspectedPieceEstimate?: FabricationPieceEstimate | undefined;
+  readonly fabrication?: CarcassFabricationView;
+  readonly inspectedCutId?: string | null;
+  readonly inspectedPieceEstimate?: FabricationPieceEstimate;
   readonly explodeFactor: number;
   readonly colorMode: ColorOverlayMode;
   readonly framing: CameraFramingId;

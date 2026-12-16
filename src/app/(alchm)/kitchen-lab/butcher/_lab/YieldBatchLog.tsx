@@ -106,13 +106,13 @@ function BatchLogDetails(p: {
   readonly record: RecordedYieldBatch;
   readonly activeCutId: string;
   readonly onDeleteRecord: (id: string) => boolean;
-  readonly onSelectCut?: ((speciesId: SpeciesId, cutId: string) => void) | undefined;
+  readonly onSelectCut: (speciesId: SpeciesId, cutId: string) => void;
 }): JSX.Element {
   const { record } = p;
   const unit = useButcherUnit();
   const { batch, portionG } = record;
   const portions = COUNT.format(Math.floor(batch.usableG / portionG));
-  const targetCut = p.onSelectCut && record.cutId !== p.activeCutId ? getCutById(record.cutId) : null;
+  const targetCut = record.cutId !== p.activeCutId ? getCutById(record.cutId) : null;
 
   return (
     <div className="bt-yield-log__details">
@@ -138,8 +138,8 @@ function BatchLogDetails(p: {
         <span>Compare yields when the starting product and trim match.</span>
       </p>
       <div className="bt-yield-log__actions">
-        {targetCut && p.onSelectCut ? (
-          <button type="button" className="bt-btn" onClick={() => p.onSelectCut?.(targetCut.speciesId, targetCut.id)}>
+        {targetCut ? (
+          <button type="button" className="bt-btn" onClick={() => p.onSelectCut(targetCut.speciesId, targetCut.id)}>
             Load {record.cutName}
           </button>
         ) : null}
@@ -153,7 +153,7 @@ function BatchLogEntry(p: {
   readonly record: RecordedYieldBatch;
   readonly activeCutId: string;
   readonly onDeleteRecord: (id: string) => boolean;
-  readonly onSelectCut?: ((speciesId: SpeciesId, cutId: string) => void) | undefined;
+  readonly onSelectCut: (speciesId: SpeciesId, cutId: string) => void;
 }): JSX.Element {
   const { record } = p;
   const measured = (record.batch.usableG / record.batch.purchasedG) * 100;
@@ -187,7 +187,7 @@ export function YieldBatchLog(p: {
   readonly referenceYieldPct: number | null;
   readonly onDeleteRecord: (id: string) => boolean;
   readonly onRestoreRecord: (record: RecordedYieldBatch) => boolean;
-  readonly onSelectCut?: ((speciesId: SpeciesId, cutId: string) => void) | undefined;
+  readonly onSelectCut: (speciesId: SpeciesId, cutId: string) => void;
 }): JSX.Element {
   const headingId = useId();
   const [scope, setScope] = useState<BatchLogScope>("cut");

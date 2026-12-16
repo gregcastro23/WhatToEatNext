@@ -194,9 +194,9 @@ function BreakdownStage({ lab, onSelect, position, inspectedCutId, inspectedPiec
       selectedCutId={lab.cut.id}
       hoveredCutId={lab.hoveredCutId}
       targetCutId={null}
-      fabrication={fabrication}
+      {...(fabrication ? { fabrication } : {})}
       inspectedCutId={inspectedCutId}
-      inspectedPieceEstimate={inspectedPieceEstimate}
+      {...(inspectedPieceEstimate ? { inspectedPieceEstimate } : {})}
       explodeFactor={position ? 0.14 : lab.explodeFactor}
       colorMode={position ? "anatomical" : lab.colorMode}
       framing={position ? "butcher-block-slice" : lab.framing}

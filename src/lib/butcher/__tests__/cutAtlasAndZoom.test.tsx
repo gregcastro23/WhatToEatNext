@@ -57,6 +57,12 @@ jest.mock("next/dynamic", () => (loader: () => unknown): unknown => {
   return jest.requireActual<Record<string, unknown>>(`@/app/(alchm)/kitchen-lab/butcher/_lab/${file}`)[name];
 });
 
+function requireCut(cutId: string): NonNullable<ReturnType<typeof getCutById>> {
+  const cut = getCutById(cutId);
+  if (!cut) throw new Error(`The catalogue has no cut "${cutId}"`);
+  return cut;
+}
+
 describe("cutAtlas, cutAtlasSort & extended cutComparison", () => {
   it("indexes all 52 cuts with unique 1..52 ranks, symmetric distance, and valid context neighbors", () => {
     expect(CUT_ATLAS).toHaveLength(BUTCHER_CUTS.length);
@@ -98,15 +104,14 @@ describe("cutAtlas, cutAtlasSort & extended cutComparison", () => {
     expect(beefBoneIn.every((e) => e.cut.speciesId === "beef" && e.hasBone)).toBe(true);
 
     const byYieldDesc = sortCutAtlas(CUT_ATLAS, "yield", "descending", "ribeye");
-    for (let i = 1; i < byYieldDesc.length; i += 1) {
-      expect(byYieldDesc[i - 1]!.usableYieldPct).toBeGreaterThanOrEqual(byYieldDesc[i]!.usableYieldPct);
-    }
+    const yields = byYieldDesc.map((entry) => entry.usableYieldPct);
+    expect(yields).toEqual([...yields].sort((a, b) => b - a));
 
     const bySimilarity = sortCutAtlas(CUT_ATLAS, "similarity", "ascending", "ribeye");
     expect(bySimilarity[0]?.cut.id).toBe("ribeye");
 
-    const ribeyeCut = getCutById("ribeye")!;
-    const filetCut = getCutById("tenderloin-filet")!;
+    const ribeyeCut = requireCut("ribeye");
+    const filetCut = requireCut("tenderloin-filet");
     const ext = buildExtendedCutComparison(ribeyeCut, filetCut);
     expect(ext.map((r) => r.id)).toContain("yield");
     expect(ext.find((row) => row.id === "fiber-length")).toMatchObject({
@@ -171,14 +176,12 @@ describe("cutAtlas, cutAtlasSort & extended cutComparison", () => {
     expect(layout.size).toBe(CUT_ATLAS.length);
     const nodes = [...layout.values()];
 
-    for (let i = 0; i < nodes.length; i += 1) {
-      const a = nodes[i]!;
+    for (const [i, a] of nodes.entries()) {
       expect(a.x).toBeGreaterThanOrEqual(MATRIX_PLOT.padL + a.r);
       expect(a.x).toBeLessThanOrEqual(MATRIX_PLOT.w - MATRIX_PLOT.padR - a.r);
       expect(a.y).toBeGreaterThanOrEqual(MATRIX_PLOT.padT + a.r);
       expect(a.y).toBeLessThanOrEqual(MATRIX_PLOT.h - MATRIX_PLOT.padB - a.r);
-      for (let j = i + 1; j < nodes.length; j += 1) {
-        const b = nodes[j]!;
+      for (const b of nodes.slice(i + 1)) {
         expect(Math.hypot(a.x - b.x, a.y - b.y)).toBeGreaterThan(5.5);
       }
     }
@@ -217,6 +220,8 @@ describe("<ButcherLabApp /> context, zoom, click & sortable atlas UI", () => {
     }
     expect(screen.getByTestId("bt-stage-inspector")).toHaveAttribute("data-mode", "compare");
     expect(screen.getByTestId("bt-stage-inspector")).toHaveTextContent(/Δ total fat/i);
+    // The active cut's readout stays underneath: it holds the height, so hovering never moves the page.
+    expect(screen.getByTestId("bt-stage-inspector")).toHaveTextContent(/Focused Context/);
 
     // Direct pointer click on SVG cut shape selects the cut & updates URL
     const flatIronPath = viewport.querySelector('[data-svg-cut="flat-iron"] path');

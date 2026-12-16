@@ -35,10 +35,16 @@ function createMemoryStorage(): Storage {
 const VALID_ID_A = "0123456789abcdef0123456789abcdef";
 const VALID_ID_B = "fedcba9876543210fedcba9876543210";
 
+/** Store a batch the log must accept, so a rejected fixture fails here and not further on. */
+function storeValidBatch(...args: Parameters<typeof storeYieldBatch>): NonNullable<ReturnType<typeof storeYieldBatch>> {
+  const record = storeYieldBatch(...args);
+  if (!record) throw new Error("The batch log rejected a fixture it must accept");
+  return record;
+}
+
 it("restores the original batch and never replaces a different record sharing its key", () => {
   const store = createMemoryStorage();
-  const original = storeYieldBatch(store, makeBatchInput(), VALID_ID_A, 1000);
-  if (!original) throw new Error("missing batch");
+  const original = storeValidBatch(store, makeBatchInput(), VALID_ID_A, 1000);
   expect(removeYieldBatch(store, original.id)).toBe(true);
   expect(restoreYieldBatch(store, original)).toBe(true);
   expect(readYieldBatchLog(store)).toEqual([original]);
@@ -116,7 +122,7 @@ describe("yieldBatchLog persistence, guards & mass-weighted rollup", () => {
   it("computes true mass-weighted yield and cost per usable kg across mixed batches", () => {
     expect(summarizeYieldBatches([], 65)).toBeNull();
     const store = createMemoryStorage();
-    const a = storeYieldBatch(
+    const a = storeValidBatch(
       store,
       makeBatchInput({
         batch: { purchasedG: 10000, usableG: 7000, trimG: 2000, boneG: 1000, otherG: 0, unaccountedG: 0 },
@@ -124,8 +130,8 @@ describe("yieldBatchLog persistence, guards & mass-weighted rollup", () => {
       }),
       VALID_ID_A,
       1000,
-    )!;
-    const b = storeYieldBatch(
+    );
+    const b = storeValidBatch(
       store,
       makeBatchInput({
         batch: { purchasedG: 20000, usableG: 12000, trimG: 5000, boneG: 2500, otherG: 0, unaccountedG: 500 },
@@ -133,7 +139,7 @@ describe("yieldBatchLog persistence, guards & mass-weighted rollup", () => {
       }),
       VALID_ID_B,
       2000,
-    )!;
+    );
 
     const rollup = summarizeYieldBatches([a, b], 65);
     expect(rollup).not.toBeNull();
@@ -151,8 +157,8 @@ describe("yieldBatchLog persistence, guards & mass-weighted rollup", () => {
 
   it("includes spent purchase cost when a priced batch produces no usable meat", () => {
     const store = createMemoryStorage();
-    const usable = storeYieldBatch(store, makeBatchInput(), VALID_ID_A, 1000)!;
-    const failed = storeYieldBatch(
+    const usable = storeValidBatch(store, makeBatchInput(), VALID_ID_A, 1000);
+    const failed = storeValidBatch(
       store,
       makeBatchInput({
         batch: { purchasedG: 5000, usableG: 0, trimG: 0, boneG: 0, otherG: 5000, unaccountedG: 0 },
@@ -160,7 +166,7 @@ describe("yieldBatchLog persistence, guards & mass-weighted rollup", () => {
       }),
       VALID_ID_B,
       2000,
-    )!;
+    );
     const unpriced = { ...usable, purchasePricePerKg: null };
 
     const rollup = summarizeYieldBatches([usable, failed, unpriced], null);

@@ -1,6 +1,6 @@
 "use client";
 
-import { computeCutDelta, formatSigned, getAtlasEntry } from "@/lib/butcher/science/cutAtlas";
+import { computeCutDelta, formatSigned, getAtlasEntry, type CutAtlasEntry } from "@/lib/butcher/science/cutAtlas";
 import { strategyLabel } from "@/lib/butcher/science/meatPhysics";
 import type { JSX } from "react";
 
@@ -83,38 +83,29 @@ function toneForNumber(n: number): "pos" | "neg" | "neutral" {
   return n > 0 ? "pos" : "neg";
 }
 
-export function StageLiveInspector({
-  selectedCutId,
-  hoveredCutId,
-}: {
-  readonly selectedCutId: string;
-  readonly hoveredCutId: string | null;
-}): JSX.Element {
-  const active = getAtlasEntry(selectedCutId);
-  const hovered = hoveredCutId && hoveredCutId !== selectedCutId ? getAtlasEntry(hoveredCutId) : null;
-
-  if (hovered) {
-    const delta = computeCutDelta(hovered, active);
-    return (
-      <div className="bt-stage-inspector" data-mode="compare" data-testid="bt-stage-inspector">
-        <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
-          <span className="text-[11px] uppercase tracking-wider text-sky-300">Inspecting</span>
-          <strong className="text-xs text-white">{hovered.cut.name}</strong>
-          <span className="text-xs text-white/50">({hovered.cut.primalName}) vs {active.cut.name}</span>
-        </div>
-        <div className="flex flex-wrap items-center gap-1.5">
-          <DeltaPill label="Δ Total fat" value={formatSigned(delta.fatDeltaG, 1, " g")} tone={toneForNumber(delta.fatDeltaG)} />
-          <DeltaPill label="Δ Col" value={formatSigned(delta.collagenDeltaG, 2, " g")} tone={toneForNumber(delta.collagenDeltaG)} />
-          <DeltaPill label="Δ Yield" value={formatSigned(delta.yieldDeltaPct, 1, " pts")} tone={toneForNumber(delta.yieldDeltaPct)} />
-          <DeltaPill label="Δ Core" value={formatSigned(delta.coreTempDeltaC, 0, " °C")} tone={toneForNumber(delta.coreTempDeltaC)} />
-          <span className="text-[11px] text-amber-200/85">Click cut to select</span>
-        </div>
-      </div>
-    );
-  }
-
+function HoveredCutReadout({ hovered, active }: { readonly hovered: CutAtlasEntry; readonly active: CutAtlasEntry }): JSX.Element {
+  const delta = computeCutDelta(hovered, active);
   return (
-    <div className="bt-stage-inspector" data-mode="active" data-testid="bt-stage-inspector">
+    <div className="bt-stage-inspector" data-mode="compare">
+      <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
+        <span className="text-[11px] uppercase tracking-wider text-sky-300">Inspecting</span>
+        <strong className="text-xs text-white">{hovered.cut.name}</strong>
+        <span className="text-xs text-white/50">({hovered.cut.primalName}) vs {active.cut.name}</span>
+      </div>
+      <div className="flex flex-wrap items-center gap-1.5">
+        <DeltaPill label="Δ Total fat" value={formatSigned(delta.fatDeltaG, 1, " g")} tone={toneForNumber(delta.fatDeltaG)} />
+        <DeltaPill label="Δ Col" value={formatSigned(delta.collagenDeltaG, 2, " g")} tone={toneForNumber(delta.collagenDeltaG)} />
+        <DeltaPill label="Δ Yield" value={formatSigned(delta.yieldDeltaPct, 1, " pts")} tone={toneForNumber(delta.yieldDeltaPct)} />
+        <DeltaPill label="Δ Core" value={formatSigned(delta.coreTempDeltaC, 0, " °C")} tone={toneForNumber(delta.coreTempDeltaC)} />
+        <span className="text-[11px] text-amber-200/85">Click cut to select</span>
+      </div>
+    </div>
+  );
+}
+
+function ActiveCutReadout({ active }: { readonly active: CutAtlasEntry }): JSX.Element {
+  return (
+    <div className="bt-stage-inspector" data-mode="active">
       <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs">
         <span className="text-[11px] uppercase tracking-wider text-amber-200/85">Focused Context</span>
         <strong className="text-white">{active.cut.name}</strong>
@@ -126,6 +117,29 @@ export function StageLiveInspector({
         <span>Col #{active.collagenRank}/52</span>
         <span className="text-emerald-200">{strategyLabel(active.primaryMethod)} · {active.idealCoreC} °C</span>
       </div>
+    </div>
+  );
+}
+
+/**
+ * The active cut's readout always holds the slot's height and the hovered
+ * cut's draws over it. A height that followed the hover would move the page
+ * under the pointer: cuts flickered and button presses were lost.
+ */
+export function StageLiveInspector({
+  selectedCutId,
+  hoveredCutId,
+}: {
+  readonly selectedCutId: string;
+  readonly hoveredCutId: string | null;
+}): JSX.Element {
+  const active = getAtlasEntry(selectedCutId);
+  const hovered = hoveredCutId && hoveredCutId !== selectedCutId ? getAtlasEntry(hoveredCutId) : null;
+
+  return (
+    <div className="bt-stage-inspector-slot" data-mode={hovered ? "compare" : "active"} data-testid="bt-stage-inspector">
+      <ActiveCutReadout active={active} />
+      {hovered ? <HoveredCutReadout hovered={hovered} active={active} /> : null}
     </div>
   );
 }

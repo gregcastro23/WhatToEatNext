@@ -65,8 +65,17 @@ const CATEGORY_RECORDS: Array<{
   { title: "RAW", methods: rawCookingMethods },
 ];
 
+/** Next passes the address segment still escaped, so `sous%20vide` arrives with its `%20`. */
+function safeDecode(slug: string): string {
+  try {
+    return decodeURIComponent(slug);
+  } catch {
+    return slug;
+  }
+}
+
 function resolveMethodKey(slug: string): string | null {
-  const key = normalizeMethodKey(slug);
+  const key = normalizeMethodKey(safeDecode(slug));
   if (Object.hasOwn(METHODS, key)) return key;
   const match = Object.keys(METHODS).find(
     (k) => k.toLowerCase() === key.toLowerCase(),

@@ -216,7 +216,7 @@ export function ButcherSvgStage(props: ButcherStageProps): JSX.Element {
         <span><strong className="text-white/90">{species.name}</strong> <em className="text-white/50">({species.latinName})</em> · 2D Anatomical Map · Click cut · Double-click to zoom</span>
         <StageZoomControls zoom={cam.zoom} minZoom={SVG_MIN_ZOOM} maxZoom={SVG_MAX_ZOOM} focusCut={cam.focusCut} canReset={cam.canReset} cutName={selectedCut?.name ?? "active cut"} onZoomIn={cam.zoomIn} onZoomOut={cam.zoomOut} onToggleFocusCut={cam.toggleFocusCut} onResetView={cam.resetView} />
       </div>
-      <div className="p-3">
+      <div className="p-3 pb-7">
         <div className="relative mx-auto w-full max-w-[680px]" data-testid="bt-svg-viewport" {...handlers}>
           <SvgCarcassDiagram props={props} viewBox={viewBox} outlinePath={species.svgOutlinePath} speciesName={species.name} cuts={cuts} selectedCut={selectedCut} hoveredCut={hoveredCut} primalById={primalById} />
         </div>

@@ -148,7 +148,7 @@ export interface CarcassColorOptions {
   readonly selectedCutId: string;
   readonly hoveredCutId: string | null;
   readonly targetCutId: string | null;
-  readonly fabrication?: CarcassFabricationView | undefined;
+  readonly fabrication?: CarcassFabricationView;
 }
 
 export function applyCarcassCutColors(nodes: ReadonlyMap<string, CutRigNode>, opts: CarcassColorOptions): void {
