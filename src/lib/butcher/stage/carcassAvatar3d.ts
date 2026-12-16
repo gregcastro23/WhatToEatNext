@@ -1,11 +1,12 @@
 import * as THREE from "three";
 import { getCutsForSpecies, getSpeciesSpec } from "@/data/butcher/cutsCatalogue";
+import type { CarcassFabricationView } from "@/data/butcher/fabricationWalkthroughs";
 import { knifeNormalAtAngle } from "@/lib/butcher/science/knifeGeometry";
-import type { ColorOverlayMode, SpeciesId, Vec3Tuple } from "@/lib/butcher/types";
+import type { SpeciesId, Vec3Tuple } from "@/lib/butcher/types";
 import {
   applyButcherShadowPolicy,
-  applyCutVisualHighlight,
-  colorHexForOverlay,
+  applyCarcassCutColors,
+  type CarcassColorOptions,
 } from "./carcassMaterials";
 import {
   type CutRigNode,
@@ -19,6 +20,7 @@ import {
   createSkeletonMaterial,
   normalizeMuscleOpacity,
 } from "./carcassSkeleton";
+import { disposeFabricationMotion, syncFabricationMotion } from "./fabricationMotion";
 import { releaseButcherGeometries } from "./sharedButcherGeometry";
 import { sliceAngleCue } from "./sliceAngleCue";
 import {
@@ -63,6 +65,8 @@ interface CarcassRigState {
   readonly slicingEdgeMat: THREE.LineBasicMaterial;
   readonly sectionRing: SliceSectionRing;
   readonly skeletonMeshes: readonly THREE.Mesh[];
+  fabrication: CarcassFabricationView | undefined;
+  explodeFactor: number;
   xrayVisible: boolean;
   xrayOpacity: number;
   disposed: boolean;
@@ -73,7 +77,6 @@ export interface BoneLandmarkState {
   readonly landmarkCount: number;
   readonly muscleOpacity: number;
 }
-
 
 const rigStateMap = new WeakMap<THREE.Group, CarcassRigState>();
 
@@ -139,6 +142,8 @@ export function createCarcassRig(speciesId: SpeciesId): THREE.Group {
     slicingEdgeMat: slicingOverlay.slicingEdgeMat,
     sectionRing,
     skeletonMeshes,
+    fabrication: undefined,
+    explodeFactor: 0,
     xrayVisible: false,
     xrayOpacity: 1,
     disposed: false,
@@ -150,6 +155,7 @@ export function setCarcassExplodeFactor(rig: THREE.Group, rawFactor: number): vo
   const state = rigStateMap.get(rig);
   if (!state || state.disposed) return;
   const factor = Math.min(1, Math.max(0, Number.isFinite(rawFactor) ? rawFactor : 0));
+  state.explodeFactor = factor;
 
   for (const primal of state.primals) {
     primal.group.position.set(
@@ -168,35 +174,19 @@ export function setCarcassExplodeFactor(rig: THREE.Group, rawFactor: number): vo
   }
 }
 
-export function applyCarcassColorMode(
-  rig: THREE.Group,
-  opts: {
-    readonly mode: ColorOverlayMode;
-    readonly selectedCutId: string;
-    readonly hoveredCutId: string | null;
-    readonly targetCutId: string | null;
-  },
-): void {
+export function applyCarcassColorMode(rig: THREE.Group, opts: CarcassColorOptions): void {
   const state = rigStateMap.get(rig);
   if (!state || state.disposed) return;
-
-  for (const [cutId, node] of state.cutsById.entries()) {
-    node.material.color.set(colorHexForOverlay(node.cut, opts.mode));
-    const highlight =
-      cutId === opts.selectedCutId
-        ? "selected"
-        : cutId === opts.hoveredCutId
-          ? "hovered"
-          : cutId === opts.targetCutId
-            ? "target"
-            : "default";
-    applyCutVisualHighlight(node.mesh, node.material, node.grainMaterial, highlight);
-  }
-  if (state.xrayVisible) applyRigXray(state);
+  applyCarcassCutColors(state.cutsById, opts);
+  state.fabrication = opts.fabrication;
+  syncFabricationMotion(rig, state.cutsById, opts.fabrication, state.explodeFactor);
+  applyRigXray(state);
 }
 
 function applyRigXray(state: CarcassRigState): void {
-  const muscles = [...state.cutsById.values()].map((node) => node.material);
+  const muscles = [...state.cutsById].map(([id, { material }]) => ({
+    material, contextual: state.fabrication !== undefined && !state.fabrication.cutIds.includes(id),
+  }));
   applySkeletonXray(state.skeletonMeshes, muscles, state.xrayVisible, state.xrayOpacity);
 }
 
@@ -281,6 +271,7 @@ export function disposeCarcassRig(rig: THREE.Group): void {
   for (const mat of state.materials) {
     mat.dispose();
   }
+  disposeFabricationMotion(rig);
   disposeSliceSectionRing(state.sectionRing);
   releaseButcherGeometries(state.leases);
   rigStateMap.delete(rig);

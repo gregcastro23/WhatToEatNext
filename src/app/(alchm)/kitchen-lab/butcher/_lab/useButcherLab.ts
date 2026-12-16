@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { getCutById, getSpeciesSpec } from "@/data/butcher/cutsCatalogue";
 import { defaultBoneInForCut } from "@/lib/butcher/science/boneAnatomy";
-import { togglePinnedCut } from "@/lib/butcher/science/comparePins";
+import { pinCutPair, togglePinnedCut } from "@/lib/butcher/science/comparePins";
 import { recommendThermalStrategy } from "@/lib/butcher/science/meatPhysics";
 import type { PrepId } from "@/lib/butcher/science/prepModifiers";
 import type {
@@ -58,6 +58,7 @@ interface LabCoreSetters {
   readonly setFatCapMm: (mm: number) => void;
   readonly setBoneIn: (boneIn: boolean) => void;
   readonly togglePin: (cutId: string) => void;
+  readonly comparePair: (firstCutId: string, secondCutId: string) => void;
 }
 
 export interface ButcherLabState extends LabCoreState, LabCoreSetters, ButcherGameState {
@@ -128,6 +129,8 @@ function useLabCoreSetters(setCore: React.Dispatch<React.SetStateAction<LabCoreS
       setFatCapMm: (mm: number): void => setCore((s) => ({ ...s, fatCapMm: Math.min(15, Math.max(0, mm)) })),
       setBoneIn: patch("boneIn"),
       togglePin: (cutId: string): void => setCore((s) => ({ ...s, comparePins: togglePinnedCut(s.comparePins, cutId) })),
+      comparePair: (firstCutId: string, secondCutId: string): void =>
+        setCore((s) => ({ ...s, comparePins: pinCutPair(firstCutId, secondCutId) })),
     };
   }, [setCore]);
 }

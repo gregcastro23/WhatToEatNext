@@ -129,7 +129,7 @@ export const BEEF_ROUND_BRISKET_CUTS: readonly AnatomicalCut[] = [
   }),
   defineButcherCut({
     id: "brisket-point",
-    name: "Brisket Point (Deckle)",
+    name: "Brisket Point",
     speciesId: "beef",
     primalId: "brisket",
     primalName: "Brisket",

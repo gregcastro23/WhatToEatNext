@@ -89,6 +89,22 @@
   text-shadow: 0 0 12px rgba(var(--ma-accent-rgb), 0.35);
 }
 
+.ma-atlas-input {
+  min-height: 44px;
+  min-width: 0;
+  border: 1px solid var(--ma-line);
+  border-radius: 6px;
+  background: var(--ma-bg);
+  color: var(--ma-fg);
+  color-scheme: dark;
+  font-size: 1rem;
+}
+
+.ma-atlas-input:focus-visible {
+  outline: 2px solid var(--ma-cyan);
+  outline-offset: 2px;
+}
+
 /* Uppercase monospaced microcopy ("label-caps") */
 .ma-label {
   font-family: var(--font-mono), "JetBrains Mono", ui-monospace, monospace;

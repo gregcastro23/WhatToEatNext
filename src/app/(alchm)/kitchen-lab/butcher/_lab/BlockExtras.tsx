@@ -2,8 +2,10 @@
 
 import { getCutById } from "@/data/butcher/cutsCatalogue";
 import { MASTERY_SPECIES, masteryRank } from "@/lib/butcher/science/butcherProgress";
+import { formatButcherPortion } from "@/lib/butcher/science/butcherUnits";
 import { sliceAngleCue } from "@/lib/butcher/stage/sliceAngleCue";
 import type { ButcherOrderTicket, ButcherProgressStats, FabricationPick } from "@/lib/butcher/types";
+import { useButcherUnit } from "./ButcherUnitControl";
 import type { JSX } from "react";
 
 /**
@@ -65,6 +67,7 @@ export function FabricationStepsCard({
   readonly onPull: () => void;
   readonly onUndo: () => void;
 }): JSX.Element {
+  const unit = useButcherUnit();
   const steps = ticket.fabricationSteps ?? [];
   const nextIndex = picks.length;
   const done = nextIndex >= steps.length;
@@ -76,8 +79,8 @@ export function FabricationStepsCard({
           const pick = picks[i];
           return (
             <li key={step.label} className={i === nextIndex ? "text-amber-100" : "text-white/70"}>
-              {i < nextIndex ? "✓" : i === nextIndex ? "→" : "·"} {step.label} — {step.targetMassG} g @ {step.targetAngleDeg}°
-              {pick ? ` · pulled ${getCutById(pick.selectedCutId)?.name ?? pick.selectedCutId}, ${pick.portionMassG} g, ${pick.sliceAngleDeg}°` : ""}
+              {i < nextIndex ? "✓" : i === nextIndex ? "→" : "·"} {step.label} — {formatButcherPortion(step.targetMassG, unit)} @ {step.targetAngleDeg}°
+              {pick ? ` · pulled ${getCutById(pick.selectedCutId)?.name ?? pick.selectedCutId}, ${formatButcherPortion(pick.portionMassG, unit)}, ${pick.sliceAngleDeg}°` : ""}
             </li>
           );
         })}

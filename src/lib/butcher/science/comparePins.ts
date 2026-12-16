@@ -13,3 +13,9 @@ export function togglePinnedCut(pins: readonly string[], cutId: string): readonl
   if (pins.includes(cutId)) return pins.filter((id) => id !== cutId);
   return [...pins, cutId].slice(-MAX_PINNED_CUTS);
 }
+
+/** Pins an explicit two-cut pair (deduplicated) for one-click contrast comparison. */
+export function pinCutPair(firstCutId: string, secondCutId: string): readonly string[] {
+  if (firstCutId === secondCutId) return [firstCutId];
+  return [firstCutId, secondCutId];
+}

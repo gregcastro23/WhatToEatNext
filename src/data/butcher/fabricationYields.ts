@@ -1,15 +1,15 @@
 import { STEAK_FOOTPRINT_ASPECT, boneAnatomyForCut } from "@/lib/butcher/science/boneAnatomy";
 import { ITIS_TISSUE } from "@/lib/butcher/science/slabColumn";
 import { thermophysicalForProximate } from "@/lib/butcher/science/slabDiffusion";
-import type { AnatomicalCut, FatClass, OrderYieldTelemetry, SpeciesId, YieldBasis } from "@/lib/butcher/types";
+import type { AnatomicalCut, FabricationYieldReference, FatClass, OrderYieldTelemetry, SpeciesId, YieldTrimSpec } from "@/lib/butcher/types";
 import { getCutById } from "./cutsCatalogue";
 import { LITERATURE_YIELDS } from "./literatureYields";
 
 /**
- * Primal-to-retail fabrication yields for the Butcher's Block scorecard.
+ * As-purchased yield references for the scorecard and batch planner.
  *
  * Two bases, never mixed inside one row:
- *  - `LITERATURE` — a published cutting test (see `literatureYields.ts`).
+ *  - `LITERATURE` — published retail-cut refuse or dressed-fish processing data.
  *  - `MODEL ESTIMATE` — every other cut, generated here from the catalogue:
  *    bone share COMPUTED from the anatomical bone model (`boneAnatomy.ts`) and
  *    IT'IS tissue densities; trim fat by USDA fat class and other losses by
@@ -18,16 +18,25 @@ import { LITERATURE_YIELDS } from "./literatureYields";
  * @file src/data/butcher/fabricationYields.ts
  */
 
-export interface FabricationYieldRow {
-  readonly cutId: string;
-  readonly fromSubprimal: string;
-  readonly usableYieldPct: number;
-  readonly trimFatPct: number;
-  readonly boneWastePct: number;
-  readonly otherLossPct: number;
-  readonly basis: YieldBasis;
-  readonly source: string;
-}
+export const YIELD_REFERENCE_LABELS: Readonly<Record<FabricationYieldReference["inputType"], string>> = {
+  "retail-cut": "USDA retail-cut reference",
+  "dressed-fish": "Published dressed-fish yield",
+  "modeled-cut": "Modeled prep yield",
+};
+
+export const YIELD_TRIM_SPEC_LABELS: Readonly<Record<YieldTrimSpec, string>> = {
+  "usda-lean-only": "USDA lean-only (separable fat removed)",
+  "usda-lean-and-fat": "USDA lean + fat (retail fat retained)",
+  "dressed-fish": "Dressed fish → trimmed fillet",
+  "modeled-retail-trim": "Modeled ~3 mm retail trim",
+};
+
+export const YIELD_TRIM_SPEC_SHORT: Readonly<Record<YieldTrimSpec, string>> = {
+  "usda-lean-only": "USDA · lean only",
+  "usda-lean-and-fat": "USDA · lean + fat",
+  "dressed-fish": "Dressed fish",
+  "modeled-retail-trim": "Model · ~3 mm trim",
+};
 
 /**
  * ASSUMPTION: external fat trimmed to a ~3 mm retail spec, by fat class. The
@@ -80,13 +89,15 @@ export function estimatedBoneSharePct(cut: AnatomicalCut): number {
   return Number(((bone / (bone + meat)) * 100).toFixed(1));
 }
 
-export function estimatedYieldForCut(cut: AnatomicalCut): FabricationYieldRow {
+export function estimatedYieldForCut(cut: AnatomicalCut): FabricationYieldReference {
   const boneWastePct = estimatedBoneSharePct(cut);
   const trimFatPct = TRIM_FAT_PCT_BY_FAT_CLASS[cut.fatClass];
   const otherLossPct = OTHER_LOSS_PCT_BY_SPECIES[cut.speciesId];
   return {
     cutId: cut.id,
-    fromSubprimal: `${cut.primalName} sub-primal, as purchased`,
+    inputDescription: `${cut.name} before trimming (assumed starting form)`,
+    inputType: "modeled-cut",
+    trimSpec: "modeled-retail-trim",
     usableYieldPct: Number((100 - boneWastePct - trimFatPct - otherLossPct).toFixed(1)),
     trimFatPct,
     boneWastePct,
@@ -96,11 +107,11 @@ export function estimatedYieldForCut(cut: AnatomicalCut): FabricationYieldRow {
   };
 }
 
-export function fabricationYieldForCut(cut: AnatomicalCut): FabricationYieldRow {
+export function fabricationYieldForCut(cut: AnatomicalCut): FabricationYieldReference {
   return LITERATURE_YIELDS[cut.id] ?? estimatedYieldForCut(cut);
 }
 
-/** Scorecard telemetry: how much sub-primal a butcher must buy to net `portionG`. */
+/** Scorecard telemetry: how much of the reference input is needed to net `portionG`. */
 export function orderYieldTelemetry(cutId: string, portionG: number): OrderYieldTelemetry | null {
   const cut = getCutById(cutId);
   if (!cut) return null;

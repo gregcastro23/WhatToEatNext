@@ -1,0 +1,175 @@
+.bt-yield-trend {
+  display: grid;
+  gap: 0.875rem;
+  margin-block-start: 0.875rem;
+  padding: 0.875rem;
+  border: 1px solid var(--yield-edge);
+  border-radius: 8px;
+  background: #141013;
+  min-inline-size: 0;
+}
+
+.bt-yield-trend__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.375rem 1rem;
+}
+
+.bt-yield-trend__header h4 {
+  color: var(--yield-ink);
+  font-weight: 650;
+}
+
+.bt-yield-trend__legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem 0.875rem;
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-trend__legend li {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.bt-yield-trend__legend li::before {
+  content: "";
+  inline-size: 1.125rem;
+  border-block-start: 2px solid var(--yield-usable);
+}
+
+.bt-yield-trend__legend [data-series="reference"]::before {
+  border-block-start: 2px dashed var(--yield-action);
+}
+
+.bt-yield-trend__graph {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr);
+  grid-template-rows: clamp(9rem, 20vw, 13rem) auto;
+  gap: 0.625rem 0.5rem;
+  margin: 0.5rem 0.375rem 0 0;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-yield-trend__ticks,
+.bt-yield-trend__plot {
+  position: relative;
+}
+
+.bt-yield-trend__ticks span {
+  position: absolute;
+  inset-inline-end: 0;
+  transform: translateY(-50%);
+}
+
+.bt-yield-trend__plot svg {
+  display: block;
+  inline-size: 100%;
+  block-size: 100%;
+}
+
+.bt-yield-trend__gridline {
+  stroke: var(--yield-edge);
+  stroke-width: 1;
+}
+
+.bt-yield-trend__measured-line {
+  fill: none;
+  stroke: var(--yield-usable);
+  stroke-width: 2;
+  stroke-linejoin: round;
+}
+
+.bt-yield-trend__reference-line {
+  fill: none;
+  stroke: var(--yield-action);
+  stroke-width: 1.5;
+  stroke-dasharray: 5 4;
+}
+
+.bt-yield-trend__point {
+  position: absolute;
+  inline-size: 0.4375rem;
+  block-size: 0.4375rem;
+  border-radius: 50%;
+  background: var(--yield-usable);
+  transform: translate(-50%, -50%);
+}
+
+.bt-yield-trend__point[data-selected="true"] {
+  z-index: 1;
+  box-shadow: 0 0 0 2px #141013, 0 0 0 3.5px var(--yield-usable);
+}
+
+.bt-yield-trend__dates {
+  grid-column: 2;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 0.75rem;
+}
+
+.bt-yield-trend__dates span:only-child {
+  margin-inline: auto;
+}
+
+.bt-yield-trend__ticks,
+.bt-yield-trend__dates,
+.bt-yield-trend__hint,
+.bt-yield-trend__reading p {
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-trend__inspection {
+  display: grid;
+  gap: 0.625rem 1rem;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--yield-edge);
+}
+
+.bt-yield-trend__reading {
+  min-inline-size: 0;
+}
+
+.bt-yield-trend__reading dl {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  align-items: end;
+  gap: 0.5rem;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-yield-trend__reading dt {
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-trend__reading dd {
+  color: var(--yield-ink);
+  font-weight: 650;
+}
+
+.bt-yield-trend__reading [data-tone="above"] {
+  color: var(--yield-usable);
+}
+
+.bt-yield-trend__reading [data-tone="below"] {
+  color: #ffc6bb;
+}
+
+.bt-yield-trend__reading p {
+  margin-block-start: 0.375rem;
+  overflow-wrap: anywhere;
+}
+
+@media (min-width: 760px) {
+  .bt-yield-trend__inspection {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+    align-items: start;
+  }
+}

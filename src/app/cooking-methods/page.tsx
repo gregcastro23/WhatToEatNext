@@ -11,8 +11,10 @@ import { Eye, Flame, FlaskConical, Zap } from "lucide-react";
 import Image from "next/image";
 import Link from "next/link";
 import React from "react";
+import BakingMethodCard from "@/components/cooking-methods/hub/BakingMethodCard";
 import HubTelemetry from "@/components/cooking-methods/hub/HubTelemetry";
 import LiveTransits from "@/components/cooking-methods/hub/LiveTransits";
+import MethodAtlas from "@/components/cooking-methods/hub/MethodAtlas";
 import ReactionChamber from "@/components/cooking-methods/hub/ReactionChamber";
 import {
   accentClass,
@@ -42,38 +44,38 @@ const CATEGORY_GROUPS: Array<{
 }> = [
   {
     id: "dry",
-    title: "DRY_HEAT",
-    subtitle: "CONDUCTION // RADIATION",
+    title: "Dry heat",
+    subtitle: "Conduction and radiation",
     methods: dryCookingMethods,
   },
   {
     id: "wet",
-    title: "WET_HEAT",
-    subtitle: "CONVECTION // IMMERSION",
+    title: "Wet heat",
+    subtitle: "Convection and immersion",
     methods: wetCookingMethods,
   },
   {
     id: "molecular",
-    title: "MOLECULAR",
-    subtitle: "STRUCTURAL_TRANSMUTATION",
+    title: "Molecular",
+    subtitle: "Texture and structure",
     methods: molecularCookingMethods,
   },
   {
     id: "traditional",
-    title: "TRADITIONAL",
-    subtitle: "BIOLOGICAL // TEMPORAL",
+    title: "Traditional",
+    subtitle: "Culturing and aging",
     methods: traditionalCookingMethods,
   },
   {
     id: "transformation",
-    title: "TRANSFORMATION",
-    subtitle: "PRESERVATION // EXTRACTION",
+    title: "Transformation",
+    subtitle: "Preservation and extraction",
     methods: transformationMethods,
   },
   {
     id: "raw",
-    title: "RAW",
-    subtitle: "NULL_TRANSMUTATION",
+    title: "Raw preparation",
+    subtitle: "Techniques without heat",
     methods: rawCookingMethods,
   },
 ];
@@ -131,9 +133,9 @@ function MethodCard({
       <div className="flex flex-1 flex-col justify-between gap-4 p-5 md:p-6">
         <div>
           <div className="mb-2 flex flex-wrap items-start justify-between gap-2">
-            <h3 className="font-grimoire text-xl text-ma-fg md:text-2xl">
+            <h4 className="font-grimoire text-xl text-ma-fg md:text-2xl">
               {toDisplayName(id, method).toUpperCase()}
-            </h3>
+            </h4>
             <div className="flex flex-wrap gap-1.5">
               {topElements.map((r) => (
                 <MaChip key={r.element} tone="accent">
@@ -179,20 +181,12 @@ function MethodCard({
         <div className="flex flex-wrap items-center gap-2">
           <Link
             href={`/cooking-methods/${id}`}
+            aria-label={`View method ${toDisplayName(id, method)}`}
             className="ma-label inline-flex items-center gap-2 rounded border border-[var(--ma-accent)]/50 px-4 py-2.5 text-[var(--ma-accent-soft)] transition-colors hover:bg-[rgba(var(--ma-accent-rgb),0.08)]"
           >
             <Eye className="h-4 w-4" aria-hidden />
-            VIEW_SCHEMATIC
+            View method
           </Link>
-          {id === "baking" ? (
-            <Link
-              href="/kitchen-lab/baking"
-              className="ma-label inline-flex items-center gap-2 rounded border border-[var(--ma-accent)]/50 px-4 py-2.5 text-[var(--ma-accent-soft)] transition-colors hover:bg-[rgba(var(--ma-accent-rgb),0.08)]"
-            >
-              <FlaskConical className="h-4 w-4" aria-hidden />
-              OPEN_BAKING_LAB
-            </Link>
-          ) : null}
         </div>
       </div>
     </article>
@@ -204,6 +198,22 @@ export const metadata: Metadata = {
 };
 
 export default function CookingMethodsPage() {
+  const atlas = CATEGORY_GROUPS.map(({ id, title, subtitle, methods }) => {
+    const cards = Object.entries(methods).map(([key, method]) => ({
+      id: key,
+      searchableText: [key, toDisplayName(key, method), method.shortDescription ?? method.description,
+        ...(method.suitable_for ?? []), ...(method.toolsRequired ?? [])].join(" "),
+      content: <MethodCard id={key} method={method} />,
+    }));
+    if (id === "dry") {
+      cards.push({
+        id: "baking",
+        searchableText: "baking bake bread sourdough cakes sponge cookies pastry dough batter oven convection sheet pan",
+        content: <BakingMethodCard />,
+      });
+    }
+    return { id, title, subtitle, cards };
+  }).filter((group) => group.cards.length > 0);
   return (
     <div className="mx-auto w-full max-w-7xl px-4 py-8 md:px-8 md:py-12">
       {/* ── Hero ── */}
@@ -227,6 +237,10 @@ export default function CookingMethodsPage() {
           P=IV kinetics, Monica stability, and elemental resonance computed in
           real time.
         </p>
+        <div className="relative z-10 mb-6 flex flex-wrap gap-3 text-sm">
+          <a href="#method-atlas" className="rounded border border-ma-cyan/50 px-3 py-2 text-ma-cyan-bright hover:underline">Browse cooking methods</a>
+          <a href="#reaction-chamber" className="rounded border border-ma-line px-3 py-2 text-ma-fg hover:underline">Compare methods</a>
+        </div>
         <HubTelemetry />
       </section>
 
@@ -262,35 +276,8 @@ export default function CookingMethodsPage() {
 
       {/* ── Main grid ── */}
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12">
-        <div className="space-y-10 lg:col-span-9">
-          <h2 className="ma-label flex items-center gap-2 text-base text-ma-cyan-bright">
-            <FlaskConical className="h-5 w-5" aria-hidden />
-            METHODOLOGIES
-          </h2>
-          {CATEGORY_GROUPS.map((group) => {
-            const entries = Object.entries(group.methods);
-            if (entries.length === 0) return null;
-            return (
-              <section key={group.id} id={group.id}>
-                <header className="mb-4 flex items-baseline gap-3">
-                  <h3 className="font-grimoire text-2xl text-ma-fg">
-                    {group.title}
-                  </h3>
-                  <span className="ma-label text-ma-outline">
-                    {group.subtitle}
-                  </span>
-                  <span className="ma-data ml-auto text-xs text-ma-outline">
-                    {String(entries.length).padStart(2, "0")}_PROCEDURES
-                  </span>
-                </header>
-                <div className="space-y-5">
-                  {entries.map(([id, method]) => (
-                    <MethodCard key={id} id={id} method={method} />
-                  ))}
-                </div>
-              </section>
-            );
-          })}
+        <div className="min-w-0 lg:col-span-9">
+          <MethodAtlas groups={atlas} />
         </div>
 
         {/* ── Right rail ── */}
@@ -302,7 +289,7 @@ export default function CookingMethodsPage() {
       </div>
 
       {/* ── Reaction Chamber ── */}
-      <section className="mt-16">
+      <section id="reaction-chamber" className="mt-16 scroll-mt-28">
         <header className="ma-rule mb-6 flex items-center gap-3 pb-3">
           <FlaskConical className="h-5 w-5 text-ma-cyan" aria-hidden />
           <h2 className="font-grimoire text-2xl text-ma-fg md:text-3xl">

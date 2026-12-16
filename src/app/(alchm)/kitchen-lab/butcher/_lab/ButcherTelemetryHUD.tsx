@@ -1,6 +1,7 @@
 "use client";
 
 import { getFdcRecordForCut, getSpeciesSpec } from "@/data/butcher/cutsCatalogue";
+import { formatButcherPortion } from "@/lib/butcher/science/butcherUnits";
 import { FAT_CLASS_COLOR } from "@/lib/butcher/science/fatClass";
 import {
   celsiusToFahrenheit,
@@ -8,6 +9,7 @@ import {
   strategyLabel,
 } from "@/lib/butcher/science/meatPhysics";
 import type { AnatomicalCut } from "@/lib/butcher/types";
+import { useButcherUnit } from "./ButcherUnitControl";
 import {
   CATALOGUE_MAX,
   COLLAGEN_TICKS_G,
@@ -98,6 +100,7 @@ function FatCollagenMetrics({ cut }: { readonly cut: AnatomicalCut }): JSX.Eleme
 }
 
 function ThermalTarget({ cut }: { readonly cut: AnatomicalCut }): JSX.Element {
+  const unit = useButcherUnit();
   const { ideal } = cut.targetCoreTempC;
   return (
     <section aria-label="Thermal target" className="bt-thermal">
@@ -111,7 +114,7 @@ function ThermalTarget({ cut }: { readonly cut: AnatomicalCut }): JSX.Element {
         <div><dt>Window</dt><dd className="bt-num">{cut.targetCoreTempC.min}–{cut.targetCoreTempC.max} °C</dd></div>
         <div><dt>Carryover</dt><dd className="bt-num">+{cut.targetCoreTempC.carryoverC} °C</dd></div>
         <div><dt>Fiber shear</dt><dd className="bt-num">{cut.fiberLengthFactor.toFixed(2)}×</dd></div>
-        <div><dt>Portion</dt><dd className="bt-num">{cut.typicalPortionG} g · {cut.typicalThicknessMm} mm</dd></div>
+        <div><dt>Portion</dt><dd className="bt-num">{formatButcherPortion(cut.typicalPortionG, unit)} · {cut.typicalThicknessMm} mm</dd></div>
       </dl>
     </section>
   );

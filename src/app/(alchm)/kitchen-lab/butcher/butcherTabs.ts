@@ -6,9 +6,8 @@ import type { ButcherTab, SpeciesId } from "@/lib/butcher/types";
  * The tabs of `/kitchen-lab/butcher`, the `?species=`, `?cut=`, and `?tab=`
  * URL contract, and which computational system each tab renders.
  *
- * Mirrors `src/app/(alchm)/kitchen-lab/baking/bakingTabs.ts`: four tabs are
- * REAL SI/USDA meat science (`real`); `elements` is the ALCHM projection of
- * the same cut (`alchm`).
+ * `elements` is the ALCHM projection of the selected cut. The other tabs use
+ * physical measurements, models, or published reference data.
  *
  * @file src/app/(alchm)/kitchen-lab/butcher/butcherTabs.ts
  */
@@ -22,6 +21,7 @@ export const BUTCHER_TABS: ReadonlyArray<
     "3D anatomical primals, marbling, collagen load & USDA proximate telemetry",
     "real",
   ],
+  ["yield", "Yield & Costing", "", "real"],
   [
     "game",
     "Butcher's Block",
@@ -98,6 +98,8 @@ export function urlForButcherTab(href: string, tab: ButcherTab): string {
   const url = new URL(href);
   if (tab === DEFAULT_BUTCHER_TAB) url.searchParams.delete("tab");
   else url.searchParams.set("tab", tab);
+  if (url.hash === "#bt-yield-batch-log" && tab !== "yield") url.hash = "";
+  if (url.hash === "#bt-hud" && (tab === "yield" || tab === "elements")) url.hash = "";
   return url.toString();
 }
 

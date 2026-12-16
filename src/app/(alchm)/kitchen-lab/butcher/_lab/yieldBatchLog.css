@@ -1,0 +1,361 @@
+.bt-yield-log {
+  min-width: 0;
+  margin-block-start: 1rem;
+  padding: clamp(1rem, 3vw, 1.5rem);
+  border: 1px solid var(--yield-edge);
+  border-radius: 10px;
+  background: var(--yield-paper);
+}
+
+.bt-yield-log__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+}
+
+.bt-yield-log__header h3 {
+  font: 600 1.5rem / 1.2 var(--f-display, Georgia);
+}
+
+.bt-yield-log__header p,
+.bt-yield-log__empty,
+.bt-yield-log__details p {
+  margin-block-start: 0.25rem;
+  color: var(--yield-muted);
+  font-size: 0.8125rem;
+}
+
+.bt-yield-log__scope {
+  min-width: 12rem;
+}
+
+.bt-yield-log__controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.bt-yield-log__export.bt-btn {
+  min-height: 44px;
+  padding-inline: 0.875rem;
+  border-color: var(--yield-edge);
+  color: var(--yield-action);
+  white-space: nowrap;
+}
+
+.bt-yield-log__export.bt-btn:enabled:hover {
+  border-color: var(--yield-action);
+  background: #422d29;
+}
+
+.bt-yield-log__export.bt-btn:disabled {
+  color: var(--yield-muted);
+  opacity: 0.65;
+  cursor: default;
+}
+
+.bt-yield-log__header .bt-yield-log__export-error {
+  flex-basis: 100%;
+  margin: 0;
+  color: #ffc6bb;
+}
+
+.bt-yield-log__empty,
+.bt-yield-log__list {
+  margin-block-start: 1rem;
+}
+
+.bt-yield-log__empty {
+  padding-block: 1rem 0.25rem;
+  border-block-start: 1px solid var(--yield-edge);
+}
+
+.bt-yield-log__list {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.bt-yield-log__entry {
+  border: 1px solid var(--yield-edge);
+  border-radius: 8px;
+  background: #120f11;
+}
+
+.bt-yield-log__entry summary {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto) 0.5rem;
+  align-items: center;
+  min-height: 44px;
+  gap: 0.625rem;
+  padding: 0.75rem;
+  border-radius: inherit;
+  list-style: none;
+  cursor: pointer;
+}
+
+.bt-yield-log__entry summary::-webkit-details-marker {
+  display: none;
+}
+
+.bt-yield-log__entry summary:hover {
+  background: #211b1d;
+}
+
+.bt-yield-log__identity,
+.bt-yield-log__reading {
+  display: grid;
+  gap: 0.15rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.bt-yield-log__identity strong,
+.bt-yield-log__reading strong {
+  font-weight: 700;
+}
+
+.bt-yield-log__identity time,
+.bt-yield-log__lot,
+.bt-yield-log__reading span {
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-log__reading {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-yield-log__reading [data-tone="above"] {
+  color: var(--yield-usable);
+}
+
+.bt-yield-log__reading [data-tone="below"] {
+  color: #ffc6bb;
+}
+
+.bt-yield-log__chevron {
+  width: 0.4rem;
+  height: 0.4rem;
+  margin-inline-start: 0.05rem;
+  border-inline-end: 1px solid var(--yield-action);
+  border-block-end: 1px solid var(--yield-action);
+  transform: rotate(45deg);
+}
+
+.bt-yield-log__entry[open] .bt-yield-log__chevron {
+  transform: rotate(225deg);
+}
+
+.bt-yield-log__details {
+  display: grid;
+  gap: 0.85rem 1.5rem;
+  padding: 0.75rem;
+  border-block-start: 1px solid var(--yield-edge);
+}
+
+.bt-yield-log__details h4 {
+  font-weight: 650;
+}
+
+.bt-yield-log__metrics {
+  display: grid;
+  gap: 0.35rem;
+  margin-block-start: 0.45rem;
+  font-size: 0.8125rem;
+}
+
+.bt-yield-log__metrics > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, auto);
+  gap: 0.5rem;
+}
+
+.bt-yield-log__metrics dt {
+  color: var(--yield-muted);
+}
+
+.bt-yield-log__metrics dd {
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  overflow-wrap: anywhere;
+}
+
+.bt-yield-log__basis {
+  display: grid;
+  gap: 0.25rem;
+  grid-column: 1 / -1;
+  padding-block-start: 0.75rem;
+  border-block-start: 1px solid var(--yield-edge);
+  overflow-wrap: anywhere;
+}
+
+.bt-yield-log__basis strong {
+  color: var(--yield-ink);
+}
+
+@media (max-width: 479px) {
+  .bt-yield-log__controls {
+    width: 100%;
+  }
+
+  .bt-yield-log__scope {
+    flex: 1 0 9rem;
+    min-width: 0;
+  }
+}
+
+@media (min-width: 640px) {
+  .bt-yield-log__details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+.bt-yield-log__rollup {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.65rem 1rem;
+  margin-block-start: 0.85rem;
+  padding: 0.75rem;
+  border: 1px solid var(--yield-edge);
+  border-radius: 8px;
+  background: #141013;
+  font-variant-numeric: tabular-nums;
+}
+
+.bt-yield-log__rollup dt {
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-log__rollup dd {
+  margin-block-start: 0.1rem;
+  color: var(--yield-ink);
+  font-weight: 650;
+  overflow-wrap: anywhere;
+}
+
+.bt-yield-log__rollup-note {
+  display: block;
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+  font-weight: 400;
+}
+
+.bt-yield-log__actions {
+  grid-column: 1 / -1;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+  padding-block-start: 0.5rem;
+  border-block-start: 1px solid var(--yield-edge);
+}
+
+.bt-yield-log__delete {
+  min-height: 38px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #7a433d;
+  border-radius: 999px;
+  background: rgb(221 141 126 / 0.1);
+  color: #ffc6bb;
+  font: inherit;
+  font-size: 0.75rem;
+  cursor: pointer;
+}
+
+.bt-yield-log__delete:hover {
+  border-color: #dd8d7e;
+  background: rgb(221 141 126 / 0.18);
+}
+
+.bt-yield-log__delete.is-confirm {
+  border-color: #dd8d7e;
+  background: rgb(221 141 126 / 0.24);
+  color: #ffe4de;
+  font-weight: 650;
+}
+
+.bt-yield-log__delete:focus-visible,
+.bt-yield-log__confirm .bt-btn:focus-visible {
+  outline: 2px solid var(--yield-action);
+  outline-offset: 2px;
+}
+
+.bt-yield-log__confirm {
+  flex: 1 1 100%;
+  display: grid;
+  gap: 0.5rem;
+  padding: 0.75rem;
+  border: 1px solid #7a433d;
+  border-radius: 8px;
+  background: rgb(221 141 126 / 0.07);
+}
+
+.bt-yield-log__confirm-title {
+  color: var(--yield-ink);
+  font-weight: 650;
+}
+
+.bt-yield-log__confirm-facts {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.8125rem;
+}
+
+.bt-yield-log__confirm-facts > div {
+  display: grid;
+  grid-template-columns: 3.5rem minmax(0, 1fr);
+  gap: 0.75rem;
+}
+
+.bt-yield-log__confirm-facts dt {
+  color: var(--yield-muted);
+}
+
+.bt-yield-log__confirm-facts dd {
+  color: var(--yield-ink);
+  overflow-wrap: anywhere;
+}
+
+.bt-yield-log__confirm-note {
+  color: var(--yield-muted);
+  font-size: 0.75rem;
+}
+
+.bt-yield-log__confirm-error {
+  color: #ffc6bb;
+  font-size: 0.8125rem;
+}
+
+.bt-yield-log__confirm-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.5rem;
+}
+
+.bt-yield-log__confirm-actions button {
+  min-height: 40px;
+}
+
+.bt-yield-log__notice {
+  color: var(--yield-ink);
+}
+
+.bt-yield-log__header h3:focus-visible {
+  outline: 2px solid var(--yield-action);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+
+@media (min-width: 720px) {
+  .bt-yield-log__rollup {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
