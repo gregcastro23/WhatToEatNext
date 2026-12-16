@@ -439,12 +439,18 @@ export async function getUserIdFromRequest(
   return null;
 }
 
+export interface GetDatabaseUserOptions {
+  /** When true, an unauthenticated/unresolvable caller returns null without logging an error. */
+  optional?: boolean;
+}
+
 /**
  * Helper to get the actual UserWithProfile from the database, resolving ID mismatches.
  * Tries userId first, then falls back to session email.
  */
 export async function getDatabaseUserFromRequest(
   request: NextRequest,
+  options?: GetDatabaseUserOptions,
 ): Promise<UserWithProfile | null> {
   const userId = await getUserIdFromRequest(request);
   let user: UserWithProfile | null = null;
@@ -495,7 +501,7 @@ export async function getDatabaseUserFromRequest(
     }
   }
 
-  if (!user) {
+  if (!user && !options?.optional) {
     _logger.error(`[getDatabaseUserFromRequest] Failed to resolve user for ${request.nextUrl.pathname}`);
   }
 

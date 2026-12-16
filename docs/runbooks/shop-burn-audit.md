@@ -18,7 +18,9 @@ count what it found:
 
 - `healed`: the burn pays for the order, and the grant was written.
 - `unpaid`: the order is redeemed, but by another address or for other amounts.
-  Nothing is granted, and this is not counted as a failure. The error log line
+  Nothing is granted, and this is not counted as an audit read/write failure on
+  the cron heartbeat, but it raises a `DEGRADED` `chain-shop` alert (with a
+  24-hour reminder cooldown) until resolved or cleared. The error log line
   `a one-time shop order is redeemed on-chain, but not by a burn that pays for
   it` names the user, slug, order id and block. That user's one-time order id
   is now used up, so they cannot buy the item through `/shop`. Inspect the event

@@ -125,7 +125,13 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
     const core = await readFile(join(init, "01-schema.sql"), "utf8");
     await client.query(requiredStatement(core, /CREATE TYPE user_role AS ENUM[^;]+;/));
     await client.query(requiredStatement(core, /CREATE TABLE users \([\s\S]*?\n\);/));
-    for (const migration of ["17-token-economy-schema.sql", "53-add-wallet-address.sql", "82-shop-items-is-one-time-not-null.sql"]) {
+    for (const migration of [
+      "17-token-economy-schema.sql",
+      "53-add-wallet-address.sql",
+      "82-shop-items-is-one-time-not-null.sql",
+      "111-unlock-restaurant-creator-one-time.sql",
+      "112-user-purchases-unique-transaction-group.sql",
+    ]) {
       await client.query(await readFile(join(init, migration), "utf8"));
     }
     const isolation = await client.query<{ count: number }>(
@@ -244,5 +250,22 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
       { slug: "streak-freeze", transaction_group_id: orderTransactionGroupId(first) },
       { slug: "streak-freeze", transaction_group_id: orderTransactionGroupId(second) },
     ]);
+  });
+
+  it("enforces unique transaction_group_id at the index level while concurrent grants converge to one row", async () => {
+    const buyer = await user("concurrent", wallet(1));
+    const item = await itemId(SLUG);
+    const orderId = burn(buyer, wallet(1));
+    await Promise.all([
+      grantShopEntitlement({ userId: buyer, itemId: item, orderId, isOneTime: true }),
+      grantShopEntitlement({ userId: buyer, itemId: item, orderId, isOneTime: true }),
+    ]);
+    expect(await purchases(buyer)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(orderId) }]);
+    await expect(
+      db().query(
+        "INSERT INTO user_purchases (user_id, shop_item_id, transaction_group_id) VALUES ($1::uuid, $2::uuid, $3::uuid)",
+        [buyer, item, orderTransactionGroupId(orderId)],
+      ),
+    ).rejects.toMatchObject({ code: "23505" });
   });
 });

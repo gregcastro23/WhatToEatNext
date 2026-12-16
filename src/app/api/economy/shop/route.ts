@@ -111,7 +111,7 @@ function toCatalogItem(
 
 export async function GET(request: NextRequest): Promise<NextResponse> {
   try {
-    const user = await getDatabaseUserFromRequest(request);
+    const user = await getDatabaseUserFromRequest(request, { optional: true });
     const category = new URL(request.url).searchParams.get("category") ?? "feature";
 
     const [items, pricing, viewer] = await Promise.all([

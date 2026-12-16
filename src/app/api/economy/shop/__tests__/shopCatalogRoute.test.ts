@@ -14,6 +14,7 @@ import { NextRequest } from "next/server";
 import { z } from "zod";
 import { validNatalChart } from "@/__tests__/helpers/companionFixtures";
 import { shopSignedOutResponseSchema } from "@/lib/economy/clientSchemas";
+import { buyBlocker, countByAvailability, isAvailable } from "@/components/shop/shopModel";
 import type { PersonalizedPricingContext } from "@/lib/economy/livePricing";
 import { _logger } from "@/lib/logger";
 import { RawShopItemsResponseSchema, ShopItemSchema } from "@/lib/validation/shopResponseSchemas";
@@ -27,13 +28,14 @@ type ShopListOptions = { category?: string; onlyActive?: boolean } | undefined;
 
 type Viewer = Pick<UserWithProfile, "id" | "profile">;
 
-const mockUser = jest.fn<() => Promise<Viewer | null>>();
+const mockUser = jest.fn<(req: NextRequest, opts?: { optional?: boolean }) => Promise<Viewer | null>>();
 const mockGetShopItems = jest.fn<(opts: ShopListOptions) => Promise<ShopListRow[]>>();
 const mockGetBalances = jest.fn<(userId: string) => Promise<TokenBalances>>();
 const mockExecute = jest.fn<(sql: string, params: unknown[]) => Promise<{ rows: Array<{ slug: string }> }>>();
 
 jest.mock("@/lib/auth/validateRequest", () => ({
-  getDatabaseUserFromRequest: (): Promise<Viewer | null> => mockUser(),
+  getDatabaseUserFromRequest: (req: NextRequest, opts?: { optional?: boolean }): Promise<Viewer | null> =>
+    mockUser(req, opts),
 }));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -130,6 +132,7 @@ describe("signed out", () => {
     mockUser.mockResolvedValue(null);
     const { status, json } = await getCatalog();
     expect(status).toBe(200);
+    expect(mockUser).toHaveBeenCalledWith(expect.any(NextRequest), { optional: true });
     expect(shopSignedOutResponseSchema.safeParse(json).success).toBe(true);
     const catalog = CatalogSchema.parse(json);
     expect(catalog).toMatchObject({ authenticated: false, balances: null });
@@ -189,6 +192,38 @@ describe("signed in", () => {
     mockUser.mockResolvedValue(null);
     const items = bySlug(CatalogSchema.parse((await getCatalog()).json));
     expect(items.get("unlock-restaurant-creator")?.liveCost).toEqual({ spirit: 0, essence: 30, matter: 0, substance: 0 });
+  });
+
+  it("marks a fulfillable one-time item bought off-chain as owned on /shop and blocks duplicate burning", async () => {
+    mockUser.mockResolvedValue(NO_CHART);
+    mockGetBalances.mockResolvedValue(balances({ essence: 100 }));
+    mockExecute.mockResolvedValue({ rows: [{ slug: "unlock-restaurant-creator" }] });
+    const { json } = await getCatalog();
+    const parsed = RawShopItemsResponseSchema.parse(json);
+    const items = parsed.items ?? [];
+    const unlock = items.find((entry) => entry.slug === "unlock-restaurant-creator");
+    expect(unlock).toBeDefined();
+    expect(unlock?.owned).toBe(true);
+    expect(unlock ? isAvailable(unlock) : true).toBe(false);
+    expect(countByAvailability(items, "all")).toEqual({ all: 4, available: 0, owned: 1 });
+    if (unlock) {
+      expect(
+        buyBlocker(unlock, {
+          authenticated: true,
+          status: {
+            configured: true,
+            walletLinked: true,
+            walletAddress: "0x1111111111111111111111111111111111111111",
+            onchain: { spirit: 100, essence: 100, matter: 100, substance: 100 },
+            pendingCount: 0,
+            settledCount: 0,
+            rail: "eip155:84532",
+          },
+          busySlug: null,
+          isResumable: () => false,
+        }),
+      ).toBe("owned");
+    }
   });
 
   it("degrades a failed ownership lookup to nothing owned, and logs it", async () => {

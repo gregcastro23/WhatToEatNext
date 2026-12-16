@@ -43,7 +43,6 @@ import {
   AMAZON_FRESH_CATEGORIES,
   CHAKRA_ALIGNMENTS,
   getAmazonFreshAlternateSearchString,
-  normalizeAmazonIngredientKey,
 } from "@/data/amazon";
 import { useAlchemical } from "@/hooks/useAlchemical";
 import { usePantry } from "@/hooks/usePantry";
@@ -56,10 +55,7 @@ import {
   matchesCategoryFilter,
 } from "@/lib/ingredients/recommendationScoring";
 import type { Ingredient } from "@/types";
-import type {
-  AmazonMatchConfidence,
-  AmazonSearchResult,
-} from "@/types/amazon";
+import type { AmazonMatchConfidence } from "@/types/amazon";
 import { normalizeForDisplay } from "@/utils/elemental/normalization";
 import { createLogger } from "@/utils/logger";
 import { getAssetUrl } from "@/utils/urlUtils";
@@ -76,6 +72,7 @@ import {
   type SortOption,
 } from "./explorerHelpers";
 import { useExplorerMoment } from "./explorerMoment";
+import { useAmazonBatchResolver, useAmazonLookupState } from "./useAmazonBatchLookups";
 
 export type { ExplorerIngredient };
 type CulinaryDetails = CulinaryDetailsSummary;
@@ -341,10 +338,7 @@ export function IngredientsExplorer({
   const [visibleLimit, setVisibleLimit] = useState<number>(PAGE_STEP);
   const [activeName, setActiveName] = useState<string | null>(null);
   const [basketNames, setBasketNames] = useState<Set<string>>(() => new Set());
-  const [amazonLookups, setAmazonLookups] = useState<Record<string, AmazonSearchResult>>({});
-  const [lookupStatus, setLookupStatus] =
-    useState<"idle" | "loading" | "rate_limited" | "error">("idle");
-  const requestedLookups = useRef<Set<string>>(new Set());
+  const { amazonLookups, lookupStatus, controller } = useAmazonLookupState();
   const urlHydratedRef = useRef(false);
 
   const { hasItem, addItem, removeItem, items } = usePantry();
@@ -603,56 +597,7 @@ export function IngredientsExplorer({
 
   const visibleCards = useMemo(() => filtered.slice(0, visibleLimit), [filtered, visibleLimit]);
 
-  useEffect(() => {
-    const candidates = visibleCards
-      .filter((d) => !d.asin)
-      .map((d) => d.ingredient.name)
-      .filter((name): name is string => Boolean(name))
-      .filter((name) => {
-        const key = normalizeAmazonIngredientKey(name);
-        const live = amazonLookups[key];
-        return !live && !requestedLookups.current.has(key);
-      })
-      .slice(0, 36);
-
-    if (candidates.length === 0) return;
-
-    let cancelled = false;
-    candidates.forEach((name) => requestedLookups.current.add(normalizeAmazonIngredientKey(name)));
-    setLookupStatus("loading");
-
-    fetch("/api/amazon/search", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ ingredients: candidates }),
-    })
-      .then(async (res) => {
-        const body = (await res.json().catch(() => ({}))) as {
-          results?: AmazonSearchResult[];
-        };
-        if (!res.ok) {
-          if (res.status === 503) setLookupStatus("rate_limited");
-          else setLookupStatus("error");
-          return;
-        }
-        if (cancelled || !Array.isArray(body.results)) return;
-        setAmazonLookups((prev) => {
-          const next = { ...prev };
-          body.results?.forEach((result) => {
-            next[normalizeAmazonIngredientKey(result.ingredient)] = result;
-          });
-          return next;
-        });
-        setLookupStatus("idle");
-      })
-      .catch(() => {
-        if (!cancelled) setLookupStatus("error");
-      });
-
-    return (): void => {
-      cancelled = true;
-    };
-  }, [amazonLookups, visibleCards]);
+  useAmazonBatchResolver(visibleCards, controller);
 
   const verifiedCount = derived.filter((d) => d.asin).length;
   const optimizedCount = derived.length;
