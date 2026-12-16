@@ -94,12 +94,19 @@ describe("what is on the bench", () => {
 
   it("makes reset available for oven, geometry, and process edits alone", () => {
     const original = initialLabState();
+    expect(original.resetCount).toBe(0);
     const pan = labReducer(original, { type: "oven", patch: { plate: { materialId: "steel", thicknessMm: 4 } } });
     const shape = labReducer(original, { type: "geometry", patch: { dimensionM: original.geometry.dimensionM * 2 } });
     const dough = labReducer(original, { type: "process", patch: { startC: original.process.startC + 3 } });
-    for (const adjusted of [pan, shape, dough]) {
+    for (const [index, adjusted] of [pan, shape, dough].entries()) {
       expect(isModifiedFromBaseline(adjusted)).toBe(true);
-      expect(isModifiedFromBaseline(labReducer(adjusted, { type: "reset" }))).toBe(false);
+      const reset = labReducer(adjusted, { type: "reset" });
+      expect(isModifiedFromBaseline(reset)).toBe(false);
+      expect(reset.resetCount).toBe(1);
+      if (index === 0) {
+        const secondReset = labReducer(reset, { type: "reset" });
+        expect(secondReset.resetCount).toBe(2);
+      }
     }
   });
 });

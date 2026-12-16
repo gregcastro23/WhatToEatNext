@@ -33,6 +33,8 @@ export interface LabState {
   doneCoreC: number;
   /** The line held fixed by the limiting-ingredient scaler. */
   limitLine: number | null;
+  /** Incremented on preset reset so uncontrolled scaler drafts re-initialize. */
+  resetCount: number;
   scrubMin: number;
   unit: TempUnit;
 }
@@ -56,7 +58,7 @@ export type LabAction =
   | { type: "unit"; unit: TempUnit };
 
 function fromPreset(p: BakingPreset): LabState {
-  return { goodId: p.id, baseline: p, formula: p.formula, process: p.process, geometry: p.geometry, oven: p.oven, doneCoreC: p.doneCoreC, limitLine: null, scrubMin: p.oven.bakeMinutes, unit: "C" };
+  return { goodId: p.id, baseline: p, formula: p.formula, process: p.process, geometry: p.geometry, oven: p.oven, doneCoreC: p.doneCoreC, limitLine: null, resetCount: 0, scrubMin: p.oven.bakeMinutes, unit: "C" };
 }
 
 /** True when formula lines, grams, or oven/process settings differ from the loaded good's baseline preset. */
@@ -128,7 +130,7 @@ function editSetting(state: LabState, action: LabAction): LabState {
     case "good":
       return { ...fromPreset(action.good), unit: state.unit };
     case "reset":
-      return { ...fromPreset(state.baseline), unit: state.unit };
+      return { ...fromPreset(state.baseline), unit: state.unit, resetCount: state.resetCount + 1 };
     case "lock":
       return { ...state, limitLine: action.line };
     case "oven":
