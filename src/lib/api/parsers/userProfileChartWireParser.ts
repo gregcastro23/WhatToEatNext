@@ -31,7 +31,7 @@ export interface BirthDataWire extends Record<string, unknown> {
   utcInstant?: string;
   timezone?: string;
   timezoneBasis?: string;
-  location?: { latitude: number; longitude: number };
+  location?: string | { latitude: number; longitude: number };
 }
 
 export interface PlanetInfoWire extends Record<string, unknown> {
@@ -130,15 +130,25 @@ export function parseBirthData(raw: unknown): BirthDataWire | null {
   if (raw.utcInstant !== undefined && typeof raw.utcInstant !== "string") return null;
   if (raw.timezone !== undefined && typeof raw.timezone !== "string") return null;
   if (raw.timezoneBasis !== undefined && typeof raw.timezoneBasis !== "string") return null;
-  let location: { latitude: number; longitude: number } | undefined;
+  let location: string | { latitude: number; longitude: number } | undefined;
   if (raw.location !== undefined) {
-    if (!isPlainObject(raw.location)) return null;
-    const locLat = readFiniteNumber(raw.location.latitude);
-    const locLon = readFiniteNumber(raw.location.longitude);
-    if (locLat === undefined || locLon === undefined) return null;
-    location = { latitude: locLat, longitude: locLon };
+    if (typeof raw.location === "string") {
+      const trimmed = raw.location.trim();
+      if (trimmed.length > 0) {
+        location = trimmed;
+      }
+    } else if (isPlainObject(raw.location)) {
+      const locLat = readFiniteNumber(raw.location.latitude);
+      const locLon = readFiniteNumber(raw.location.longitude);
+      if (locLat === undefined || locLon === undefined) return null;
+      location = { latitude: locLat, longitude: locLon };
+    } else {
+      return null;
+    }
   }
-  return { ...raw, dateTime, latitude, longitude, ...(location !== undefined ? { location } : {}) };
+  const rest = { ...raw };
+  delete rest.location;
+  return { ...rest, dateTime, latitude, longitude, ...(location !== undefined ? { location } : {}) };
 }
 
 function parsePlanetInfo(raw: unknown): PlanetInfoWire | null {
@@ -282,11 +292,7 @@ export function parseTokenEconomy(raw: unknown): TokenEconomyWire | null {
   const matter = readFiniteNumber(raw.balances.matter);
   const substance = readFiniteNumber(raw.balances.substance);
   const streakCount = readFiniteNumber(raw.streakCount);
-  if (spirit === undefined || essence === undefined || matter === undefined || substance === undefined || streakCount === undefined) {
-    return null;
-  }
-  if (raw.lastDailyClaimAt !== undefined && raw.lastDailyClaimAt !== null && typeof raw.lastDailyClaimAt !== "string") {
-    return null;
-  }
+  if (spirit === undefined || essence === undefined || matter === undefined || substance === undefined || streakCount === undefined) return null;
+  if (raw.lastDailyClaimAt !== undefined && raw.lastDailyClaimAt !== null && typeof raw.lastDailyClaimAt !== "string") return null;
   return { ...raw, balances: { spirit, essence, matter, substance }, streakCount };
 }

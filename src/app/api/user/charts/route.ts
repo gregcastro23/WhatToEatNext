@@ -226,6 +226,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     latitude: birthData.latitude,
     longitude: birthData.longitude,
     ...(birthData.timezone ? { timezone: birthData.timezone } : {}),
+    ...(birthData.location ? { location: birthData.location } : {}),
   });
 
   // Calculate natal chart at true instant

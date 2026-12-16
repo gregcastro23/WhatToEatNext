@@ -131,4 +131,32 @@ describe("userProfileWireParser guards", () => {
     expect(invalidVer.natalChart).toBeUndefined();
     expect(errSpy).toHaveBeenCalledWith(expect.stringContaining("natalChart"));
   });
+
+  it("preserves string birthData.location and legacy object birthData.location", () => {
+    const withStringLocation = parseUserProfileData({
+      userId: "usr-loc-str",
+      birthData: {
+        dateTime: "1990-07-15T14:30:00.000Z",
+        latitude: 41.8781,
+        longitude: -87.6298,
+        timezone: "America/Chicago",
+        location: "  Chicago, IL, United States  ",
+      },
+    });
+    expect(withStringLocation.birthData?.location).toBe("Chicago, IL, United States");
+
+    const withCoordLocation = parseUserProfileData({
+      userId: "usr-loc-obj",
+      birthData: {
+        dateTime: "1990-07-15T14:30:00.000Z",
+        latitude: 41.8781,
+        longitude: -87.6298,
+        location: { latitude: 41.8781, longitude: -87.6298 },
+      },
+    });
+    expect(withCoordLocation.birthData?.location).toEqual({
+      latitude: 41.8781,
+      longitude: -87.6298,
+    });
+  });
 });

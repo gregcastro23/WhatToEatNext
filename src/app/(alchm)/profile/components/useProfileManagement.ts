@@ -1,6 +1,8 @@
 import { useRouter } from "next/navigation";
 import { useSession } from "next-auth/react";
 import { useState, useEffect, useCallback, useRef } from "react";
+import type { ProfileChartSavedPayload } from "@/components/profile/ProfileChartEditorModal";
+import { getBirthLocationLabel } from "@/utils/astrology/birthDisplay";
 import { isoWallClockToDatetimeLocal } from "@/utils/astrology/ianaZone";
 import {
   executeOnboarding,
@@ -8,6 +10,7 @@ import {
   getStorageItem,
   loadInitialPreferences,
   parseStoredProfile,
+  syncProfileChartFromAgents,
   triggerQuestReward,
 } from "./onboardingApi";
 import {
@@ -20,6 +23,7 @@ import {
 
 function useProfileDataLoader(): {
   profileData: UserProfileData | null;
+  setProfileData: React.Dispatch<React.SetStateAction<UserProfileData | null>>;
   preferences: UserPreferences;
   isFetchingProfile: boolean;
   setPreferences: React.Dispatch<React.SetStateAction<UserPreferences>>;
@@ -41,7 +45,7 @@ function useProfileDataLoader(): {
       localStorage.removeItem("userProfile");
     }
 
-    if (!serverLoaded && session?.user) {
+    if (!serverLoaded && session.user) {
       profile = parseStoredProfile(
         getStorageItem("userProfile"),
         session.user.id ?? "",
@@ -59,7 +63,7 @@ function useProfileDataLoader(): {
     loadProfile().catch(() => {});
   }, [loadProfile]);
 
-  return { profileData, preferences, isFetchingProfile, setPreferences };
+  return { profileData, setProfileData, preferences, isFetchingProfile, setPreferences };
 }
 
 async function handleOnboardingFlow(
@@ -72,8 +76,7 @@ async function handleOnboardingFlow(
   if (!session?.user?.email) {
     return { success: false, message: "Session missing user info. Please log out and log in again." };
   }
-  const displayName =
-    session.user.name || session.user.email.split("@")[0] || "Practitioner";
+  const displayName = session.user.name || session.user.email.split("@")[0] || "Practitioner";
   const res = await executeOnboarding(session.user.email, displayName, birthLocation, birthDateTime);
   if (!res.success) return { success: false, message: res.message ?? "Chart calculation failed" };
 
@@ -116,15 +119,8 @@ function useBirthDataSubmission(
     const localVal = isoWallClockToDatetimeLocal(bd.dateTime);
     if (localVal) setBirthDateTime(localVal);
     if (Number.isFinite(bd.latitude) && Number.isFinite(bd.longitude)) {
-      const label = bd.timezone
-        ? `${bd.timezone} (${bd.latitude.toFixed(2)}, ${bd.longitude.toFixed(2)})`
-        : `${bd.latitude.toFixed(4)}, ${bd.longitude.toFixed(4)}`;
-      setBirthLocation({
-        displayName: label,
-        latitude: bd.latitude,
-        longitude: bd.longitude,
-        ...(bd.timezone ? { timezone: bd.timezone } : {}),
-      });
+      const label = getBirthLocationLabel(bd.location) ?? "";
+      setBirthLocation({ displayName: label, latitude: bd.latitude, longitude: bd.longitude, ...(bd.timezone ? { timezone: bd.timezone } : {}) });
     }
   }, [profileData]);
 
@@ -133,19 +129,12 @@ function useBirthDataSubmission(
     setError(null);
     if (!birthLocation) { setError("Please select a birth location."); return; }
     if (!birthDateTime) { setError("Please enter your birth date and time."); return; }
-
     setIsLoading(true);
     try {
-      const res = await handleOnboardingFlow(
-        session,
-        birthLocation,
-        birthDateTime,
-        updateSession,
-        (href) => {
-          router.push(href);
-          router.refresh();
-        },
-      );
+      const res = await handleOnboardingFlow(session, birthLocation, birthDateTime, updateSession, (href) => {
+        router.push(href);
+        router.refresh();
+      });
       if (!res.success && res.message) setError(res.message);
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : "An error occurred while calculating your chart");
@@ -173,10 +162,65 @@ function usePreferencesSaver(
       credentials: "include",
       body: JSON.stringify({ preferences: updatedPrefs }),
     }).catch(() => {});
-
     triggerQuestReward(updatedPrefs);
     setCurrentStep("dashboard");
   };
+}
+
+function useChartEditorSync(params: {
+  session: ReturnType<typeof useSession>["data"];
+  profileName: string | undefined;
+  applyUpdatedProfileChart: (payload: ProfileChartSavedPayload) => void;
+  setError: React.Dispatch<React.SetStateAction<string | null>>;
+}): {
+  isChartEditorOpen: boolean;
+  isSyncingAgents: boolean;
+  syncAgentsMessage: string | null;
+  openChartEditor: () => void;
+  closeChartEditor: () => void;
+  handleSyncFromAgents: () => Promise<void>;
+} {
+  const { session, profileName, applyUpdatedProfileChart, setError } = params;
+  const [isChartEditorOpen, setIsChartEditorOpen] = useState(false);
+  const [isSyncingAgents, setIsSyncingAgents] = useState(false);
+  const [syncAgentsMessage, setSyncAgentsMessage] = useState<string | null>(null);
+
+  const openChartEditor = useCallback((): void => {
+    setError(null);
+    setSyncAgentsMessage(null);
+    setIsChartEditorOpen(true);
+  }, [setError]);
+
+  const closeChartEditor = useCallback((): void => { setIsChartEditorOpen(false); }, []);
+
+  const handleSyncFromAgents = useCallback(async (): Promise<void> => {
+    setError(null);
+    setSyncAgentsMessage(null);
+    setIsSyncingAgents(true);
+    try {
+      const res = await syncProfileChartFromAgents();
+      if (!res.success || !res.natalChart) {
+        setError(res.message ?? "Unable to import chart from Planetary Agents.");
+        return;
+      }
+      const syncedBirth = res.birthData ?? res.natalChart.birthData;
+      if (typeof window !== "undefined") {
+        localStorage.setItem("userProfile", JSON.stringify({
+          userId: session?.user?.id,
+          email: session?.user?.email,
+          name: res.name ?? profileName ?? session?.user?.name,
+          birthData: syncedBirth,
+          natalChart: res.natalChart,
+        }));
+      }
+      applyUpdatedProfileChart({ natalChart: res.natalChart, birthData: syncedBirth, ...(res.name ? { name: res.name } : {}) });
+      setSyncAgentsMessage("Imported latest birth chart from Planetary Agents.");
+    } finally {
+      setIsSyncingAgents(false);
+    }
+  }, [applyUpdatedProfileChart, profileName, session?.user?.email, session?.user?.id, session?.user?.name, setError]);
+
+  return { isChartEditorOpen, isSyncingAgents, syncAgentsMessage, openChartEditor, closeChartEditor, handleSyncFromAgents };
 }
 
 export interface ProfileManagementState {
@@ -191,17 +235,24 @@ export interface ProfileManagementState {
   birthDateTime: string;
   birthLocation: LocationData | null;
   isOperator: boolean;
+  isChartEditorOpen: boolean;
+  isSyncingAgents: boolean;
+  syncAgentsMessage: string | null;
   setCurrentStep: (step: ProfileStep) => void;
   setBirthDateTime: (val: string) => void;
   setBirthLocation: (val: LocationData | null) => void;
   handleBirthDataSubmit: (e: React.FormEvent) => Promise<void>;
   handlePreferencesSave: (updatedPrefs: UserPreferences) => void;
+  openChartEditor: () => void;
+  closeChartEditor: () => void;
+  applyUpdatedProfileChart: (payload: ProfileChartSavedPayload) => void;
+  handleSyncFromAgents: () => Promise<void>;
 }
 
 export function useProfileManagement(): ProfileManagementState {
   const { data: session, status, update: updateSession } = useSession();
   const isOperator = session?.user?.role === "admin";
-  const { profileData, preferences, isFetchingProfile, setPreferences } = useProfileDataLoader();
+  const { profileData, setProfileData, preferences, isFetchingProfile, setPreferences } = useProfileDataLoader();
   const [currentStep, setCurrentStep] = useState<ProfileStep>("birth-data");
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -210,23 +261,25 @@ export function useProfileManagement(): ProfileManagementState {
   const handlePreferencesSave = usePreferencesSaver(setPreferences, setCurrentStep);
 
   useEffect(() => {
-    if (!isFetchingProfile) {
-      setCurrentStep(profileData?.natalChart ? "dashboard" : "birth-data");
-    }
+    if (!isFetchingProfile) setCurrentStep(profileData?.natalChart ? "dashboard" : "birth-data");
   }, [isFetchingProfile, profileData]);
 
+  const applyUpdatedProfileChart = useCallback((payload: ProfileChartSavedPayload): void => {
+    setProfileData((prev) => ({
+      ...(prev ?? {}),
+      ...(payload.name ? { name: payload.name } : {}),
+      birthData: payload.birthData,
+      natalChart: payload.natalChart,
+    }));
+    setCurrentStep("dashboard");
+    setError(null);
+    updateSession().catch(() => {});
+  }, [setProfileData, updateSession]);
+
+  const editorSync = useChartEditorSync({ session, profileName: profileData?.name, applyUpdatedProfileChart, setError });
+
   return {
-    session,
-    status,
-    profileData,
-    preferences,
-    currentStep,
-    isLoading,
-    isFetchingProfile,
-    error,
-    isOperator,
-    setCurrentStep,
-    handlePreferencesSave,
-    ...birthSub,
+    session, status, profileData, preferences, currentStep, isLoading, isFetchingProfile, error, isOperator,
+    setCurrentStep, handlePreferencesSave, applyUpdatedProfileChart, ...editorSync, ...birthSub,
   };
 }

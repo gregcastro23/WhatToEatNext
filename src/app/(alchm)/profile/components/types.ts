@@ -42,4 +42,7 @@ export interface DashboardProps {
   preferences: UserPreferences;
   onEditBirthData: () => void;
   onEditPreferences: () => void;
+  onSyncFromAgents?: () => void;
+  isSyncingAgents?: boolean;
+  syncAgentsMessage?: string | null;
 }

@@ -8,6 +8,7 @@
 
 import { NextResponse } from "next/server";
 import type { UserProfile } from "@/contexts/UserContext";
+import { scheduleOutboundAgentsProfileSync } from "@/lib/agents/pushProfileChartToAgents";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import { _logger } from "@/lib/logger";
 import { withTimeout } from "@/lib/performance/withTimeout";
@@ -184,6 +185,29 @@ export async function GET(request: NextRequest): Promise<NextResponse<ProfileApi
   }
 }
 
+function buildPutProfileData(
+  parsedData: ReturnType<typeof UserProfileUpdateSchema.parse>,
+  validatedNatalChart: NatalChart | undefined,
+): Partial<UserProfile> {
+  const { userId: _u, natalChart: _nc, name, birthData, preferences } = parsedData;
+  return {
+    ...(name !== undefined ? { name } : {}),
+    ...(birthData !== undefined
+      ? {
+          birthData: {
+            dateTime: birthData.dateTime,
+            latitude: birthData.latitude,
+            longitude: birthData.longitude,
+            ...(birthData.timezone ? { timezone: birthData.timezone } : {}),
+            ...(birthData.location ? { location: birthData.location } : {}),
+          },
+        }
+      : {}),
+    ...(preferences !== undefined ? { preferences } : {}),
+    ...(validatedNatalChart !== undefined ? { natalChart: validatedNatalChart } : {}),
+  };
+}
+
 /**
  * PUT /api/user/profile
  * Update user profile (authenticated)
@@ -191,100 +215,55 @@ export async function GET(request: NextRequest): Promise<NextResponse<ProfileApi
 export async function PUT(request: NextRequest): Promise<NextResponse<ProfileApiResponse>> {
   try {
     const user = await getDatabaseUserFromRequest(request);
-
     if (!user) {
       _logger.warn("[PUT /api/user/profile] User not found or not authenticated");
-      return NextResponse.json(
-        {
-          success: false,
-          message: "User not found",
-        },
-        { status: 404 },
-      );
+      return NextResponse.json({ success: false, message: "User not found" }, { status: 404 });
     }
 
     let rawBody: unknown;
-    try {
-      rawBody = await request.json();
-    } catch {
-      return NextResponse.json(
-        { success: false, message: "Invalid JSON" },
-        { status: 400 },
-      );
+    try { rawBody = await request.json(); } catch {
+      return NextResponse.json({ success: false, message: "Invalid JSON" }, { status: 400 });
     }
 
     const parsedBody = UserProfileUpdateSchema.safeParse(rawBody);
     if (!parsedBody.success) {
-      return NextResponse.json(
-        {
-          success: false,
-          message: "Validation error",
-          details: parsedBody.error.flatten().fieldErrors,
-        },
-        { status: 400 },
-      );
+      return NextResponse.json({ success: false, message: "Validation error", details: parsedBody.error.flatten().fieldErrors }, { status: 400 });
     }
 
-    const { userId: _bodyUserId, natalChart: rawNatalChart, ...restProfile } = parsedBody.data;
-
     let validatedNatalChart: NatalChart | undefined;
-    if (rawNatalChart !== undefined) {
-      const parsedChart = NatalChartPatchSchema.safeParse(rawNatalChart);
+    if (parsedBody.data.natalChart !== undefined) {
+      const parsedChart = NatalChartPatchSchema.safeParse(parsedBody.data.natalChart);
       if (!parsedChart.success) {
-        return NextResponse.json({
-          success: false,
-          message: "Validation error: invalid natal chart format",
-          details: parsedChart.error.flatten().fieldErrors,
-        }, { status: 400 });
+        return NextResponse.json({ success: false, message: "Validation error: invalid natal chart format", details: parsedChart.error.flatten().fieldErrors }, { status: 400 });
       }
       validatedNatalChart = parsedChart.data as NatalChart;
     }
 
-    const profileData: Partial<UserProfile> = {
-      ...(restProfile.name !== undefined ? { name: restProfile.name } : {}),
-      ...(restProfile.birthData !== undefined
-        ? {
-            birthData: {
-              dateTime: restProfile.birthData.dateTime,
-              latitude: restProfile.birthData.latitude,
-              longitude: restProfile.birthData.longitude,
-              ...(restProfile.birthData.timezone ? { timezone: restProfile.birthData.timezone } : {}),
-              ...(restProfile.birthData.location ? { location: restProfile.birthData.location } : {}),
-            },
-          }
-        : {}),
-      ...(restProfile.preferences !== undefined ? { preferences: restProfile.preferences } : {}),
-      ...(validatedNatalChart !== undefined ? { natalChart: validatedNatalChart } : {}),
-    };
+    const profileData = buildPutProfileData(parsedBody.data, validatedNatalChart);
+    const updatedBirthData = profileData.birthData ?? validatedNatalChart?.birthData;
+    const proxied = await proxyHonoPut(user.id, profileData);
+    if (proxied) {
+      if (updatedBirthData) {
+        const syncName = profileData.name ?? user.profile.name;
+        scheduleOutboundAgentsProfileSync({ userId: user.id, email: user.email, ...(syncName ? { name: syncName } : {}), birthData: updatedBirthData });
+      }
+      return proxied;
+    }
 
-    // Use authenticated user's ID
-    const userId = user.id;
-
-    const proxied = await proxyHonoPut(userId, profileData);
-    if (proxied) return proxied;
-
-    const updatedUser = await userDatabase.updateUserProfile(
-      userId,
-      profileData,
-      user.email,
-    );
-
+    const updatedUser = await userDatabase.updateUserProfile(user.id, profileData, user.email);
     if (!updatedUser) {
       return NextResponse.json({ success: false, message: "User not found during update" }, { status: 404 });
     }
 
-    return NextResponse.json({
-      success: true,
-      profile: updatedUser.profile,
-    });
+    if (updatedBirthData) {
+      const birthDataForSync = updatedUser.profile.natalChart?.birthData ?? updatedUser.profile.birthData ?? updatedBirthData;
+      const syncName = updatedUser.profile.name ?? profileData.name;
+      scheduleOutboundAgentsProfileSync({ userId: user.id, email: updatedUser.email, ...(syncName ? { name: syncName } : {}), birthData: birthDataForSync });
+    }
+
+    return NextResponse.json({ success: true, profile: updatedUser.profile });
   } catch (error) {
     _logger.error("[PUT /api/user/profile] Update profile error", error);
-    return NextResponse.json(
-      {
-        success: false,
-        message: "Failed to update profile",
-      },
-      { status: 500 },
-    );
+    return NextResponse.json({ success: false, message: "Failed to update profile" }, { status: 500 });
   }
 }

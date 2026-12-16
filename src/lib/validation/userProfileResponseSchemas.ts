@@ -155,6 +155,10 @@ function extractBirthData(wire: z.infer<typeof NatalChartSchema>): BirthData {
   return toDomainBirthData(wire.birthData);
 }
 
+function isChartPlanetName(value: string): value is Planet {
+  return value === "Ascendant" || isPlanet(value);
+}
+
 function extractPlanetaryMap(
   wire: z.infer<typeof NatalChartSchema>,
   planets: PlanetInfo[],
@@ -175,7 +179,7 @@ function extractPlanetaryMap(
   };
   if (wire.planetaryPositions) {
     for (const [k, v] of Object.entries(wire.planetaryPositions)) {
-      if (isPlanet(k)) map[k] = toZodiacSignType(v);
+      if (isChartPlanetName(k)) map[k] = toZodiacSignType(v);
     }
   }
   for (const p of planets) {
@@ -208,7 +212,7 @@ function extractBalances(wire: z.infer<typeof NatalChartSchema>): {
 
 export function toDomainNatalChart(wire: z.infer<typeof NatalChartSchema>): NatalChart {
   const planets: PlanetInfo[] = (wire.planets ?? []).map((p) => ({
-    name: isPlanet(p.name) ? p.name : "Sun",
+    name: isChartPlanetName(p.name) ? p.name : "Sun",
     sign: toZodiacSignType(p.sign),
     position: typeof p.position === "number" ? p.position : 0,
   }));

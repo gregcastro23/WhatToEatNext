@@ -3,6 +3,7 @@
 import { motion } from "framer-motion";
 import React from "react";
 import { FoodPreferences } from "@/components/profile/FoodPreferences";
+import { ProfileChartEditorModal } from "@/components/profile/ProfileChartEditorModal";
 import { BirthDataScreen } from "./components/BirthDataScreen";
 import { OperatorDashboard } from "./components/OperatorDashboard";
 import { RegisteredDashboard } from "./components/RegisteredDashboard";
@@ -103,15 +104,37 @@ export default function ProfilePage(): React.ReactElement | null {
         profileData,
         natalChart: profileData.natalChart,
         preferences,
-        onEditBirthData: (): void => { setCurrentStep("birth-data"); },
+        onEditBirthData: mgmt.openChartEditor,
         onEditPreferences: (): void => { setCurrentStep("preferences"); },
+        onSyncFromAgents: (): void => { mgmt.handleSyncFromAgents().catch(() => {}); },
+        isSyncingAgents: mgmt.isSyncingAgents,
+        syncAgentsMessage: mgmt.syncAgentsMessage,
       }
     : null;
+
+  const trimmedProfileName =
+    typeof profileData?.name === "string" && profileData.name.trim()
+      ? profileData.name.trim()
+      : undefined;
+  const trimmedSessionName =
+    session.user?.name?.trim()
+      ? session.user.name.trim()
+      : undefined;
 
   return (
     <div className="min-h-screen">
       {error && <ErrorBanner error={error} />}
       <ProfileContentRouter mgmt={mgmt} dashboardProps={dashboardProps} />
+      {profileData?.natalChart && (
+        <ProfileChartEditorModal
+          open={mgmt.isChartEditorOpen}
+          onClose={mgmt.closeChartEditor}
+          email={session.user?.email ?? profileData.email ?? ""}
+          initialName={trimmedProfileName ?? trimmedSessionName ?? ""}
+          initialBirthData={profileData.natalChart.birthData}
+          onSaved={mgmt.applyUpdatedProfileChart}
+        />
+      )}
     </div>
   );
 }

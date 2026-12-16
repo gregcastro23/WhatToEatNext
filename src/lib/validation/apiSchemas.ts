@@ -21,6 +21,10 @@ import type {
   AstrologicalState,
   DayRecommendationOptions,
 } from "@/utils/menuPlanner/recommendationBridge";
+import {
+  BirthDataSchema as WireBirthDataSchema,
+  NatalChartSchema as WireNatalChartSchema,
+} from "./commensalResponseSchemas";
 
 // ─── Elemental properties ────────────────────────────────────────────────────
 
@@ -141,10 +145,15 @@ export const BirthDataSchema = z.object({
   timezoneBasis: z
     .enum(["DERIVED_FROM_COORDINATES", "STORED_IANA_STRING", "ABSENT"])
     .optional(),
-  location: z.object({
-    latitude: z.number(),
-    longitude: z.number(),
-  }).optional()
+  location: z
+    .union([
+      z.string().trim().min(1).max(240),
+      z.object({
+        latitude: z.number(),
+        longitude: z.number(),
+      }),
+    ])
+    .optional(),
 });
 
 export const OnboardingRequestSchema = z.object({
@@ -1630,3 +1639,80 @@ export function extractCookingMethods(recipe: ParsedRecipe): string[] {
     )
     .filter(Boolean);
 }
+
+// ─── Cross-Site Profile Sync & Geocoding Lookup Schemas ──────────────────────
+
+export const InternalProfileSyncBirthInfoSchema = z.object({
+  year: z.number().int().min(1900).max(2100),
+  month: z.number().int().min(0).max(11),
+  day: z.number().int().min(1).max(31),
+  hour: z.number().int().min(0).max(23),
+  minute: z.number().int().min(0).max(59),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  locationName: z.string().optional(),
+  timezone: z.string().optional(),
+});
+
+export const InternalProfileSyncBirthDataSchema = z.object({
+  dateTime: z.string().regex(/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}/),
+  utcInstant: z.string().optional(),
+  latitude: z.number().min(-90).max(90),
+  longitude: z.number().min(-180).max(180),
+  location: z.string().optional(),
+  timezone: z.string().optional(),
+});
+
+export const InternalProfileSyncPostSchema = z
+  .object({
+    source: z.string().optional(),
+    paUserId: z.string().optional(),
+    email: z.string().trim().email(),
+    name: z.string().trim().min(1).max(120).optional(),
+    birthInfo: InternalProfileSyncBirthInfoSchema.optional(),
+    birthData: InternalProfileSyncBirthDataSchema.optional(),
+  })
+  .refine((data) => Boolean(data.birthInfo ?? data.birthData), {
+    message: "Either birthInfo or birthData is required",
+  });
+
+export type InternalProfileSyncPostInput = z.infer<typeof InternalProfileSyncPostSchema>;
+
+export const AgentsProfileSyncGetResponseSchema = z
+  .object({
+    ok: z.boolean(),
+    found: z.boolean().optional(),
+    email: z.string().optional(),
+    paUserId: z.string().optional(),
+    name: z.string().nullable().optional(),
+    birthData: z
+      .object({
+        dateTime: z.string(),
+        utcInstant: z.string().optional(),
+        latitude: z.number(),
+        longitude: z.number(),
+        location: z.string().optional(),
+        timezone: z.string().optional(),
+      })
+      .optional(),
+  })
+  .passthrough();
+
+export type AgentsProfileSyncGetResponse = z.infer<typeof AgentsProfileSyncGetResponseSchema>;
+
+export const SyncAgentsProfileClientResponseSchema = z
+  .object({
+    success: z.boolean(),
+    found: z.boolean().optional(),
+    message: z.string().optional(),
+    birthData: WireBirthDataSchema.optional(),
+    natalChart: WireNatalChartSchema.optional(),
+    profile: z.record(z.string(), z.unknown()).nullable().optional(),
+  })
+  .passthrough();
+
+export const GeocodingTimezoneLookupResponseSchema = z.object({
+  success: z.boolean(),
+  timezone: z.string().nullable().optional(),
+  message: z.string().optional(),
+});

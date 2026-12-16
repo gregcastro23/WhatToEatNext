@@ -213,14 +213,23 @@ function isRecipe(value: unknown): value is Recipe {
   );
 }
 
+function isValidBirthLocation(location: unknown): boolean {
+  if (location === undefined) return true;
+  if (typeof location === "string") {
+    const trimmed = location.trim();
+    return trimmed.length > 0 && trimmed !== "{}";
+  }
+  return (
+    isRecord(location) &&
+    typeof location.latitude === "number" &&
+    typeof location.longitude === "number"
+  );
+}
+
 export function isBirthData(value: unknown): value is BirthData {
   if (!isRecord(value)) return false;
 
-  const locationIsValid =
-    value.location === undefined ||
-    (isRecord(value.location) &&
-      typeof value.location.latitude === "number" &&
-      typeof value.location.longitude === "number");
+  const locationIsValid = isValidBirthLocation(value.location);
   const timezoneBasisIsValid =
     value.timezoneBasis === undefined ||
     value.timezoneBasis === "DERIVED_FROM_COORDINATES" ||

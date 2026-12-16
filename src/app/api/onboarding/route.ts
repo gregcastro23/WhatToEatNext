@@ -9,47 +9,19 @@
  */
 
 import { NextResponse, type NextRequest } from "next/server";
-import { natalBodiesFromRawPositions, unusableChartMessage } from "@/lib/astrology/natalBodies";
+import { pushProfileChartToAgents } from "@/lib/agents/pushProfileChartToAgents";
+import { computeAndBuildNatalChart } from "@/lib/astrology/computeAndBuildNatalChart";
 import { auth } from "@/lib/auth/auth";
 import { getDatabaseUserFromRequest } from "@/lib/auth/validateRequest";
 import { runAfterResponse } from "@/lib/hooks/runAfterResponse";
 import { _logger } from "@/lib/logger";
 import { withObservability } from "@/lib/observability/withObservability";
 import { OnboardingRequestSchema, SkipOnboardingRequestSchema } from "@/lib/validation/apiSchemas";
-import { getPlanetaryPositionsForDateTime } from "@/services/astrologizeApi";
 import { reportQuestEventBestEffort } from "@/services/questEventReporter";
 import { userDatabase } from "@/services/userDatabaseService";
-import type { Planet, ZodiacSignType, Modality } from "@/types/celestial";
-import type { NatalChart } from "@/types/natalChart";
-import { enrichBirthDataWithInstant } from "@/utils/astrology/birthTimezone";
-import {
-  validatePlanetaryPositions,
-  formatValidationResult,
-} from "@/utils/astrology/planetaryValidation";
-import {
-  aggregateEnhancedZodiacElementals,
-  calculateAlchemicalFromPlanets,
-  getDominantElement,
-  isSectDiurnalForBirth,
-} from "@/utils/planetaryAlchemyMapping";
 
 export const dynamic = "force-dynamic";
 export const runtime = "nodejs";
-
-const SIGN_TO_MODALITY: Record<ZodiacSignType, Modality> = {
-  aries: "Cardinal", cancer: "Cardinal", libra: "Cardinal", capricorn: "Cardinal",
-  taurus: "Fixed", leo: "Fixed", scorpio: "Fixed", aquarius: "Fixed",
-  gemini: "Mutable", virgo: "Mutable", sagittarius: "Mutable", pisces: "Mutable",
-};
-
-function calcDominantModality(positions: Record<Planet, ZodiacSignType>): Modality {
-  const counts: Record<string, number> = { Cardinal: 0, Fixed: 0, Mutable: 0 };
-  Object.values(positions).forEach((sign) => {
-    const m = SIGN_TO_MODALITY[sign];
-    counts[m] = (counts[m] ?? 0) + 1;
-  });
-  return (Object.entries(counts).sort(([, a], [, b]) => b - a)[0]?.[0] ?? "Cardinal") as Modality;
-}
 
 export const POST = withObservability(
   { routeName: "/api/onboarding" },
@@ -110,135 +82,43 @@ export const POST = withObservability(
     const userId = user.id;
 
     // Compute natal chart from birth data using the resolved birthplace instant
-    const enrichedBirthData = enrichBirthDataWithInstant({
+    const computedChart = await computeAndBuildNatalChart({
       dateTime: birthData.dateTime,
       latitude: birthData.latitude,
       longitude: birthData.longitude,
       ...(birthData.timezone ? { timezone: birthData.timezone } : {}),
       ...(birthData.location ? { location: birthData.location } : {}),
     });
-    const birthDate = new Date(enrichedBirthData.dateTime);
-    if (isNaN(birthDate.getTime())) {
+
+    if (!computedChart.ok) {
       return NextResponse.json(
-        { success: false, message: "Invalid birthData.dateTime — must be a valid ISO date string" },
-        { status: 400 },
-      );
-    }
-    const ephemerisDate = new Date(
-      enrichedBirthData.utcInstant ?? enrichedBirthData.dateTime,
-    );
-
-    // 🐛 DIAGNOSTIC: Log birth date parsing
-    const now = new Date();
-    _logger.info("[POST /api/onboarding] 🔮 Birth Data Received:", {
-      birthDataDateTime: enrichedBirthData.dateTime,
-      utcInstant: enrichedBirthData.utcInstant ?? null,
-      timezone: enrichedBirthData.timezone ?? null,
-      timezoneBasis: enrichedBirthData.timezoneBasis ?? null,
-      parsedBirthDate: birthDate.toISOString(),
-      currentDate: now.toISOString(),
-      isToday: birthDate.toDateString() === now.toDateString(),
-      yearDifference: now.getFullYear() - birthDate.getFullYear(),
-    });
-
-    let rawPositions;
-    try {
-      rawPositions = await getPlanetaryPositionsForDateTime(ephemerisDate, {
-        latitude: enrichedBirthData.latitude,
-        longitude: enrichedBirthData.longitude,
-      });
-
-      // 🐛 DIAGNOSTIC: Log calculated positions
-      _logger.info("[POST /api/onboarding] 🌟 Calculated Natal Positions:", {
-        Sun: rawPositions.Sun?.sign,
-        Moon: rawPositions.Moon?.sign,
-        Mercury: rawPositions.Mercury?.sign,
-        Ascendant: rawPositions.Ascendant?.sign,
-      });
-
-      // 🛡️ VALIDATE: Ensure planetary positions are astronomically valid
-      const validation = validatePlanetaryPositions(rawPositions, ephemerisDate);
-      const validationLog = formatValidationResult(validation);
-
-      _logger.info(`[POST /api/onboarding] 🛡️ Position Validation Results:\n${  validationLog}`);
-
-      if (!validation.valid) {
-        // Validation errors detected, but proceed to avoid blocking onboarding.
-        _logger.warn("[POST /api/onboarding] ⚠️ Position validation contained errors, but proceeding:", {
-          errors: validation.errors,
-          birthDate: ephemerisDate.toISOString(),
-          currentDate: now.toISOString(),
-        });
-      }
-
-      // Log warnings but proceed
-      if (validation.warnings.length > 0) {
-        _logger.warn("[POST /api/onboarding] ⚠️ Position validation warnings:", validation.warnings);
-      }
-    } catch (error) {
-      _logger.error("[POST /api/onboarding] Planetary calculation failed", error);
-      return NextResponse.json(
-        { success: false, message: "Planetary calculation service unavailable. Please try again later." },
-        { status: 503 },
+        { success: false, message: computedChart.message },
+        { status: computedChart.status },
       );
     }
 
-    // One shared builder, and it REFUSES rather than filling gaps in. This block
-    // used to invent an "aries" ascendant, a 0 longitude for any body the API did
-    // not price, and `undefined` signs inside a Record that forbids them — then
-    // PERSISTED the result. See src/lib/astrology/natalBodies.ts.
-    const bodies = natalBodiesFromRawPositions(rawPositions);
-    if (!bodies.ok) {
-      _logger.error(
-        "[POST /api/onboarding] unusable chart",
-        { unusable: bodies.unusable },
-      );
-      return NextResponse.json(
-        { success: false, message: unusableChartMessage(bodies.unusable) },
-        { status: 503 },
-      );
-    }
-    if (bodies.derivedLongitudes.length > 0) {
-      // Not an error: the placement is still consistent with its sign. Logged
-      // because a chart built at sign resolution is a DERIVED value, not a
-      // measured one, and that distinction should be visible.
-      _logger.warn(
-        "[POST /api/onboarding] longitude derived from sign+degree",
-        { bodies: bodies.derivedLongitudes },
-      );
-    }
-    const { positions, planets } = bodies;
-    const diurnal = isSectDiurnalForBirth(enrichedBirthData);
-    const elementalBalance = aggregateEnhancedZodiacElementals(positions, diurnal);
-    const dominantElement = getDominantElement(elementalBalance);
-
-    const natalChart: NatalChart = {
-      birthData: enrichedBirthData,
-      planets,
-      ascendant: positions.Ascendant,
-      planetaryPositions: positions,
-      dominantElement,
-      dominantModality: calcDominantModality(positions),
-      elementalBalance,
-      // The canonical engine consumes the longitude-bearing chart directly, so
-      // dignity and aspects cannot drift from the stored natal calculation.
-      alchemicalProperties: calculateAlchemicalFromPlanets(
-        rawPositions,
-        diurnal,
-      ),
-      calculatedAt: new Date().toISOString(),
-    };
+    const { natalChart } = computedChart;
 
     // Persist birth data, natal chart, and onboarding status
     const profileUpdates = {
       birthData: natalChart.birthData,
       natalChart,
-      onboardingComplete: true,  // stored as onboarding_completed in DB
+      onboardingComplete: true, // stored as onboarding_completed in DB
       ...(name ? { name } : {}),
     };
 
     const updatedUser = await userDatabase.updateUserProfile(userId, profileUpdates, user.email);
     await reportQuestEventBestEffort(userId, "complete_onboarding");
+
+    const resolvedNameForSync = updatedUser?.profile.name ?? name;
+    runAfterResponse("onboarding.pushProfileChartToAgents", () =>
+      pushProfileChartToAgents({
+        userId,
+        email: updatedUser?.email ?? user.email,
+        ...(resolvedNameForSync ? { name: resolvedNameForSync } : {}),
+        birthData: natalChart.birthData,
+      }),
+    );
 
     // Send admin notification about completed onboarding
     // This provides the admin team with the user's dominant element

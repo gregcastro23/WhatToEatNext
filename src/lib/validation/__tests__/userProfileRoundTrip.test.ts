@@ -1,4 +1,8 @@
 import {
+  OnboardingRequestSchema,
+  UserProfileUpdateSchema,
+} from "../apiSchemas";
+import {
   ServerProfileResponseSchema,
   ServerProfileDataSchema,
   toDomainUserProfile,
@@ -150,5 +154,63 @@ describe("userProfile producer-to-consumer round-trip coverage", () => {
     expect(domain.natalChart).toBeUndefined();
     expect(domain.groupMembers).toEqual([]);
     expect(domain.savedCharts).toEqual([]);
+  });
+
+  it("preserves human-readable birthData.location strings through onboarding, update, and server profile schemas", () => {
+    const onboarding = OnboardingRequestSchema.parse({
+      name: "Jordan",
+      birthData: {
+        dateTime: "1990-07-15T14:30:00.000Z",
+        latitude: 41.8781,
+        longitude: -87.6298,
+        timezone: "America/Chicago",
+        location: "Chicago, IL, United States",
+      },
+    });
+    expect(onboarding.birthData.location).toBe("Chicago, IL, United States");
+
+    const profileUpdate = UserProfileUpdateSchema.parse({
+      birthData: {
+        dateTime: "1990-07-15T14:30:00.000Z",
+        latitude: 41.8781,
+        longitude: -87.6298,
+        timezone: "America/Chicago",
+        location: "Chicago, IL, United States",
+      },
+    });
+    expect(profileUpdate.birthData?.location).toBe("Chicago, IL, United States");
+
+    const serverParsed = ServerProfileResponseSchema.parse({
+      success: true,
+      profile: {
+        userId: "usr_chi_01",
+        birthData: {
+          dateTime: "1990-07-15T14:30:00.000Z",
+          utcInstant: "1990-07-15T19:30:00.000Z",
+          latitude: 41.8781,
+          longitude: -87.6298,
+          timezone: "America/Chicago",
+          location: "Chicago, IL, United States",
+        },
+        natalChart: {
+          ascendant: "Scorpio",
+          dominantElement: "Water",
+          dominantModality: "Fixed",
+          birthData: {
+            dateTime: "1990-07-15T14:30:00.000Z",
+            utcInstant: "1990-07-15T19:30:00.000Z",
+            latitude: 41.8781,
+            longitude: -87.6298,
+            timezone: "America/Chicago",
+            location: "Chicago, IL, United States",
+          },
+        },
+      },
+    });
+    expect(serverParsed.success).toBe(true);
+    if (!serverParsed.success) throw new Error("Expected success");
+    const domain = toDomainUserProfile(serverParsed.profile);
+    expect(domain.birthData?.location).toBe("Chicago, IL, United States");
+    expect(domain.natalChart?.birthData?.location).toBe("Chicago, IL, United States");
   });
 });
