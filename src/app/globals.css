@@ -659,3 +659,19 @@ a {
   color: transparent;
 }
 
+/* Native <dialog> modal scroll containment and backdrop styling */
+dialog:modal {
+  overscroll-behavior: contain;
+}
+
+dialog::backdrop {
+  overflow: hidden;
+  overscroll-behavior: contain;
+}
+
+dialog.profile-chart-dialog::backdrop {
+  background-color: rgba(4, 4, 10, 0.78);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+

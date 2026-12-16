@@ -188,42 +188,20 @@ const RegisteredEconomyTab: React.FC = () => (
 );
 
 const RegisteredTabContent: React.FC<DashboardProps & {
-  activeTab: RegisteredTab;
-  userName: string;
-  email: string;
-  setActiveTab: (tab: RegisteredTab) => void;
+  activeTab: RegisteredTab; userName: string; email: string; setActiveTab: (tab: RegisteredTab) => void;
 }> = (props) => {
-  const { activeTab, natalChart, preferences, onEditBirthData, onEditPreferences, userName, email, setActiveTab, session } = props;
-
+  const { activeTab, natalChart, preferences, onEditBirthData, onEditPreferences, onSyncFromAgents, isSyncingAgents, syncAgentsMessage, userName, email, setActiveTab, session } = props;
   return (
     <AnimatePresence mode="wait">
-      <motion.div
-        key={activeTab}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -6 }}
-        transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}
-      >
+      <motion.div key={activeTab} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} exit={{ opacity: 0, y: -6 }} transition={{ duration: 0.28, ease: [0.16, 1, 0.3, 1] }}>
         {activeTab === "overview" && (
-          <RegisteredOverviewTab
-            {...props}
-            userName={userName}
-            email={email}
-            onOpenSettings={(): void => { setActiveTab("settings"); }}
-          />
+          <RegisteredOverviewTab {...props} userName={userName} email={email} onOpenSettings={(): void => { setActiveTab("settings"); }} />
         )}
         {activeTab === "cosmos" && (
           <div className="space-y-7">
             <CosmicAlignmentCard natalChart={natalChart} />
             <div className="glass-card-premium rounded-3xl p-1 border-white/8 overflow-hidden">
-              <UserDashboard
-                session={session}
-                isOperator={false}
-                natalChart={natalChart}
-                preferences={preferences}
-                onEditBirthData={onEditBirthData}
-                onEditPreferences={onEditPreferences}
-              />
+              <UserDashboard session={session} isOperator={false} natalChart={natalChart} preferences={preferences} onEditBirthData={onEditBirthData} onEditPreferences={onEditPreferences} />
             </div>
           </div>
         )}
@@ -231,11 +209,12 @@ const RegisteredTabContent: React.FC<DashboardProps & {
         {activeTab === "agents" && <AgentsPane />}
         {activeTab === "settings" && (
           <ProfileSettingsPanel
-            sessionUser={session?.user}
-            natalChart={natalChart}
-            preferences={preferences}
-            onEditBirthData={onEditBirthData}
-            onEditPreferences={onEditPreferences}
+            {...(session?.user ? { sessionUser: session.user } : {})}
+            displayName={userName} natalChart={natalChart} preferences={preferences}
+            onEditBirthData={onEditBirthData} onEditPreferences={onEditPreferences}
+            {...(onSyncFromAgents ? { onSyncFromAgents } : {})}
+            {...(isSyncingAgents !== undefined ? { isSyncingAgents } : {})}
+            {...(syncAgentsMessage !== undefined ? { syncStatusMessage: syncAgentsMessage } : {})}
           />
         )}
       </motion.div>
@@ -244,9 +223,10 @@ const RegisteredTabContent: React.FC<DashboardProps & {
 };
 
 export const RegisteredDashboard: React.FC<DashboardProps> = (props) => {
-  const { session } = props;
+  const { session, profileData } = props;
   const [activeTab, setActiveTab] = useState<RegisteredTab>("overview");
-  const userName = session?.user?.name ?? "Practitioner";
+  const profileName = typeof profileData?.name === "string" && profileData.name.trim() ? profileData.name.trim() : undefined;
+  const userName = profileName ?? session?.user?.name ?? "Practitioner";
   const email = session?.user?.email ?? "";
 
   return (
@@ -256,37 +236,23 @@ export const RegisteredDashboard: React.FC<DashboardProps> = (props) => {
         <div className="absolute top-0 left-1/3 w-[700px] h-[500px] bg-purple-600/6 rounded-full blur-[150px]" />
         <div className="absolute bottom-0 right-1/4 w-[500px] h-[400px] bg-indigo-500/5 rounded-full blur-[120px]" />
       </div>
-
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-10">
         <RegisteredHeader userName={userName} email={email} />
-
         <div className="flex gap-1 p-1 bg-white/[0.025] rounded-2xl border border-white/5 mb-8 overflow-x-auto">
           {REGISTERED_NAV.map((tab) => (
             <button
               key={tab.id}
               onClick={(): void => { setActiveTab(tab.id); }}
-              className={`
-                flex items-center gap-2 px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em]
-                transition-all duration-300 whitespace-nowrap flex-shrink-0
-                ${activeTab === tab.id
-                  ? "bg-white/10 text-white border border-white/12 shadow-inner"
-                  : "text-white/25 hover:text-white/50 hover:bg-white/[0.03]"
-                }
-              `}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-xl text-[11px] font-black uppercase tracking-[0.2em] transition-all duration-300 whitespace-nowrap flex-shrink-0 ${
+                activeTab === tab.id ? "bg-white/10 text-white border border-white/12 shadow-inner" : "text-white/25 hover:text-white/50 hover:bg-white/[0.03]"
+              }`}
             >
               <span>{tab.icon}</span>
               {tab.label}
             </button>
           ))}
         </div>
-
-        <RegisteredTabContent
-          {...props}
-          activeTab={activeTab}
-          userName={userName}
-          email={email}
-          setActiveTab={setActiveTab}
-        />
+        <RegisteredTabContent {...props} activeTab={activeTab} userName={userName} email={email} setActiveTab={setActiveTab} />
       </div>
     </div>
   );

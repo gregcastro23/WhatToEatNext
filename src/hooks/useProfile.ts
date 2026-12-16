@@ -1,7 +1,7 @@
 'use client';
 
 import { useSession } from 'next-auth/react';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { z } from 'zod';
 import { readJson } from '@/lib/api/json';
 import { _logger } from '@/lib/logger';
@@ -11,7 +11,7 @@ import {
   toDomainNatalChart,
   type DomainUserProfile,
 } from '@/lib/validation/userProfileResponseSchemas';
-import type { NatalChart } from '@/types/natalChart';
+import type { BirthData, NatalChart } from '@/types/natalChart';
 import type { Session } from 'next-auth';
 
 export interface UserPreferences {
@@ -50,6 +50,11 @@ export interface UseProfileReturn {
   isLoading: boolean;
   session: Session | null;
   status: 'authenticated' | 'loading' | 'unauthenticated';
+  applyChartUpdate: (payload: {
+    natalChart: NatalChart;
+    birthData: BirthData;
+    name?: string;
+  }) => void;
 }
 
 interface StoredProfileData {
@@ -170,30 +175,30 @@ export function useProfile(): UseProfileReturn {
   const [isLoading, setIsLoading] = useState<boolean>(true);
 
   useEffect(() => {
-    async function loadProfile(): Promise<void> {
-      if (status === 'loading') return;
-      if (status !== 'authenticated') {
+    if (status === 'loading') return;
+    if (status !== 'authenticated') { setIsLoading(false); return; }
+    fetchRemoteProfile(session.user?.id ?? undefined)
+      .then((remote) => resolveLocalBackupProfile(remote, session.user?.id ?? undefined, session.user?.email ?? undefined, session.user?.name ?? undefined))
+      .then((profile) => {
+        if (profile) setProfileData(profile);
+        setPreferences(resolveStoredPreferences());
         setIsLoading(false);
-        return;
-      }
-
-      const remote = await fetchRemoteProfile(session.user?.id ?? undefined);
-      const profile = resolveLocalBackupProfile(
-        remote,
-        session.user?.id ?? undefined,
-        session.user?.email ?? undefined,
-        session.user?.name ?? undefined,
-      );
-
-      if (profile) setProfileData(profile);
-      setPreferences(resolveStoredPreferences());
-      setIsLoading(false);
-    }
-
-    loadProfile().catch((err: unknown) => {
-      _logger.error('Unhandled error in useProfile loadProfile:', err);
-    });
+      })
+      .catch((err: unknown) => { _logger.error('Unhandled error in useProfile loadProfile:', err); });
   }, [status, session]);
 
-  return { profileData, preferences, isLoading, session, status };
+  const applyChartUpdate = useCallback((payload: { natalChart: NatalChart; birthData: BirthData; name?: string }): void => {
+    setProfileData((prev) => ({
+      userId: prev?.userId ?? session?.user?.id ?? '',
+      ...(prev ?? {}),
+      ...(payload.name ? { name: payload.name } : {}),
+      birthData: payload.birthData,
+      natalChart: payload.natalChart,
+    }));
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('userProfile', JSON.stringify({ userId: session?.user?.id, email: session?.user?.email, name: payload.name ?? session?.user?.name, birthData: payload.birthData, natalChart: payload.natalChart }));
+    }
+  }, [session?.user?.email, session?.user?.id, session?.user?.name]);
+
+  return { profileData, preferences, isLoading, session, status, applyChartUpdate };
 }

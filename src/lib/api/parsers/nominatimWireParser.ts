@@ -22,6 +22,7 @@ export interface NominatimSearchRow {
   longitude: number;
   type?: string;
   country?: string;
+  state?: string;
 }
 
 /** The rows, still unread: the service parses only as many as it consumes. */
@@ -41,11 +42,15 @@ export function parseNominatimSearchRow(raw: unknown): NominatimSearchRow {
   const country = isPlainObject(raw.address)
     ? readString(raw.address.country)
     : undefined;
+  const state = isPlainObject(raw.address)
+    ? (readString(raw.address.state) ?? readString(raw.address.region))
+    : undefined;
   return {
     displayName: raw.display_name,
     latitude: parseFloat(String(raw.lat)),
     longitude: parseFloat(String(raw.lon)),
     ...(type !== undefined ? { type } : {}),
     ...(country !== undefined ? { country } : {}),
+    ...(state !== undefined ? { state } : {}),
   };
 }

@@ -22,6 +22,14 @@ interface LocationSearchProps {
   showCoordinates?: boolean;
   /** Placeholder text */
   placeholder?: string;
+  /** Custom input id so callers can embed multiple instances */
+  inputId?: string;
+  /** Custom visible label text */
+  label?: string;
+  /** Hide the built-in label when caller renders its own */
+  hideLabel?: boolean;
+  /** Disable input and clear controls */
+  disabled?: boolean;
 }
 
 /*
@@ -47,19 +55,57 @@ interface LocationSearchProps {
  * Nominatim returns very long strings; extract the key parts.
  */
 function formatDisplayName(raw: string): { primary: string; secondary: string } {
-  const parts = raw.split(",").map((p) => p.trim());
+  const parts = raw
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
   if (parts.length <= 2) {
     return { primary: parts[0] ?? "", secondary: parts.slice(1).join(", ") };
   }
-  // Typically: City, State/Region, Country
   const [primary] = parts;
-  const secondary = [parts[1], parts[parts.length - 1]]
-    .filter(Boolean)
-    .join(", ");
+  const dedupedSecondary: string[] = [];
+  for (const candidate of [parts[1], parts[parts.length - 2], parts[parts.length - 1]]) {
+    if (candidate && candidate !== primary && !dedupedSecondary.includes(candidate)) {
+      dedupedSecondary.push(candidate);
+    }
+  }
   return {
-    primary: (secondary ? secondary : primary) ?? "",
-    secondary: (secondary ? primary : "") ?? "",
+    primary: primary ?? "",
+    secondary: dedupedSecondary.join(", "),
   };
+}
+
+function LocationResultRow({
+  result,
+  onSelect,
+}: {
+  result: LocationSearchResult;
+  onSelect: (res: LocationSearchResult) => void;
+}): React.JSX.Element {
+  const { primary, secondary } = formatDisplayName(result.displayName);
+  return (
+    <button
+      type="button"
+      onClick={(): void => { onSelect(result); }}
+      className="w-full px-4 py-3 text-left hover:bg-purple-900/20 transition-colors border-b border-white/5 last:border-b-0 group"
+    >
+      <div className="flex items-start gap-2">
+        <svg className="w-4 h-4 mt-0.5 text-gray-400 group-hover:text-purple-400 flex-shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+        </svg>
+        <div className="min-w-0">
+          <div className="font-medium text-gray-200 text-sm truncate">{primary}</div>
+          <div className="text-xs text-gray-400 truncate">{secondary}</div>
+          <div className="text-[10px] text-gray-500 mt-0.5 flex flex-wrap items-center gap-2">
+            <span>{result.latitude.toFixed(2)}N, {result.longitude.toFixed(2)}E</span>
+            {result.timezone && <span className="px-1.5 py-0.5 rounded bg-white/10 text-purple-300 font-mono">{result.timezone}</span>}
+            {result.type && <span className="capitalize text-purple-400/70">{result.type}</span>}
+          </div>
+        </div>
+      </div>
+    </button>
+  );
 }
 
 /**
@@ -74,6 +120,10 @@ export function LocationSearch({
   compact = false,
   showCoordinates = true,
   placeholder = "Search for your birth city...",
+  inputId = "birth-location",
+  label = "Birth Location",
+  hideLabel = false,
+  disabled = false,
 }: LocationSearchProps): React.JSX.Element {
   const [query, setQuery] = useState(defaultValue);
   const [results, setResults] = useState<LocationSearchResult[]>([]);
@@ -204,18 +254,19 @@ export function LocationSearch({
 
   return (
     <div ref={containerRef} className="relative">
-      {!compact && (
-        <label htmlFor="birth-location" className="block text-sm font-medium text-purple-200 mb-2">
-          Birth Location
+      {!compact && !hideLabel && (
+        <label htmlFor={inputId} className="block text-sm font-medium text-purple-200 mb-2">
+          {label}
           <span className="text-red-500 ml-1">*</span>
         </label>
       )}
 
       <div className="relative">
         <input
-          id="birth-location"
+          id={inputId}
           type="text"
           value={query}
+          disabled={disabled}
           onChange={(e) => {
             userEditedRef.current = true;
             setQuery(e.target.value);
@@ -226,6 +277,13 @@ export function LocationSearch({
           }}
           onFocus={() => {
             if (results.length > 0 && !selectedLocation) setShowResults(true);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Escape" && showResults) {
+              e.preventDefault();
+              e.stopPropagation();
+              setShowResults(false);
+            }
           }}
           onBlur={() => {
             if (blurTimeoutRef.current) clearTimeout(blurTimeoutRef.current);
@@ -241,10 +299,11 @@ export function LocationSearch({
           required
         />
         {/* Search/Clear icon */}
-        {query && (
+        {query && !disabled && (
           <button
             type="button"
             onClick={handleClear}
+            aria-label="Clear birth location"
             className="absolute right-2 top-1/2 -translate-y-1/2 p-1 text-gray-400 hover:text-gray-600 transition-colors"
             tabIndex={-1}
           >
@@ -273,53 +332,9 @@ export function LocationSearch({
       {showResults && (
         <div className="absolute z-50 w-full mt-1 bg-[#0a0a14] border border-white/10 rounded-xl shadow-lg max-h-72 overflow-y-auto">
           {results.length > 0 ? (
-            results.map((result, index) => {
-              const { primary, secondary } = formatDisplayName(
-                result.displayName
-              );
-              return (
-                <button
-                  key={index}
-                  type="button"
-                  onClick={() => handleSelectLocation(result)}
-                  className="w-full px-4 py-3 text-left hover:bg-purple-900/20 transition-colors border-b border-white/5 last:border-b-0 group"
-                >
-                  <div className="flex items-start gap-2">
-                    <svg
-                      className="w-4 h-4 mt-0.5 text-gray-400 group-hover:text-purple-400 flex-shrink-0"
-                      fill="none"
-                      stroke="currentColor"
-                      viewBox="0 0 24 24"
-                    >
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z"
-                      />
-                      <path
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                        strokeWidth={2}
-                        d="M15 11a3 3 0 11-6 0 3 3 0 016 0z"
-                      />
-                    </svg>
-                    <div className="min-w-0">
-                      <div className="font-medium text-gray-200 text-sm truncate">
-                        {primary}
-                      </div>
-                      <div className="text-xs text-gray-400 truncate">
-                        {secondary}
-                      </div>
-                      <div className="text-[10px] text-gray-500 mt-0.5">
-                        {result.latitude.toFixed(2)}N, {result.longitude.toFixed(2)}E
-                        {result.type && <span className="ml-1.5 capitalize text-purple-400/70">{result.type}</span>}
-                      </div>
-                    </div>
-                  </div>
-                </button>
-              );
-            })
+            results.map((result, index) => (
+              <LocationResultRow key={index} result={result} onSelect={handleSelectLocation} />
+            ))
           ) : (
             <div className="px-4 py-3 text-gray-500 text-sm">
               No locations found. Try a different search term.

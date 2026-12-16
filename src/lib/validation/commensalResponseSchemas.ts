@@ -48,10 +48,13 @@ export const BirthDataSchema = z
     timezone: z.string().optional(),
     timezoneBasis: z.string().optional(),
     location: z
-      .object({
-        latitude: z.number(),
-        longitude: z.number(),
-      })
+      .union([
+        z.string(),
+        z.object({
+          latitude: z.number(),
+          longitude: z.number(),
+        }),
+      ])
       .optional(),
   })
   .passthrough();

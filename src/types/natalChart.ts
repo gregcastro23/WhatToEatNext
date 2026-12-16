@@ -60,7 +60,8 @@ export interface BirthData {
   timezoneBasis?: "DERIVED_FROM_COORDINATES" | "STORED_IANA_STRING" | "ABSENT";
   /** The pre-migration `timezone` string, kept for audit when it was replaced. */
   timezoneStoredBefore?: string;
-  location?: {
+  /** Human-readable birthplace label (e.g. "Chicago, IL, United States"), or legacy coordinate pair. */
+  location?: string | {
     latitude: number;
     longitude: number;
   };

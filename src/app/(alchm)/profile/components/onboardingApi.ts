@@ -1,10 +1,16 @@
 import { readJson } from "@/lib/api/json";
+import { SyncAgentsProfileClientResponseSchema } from "@/lib/validation/apiSchemas";
 import {
   ServerProfileResponseSchema,
   OnboardingApiResponseSchema,
   QuestReportResponseSchema,
 } from "@/lib/validation/serviceResponseSchemas";
+import {
+  toDomainBirthData,
+  toDomainNatalChart,
+} from "@/lib/validation/userProfileResponseSchemas";
 import type { BirthData, NatalChart } from "@/types/natalChart";
+import { getBirthLocationLabel } from "@/utils/astrology/birthDisplay";
 import { wallClockInputToIso } from "@/utils/astrology/ianaZone";
 import {
   type UserPreferences,
@@ -60,12 +66,8 @@ export async function fetchServerProfile(): Promise<{ profile: UserProfileData |
   try {
     const res = await fetch("/api/user/profile", { credentials: "include" });
     if (res.ok) {
-      const data = await readJson(res, {
-        parse: ServerProfileResponseSchema.parse,
-      });
-      if (data.success) {
-        return { profile: data.profile, serverLoaded: true };
-      }
+      const data = await readJson(res, { parse: ServerProfileResponseSchema.parse });
+      if (data.success) return { profile: data.profile, serverLoaded: true };
     }
   } catch {
     // Ignore network errors
@@ -73,21 +75,34 @@ export async function fetchServerProfile(): Promise<{ profile: UserProfileData |
   return { profile: null, serverLoaded: false };
 }
 
+function buildOnboardingBirthData(
+  birthLocation: LocationData,
+  birthDateTime: string,
+  timezoneOverride?: string,
+): BirthData {
+  const normalizedDateTime = wallClockInputToIso(birthDateTime) ?? birthDateTime;
+  const trimmedLocation = getBirthLocationLabel(birthLocation.displayName);
+  const resolvedTz =
+    (typeof timezoneOverride === "string" && timezoneOverride.trim()) ||
+    (typeof birthLocation.timezone === "string" && birthLocation.timezone.trim()) ||
+    undefined;
+  return {
+    dateTime: normalizedDateTime,
+    latitude: birthLocation.latitude,
+    longitude: birthLocation.longitude,
+    ...(resolvedTz ? { timezone: resolvedTz } : {}),
+    ...(trimmedLocation ? { location: trimmedLocation } : {}),
+  };
+}
 
 export async function executeOnboarding(
   email: string,
   name: string,
   birthLocation: LocationData,
   birthDateTime: string,
+  timezoneOverride?: string,
 ): Promise<{ success: boolean; message?: string; natalChart?: NatalChart; birthData: BirthData }> {
-  const normalizedDateTime = wallClockInputToIso(birthDateTime) ?? birthDateTime;
-  const birthData: BirthData = {
-    dateTime: normalizedDateTime,
-    latitude: birthLocation.latitude,
-    longitude: birthLocation.longitude,
-    ...(birthLocation.timezone ? { timezone: birthLocation.timezone } : {}),
-  };
-
+  const birthData = buildOnboardingBirthData(birthLocation, birthDateTime, timezoneOverride);
   const response = await fetch("/api/onboarding", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
@@ -100,20 +115,13 @@ export async function executeOnboarding(
     }
     let serverMessage = `Server error (${response.status})`;
     try {
-      const parsed = await readJson(response, {
-        parse: OnboardingApiResponseSchema.parse,
-      });
-      if (parsed.message) {
-        serverMessage = parsed.message;
-      }
-    } catch {
-      /* leave generic HTTP status message */
-    }
+      const parsed = await readJson(response, { parse: OnboardingApiResponseSchema.parse });
+      if (parsed.message) serverMessage = parsed.message;
+    } catch { /* leave generic HTTP status message */ }
     return { success: false, message: serverMessage, birthData };
   }
-  const result = await readJson(response, {
-    parse: OnboardingApiResponseSchema.parse,
-  });
+
+  const result = await readJson(response, { parse: OnboardingApiResponseSchema.parse });
   return {
     success: Boolean(result.success),
     ...(result.message ? { message: result.message } : {}),
@@ -122,41 +130,64 @@ export async function executeOnboarding(
   };
 }
 
+export async function syncProfileChartFromAgents(): Promise<{
+  success: boolean;
+  found?: boolean;
+  message?: string;
+  natalChart?: NatalChart;
+  birthData?: BirthData;
+  name?: string;
+}> {
+  try {
+    const response = await fetch("/api/user/profile/sync-agents", { method: "POST", credentials: "include" });
+    const parsed = await readJson(response, { parse: (v) => SyncAgentsProfileClientResponseSchema.parse(v) });
+    if (!response.ok || !parsed.success) {
+      return {
+        success: false,
+        ...(parsed.found !== undefined ? { found: parsed.found } : {}),
+        message: parsed.message ?? `Sync failed (${response.status})`,
+      };
+    }
+
+    const rawChart = parsed.natalChart ? toDomainNatalChart(parsed.natalChart) : undefined;
+    const rawBirth = parsed.birthData ? toDomainBirthData(parsed.birthData) : rawChart?.birthData;
+    const rec = parsed.profile;
+    const profileName = rec && typeof rec.name === "string" && rec.name.trim() ? rec.name.trim() : undefined;
+
+    return {
+      success: true,
+      found: true,
+      ...(rawChart ? { natalChart: rawChart } : {}),
+      ...(rawBirth ? { birthData: rawBirth } : {}),
+      ...(profileName ? { name: profileName } : {}),
+    };
+  } catch (err: unknown) {
+    return { success: false, message: err instanceof Error ? err.message : "Unable to sync from Planetary Agents" };
+  }
+}
+
 export function triggerQuestReward(updatedPrefs: UserPreferences): void {
   const essentialsFilled =
     updatedPrefs.preferredCuisines.length > 0 &&
-    updatedPrefs.dietaryRestrictions.length >= 0 &&
     Boolean(updatedPrefs.spicePreference) &&
     Boolean(updatedPrefs.complexity);
 
-  if (essentialsFilled) {
-    fetch("/api/quests", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      credentials: "include",
-      body: JSON.stringify({ event: "preferences_complete" }),
+  if (!essentialsFilled) return;
+  fetch("/api/quests", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify({ event: "preferences_complete" }),
+  })
+    .then((res) => (res.ok ? readJson(res, { parse: QuestReportResponseSchema.parse }) : null))
+    .then((data) => {
+      if (data?.success && data.completedQuests.length > 0 && typeof window !== "undefined") {
+        import("@/hooks/useTokenEconomy")
+          .then(({ emitTokenEconomyUpdate }) => {
+            emitTokenEconomyUpdate({ source: "quest", credits: { spirit: 25, essence: 25, matter: 25, substance: 25 } });
+          })
+          .catch(() => {});
+      }
     })
-      .then((res) =>
-        res.ok
-          ? readJson(res, { parse: QuestReportResponseSchema.parse })
-          : null,
-      )
-      .then((data) => {
-        if (
-          data?.success &&
-          data.completedQuests.length > 0 &&
-          typeof window !== "undefined"
-        ) {
-          import("@/hooks/useTokenEconomy")
-            .then(({ emitTokenEconomyUpdate }) => {
-              emitTokenEconomyUpdate({
-                source: "quest",
-                credits: { spirit: 25, essence: 25, matter: 25, substance: 25 },
-              });
-            })
-            .catch(() => {});
-        }
-      })
-      .catch(() => {});
-  }
+    .catch(() => {});
 }

@@ -22,6 +22,8 @@ export interface GeocodingResult {
   type?: string;
   /** From `address.country`; absent when Nominatim sends none. */
   country?: string;
+  /** From `address.state` / `address.region`; absent when Nominatim sends none. */
+  state?: string;
   /**
    * IANA zone name for these coordinates, e.g. "America/New_York", or null when
    * the pin resolves to no zone. Basis: DERIVED — tz boundary data at lat/lon.
@@ -72,21 +74,25 @@ export async function geocodeLocation(
 
     for (const raw of rows) {
       const result = parseNominatimSearchRow(raw);
-      const { primary, secondary } = (() => {
-        // Simple distinct location key creation based on displayName primary/secondary
-        const parts = result.displayName.split(",").map((p) => p.trim());
-        if (parts.length <= 2) {
-          return { primary: parts[0], secondary: parts.slice(1).join(", ") };
-        }
-        const [primary] = parts;
-        const secondary = [parts[1], parts[parts.length - 1]].filter(Boolean).join(", ");
-        return { primary, secondary };
-      })();
+      if (!Number.isFinite(result.latitude) || !Number.isFinite(result.longitude)) {
+        continue;
+      }
+      const parts = result.displayName
+        .split(",")
+        .map((p) => p.trim())
+        .filter(Boolean);
+      const primary = parts[0] ?? result.displayName;
+      const regionPart =
+        result.state ??
+        (parts.length >= 3 ? parts[parts.length - 2] : parts[1]) ??
+        "";
+      const countryPart =
+        result.country ?? (parts.length >= 2 ? parts[parts.length - 1] : "") ?? "";
+      const dedupKey = `${primary}|${regionPart}|${countryPart}|${parts[1] ?? ""}`.toLowerCase();
 
-      const dedupKey = `${primary}-${secondary}`;
       if (!seen.has(dedupKey)) {
         seen.add(dedupKey);
-        
+
         const { latitude: lat, longitude: lon } = result;
 
         uniqueResults.push({
