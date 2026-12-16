@@ -32,7 +32,8 @@ export interface AlchemicalContextType {
   normalizedPositions: Record<string, CelestialPosition | undefined>;
   isLoading: boolean;
   error: string | null;
-  isDaytime: boolean;
+  /** Whether the sun is up. Null until the page has mounted: prebuilt HTML cannot know. */
+  isDaytime: boolean | null;
   getDominantElement: () => string;
   getCurrentElementalBalance: () => Record<string, number>;
   getAlchemicalHarmony: () => number;

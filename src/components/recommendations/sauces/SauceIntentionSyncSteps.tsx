@@ -151,10 +151,16 @@ export interface StepSynchronyProps {
   pantryCount: number;
   currentZodiac?: string;
   planetaryHour?: string | null;
-  detectedSeason: string;
-  isDaytime: boolean;
+  detectedSeason: string | null;
+  isDaytime: boolean | null;
   hasActiveFilters: boolean;
   onResetFilters: () => void;
+}
+
+/** What Cosmic Sync follows, and its current values once the page has mounted and knows them. */
+function skyLabel(season: string | null, isDaytime: boolean | null): string {
+  if (season === null || isDaytime === null) return "Season · time of day";
+  return `${season} · ${isDaytime ? "Daytime" : "Night"}`;
 }
 
 function SyncSwitchGrid(props: Pick<StepSynchronyProps, "cosmicSync" | "onToggleCosmicSync" | "strictCuisine" | "onToggleStrictCuisine" | "detectedSeason" | "isDaytime">): React.ReactElement {
@@ -172,7 +178,7 @@ function SyncSwitchGrid(props: Pick<StepSynchronyProps, "cosmicSync" | "onToggle
           <span>Cosmic Sync</span>
           <span>{props.cosmicSync ? "ON" : "OFF"}</span>
         </div>
-        <div className="text-[10px] text-white/55 mt-0.5">{props.detectedSeason} · {props.isDaytime ? "Daytime" : "Night"}</div>
+        <div className="text-[10px] text-white/55 mt-0.5">{skyLabel(props.detectedSeason, props.isDaytime)}</div>
       </button>
 
       <button

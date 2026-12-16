@@ -11,7 +11,7 @@ import { renderToString } from "react-dom/server";
 export interface OpenedPage {
   /** The HTML as it was built, before the browser took over. */
   html: string;
-  /** Empty when the first browser render repeated that HTML. */
+  /** Empty when the first browser render repeated that HTML, attributes included. */
   errors: string[];
   close: () => Promise<void>;
 }
@@ -28,6 +28,18 @@ function setClock(at: string): void {
   });
 }
 
+/**
+ * Collect the attributes the browser would have drawn differently. React redraws text that differs,
+ * but it leaves a stale class, label or style on the page, and only its development build says so.
+ */
+function recordStaleAttributes(errors: string[]): jest.SpyInstance {
+  const print = console.error;
+  return jest.spyOn(console, "error").mockImplementation((...args: unknown[]) => {
+    if (String(args[0]).startsWith("A tree hydrated but some attributes")) errors.push(args.join(" "));
+    else print(...args);
+  });
+}
+
 /** Build `page` at `builtAt` into an empty document, then open it at `openedAt`. Close it after the test. */
 export async function openPrebuilt(
   page: ReactElement,
@@ -41,11 +53,13 @@ export async function openPrebuilt(
 
   setClock(openedAt);
   const errors: string[] = [];
+  const consoleError = recordStaleAttributes(errors);
   const root = await act(async () =>
     hydrateRoot(container, page, {
       onRecoverableError: (error) => errors.push(error instanceof Error ? error.message : String(error)),
     }),
   );
+  consoleError.mockRestore();
   const close = async (): Promise<void> => {
     await act(async () => root.unmount());
     jest.useRealTimers();

@@ -31,7 +31,7 @@ export interface AstrologyHookData {
   domElements: { Fire: number; Water: number; Earth: number; Air: number };
   loading: boolean;
   isReady: boolean;
-  isDaytime: boolean;
+  isDaytime: boolean | null; // Null until the page has mounted (see AlchemicalContextType).
   renderCount: number;
   currentPlanetaryHour: string | null;
 }

@@ -171,6 +171,9 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
   const [state, dispatch] = useReducer(alchemicalReducer, defaultState);
   const [isLoading, setIsLoading] = useState(!isTestEnvironment);
   const [error, setError] = useState<string | null>(null);
+  // Not read while rendering: the sun may have risen or set since a prebuilt page was made, and the
+  // first browser render has to repeat that page's HTML (hydration error #418).
+  const [isDaytime, setIsDaytime] = useState<boolean | null>(null);
   const isMountedRef = React.useRef(true);
   React.useEffect(() => () => { isMountedRef.current = false; }, []);
 
@@ -256,6 +259,7 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
     const updateTimeBasedValues = (): void => {
       const now = new Date();
       const hour = now.getHours();
+      setIsDaytime(isCurrentSkyDiurnal(now));
       // Update time of day
       let timeOfDay: "morning" | "afternoon" | "evening" | "night";
       if (hour >= 6 && hour < 12) timeOfDay = "morning";
@@ -384,8 +388,6 @@ export const AlchemicalProvider: React.FC<{ children: ReactNode }> = ({
     }, 5 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
-
-  const isDaytime = isCurrentSkyDiurnal();
 
   const updatePlanetaryPositionsDirectly = useCallback(
     (positions: Record<string, CelestialPosition | undefined>): void => {

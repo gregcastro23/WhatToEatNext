@@ -24,6 +24,9 @@ export interface UseWeekNavigationReturn {
 /**
  * Encapsulates the week cursor and all navigation helpers that feed the
  * CalendarNavigation object in MenuPlannerProvider.
+ *
+ * The first week is read while rendering, so in a prebuilt page it is the week
+ * of the build. Show it only once mounted, as PlannerHeader does.
  */
 export function useWeekNavigation(): UseWeekNavigationReturn {
   const [currentWeekStart, setCurrentWeekStart] = useState<Date>(() =>

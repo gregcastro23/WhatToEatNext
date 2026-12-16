@@ -51,8 +51,8 @@ function syncCuisineQueryParam(nextCuisine: string): void {
   }
 }
 
-function initialSeasonFrom(detected: string): SeasonValue {
-  const lc = detected.toLowerCase();
+function initialSeasonFrom(detected: string | null): SeasonValue {
+  const lc = detected?.toLowerCase();
   if (lc === "spring" || lc === "summer" || lc === "autumn" || lc === "winter") return lc;
   if (lc === "fall") return "autumn";
   return "all";
@@ -158,8 +158,9 @@ export interface UseSauceStudioReturn {
   pantryNames: string[];
   currentZodiac: string;
   planetaryHour: string | null;
-  detectedSeason: string;
-  isDaytime: boolean;
+  /** Null until the page has mounted, like `isDaytime`: prebuilt HTML cannot know either. */
+  detectedSeason: string | null;
+  isDaytime: boolean | null;
   searchQuery: string;
   setSearchQuery: (q: string) => void;
   originFilter: OriginFilter;
@@ -192,7 +193,9 @@ export function useSauceStudio(initialCuisine?: string): UseSauceStudioReturn {
   const [dietary, setDietary] = useState<string[]>([]);
   const [flavorTargets, setFlavorTargets] = useState<FlavorAxis[]>([]);
   const [role, setRole] = useState<SauceRole>("complement");
-  const [season, setSeason] = useState<SeasonValue>(() => initialSeasonFrom(detectedSeason));
+  // Until the visitor picks a season, the studio follows the current one ("all" while it is unknown).
+  const [pickedSeason, setSeason] = useState<SeasonValue | null>(null);
+  const season = pickedSeason ?? initialSeasonFrom(detectedSeason);
   const [cosmicSync, setCosmicSync] = useState(true);
   const [strictCuisine, setStrictCuisine] = useState(false);
   const [applyUserBias, setApplyUserBias] = useState(true);
@@ -241,7 +244,7 @@ export function useSauceStudio(initialCuisine?: string): UseSauceStudioReturn {
             cosmic: {
               ...(astroState.currentZodiac ? { zodiac: astroState.currentZodiac } : {}),
               ...(planetaryHour ? { planetaryHour } : {}),
-              isDaytime,
+              ...(isDaytime === null ? {} : { isDaytime }),
               ...(lunarPhase ? { lunarPhase } : {}),
             },
             cosmicWeight: 0.5,

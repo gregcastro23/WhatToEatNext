@@ -42,18 +42,17 @@ function calculateSeason(date: Date): Season {
 
 /**
  * Hook to get the current season
- * @returns The current season (Spring, Summer, Fall, Winter)
+ * @returns The current season (Spring, Summer, Fall, Winter), or null until the
+ * component has mounted: a prebuilt page can be opened in a later season.
  */
-export function useCurrentSeason(): Season {
-  const [season, setSeason] = useState<Season>(() =>
-    calculateSeason(new Date()),
-  );
+export function useCurrentSeason(): Season | null {
+  const [season, setSeason] = useState<Season | null>(null);
 
   useEffect(() => {
+    const update = (): void => setSeason(calculateSeason(new Date()));
+    update();
     // Update once per day
-    const intervalId = setInterval(() => {
-      setSeason(calculateSeason(new Date()));
-    }, 86400000); // 24 hours in milliseconds
+    const intervalId = setInterval(update, 86400000); // 24 hours in milliseconds
 
     return () => clearInterval(intervalId);
   }, []);
