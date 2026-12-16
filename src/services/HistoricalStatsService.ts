@@ -1,14 +1,10 @@
 import { unstable_cache } from "next/cache";
 import { readJson } from "@/lib/api/json";
+import { getServiceUrlSafe } from "@/lib/serviceUrls";
 import { alchemize, type PlanetaryPosition } from "@/services/RealAlchemizeService";
 import { createLogger } from "@/utils/logger";
 
 const logger = createLogger("HistoricalStatsService");
-
-const BACKEND_URL =
-    process.env.BACKEND_URL ??
-    process.env.NEXT_PUBLIC_BACKEND_URL ??
-    "http://localhost:8000";
 
 export interface StatSummary {
     mean: number;
@@ -57,6 +53,7 @@ function parsePlanetaryPosition(raw: unknown): PlanetaryPosition | null {
     if (typeof raw.isRetrograde === "boolean") pos.isRetrograde = raw.isRetrograde;
     if (isFiniteNumber(raw.exactLongitude)) pos.exactLongitude = raw.exactLongitude;
     if (isFiniteNumber(raw.distance)) pos.distance = raw.distance;
+    if (isFiniteNumber(raw.longitudeSpeed)) pos.longitudeSpeed = raw.longitudeSpeed;
     return pos;
 }
 
@@ -129,7 +126,8 @@ async function generateHistoricalStats(): Promise<HistoricalContext | null> {
         const controller = new AbortController();
         const timeoutId = setTimeout(() => controller.abort(), 10000);
 
-        const res = await fetch(`${BACKEND_URL}/api/planetary/positions/bulk`, {
+        const backendUrl = getServiceUrlSafe("wtenBackend");
+        const res = await fetch(`${backendUrl}/api/planetary/positions/bulk`, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({

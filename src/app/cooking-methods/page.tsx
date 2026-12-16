@@ -113,10 +113,10 @@ function FeaturedVesselSection(): JSX.Element {
 function ReactionChamberSection(): JSX.Element {
   return (
     <section id="reaction-chamber" className="mt-16 scroll-mt-28">
-      <header className="ma-rule mb-6 flex items-center gap-3 pb-3">
-        <FlaskConical className="h-5 w-5 text-ma-cyan" aria-hidden />
-        <h2 className="font-grimoire text-2xl text-ma-fg md:text-3xl">REACTION_CHAMBER</h2>
-        <span className="ma-label text-ma-outline">DEEP_ANALYSIS // LIVE_ENGINE</span>
+      <header className="ma-rule mb-6 flex flex-wrap items-center gap-x-3 gap-y-1.5 pb-3">
+        <FlaskConical className="h-5 w-5 shrink-0 text-ma-cyan" aria-hidden />
+        <h2 className="min-w-0 font-grimoire text-2xl text-ma-fg md:text-3xl">REACTION_CHAMBER</h2>
+        <span className="ma-label min-w-0 break-words text-ma-outline">DEEP_ANALYSIS // LIVE_ENGINE</span>
       </header>
       <div className="ma-panel rounded-lg p-2 md:p-4">
         <ReactionChamber />

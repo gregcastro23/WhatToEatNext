@@ -251,13 +251,19 @@ export function RedesignedHeader({ active }: RedesignedHeaderProps = {}): JSX.El
       <style>{`
         .alchm-header-grid {
           display: grid;
-          grid-template-columns: auto 1fr auto;
+          grid-template-columns: auto minmax(0, 1fr);
           align-items: center;
-          gap: 16px;
-          padding: 12px 20px;
+          gap: 12px;
+          padding: 12px 16px;
           /* Wide enough for the full pill row beside a signed-in right-hand group. */
           max-width: 1720px;
           margin: 0 auto;
+        }
+        @media (min-width: 400px) {
+          .alchm-header-grid { gap: 16px; padding: 12px 20px; }
+        }
+        @media (min-width: 900px) {
+          .alchm-header-grid { grid-template-columns: auto minmax(0, 1fr) auto; }
         }
         @media (min-width: 1024px) {
           .alchm-header-grid { padding: 12px 28px; gap: 24px; }
@@ -344,6 +350,10 @@ export function RedesignedHeader({ active }: RedesignedHeaderProps = {}): JSX.El
           }
         }
         .alchm-header-right { display: flex; align-items: center; justify-content: flex-end; gap: 10px; }
+        @media (max-width: 399px) {
+          .alchm-header-right { gap: 6px; }
+          .alchm-header-signin { padding: 8px 10px; gap: 6px; letter-spacing: 0.08em; }
+        }
         .alchm-header-userchip {
           display: flex; align-items: center; gap: 8px;
           padding: 4px 4px 4px 10px;
@@ -640,7 +650,7 @@ export function RedesignedHeader({ active }: RedesignedHeaderProps = {}): JSX.El
           ) : (
             <Link
               href="/login"
-              className="alchm-pill-btn"
+              className="alchm-pill-btn alchm-header-signin"
               style={{
                 background: "color-mix(in oklch, var(--accent), transparent 70%)",
                 border: "1px solid color-mix(in oklch, var(--accent), transparent 50%)",

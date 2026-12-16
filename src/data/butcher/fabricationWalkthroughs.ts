@@ -47,10 +47,10 @@ const BEEF_IMPS = "https://www.ams.usda.gov/sites/default/files/media/IMPS_100_F
 const PORK_IMPS = "https://www.ams.usda.gov/sites/default/files/media/IMPS_400_Fresh_Pork%5B1%5D.pdf";
 
 const SHORT_LOIN_PROFILE: FabricationYieldProfile = {
-  trimBasisPoints: 1150,
-  removedBoneBasisPoints: 2400,
-  lossBasisPoints: 50,
-  basis: "Adapted from USDA loin styles #4 and #14. The strip and tenderloin shares allow for further trim into boneless steaks.",
+  trimBasisPoints: 0,
+  removedBoneBasisPoints: 2386,
+  lossBasisPoints: 57,
+  basis: "Uses the USDA bone-in short loin cutting test directly: 59.25% boneless strip loin, 16.32% tenderloin, 23.86% bone, and 0.57% cutting loss, without an added secondary steak-trim allowance.",
   referenceName: "USDA boxed beef cutout guide",
   referenceUrl: "https://www.ams.usda.gov/sites/default/files/media/LMRBoxedBeefCutoutsUserGuide.pdf#page=7",
 };
@@ -96,7 +96,7 @@ export const FABRICATION_WALKTHROUGHS = [
       {
         cutId: "tenderloin-filet",
         boardLabel: "Filet Mignon",
-        yieldBasisPoints: 1400,
+        yieldBasisPoints: 1632,
         cutPlane: { normal: [0, 0.48, 1], offset: 0.025 },
         action: "Lift the tenderloin from the inner side of the chine and trim the center section for filets.",
         product: "Boneless filet mignon from the center tenderloin.",
@@ -104,7 +104,7 @@ export const FABRICATION_WALKTHROUGHS = [
       },
       {
         cutId: "ny-strip",
-        yieldBasisPoints: 5000,
+        yieldBasisPoints: 5925,
         cutPlane: { normal: [1, 0, 0], offset: 0.04 },
         action: "Bone out the remaining strip loin and portion the loin eye across the grain.",
         product: "Boneless New York strip steak with its outer fat edge trimmed to specification.",

@@ -14,6 +14,14 @@ describe("whole-piece fabrication estimates", () => {
     }
   });
 
+  it("matches the published beef short loin cutting test shares without an invented trim allowance", () => {
+    const estimate = estimateFabricationSequence(FABRICATION_WALKTHROUGHS[0], 10_000);
+    expect(estimate?.outputs.map(({ kind, weightG }) => [kind, weightG])).toEqual([
+      ["finished", 1632], ["finished", 5925], ["trim", 0], ["bone", 2386], ["loss", 57],
+    ]);
+    expect(estimate).toMatchObject({ usableG: 7557, usablePct: 75.57 });
+  });
+
   it("counts the pork ends as usable and separates only the removed bone", () => {
     const estimate = estimateFabricationSequence(FABRICATION_WALKTHROUGHS[3], 10_000);
     expect(estimate?.outputs.map(({ kind, weightG }) => [kind, weightG])).toEqual([

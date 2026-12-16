@@ -49,7 +49,8 @@ export async function grantShopEntitlement(order: EntitlementOrder): Promise<voi
   await executeQuery(
     `INSERT INTO user_purchases (user_id, shop_item_id, transaction_group_id)
      SELECT $1::uuid, $2::uuid, $3::uuid
-     WHERE NOT EXISTS (${guard})`,
+     WHERE NOT EXISTS (${guard})
+     ON CONFLICT (transaction_group_id) DO NOTHING`,
     [order.userId, order.itemId, orderTransactionGroupId(order.orderId)],
   );
 }

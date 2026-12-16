@@ -54,6 +54,7 @@ import { _logger } from "@/lib/logger";
 import {
   __resetValidateRequestTestLoaders,
   __setValidateRequestTestLoaders,
+  getDatabaseUserFromRequest,
   getUserIdFromRequest,
   validateToken,
 } from "../validateRequest";
@@ -305,5 +306,52 @@ describe("validateRequest: validateToken fail-closed JWT_SECRET guard", () => {
       statusCode: 503,
     });
     expect(mockedJwtVerify).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("validateRequest: getDatabaseUserFromRequest optional logging", () => {
+  const auth = jest.fn();
+  const userDb = {
+    getUserById: jest.fn(),
+    getUserByEmail: jest.fn(),
+    createUser: jest.fn(),
+  };
+  let loggerErrorSpy: jest.SpyInstance;
+
+  beforeEach(() => {
+    jest.clearAllMocks();
+    __resetValidateRequestTestLoaders();
+    __setValidateRequestTestLoaders({
+      authLoader: async () => auth,
+      userDatabaseLoader: async () => userDb,
+    });
+    loggerErrorSpy = jest.spyOn(_logger, "error").mockImplementation(() => {});
+  });
+
+  afterEach(() => {
+    __resetValidateRequestTestLoaders();
+    loggerErrorSpy.mockRestore();
+  });
+
+  it("returns null without logging an error when optional is true for a signed-out request", async () => {
+    auth.mockResolvedValue(null);
+    const req = new NextRequest("http://localhost:3000/api/economy/shop");
+
+    const user = await getDatabaseUserFromRequest(req, { optional: true });
+
+    expect(user).toBeNull();
+    expect(loggerErrorSpy).not.toHaveBeenCalled();
+  });
+
+  it("logs an error by default when a user cannot be resolved", async () => {
+    auth.mockResolvedValue(null);
+    const req = new NextRequest("http://localhost:3000/api/economy/purchase");
+
+    const user = await getDatabaseUserFromRequest(req);
+
+    expect(user).toBeNull();
+    expect(loggerErrorSpy).toHaveBeenCalledWith(
+      "[getDatabaseUserFromRequest] Failed to resolve user for /api/economy/purchase",
+    );
   });
 });

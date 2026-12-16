@@ -10,7 +10,6 @@
 import {
   createWalletClient,
   encodeFunctionData,
-  parseUnits,
   type Address,
   type Hex,
 } from 'viem'
@@ -26,17 +25,10 @@ import {
   esmsContractAddress,
   esmsRpcUrl,
 } from './contract'
+import { toOnchainAmounts, type EsmsAmounts } from './esmsAmounts'
 import { parsePrivateKey, preflightEsmsClaimMint, type MintPreflightResult } from './operatorWallet'
 
-export { preflightEsmsClaimMint, type MintPreflightResult }
-
-/** ESMS amounts as decimal strings (from the off-chain Decimal(12,4) ledger). */
-export interface EsmsAmounts { spirit: string; essence: string; matter: string; substance: string }
-
-/** Scale ledger decimals → 18-dp on-chain bigints, ordered [spirit, essence, matter, substance]. */
-function toOnchainAmounts(a: EsmsAmounts): bigint[] {
-  return [a.spirit, a.essence, a.matter, a.substance].map(v => parseUnits(v || '0', 18))
-}
+export { preflightEsmsClaimMint, toOnchainAmounts, type EsmsAmounts, type MintPreflightResult }
 
 /** True when a claim-mint custody path is configured (Privy server wallet or raw key). */
 export function minterConfigured(): boolean {

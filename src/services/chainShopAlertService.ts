@@ -24,7 +24,8 @@ export function shopAuditAlertCandidate(
 ): AlertCandidate | null {
   if (!shop.preflight) return null;
 
-  if (shop.failures === 0) {
+  const { unpaid } = shop;
+  if (shop.failures === 0 && unpaid === 0) {
     if (last?.status !== "DEGRADED") return null;
     return {
       component: COMPONENT, componentLabel: LABEL,
@@ -37,16 +38,27 @@ export function shopAuditAlertCandidate(
   const blocked = shop.preflight !== "ready";
   const reminder = last?.status === "DEGRADED";
   if (reminder && now.getTime() - last.triggeredAt.getTime() < REMINDER_MS) return null;
-  const title = blocked
-    ? `Shop burn audit ${reminder ? "still blocked" : "blocked"}: ${shop.preflight}`
-    : `Shop burn audit ${reminder ? "still failing" : "hit"} ${shop.failures} error(s)`;
-  const message = blocked
-    ? `${shop.firstError ?? "ESMS contract check failed"}. No (user, item) pairs were read or granted. See /admin/chain.`
-    : `Checked ${shop.pairsChecked} (user, item) pairs; healed ${shop.healed}; ${shop.failures} reads/grants failed.${shop.firstError ? ` First error: ${shop.firstError}` : ""}`;
+
+  if (blocked || shop.failures > 0) {
+    const title = blocked
+      ? `Shop burn audit ${reminder ? "still blocked" : "blocked"}: ${shop.preflight}`
+      : `Shop burn audit ${reminder ? "still failing" : "hit"} ${shop.failures} error(s)`;
+    const unpaidSuffix = unpaid > 0 ? `; ${unpaid} unpaid redeemed order(s)` : "";
+    const message = blocked
+      ? `${shop.firstError ?? "ESMS contract check failed"}. No (user, item) pairs were read or granted. See /admin/chain.`
+      : `Checked ${shop.pairsChecked} (user, item) pairs; healed ${shop.healed}; ${shop.failures} reads/grants failed${unpaidSuffix}.${shop.firstError ? ` First error: ${shop.firstError}` : ""}`;
+    return {
+      component: COMPONENT, componentLabel: LABEL,
+      previous: last?.status ?? "UNKNOWN", current: "DEGRADED", severity: "warn",
+      title, message,
+    };
+  }
+
   return {
     component: COMPONENT, componentLabel: LABEL,
     previous: last?.status ?? "UNKNOWN", current: "DEGRADED", severity: "warn",
-    title, message,
+    title: `Shop burn audit ${reminder ? "still seeing" : "found"} ${unpaid} unpaid redeemed order(s)`,
+    message: `Checked ${shop.pairsChecked} (user, item) pairs; healed ${shop.healed}; ${unpaid} one-time order(s) are redeemed on-chain without a matching payment from the linked wallet (nothing granted). Inspect the Redeemed event before any manual grant.`,
   };
 }
 

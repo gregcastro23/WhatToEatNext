@@ -1,5 +1,5 @@
 {
-  "trackedTotal": 373,
+  "trackedTotal": 361,
   "casts": {
     "total": 72,
     "asAny": 0,
@@ -8,14 +8,14 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2311,
+    "total": 2297,
     "asAny": 0,
     "chained": 72,
-    "single": 2239,
-    "production": 1767,
+    "single": 2225,
+    "production": 1753,
     "test": 544,
     "asConst": 618,
-    "nonNull": 530
+    "nonNull": 529
   },
   "looseOptionality": {
     "total": 133,
@@ -41,7 +41,7 @@
   },
   "subBaselines": {
     "preferNullishCoalescing": {
-      "total": 233,
+      "total": 228,
       "verifiedSafe": 0,
       "semantic": 290,
       "unclassified": 5,
@@ -49,15 +49,15 @@
     }
   },
   "declined": {
-    "total": 4439,
+    "total": 4409,
     "rules": {
-      "@typescript-eslint/explicit-function-return-type": 1180,
-      "@typescript-eslint/explicit-module-boundary-types": 533,
+      "@typescript-eslint/explicit-function-return-type": 1167,
+      "@typescript-eslint/explicit-module-boundary-types": 527,
       "complexity": 299,
       "max-depth": 72,
       "max-lines": 490,
       "max-lines-per-function": 1526,
-      "no-void": 320
+      "no-void": 313
     },
     "note": "Declined rules pool, pinned at the LIVE measurement — no headroom. Ceilings above live are undetectable slack: the gate only fails when the pool EXCEEDS this total, so every granted unit is a regression the ratchet cannot see. An earlier revision carried 21 such units (4924 recorded vs 4903 live, incl. no-void 385 vs 374). Maintain this block with `bun run lint:debt:ratchet`, never by hand."
   },
@@ -79,7 +79,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/no-unnecessary-condition": {
-      "count": 373,
+      "count": 361,
       "autoFixable": 0
     },
     "@typescript-eslint/no-unsafe-argument": {
@@ -103,7 +103,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 233,
+      "count": 228,
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-optional-chain": {

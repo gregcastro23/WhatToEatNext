@@ -31,10 +31,12 @@ describe("HistoricalStatsService parsers", () => {
         isRetrograde: false,
         exactLongitude: 15.5,
         distance: 1.0,
+        longitudeSpeed: 1.012,
       },
       Moon: {
         sign: "taurus",
         degree: 8,
+        longitudeSpeed: Number.POSITIVE_INFINITY,
       },
       _aspects: [{ type: "conjunction" }],
       badNumber: { sign: "leo", degree: Number.POSITIVE_INFINITY, minute: 0 },
@@ -50,6 +52,7 @@ describe("HistoricalStatsService parsers", () => {
       isRetrograde: false,
       exactLongitude: 15.5,
       distance: 1.0,
+      longitudeSpeed: 1.012,
     });
     expect(cleaned.Moon).toEqual({
       sign: "taurus",
@@ -113,6 +116,55 @@ describe("HistoricalStatsService parsers", () => {
 
       await expect(getCachedHistoricalStats()).resolves.toBeNull();
     } finally {
+      Object.defineProperty(globalThis, "fetch", {
+        value: originalFetch,
+        writable: true,
+        configurable: true,
+      });
+    }
+  });
+
+  it("uses the configured or production wtenBackend URL and never falls back to localhost:8000", async () => {
+    const originalFetch = globalThis.fetch;
+    const prevApi = process.env.API_BASE_URL;
+    const prevBackend = process.env.BACKEND_URL;
+    const prevPublic = process.env.NEXT_PUBLIC_BACKEND_URL;
+    const fetchMock = jest.fn().mockResolvedValue({
+      ok: false,
+      status: 503,
+      json: async () => ({}),
+    });
+
+    try {
+      delete process.env.API_BASE_URL;
+      delete process.env.BACKEND_URL;
+      delete process.env.NEXT_PUBLIC_BACKEND_URL;
+      Object.defineProperty(globalThis, "fetch", {
+        value: fetchMock,
+        writable: true,
+        configurable: true,
+      });
+
+      await getCachedHistoricalStats();
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://whattoeatnext-production.up.railway.app/api/planetary/positions/bulk",
+        expect.objectContaining({ method: "POST" }),
+      );
+
+      fetchMock.mockClear();
+      process.env.API_BASE_URL = "https://custom-backend.example.com/";
+      await getCachedHistoricalStats();
+      expect(fetchMock).toHaveBeenCalledWith(
+        "https://custom-backend.example.com/api/planetary/positions/bulk",
+        expect.objectContaining({ method: "POST" }),
+      );
+    } finally {
+      if (prevApi === undefined) delete process.env.API_BASE_URL;
+      else process.env.API_BASE_URL = prevApi;
+      if (prevBackend === undefined) delete process.env.BACKEND_URL;
+      else process.env.BACKEND_URL = prevBackend;
+      if (prevPublic === undefined) delete process.env.NEXT_PUBLIC_BACKEND_URL;
+      else process.env.NEXT_PUBLIC_BACKEND_URL = prevPublic;
       Object.defineProperty(globalThis, "fetch", {
         value: originalFetch,
         writable: true,

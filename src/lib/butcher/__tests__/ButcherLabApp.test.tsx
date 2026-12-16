@@ -124,18 +124,18 @@ describe("<ButcherLabApp />", () => {
     const select = screen.getByRole("combobox", { name: "Starting sub-primal" });
     fireEvent.change(weight, { target: { value: "10" } });
     let totals = within(screen.getByRole("region", { name: "Sequence weight estimate" }));
-    expect(totals.getByText("64.0%")).toBeInTheDocument();
-    expect(totals.getByText("6.40 kg", { exact: false })).toBeInTheDocument();
-    expect(totals.getByText("1.15 kg")).toBeInTheDocument();
-    expect(totals.getByText("2.40 kg")).toBeInTheDocument();
+    expect(totals.getByText("75.6%")).toBeInTheDocument();
+    expect(totals.getByText("7.557 kg", { exact: false })).toBeInTheDocument();
+    expect(totals.getByText("0.00 kg")).toBeInTheDocument();
+    expect(totals.getByText("2.386 kg")).toBeInTheDocument();
 
     const guide = within(screen.getByRole("region", { name: "Fabrication sequence" }));
     fireEvent.click(guide.getByRole("button", { name: "Next step" }));
     fireEvent.click(guide.getByRole("button", { name: /Tenderloin.*Produced/ }));
     const inspection = within(screen.getByRole("region", { name: "Finished piece details" }));
-    expect(inspection.getByText("1.40 kg")).toBeInTheDocument();
+    expect(inspection.getByText("1.632 kg")).toBeInTheDocument();
     fireEvent.change(weight, { target: { value: "12.5" } });
-    expect(inspection.getByText("1.75 kg")).toBeInTheDocument();
+    expect(inspection.getByText("2.04 kg")).toBeInTheDocument();
     expect(guide.getByRole("button", { name: /New York Strip.*This step/ })).toHaveAttribute("aria-current", "step");
 
     fireEvent.change(weight, { target: { value: "0" } });
@@ -161,8 +161,8 @@ describe("<ButcherLabApp />", () => {
     fireEvent.click(screen.getByRole("button", { name: "lb", exact: true }));
     expect(screen.getByRole("spinbutton", { name: "Starting weight (lb)" })).toHaveValue(22.046);
     const estimate = within(screen.getByRole("region", { name: "Sequence weight estimate" }));
-    expect(estimate.getByText("64.0%")).toBeInTheDocument();
-    expect(estimate.getByText("11.023 lb")).toBeInTheDocument();
+    expect(estimate.getByText("75.6%")).toBeInTheDocument();
+    expect(estimate.getByText("13.062 lb")).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole("button", { name: "Yield & Costing" }));
     fireEvent.click(screen.getByRole("button", { name: "Weigh a batch" }));
