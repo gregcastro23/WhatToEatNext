@@ -47,6 +47,7 @@ function makeRow(overrides: Partial<DerivedIngredientRow> = {}): DerivedIngredie
     asin: "B000000001",
     amazon,
     score: 0.92,
+    matchLabel: "92% match",
     isPeakInSeason: true,
     seasonalEval,
     seasons: ["autumn", "winter"],

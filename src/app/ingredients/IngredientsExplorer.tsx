@@ -39,7 +39,6 @@ import React, {
   useRef,
   useState,
 } from "react";
-import { calculatePlanetaryHoursInfluence } from "@/calculations/core/planetaryInfluences";
 import {
   AMAZON_FRESH_CATEGORIES,
   CHAKRA_ALIGNMENTS,
@@ -53,8 +52,6 @@ import { preflightAndSubmitAmazonCart } from "@/lib/amazonCartHandoff";
 import { getAmazonLink } from "@/lib/amazonUrl";
 import {
   diversifyScoredIngredients,
-  getCurrentCulinarySeason,
-  getPlanetaryDayRuler,
   INGREDIENT_CATEGORIES,
   matchesCategoryFilter,
 } from "@/lib/ingredients/recommendationScoring";
@@ -78,6 +75,7 @@ import {
   type ExplorerIngredient,
   type SortOption,
 } from "./explorerHelpers";
+import { useExplorerMoment } from "./explorerMoment";
 
 export type { ExplorerIngredient };
 type CulinaryDetails = CulinaryDetailsSummary;
@@ -325,7 +323,6 @@ export function IngredientsExplorer({
   ingredients: ExplorerIngredient[];
 }): React.JSX.Element {
   const { planetaryPositions, isDaytime, isLoading: alchemyLoading } = useAlchemical();
-  const [mountNow] = useState(() => new Date());
 
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<string>("all");
@@ -515,34 +512,15 @@ export function IngredientsExplorer({
     [resonance],
   );
 
-  const skyContext = useMemo(() => {
-    const sunSign = (planetaryPositions.Sun ?? planetaryPositions.sun)?.sign;
-    const { hourRuler } = calculatePlanetaryHoursInfluence(mountNow);
-    const dayRuler = getPlanetaryDayRuler(mountNow);
-    return {
-      currentElementals: resonance,
-      ...(typeof sunSign === "string" ? { zodiacSign: sunSign } : {}),
-      planetaryPositions,
-      isDaytime,
-      hourRuler,
-      dayRuler,
-      date: mountNow,
-    };
-  }, [isDaytime, mountNow, planetaryPositions, resonance]);
+  const moment = useExplorerMoment({ planetaryPositions, isDaytime, isLoading: alchemyLoading }, resonance);
 
-  const derived = useMemo<DerivedIngredient[]>(() => {
-    const currentSeason = getCurrentCulinarySeason(mountNow);
-    return ingredients.map((ing) =>
-      deriveIngredientRow(
-        ing,
-        getCulinaryDetails(ing),
-        currentSeason,
-        skyContext,
-        amazonLookups,
-        lookupStatus,
+  const derived = useMemo<DerivedIngredient[]>(
+    () =>
+      ingredients.map((ing) =>
+        deriveIngredientRow(ing, getCulinaryDetails(ing), moment, amazonLookups, lookupStatus),
       ),
-    );
-  }, [amazonLookups, ingredients, lookupStatus, mountNow, skyContext]);
+    [amazonLookups, ingredients, lookupStatus, moment],
+  );
 
   // Pre-category filtering so each category pill shows live matching counts
   const baseFiltered = useMemo(() => {
@@ -1461,7 +1439,7 @@ function IngredientCard({
     asin,
     asinSource,
     amazon,
-    score,
+    matchLabel,
     isPeakInSeason,
     seasonalEval,
     seasons,
@@ -1536,7 +1514,7 @@ function IngredientCard({
           )}
         </div>
         <span className="absolute right-3 top-3 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[11px] font-bold text-white backdrop-blur-md">
-          {Math.round(score * 100)}% match
+          {matchLabel}
         </span>
       </div>
 

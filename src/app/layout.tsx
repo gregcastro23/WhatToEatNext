@@ -80,7 +80,7 @@ export default function RootLayout({
             }
           `}</style>
           <AppChromeFooter>
-            <RedesignedFooter />
+            <RedesignedFooter year={new Date().getFullYear()} />
           </AppChromeFooter>
           <NavigationProgress />
           <AppChromeTabBar>

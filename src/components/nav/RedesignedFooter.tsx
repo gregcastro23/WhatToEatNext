@@ -172,9 +172,11 @@ function FooterNavColumn({ navKey }: { navKey: (typeof PRIMARY_KEYS)[number] }):
 /**
  * Footer that reads the same canonical NAV_IA as the header. Header and
  * footer can never drift again.
+ *
+ * `year` comes from the server. Read from the browser's clock, it would disagree
+ * with every page built before New Year (hydration error #418).
  */
-export function RedesignedFooter(): JSX.Element {
-  const year = new Date().getFullYear();
+export function RedesignedFooter({ year }: { year: number }): JSX.Element {
   return (
     <footer style={{ padding: "36px 24px 26px", borderTop: "1px solid var(--line)", background: "linear-gradient(180deg, transparent, rgba(0,0,0,0.3))", color: "var(--fg)", marginTop: 40 }}>
       <style>{FOOTER_STYLES}</style>
