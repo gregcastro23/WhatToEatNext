@@ -13,7 +13,7 @@
 import { NextResponse } from "next/server";
 import NextAuth from "next-auth";
 import { authConfig } from "@/lib/auth/auth.config";
-import { applyRequestAuthOrigin } from "@/lib/auth/runtimeOrigin";
+import { canonicalAuthRequest, readAuthOriginEnv } from "@/lib/auth/runtimeOrigin";
 import { scheduleSessionTouch } from "@/lib/auth/sessionTouch";
 import type { NextRequest } from "next/server";
 
@@ -65,9 +65,13 @@ export default async function middleware(request: NextRequest) {
   }
 
   const started = Date.now();
-  applyRequestAuthOrigin(request);
   try {
-    const result = await authMiddleware(request);
+    // authorized() redirects to /login on request.nextUrl.origin, so hand
+    // NextAuth the canonical origin. "drop": the page or server action that
+    // runs after middleware still needs the body stream.
+    const result = await authMiddleware(
+      canonicalAuthRequest(request, readAuthOriginEnv(), "drop"),
+    );
     const elapsed = Date.now() - started;
     if (elapsed > SLOW_MIDDLEWARE_THRESHOLD_MS) {
       // eslint-disable-next-line no-console -- Edge runtime: stdout is the sole tracing channel for slow middleware
