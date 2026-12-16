@@ -1071,12 +1071,15 @@ export function onchainClaimBacklogSql(targetChain?: string): BuiltQuery {
 
 /**
  * Per-wallet invariant audit query: on-chain balances must not exceed the sum of
- * minted claim ledger rows on the given rail.
+ * the claims recorded for that wallet on the given rail.
  *
- * Scoped strictly to `c.target_chain = $rail` and `c.status = 'minted'`.
- * Groups by `u.wallet_address` (to preserve unified balance coverage for shared wallets),
- * filters for canonical EVM address shape, and rotates deterministically each UTC hour on
- * `md5(u.wallet_address || hour)`.
+ * Claims are matched by the wallet they were minted to, not by the user who holds it now: a
+ * wallet can move between users, and a user can link another wallet, so a user's claims are not
+ * their current wallet's. A pending claim counts once its mint was sent (`tx_hash`), because its
+ * coins can be on-chain before its row is closed.
+ *
+ * Scoped strictly to `c.target_chain = $rail`, filters for canonical EVM address shape, and
+ * rotates deterministically each UTC hour on `md5(u.wallet_address || hour)`.
  */
 export function walletInvariantsSql(opts: {
   rail: string;
@@ -1091,11 +1094,15 @@ export function walletInvariantsSql(opts: {
               COALESCE(SUM(c.essence), 0) AS essence,
               COALESCE(SUM(c.matter), 0) AS matter,
               COALESCE(SUM(c.substance), 0) AS substance
-       FROM users u
+       FROM (
+         SELECT DISTINCT wallet_address
+         FROM users
+         WHERE wallet_address ~ '^0x[0-9a-fA-F]{40}$'
+       ) u
        LEFT JOIN esms_onchain_claims c
-         ON c.user_id = u.id AND c.status = 'minted' AND c.target_chain = ${rail}
-       WHERE u.wallet_address IS NOT NULL
-         AND u.wallet_address ~ '^0x[0-9a-fA-F]{40}$'
+         ON LOWER(c.wallet_address) = LOWER(u.wallet_address)
+         AND c.target_chain = ${rail}
+         AND (c.status = 'minted' OR (c.status = 'pending' AND c.tx_hash IS NOT NULL))
        GROUP BY u.wallet_address
        ORDER BY md5(u.wallet_address || to_char(now(), 'YYYY-MM-DD-HH24'))
        LIMIT ${limit}`,

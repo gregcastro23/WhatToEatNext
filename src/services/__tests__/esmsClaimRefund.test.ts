@@ -401,7 +401,7 @@ describe("the right to send a claim", () => {
   it("is not taken when the database cannot say whether it is free", async () => {
     mockExecuteQuery.mockRejectedValue(new Error("connection lost"));
 
-    await expect(esmsOnchainClaimService.acquireSendSlot("claim-row-7")).resolves.toBe(false);
+    await expect(esmsOnchainClaimService.acquireSendSlot("claim-row-7", CLAIM.walletAddress)).resolves.toBe(false);
   });
 
   // A request can live as long as the route's `maxDuration`. The right to send is held for

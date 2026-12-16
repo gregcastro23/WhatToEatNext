@@ -29,6 +29,7 @@ jest.mock("@/lib/logger", () => ({
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => true,
+  esmsPublicClient: () => ({ waitForTransactionReceipt: () => Promise.reject(new Error("no receipt yet")) }),
   readEsmsClaimed: () => Promise.resolve(claimedOnchain),
 }));
 const mockMintEsmsClaim = jest.fn();
@@ -86,6 +87,7 @@ describe("settleStaleClaims and refunds", () => {
       }
       return { rows: [] };
     });
+    jest.spyOn(esmsOnchainClaimService, "listSentPending").mockResolvedValue([]);
     jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
     jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
     refunded = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue("closed");
@@ -233,7 +235,7 @@ describe("settleStaleClaims and refunds", () => {
   it("holds the right to send before it sends", async () => {
     const summary = await settleStaleClaims("eip155:84532");
 
-    expect(slot).toHaveBeenCalledWith("claim-row-9");
+    expect(slot).toHaveBeenCalledWith("claim-row-9", CLAIM.walletAddress);
     expect(slot.mock.invocationCallOrder[0]).toBeLessThan(mockMintEsmsClaim.mock.invocationCallOrder[0] ?? -Infinity);
     expect(summary).toMatchObject({ retried: 1, failures: 0 });
   });
@@ -251,6 +253,7 @@ describe("settleStaleClaims and refunds", () => {
 
 describe("settleStaleClaims and the wallet a claim is minted to", () => {
   let noted: jest.SpyInstance;
+  let slot: jest.SpyInstance;
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -271,10 +274,11 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
       }
       return { rows: [] };
     });
+    jest.spyOn(esmsOnchainClaimService, "listSentPending").mockResolvedValue([]);
     jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
     jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
     noted = jest.spyOn(esmsOnchainClaimService, "recordError").mockResolvedValue();
-    jest.spyOn(esmsOnchainClaimService, "acquireSendSlot").mockResolvedValue(true);
+    slot = jest.spyOn(esmsOnchainClaimService, "acquireSendSlot").mockResolvedValue(true);
   });
   afterEach(() => jest.restoreAllMocks());
 
@@ -285,12 +289,13 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
 
   // The route mints to the user's current wallet, so the sweep must too: whichever transaction mines
   // first decides where the soulbound coins land.
-  it("sends to the user's current wallet, as the route does", async () => {
+  it("sends to the user's current wallet, as the route does, and has the claim record that wallet", async () => {
     currentWallet = "0x2222222222222222222222222222222222222222";
 
     await settleStaleClaims("eip155:84532");
 
     expect(sentTo()).toBe("0x2222222222222222222222222222222222222222");
+    expect(slot).toHaveBeenCalledWith("claim-row-9", "0x2222222222222222222222222222222222222222");
   });
 
   // The route answers `no_wallet` and sends nothing for a user with no linked wallet. The soulbound

@@ -16,6 +16,7 @@ jest.mock("@/lib/logger", () => ({
 }));
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => true,
+  esmsPublicClient: () => ({ waitForTransactionReceipt: () => Promise.reject(new Error("no receipt yet")) }),
   readEsmsClaimed: () => Promise.resolve(false),
 }));
 const mockMintEsmsClaim = jest.fn();
@@ -48,6 +49,7 @@ describe("settleStaleClaims", () => {
   beforeEach(() => {
     jest.clearAllMocks();
     mockMintEsmsClaim.mockResolvedValue("0xtx");
+    jest.spyOn(esmsOnchainClaimService, "listSentPending").mockResolvedValue([]);
     jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
     jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
     closed = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue("closed");
