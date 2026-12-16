@@ -16,6 +16,7 @@ export const SITEMAP_STATIC_ROUTES: ReadonlyArray<{
   { path: "/recipes", changeFrequency: "daily", priority: 0.85 },
   { path: "/cuisines", changeFrequency: "weekly", priority: 0.85 },
   { path: "/cooking-methods", changeFrequency: "weekly", priority: 0.8 },
+  { path: "/cooking-methods/baking", changeFrequency: "monthly", priority: 0.7 },
   { path: "/celestial-lab/alchm", changeFrequency: "daily", priority: 0.8 },
   // The two labs and their public leaves. The standing chart and current chart
   // are deliberately ABSENT: both are auth-gated, so listing them would point

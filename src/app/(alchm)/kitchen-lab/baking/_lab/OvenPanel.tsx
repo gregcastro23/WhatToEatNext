@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { browningExtent } from "@/lib/baking/sim/browning";
 import type { SimFrame, SimResult } from "@/lib/baking/sim/simTypes";
 import { BakeChart, CHART_SERIES } from "./BakeChart";
@@ -137,6 +138,7 @@ export function OvenPanel({ lab }: { lab: BakingLab }): JSX.Element {
   const { sim } = lab.derived;
   return (
     <div>
+      <Link href="/cooking-methods/baking" className="mb-3 inline-block text-sm text-white/75 underline underline-offset-4 hover:text-white">See the baking method guide</Link>
       <OvenControls lab={lab} />
       {sim.available ? <SimView result={sim.value} lab={lab} /> : <div className="bl-card mt-4 text-sm text-amber-200/80">The simulator refused this setup: {sim.reason}</div>}
     </div>

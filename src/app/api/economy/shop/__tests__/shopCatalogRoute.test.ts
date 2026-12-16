@@ -6,28 +6,34 @@
  * owned; a signed-in one also gets balances, ownership and affordability.
  * recipe-nft-mint is never listed, and `fulfillable` comes from the real
  * fulfillment rule. Items are checked against the storefront's own schema.
+ * A signed-in viewer's `liveCost` is the price a purchase charges them: the
+ * personalized quote of src/lib/economy/purchaseQuote.ts.
  */
 import { beforeEach, describe, expect, it, jest } from "@jest/globals";
 import { NextRequest } from "next/server";
 import { z } from "zod";
+import { validNatalChart } from "@/__tests__/helpers/companionFixtures";
 import { shopSignedOutResponseSchema } from "@/lib/economy/clientSchemas";
-import type { LivePricingContext } from "@/lib/economy/livePricing";
+import type { PersonalizedPricingContext } from "@/lib/economy/livePricing";
 import { _logger } from "@/lib/logger";
 import { RawShopItemsResponseSchema, ShopItemSchema } from "@/lib/validation/shopResponseSchemas";
 import type { tokenEconomy } from "@/services/TokenEconomyService";
+import type { UserWithProfile } from "@/services/userDatabaseService";
 import type { TokenBalances } from "@/types/economy";
 import { GET } from "../route";
 
 type ShopListRow = Awaited<ReturnType<typeof tokenEconomy.getShopItems>>[number];
 type ShopListOptions = { category?: string; onlyActive?: boolean } | undefined;
 
-const mockUser = jest.fn<() => Promise<{ id: string } | null>>();
+type Viewer = Pick<UserWithProfile, "id" | "profile">;
+
+const mockUser = jest.fn<() => Promise<Viewer | null>>();
 const mockGetShopItems = jest.fn<(opts: ShopListOptions) => Promise<ShopListRow[]>>();
 const mockGetBalances = jest.fn<(userId: string) => Promise<TokenBalances>>();
 const mockExecute = jest.fn<(sql: string, params: unknown[]) => Promise<{ rows: Array<{ slug: string }> }>>();
 
 jest.mock("@/lib/auth/validateRequest", () => ({
-  getDatabaseUserFromRequest: (): Promise<{ id: string } | null> => mockUser(),
+  getDatabaseUserFromRequest: (): Promise<Viewer | null> => mockUser(),
 }));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
@@ -37,21 +43,45 @@ jest.mock("@/services/TokenEconomyService", () => ({
 }));
 jest.mock("@/lib/economy/livePricing", () => ({
   ...jest.requireActual<typeof import("@/lib/economy/livePricing")>("@/lib/economy/livePricing"),
-  getLivePricingContext: (): Promise<LivePricingContext> => Promise.resolve(PRICING),
+  getPersonalizedPricingContext: (natal: Record<string, string> | null | undefined): Promise<PersonalizedPricingContext> =>
+    Promise.resolve(natal ? PERSONAL : PRICING),
 }));
 jest.mock("@/lib/database", () => ({
   executeQuery: (sql: string, params: unknown[]): Promise<{ rows: Array<{ slug: string }> }> => mockExecute(sql, params),
 }));
 
-const PRICING: LivePricingContext = { multiplier: 1.2, aNumber: 5.46, dominantElement: "Fire", timestamp: "2026-12-12T00:00:00.000Z" };
+const UNIFORM = { spirit: 1.2, essence: 1.2, matter: 1.2, substance: 1.2 };
+const TRANSIT = { spirit: 0.25, essence: 0.25, matter: 0.25, substance: 0.25 };
+/** The global rate: what a viewer without a chart, or signed out, is quoted. */
+const PRICING: PersonalizedPricingContext = {
+  multiplier: 1.2, aNumber: 5.46, dominantElement: "Fire", timestamp: "2026-12-12T00:00:00.000Z",
+  perToken: UNIFORM, natalWeights: null, transitWeights: TRANSIT, personalized: false,
+};
+/** A viewer with a chart: Essence is cheaper for them, Matter dearer. */
+const PERSONAL: PersonalizedPricingContext = {
+  ...PRICING, perToken: { ...UNIFORM, essence: 0.8, matter: 1.5 }, natalWeights: TRANSIT, personalized: true,
+};
 const USER_ID = "5b1f0c9e-2d4a-4b8e-9c3f-7a6d5e4c3b2a";
+const NO_CHART: Viewer = { id: USER_ID, profile: { userId: USER_ID } };
+const CHARTED: Viewer = {
+  id: USER_ID,
+  profile: {
+    userId: USER_ID,
+    natalChart: validNatalChart({
+      dateTime: "1991-06-23T14:24:00.000Z", latitude: 40.69, longitude: -73.99, timezone: "America/New_York",
+    }),
+  },
+};
 
 const CatalogSchema = z.object({
   success: z.literal(true),
   authenticated: z.boolean(),
   balances: z.object({ spirit: z.number(), essence: z.number(), matter: z.number(), substance: z.number() }).nullable(),
   items: z.array(
-    z.object({ slug: z.string(), isOneTime: z.boolean(), owned: z.boolean(), canAfford: z.boolean(), fulfillable: z.boolean() }),
+    z.object({
+      slug: z.string(), isOneTime: z.boolean(), owned: z.boolean(), canAfford: z.boolean(), fulfillable: z.boolean(),
+      liveCost: z.object({ spirit: z.number(), essence: z.number(), matter: z.number(), substance: z.number() }),
+    }),
   ),
 });
 type Catalog = z.infer<typeof CatalogSchema>;
@@ -130,7 +160,7 @@ describe("signed out", () => {
 
 describe("signed in", () => {
   it("adds balances, ownership and affordability against the live price", async () => {
-    mockUser.mockResolvedValue({ id: USER_ID });
+    mockUser.mockResolvedValue(NO_CHART);
     mockGetBalances.mockResolvedValue(balances({ essence: 40, matter: 10 }));
     mockExecute.mockResolvedValue({ rows: [{ slug: "theme-fire" }] });
     const { json } = await getCatalog();
@@ -144,9 +174,26 @@ describe("signed in", () => {
     expect(mockExecute).toHaveBeenCalledWith(expect.stringContaining("FROM user_purchases"), [USER_ID]);
   });
 
+  it("quotes a viewer with a chart their personalized price: the price a purchase charges them", async () => {
+    mockUser.mockResolvedValue(CHARTED);
+    mockGetBalances.mockResolvedValue(balances({ essence: 25, matter: 60 }));
+    const items = bySlug(CatalogSchema.parse((await getCatalog()).json));
+    expect(items.get("unlock-restaurant-creator")?.liveCost).toEqual({ spirit: 0, essence: 20, matter: 0, substance: 0 });
+    expect(items.get("theme-fire")?.liveCost).toEqual({ spirit: 0, essence: 0, matter: 75, substance: 0 });
+    // Affordability follows the same price: 20 ≤ 25 essence; 75 > 60 matter.
+    expect(items.get("unlock-restaurant-creator")?.canAfford).toBe(true);
+    expect(items.get("theme-fire")?.canAfford).toBe(false);
+  });
+
+  it("quotes a signed-out viewer the global rate", async () => {
+    mockUser.mockResolvedValue(null);
+    const items = bySlug(CatalogSchema.parse((await getCatalog()).json));
+    expect(items.get("unlock-restaurant-creator")?.liveCost).toEqual({ spirit: 0, essence: 30, matter: 0, substance: 0 });
+  });
+
   it("degrades a failed ownership lookup to nothing owned, and logs it", async () => {
     const logError = jest.spyOn(_logger, "error").mockImplementation((): void => undefined);
-    mockUser.mockResolvedValue({ id: USER_ID });
+    mockUser.mockResolvedValue(NO_CHART);
     mockGetBalances.mockResolvedValue(balances({}));
     mockExecute.mockRejectedValue(new Error("pool exhausted"));
     const { status, json } = await getCatalog();

@@ -1,3 +1,5 @@
+import type { CarcassFabricationView } from "@/data/butcher/fabricationWalkthroughs";
+import type { FabricationPieceEstimate } from "@/lib/butcher/science/fabricationSequenceEstimate";
 import type {
   CameraFramingId,
   ColorOverlayMode,
@@ -16,6 +18,9 @@ export interface ButcherStageProps {
   readonly selectedCutId: string;
   readonly hoveredCutId: string | null;
   readonly targetCutId: string | null;
+  readonly fabrication?: CarcassFabricationView;
+  readonly inspectedCutId?: string | null;
+  readonly inspectedPieceEstimate?: FabricationPieceEstimate;
   readonly explodeFactor: number;
   readonly colorMode: ColorOverlayMode;
   readonly framing: CameraFramingId;

@@ -308,9 +308,23 @@ export const EconomySwapRequestSchema = z.object({
 
 export type ParsedEconomySwapRequest = z.infer<typeof EconomySwapRequestSchema>;
 
+/** A price on all four ESMS axes, as a client echoes back a quote it showed. */
+const ShownCostSchema = z.object({
+  spirit: z.number().nonnegative(),
+  essence: z.number().nonnegative(),
+  matter: z.number().nonnegative(),
+  substance: z.number().nonnegative(),
+});
+
 export const EconomyPurchaseRequestSchema = z.object({
   shopItemSlug: z.string().min(1, "shopItemSlug is required"),
   idempotencyKey: z.string().optional(),
+  /**
+   * The price the buyer was shown (a quote's `liveCost`). When present, a live
+   * price above it on any axis is refused with 409 `price_changed` and the new
+   * quote, never charged. Absent, the purchase charges the live price as before.
+   */
+  maxCost: ShownCostSchema.optional(),
 });
 
 /**

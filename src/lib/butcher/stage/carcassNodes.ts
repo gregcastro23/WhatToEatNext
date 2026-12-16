@@ -33,6 +33,7 @@ export interface CutRigNode {
 }
 
 export const meshMetaMap = new WeakMap<THREE.Object3D, ButcherMeshMeta>();
+export const BUTCHER_BLOCK_TOP_Y = -1.01;
 
 export function createPlinthMesh(
   leases: Set<string>,
@@ -51,7 +52,7 @@ export function createPlinthMesh(
   materials.push(blockMat);
   const blockMesh = new THREE.Mesh(blockGeom, blockMat);
   blockMesh.name = "ButcherBlockPlinth";
-  blockMesh.position.set(0, -1.08, 0);
+  blockMesh.position.set(0, BUTCHER_BLOCK_TOP_Y - 0.07, 0);
   return blockMesh;
 }
 

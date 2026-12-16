@@ -15,6 +15,7 @@ const mockEsmsOnchainConfigured = jest.fn();
 const mockProbeEsmsContract = jest.fn();
 jest.mock("@/lib/esms-chain/contract", () => ({
   esmsOnchainConfigured: () => mockEsmsOnchainConfigured(),
+  esmsPublicClient: () => ({ waitForTransactionReceipt: () => Promise.reject(new Error("no receipt yet")) }),
   probeEsmsContract: () => mockProbeEsmsContract(),
   readEsmsBalancesMany: (wallets: string[]) => mockReadEsmsBalancesMany(wallets),
   readEsmsClaimed: (claimId: string) => mockReadEsmsClaimed(claimId),
@@ -212,11 +213,18 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
   });
 
   describe("settleStaleClaims", () => {
+    let sentSpy: jest.SpyInstance;
+
+    beforeEach(() => {
+      sentSpy = jest.spyOn(esmsOnchainClaimService, "listSentPending").mockResolvedValue([]);
+    });
+
     it("returns empty summary immediately for solana:* rail", async () => {
       const listSpy = jest.spyOn(esmsOnchainClaimService, "listStalePending");
       const res = await settleStaleClaims("solana:mainnet-beta", 25);
       expect(res).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 });
       expect(listSpy).not.toHaveBeenCalled();
+      expect(sentSpy).not.toHaveBeenCalled();
     });
 
     it("passes rail to listStalePending and reconciles already claimed mints", async () => {
@@ -248,6 +256,7 @@ describe("chainReconcileService - Dual-Rail Ledger Isolation", () => {
 
       const res = await settleStaleClaims("eip155:84532", 25);
 
+      expect(sentSpy).toHaveBeenCalledWith({ minMinutes: 1, maxMinutes: 30 }, 25, "eip155:84532");
       expect(listSpy).toHaveBeenCalledWith(30, 25, "eip155:84532");
       expect(mockReadEsmsClaimed).toHaveBeenCalledWith("0xclaim1");
       expect(markSpy).toHaveBeenCalledWith("claim-1");

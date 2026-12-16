@@ -1,7 +1,8 @@
 /**
  * GET    /api/account/privy — Retrieve current user's Privy link status
  * POST   /api/account/privy — Link user's account with Privy DID (verifying Privy JWT)
- * DELETE /api/account/privy — Unlink the current user's Privy identity
+ * DELETE /api/account/privy — Unlink the current user's Privy identity (refused
+ *        while an on-chain ESMS claim is still being minted to the wallet)
  *
  * Degrades gracefully when PRIVY_APP_SECRET is unset (POST returns 500 but the
  * route stays loadable). Cross-user DID conflicts surface as 409 via the unique
@@ -161,6 +162,28 @@ export async function POST(request: Request) {
   }
 }
 
+/** Why the wallet cannot be unlinked yet: a claim in flight, or no way to tell whether there is one. */
+function unlinkRefusedResponse(claim: "pending" | "unreadable"): NextResponse {
+  if (claim === "pending") {
+    return NextResponse.json(
+      {
+        success: false,
+        error: "An ESMS claim is still being minted to this wallet. Unlink it once the claim has finished.",
+        code: "pending_claim",
+      },
+      { status: 409 }
+    );
+  }
+  return NextResponse.json(
+    {
+      success: false,
+      error: "Your claims could not be checked, so the wallet was not unlinked. Try again in a few minutes.",
+      code: "pending_claim_check_failed",
+    },
+    { status: 503 }
+  );
+}
+
 export async function DELETE() {
   const session = await auth();
   const userId = session?.user?.id;
@@ -173,6 +196,9 @@ export async function DELETE() {
   }
 
   try {
+    // A claim's coins are minted to the linked wallet: with none, the claim would wait, already debited.
+    const claim = await esmsOnchainClaimService.pendingClaimState(userId);
+    if (claim !== "none") return unlinkRefusedResponse(claim);
     await userDatabase.unlinkUserPrivyDid(userId);
     return NextResponse.json({ success: true, connected: false });
   } catch (err) {

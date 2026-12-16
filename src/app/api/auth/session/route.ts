@@ -7,17 +7,15 @@
  */
 
 import { handlers } from "@/lib/auth/auth";
-import { applyRequestAuthOrigin } from "@/lib/auth/runtimeOrigin";
+import { authHandlerRequest } from "@/lib/auth/authHandlerRequest";
 import type { NextRequest } from "next/server";
 
 export const runtime = "nodejs";
 
 export async function GET(request: NextRequest) {
-  applyRequestAuthOrigin(request);
-  return handlers.GET(request);
+  return handlers.GET(authHandlerRequest(request));
 }
 
 export async function POST(request: NextRequest) {
-  applyRequestAuthOrigin(request);
-  return handlers.POST(request);
+  return handlers.POST(authHandlerRequest(request));
 }

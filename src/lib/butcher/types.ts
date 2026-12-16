@@ -6,6 +6,15 @@
  * @file src/lib/butcher/types.ts
  */
 
+import type { OrderYieldTelemetry } from "./science/yieldPlanning";
+
+export type {
+  FabricationYieldReference,
+  OrderYieldTelemetry,
+  YieldBasis,
+  YieldTrimSpec,
+} from "./science/yieldPlanning";
+
 export type SpeciesId = "beef" | "pork" | "lamb" | "poultry" | "finfish";
 
 export type CookingStrategy =
@@ -23,7 +32,7 @@ export type CameraFramingId =
   | "exploded-primal"
   | "butcher-block-slice";
 
-export type ButcherTab = "breakdown" | "game" | "thermal" | "elements" | "sources";
+export type ButcherTab = "breakdown" | "yield" | "game" | "thermal" | "elements" | "sources";
 
 export type ButcherOrderTier = "apprentice" | "journeyman" | "master";
 
@@ -238,23 +247,6 @@ export interface ButcherOrderSubmission {
   readonly selectedCoreTempC: number;
   /** One pick per `fabricationSteps` entry, in order (fabrication tickets only). */
   readonly fabricationPicks?: readonly FabricationPick[];
-}
-
-export type YieldBasis = "LITERATURE" | "MODEL ESTIMATE";
-
-export interface OrderYieldTelemetry {
-  readonly cutId: string;
-  readonly fromSubprimal: string;
-  readonly usableYieldPct: number;
-  readonly trimFatPct: number;
-  readonly boneWastePct: number;
-  readonly otherLossPct: number;
-  readonly basis: YieldBasis;
-  readonly source: string;
-  /** As-purchased sub-primal mass needed to net the portion: portion ÷ usable yield. */
-  readonly asPurchasedG: number;
-  readonly trimFatG: number;
-  readonly boneG: number;
 }
 
 export interface FabricationStepScore {

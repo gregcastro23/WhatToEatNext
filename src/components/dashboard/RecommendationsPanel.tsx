@@ -590,7 +590,6 @@ export const RecommendationsPanel: React.FC<RecommendationsPanelProps> = ({
                   shopItemSlug="unlock-restaurant-creator"
                   featureName="Restaurant Creator"
                   showPreview
-                  cost={{ essence: 10, matter: 10 }}
                 >
                   <RestaurantBuilder
                     savedRestaurants={savedRestaurants}

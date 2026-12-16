@@ -1,6 +1,7 @@
 /** @jest-environment node */
 import { curatedEntries, recipeEntries } from "@/lib/baking/recipes/catalogue";
 import type { RecipeSource } from "@/lib/baking/recipes/sourceTypes";
+import { formulaWeight, scaleToBatchWeight } from "@/lib/baking/scaling";
 import { benchFor, benchGoodId, benchNotice, defaultPreset, presetToLoad, showsHud } from "../_lab/bench";
 import { formatFormulaMarkdown } from "../_lab/FormulaPanel";
 import { deriveLab, initialLabState, isModifiedFromBaseline, labReducer } from "../_lab/useBakingLab";
@@ -76,5 +77,36 @@ describe("what is on the bench", () => {
     // Each row carries the household measure beside its grams (bread flour: USDA 1 cup = 137 g).
     const flourRow = md.split("\n").find((r) => r.startsWith("| Bread flour |"));
     expect(flourRow).toMatch(/\| ≈ [\d ¼⅓½⅔¾]+ cups? \|/);
+  });
+
+  it("scales to a target batch while preserving each ingredient's ratio and rejecting empty formulas", () => {
+    const original = initialLabState();
+    const inputGrams = formulaWeight(original.formula);
+    const scaled = labReducer(original, { type: "scale-batch", grams: 1234.5 });
+    expect(formulaWeight(scaled.formula)).toBeCloseTo(1234.5, 8);
+    for (const [index, line] of original.formula.lines.entries()) {
+      expect((scaled.formula.lines[index]?.grams ?? 0) / 1234.5).toBeCloseTo(line.grams / inputGrams, 8);
+    }
+    expect(isModifiedFromBaseline(scaled)).toBe(true);
+    expect(labReducer(scaled, { type: "scale-batch", grams: 0 })).toBe(scaled);
+    expect(() => scaleToBatchWeight({ ...original.formula, lines: [] }, 1000)).toThrow(RangeError);
+  });
+
+  it("makes reset available for oven, geometry, and process edits alone", () => {
+    const original = initialLabState();
+    expect(original.resetCount).toBe(0);
+    const pan = labReducer(original, { type: "oven", patch: { plate: { materialId: "steel", thicknessMm: 4 } } });
+    const shape = labReducer(original, { type: "geometry", patch: { dimensionM: original.geometry.dimensionM * 2 } });
+    const dough = labReducer(original, { type: "process", patch: { startC: original.process.startC + 3 } });
+    for (const [index, adjusted] of [pan, shape, dough].entries()) {
+      expect(isModifiedFromBaseline(adjusted)).toBe(true);
+      const reset = labReducer(adjusted, { type: "reset" });
+      expect(isModifiedFromBaseline(reset)).toBe(false);
+      expect(reset.resetCount).toBe(1);
+      if (index === 0) {
+        const secondReset = labReducer(reset, { type: "reset" });
+        expect(secondReset.resetCount).toBe(2);
+      }
+    }
   });
 });

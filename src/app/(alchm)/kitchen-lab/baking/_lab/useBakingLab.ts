@@ -13,7 +13,7 @@ import { useDeferredValue, useMemo, useReducer, type Dispatch } from "react";
 import { elementalReading, type ElementalReading } from "@/lib/baking/elemental";
 import type { BakeProcess, BakingPreset, Formula, FormulaTelemetry, OvenSettings, ProductGeometry, Reading } from "@/lib/baking/formulaTypes";
 import { CURATED_PRESETS } from "@/lib/baking/recipes/catalogue";
-import { scaleToLimit, setLineGrams } from "@/lib/baking/scaling";
+import { scaleToBatchWeight, scaleToLimit, setLineGrams } from "@/lib/baking/scaling";
 import { prepareBatter, type PreparedBatter } from "@/lib/baking/sim/batter";
 import { browningExtent } from "@/lib/baking/sim/browning";
 import type { SimResult } from "@/lib/baking/sim/simTypes";
@@ -33,6 +33,8 @@ export interface LabState {
   doneCoreC: number;
   /** The line held fixed by the limiting-ingredient scaler. */
   limitLine: number | null;
+  /** Incremented on preset reset so uncontrolled scaler drafts re-initialize. */
+  resetCount: number;
   scrubMin: number;
   unit: TempUnit;
 }
@@ -46,6 +48,7 @@ export type LabAction =
   | { type: "remove"; line: number }
   | { type: "lock"; line: number | null }
   | { type: "scale-to"; line: number; grams: number }
+  | { type: "scale-batch"; grams: number }
   | { type: "formula"; formula: Formula }
   | { type: "oven"; patch: Partial<OvenSettings> }
   | { type: "process"; patch: Partial<BakeProcess> }
@@ -55,7 +58,7 @@ export type LabAction =
   | { type: "unit"; unit: TempUnit };
 
 function fromPreset(p: BakingPreset): LabState {
-  return { goodId: p.id, baseline: p, formula: p.formula, process: p.process, geometry: p.geometry, oven: p.oven, doneCoreC: p.doneCoreC, limitLine: null, scrubMin: p.oven.bakeMinutes, unit: "C" };
+  return { goodId: p.id, baseline: p, formula: p.formula, process: p.process, geometry: p.geometry, oven: p.oven, doneCoreC: p.doneCoreC, limitLine: null, resetCount: 0, scrubMin: p.oven.bakeMinutes, unit: "C" };
 }
 
 /** True when formula lines, grams, or oven/process settings differ from the loaded good's baseline preset. */
@@ -74,7 +77,16 @@ export function isModifiedFromBaseline(state: LabState): boolean {
   if (state.oven.ovenC !== b.oven.ovenC || state.oven.bakeMinutes !== b.oven.bakeMinutes || state.oven.mode !== b.oven.mode) return true;
   if ((state.oven.stage2OvenC ?? null) !== (b.oven.stage2OvenC ?? null) || (state.oven.stage1Minutes ?? null) !== (b.oven.stage1Minutes ?? null)) return true;
   if (state.oven.steamFraction !== b.oven.steamFraction || state.oven.steamMinutes !== b.oven.steamMinutes) return true;
-  return state.doneCoreC !== b.doneCoreC;
+  return state.doneCoreC !== b.doneCoreC || setupChanged(state, b);
+}
+
+function setupChanged(state: LabState, baseline: BakingPreset): boolean {
+  const { geometry, oven, process } = state;
+  return geometry.shape !== baseline.geometry.shape || geometry.dimensionM !== baseline.geometry.dimensionM ||
+    geometry.spanM !== baseline.geometry.spanM || geometry.contactFraction !== baseline.geometry.contactFraction ||
+    process.densityGPerMl !== baseline.process.densityGPerMl || process.startC !== baseline.process.startC ||
+    oven.fanMs !== baseline.oven.fanMs || oven.elevationM !== baseline.oven.elevationM ||
+    oven.plate?.materialId !== baseline.oven.plate?.materialId || oven.plate?.thicknessMm !== baseline.oven.plate?.thicknessMm;
 }
 
 /** A curated formula by id; unknown ids throw (a caller bug, not a fact). */
@@ -104,6 +116,8 @@ function editFormula(state: LabState, action: LabAction): LabState | null {
       return { ...withLines(state, state.formula.lines.filter((_, i) => i !== action.line)), limitLine: null };
     case "scale-to":
       return { ...state, formula: scaleToLimit(state.formula, action.line, action.grams).formula };
+    case "scale-batch":
+      return { ...state, formula: scaleToBatchWeight(state.formula, action.grams) };
     case "formula":
       return { ...state, formula: action.formula };
     default:
@@ -116,7 +130,7 @@ function editSetting(state: LabState, action: LabAction): LabState {
     case "good":
       return { ...fromPreset(action.good), unit: state.unit };
     case "reset":
-      return { ...fromPreset(state.baseline), unit: state.unit };
+      return { ...fromPreset(state.baseline), unit: state.unit, resetCount: state.resetCount + 1 };
     case "lock":
       return { ...state, limitLine: action.line };
     case "oven":

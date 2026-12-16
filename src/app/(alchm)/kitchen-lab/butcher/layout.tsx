@@ -8,7 +8,7 @@ import type { ReactNode } from "react";
 export const metadata: Metadata = {
   title: "Butcher Shop",
   description:
-    "Interactive 3D anatomical butcher shop & meat physics lab: explore 52 USDA-pinned cuts across 5 species, slice across the grain, and model collagen-to-gelatin kinetics.",
+    "Explore 52 cuts in 3D, practice portioning, plan purchase weights and costs, and compare measured butcher batch yields.",
   alternates: { canonical: "/kitchen-lab/butcher" },
 };
 

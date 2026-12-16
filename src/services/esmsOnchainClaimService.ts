@@ -13,7 +13,7 @@ import { randomUUID } from "crypto";
 import { keccak256, toHex } from "viem";
 import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
-import { CLAIM_SEND_LEASE_SECONDS, closeClaim, type ClaimClose } from "@/services/esmsOnchainClaimClosing";
+import { CLAIM_SEND_LEASE_SECONDS, acquireSendSlot, closeClaim, pendingClaimState, type ClaimClose } from "@/services/esmsOnchainClaimClosing";
 import type { Hex } from "viem";
 
 export { CLAIM_SEND_LEASE_SECONDS, type ClaimClose };
@@ -28,6 +28,7 @@ export interface EsmsClaimAmounts {
 export interface EsmsOnchainClaim {
   id: string;
   userId: string;
+  /** The wallet its mint was last sent to: each re-send records the one it uses. */
   walletAddress: string;
   claimId: Hex;
   targetChain: string;
@@ -155,22 +156,36 @@ export const esmsOnchainClaimService = {
    * races a request that is still confirming its own mint. The order is by last touch, not by
    * creation: a claim the sweep keeps holding (its user has no wallet) is touched on every run
    * and goes to the back, so enough of them cannot fill the worklist and starve the rest.
+   * Throws when the claims cannot be read: that is not the same as having none to settle.
    */
   async listStalePending(minAgeMinutes: number, limit: number, targetChain: string): Promise<EsmsOnchainClaim[]> {
-    try {
-      const res = await executeQuery<ClaimRow>(
-        `SELECT * FROM esms_onchain_claims
-         WHERE status = 'pending'
-           AND target_chain = $1
-           AND updated_at < now() - ($2 || ' minutes')::interval
-         ORDER BY updated_at ASC, created_at ASC LIMIT $3`,
-        [targetChain, String(Math.max(1, minAgeMinutes)), Math.min(Math.max(limit, 1), 100)],
-      );
-      return res.rows.map(rowToClaim);
-    } catch (err) {
-      _logger.error("[esmsOnchainClaimService] listStalePending failed:", err);
-      return [];
-    }
+    const res = await executeQuery<ClaimRow>(
+      `SELECT * FROM esms_onchain_claims
+       WHERE status = 'pending'
+         AND target_chain = $1
+         AND updated_at < now() - ($2 || ' minutes')::interval
+       ORDER BY updated_at ASC, created_at ASC LIMIT $3`,
+      [targetChain, String(Math.max(1, minAgeMinutes)), Math.min(Math.max(limit, 1), 100)],
+    );
+    return res.rows.map(rowToClaim);
+  },
+
+  /**
+   * In-flight claims whose mint was sent, last touched at least `minMinutes` ago but too recently for
+   * {@link listStalePending} (`maxMinutes`), in the same order: the two lists never share a claim.
+   * Throws when the claims cannot be read.
+   */
+  async listSentPending(age: { minMinutes: number; maxMinutes: number }, limit: number, targetChain: string): Promise<EsmsOnchainClaim[]> {
+    const res = await executeQuery<ClaimRow>(
+      `SELECT * FROM esms_onchain_claims
+       WHERE status = 'pending' AND tx_hash IS NOT NULL
+         AND target_chain = $1
+         AND updated_at < now() - make_interval(mins => $2)
+         AND updated_at >= now() - make_interval(mins => $3)
+       ORDER BY updated_at ASC, created_at ASC LIMIT $4`,
+      [targetChain, age.minMinutes, age.maxMinutes, Math.min(Math.max(limit, 1), 100)],
+    );
+    return res.rows.map(rowToClaim);
   },
 
   /** The user's in-flight claim for a specific target chain, if any. */
@@ -275,26 +290,6 @@ export const esmsOnchainClaimService = {
     });
   },
 
-  /**
-   * Take the right to send this claim's mint, for {@link CLAIM_SEND_LEASE_SECONDS}: given to exactly
-   * one of any callers asking at once, for a pending claim nobody touched within the lease. Every
-   * send of an existing claim asks first, so one sender's refund is never decided while another's
-   * transaction is in flight.
-   */
-  async acquireSendSlot(id: string): Promise<boolean> {
-    try {
-      const taken = await executeQuery(
-        `UPDATE esms_onchain_claims
-         SET updated_at = now()
-         WHERE id = $1 AND status = 'pending'
-           AND updated_at < now() - make_interval(secs => $2::double precision)
-         RETURNING id`,
-        [id, CLAIM_SEND_LEASE_SECONDS],
-      );
-      return taken.rows.length > 0;
-    } catch (err) {
-      _logger.error("[esmsOnchainClaimService] acquireSendSlot failed:", err);
-      return false;
-    }
-  },
+  acquireSendSlot,
+  pendingClaimState,
 };

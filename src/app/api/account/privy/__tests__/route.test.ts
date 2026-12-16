@@ -28,16 +28,7 @@ jest.mock("@/lib/esms-chain/contract", () => ({
 jest.mock("@/services/esmsOnchainClaimService", () => ({
   esmsOnchainClaimService: {
     findPending: jest.fn(),
-  },
-}));
-
-jest.mock("@/lib/esms-chain/contract", () => ({
-  esmsCaip2: jest.fn(() => "eip155:84532"),
-}));
-
-jest.mock("@/services/esmsOnchainClaimService", () => ({
-  esmsOnchainClaimService: {
-    findPending: jest.fn(),
+    pendingClaimState: jest.fn(),
   },
 }));
 
@@ -83,6 +74,7 @@ const mockedGetUserByPrivyDid = userDatabase.getUserByPrivyDid as jest.MockedFun
 const mockedLinkUserPrivyDid = userDatabase.linkUserPrivyDid as jest.MockedFunction<typeof userDatabase.linkUserPrivyDid>;
 const mockedUnlinkUserPrivyDid = userDatabase.unlinkUserPrivyDid as jest.MockedFunction<typeof userDatabase.unlinkUserPrivyDid>;
 const mockedFindPending = jest.mocked(esmsOnchainClaimService.findPending);
+const mockedPendingClaimState = jest.mocked(esmsOnchainClaimService.pendingClaimState);
 
 const USER_ID = "22222222-2222-2222-2222-222222222222";
 
@@ -109,6 +101,8 @@ beforeEach(() => {
   mockedUnlinkUserPrivyDid.mockReset();
   mockedFindPending.mockReset();
   mockedFindPending.mockResolvedValue(null);
+  mockedPendingClaimState.mockReset();
+  mockedPendingClaimState.mockResolvedValue("none");
 
   // Set default env variables for tests
   process.env.NEXT_PUBLIC_PRIVY_APP_ID = "mock-app-id";
@@ -336,6 +330,22 @@ describe("DELETE /api/account/privy", () => {
     const body = await res.json();
     expect(body.success).toBe(true);
     expect(body.connected).toBe(false);
+    expect(mockedPendingClaimState).toHaveBeenCalledWith(USER_ID);
     expect(mockedUnlinkUserPrivyDid).toHaveBeenCalledWith(USER_ID);
+  });
+
+  // The claim's coins have left the off-chain balance, and are minted to the linked wallet.
+  it.each([
+    ["while a claim is in flight", "pending", 409, "pending_claim"],
+    ["when the claims cannot be read", "unreadable", 503, "pending_claim_check_failed"],
+  ] as const)("keeps the wallet linked %s", async (_when, state, status, code) => {
+    mockedAuth.mockResolvedValueOnce({ user: { id: USER_ID } });
+    mockedPendingClaimState.mockResolvedValue(state);
+
+    const res = await DELETE();
+
+    expect(res.status).toBe(status);
+    expect(await res.json()).toMatchObject({ success: false, code });
+    expect(mockedUnlinkUserPrivyDid).not.toHaveBeenCalled();
   });
 });

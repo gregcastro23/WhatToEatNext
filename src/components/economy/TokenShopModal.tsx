@@ -16,11 +16,16 @@ const TOKEN_CONFIG = {
   substance: { symbol: "🝉", color: "text-fuchsia-300" },
 } as const;
 
+type ShopItem = ShopResponse["items"][number];
+
 export default function TokenShopModal() {
   const [open, setOpen] = useState(false);
   const [loading, setLoading] = useState(false);
   const [shop, setShop] = useState<ShopResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
+  // Why the last purchase did not go through. Kept apart from `error`, which a
+  // catalog refresh clears and which replaces the item grid.
+  const [notice, setNotice] = useState<string | null>(null);
   const [purchasingSlug, setPurchasingSlug] = useState<string | null>(null);
 
   const fetchShop = useCallback(async () => {
@@ -106,15 +111,17 @@ export default function TokenShopModal() {
     };
   }, [open]);
 
-  const handlePurchase = useCallback(async (slug: string) => {
-    setPurchasingSlug(slug);
+  const handlePurchase = useCallback(async (item: ShopItem) => {
+    setPurchasingSlug(item.slug);
     setError(null);
+    setNotice(null);
     try {
       const res = await fetch("/api/economy/purchase", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ shopItemSlug: slug }),
+        // The price on screen: a live price above it is refused and re-quoted.
+        body: JSON.stringify({ shopItemSlug: item.slug, maxCost: item.liveCost }),
       });
       const payload: unknown = await res.json();
       if (res.status === 401) {
@@ -123,16 +130,17 @@ export default function TokenShopModal() {
         return;
       }
       const parsed = purchaseResponseSchema.safeParse(payload);
+      // Refresh first: a re-quoted price shows in the catalog.
+      await fetchShop();
       if (!res.ok || !parsed.success || !parsed.data.success) {
-        setError(
+        setNotice(
           parsed.success && !parsed.data.success
             ? (parsed.data.message ?? "Purchase failed")
             : "Invalid purchase response",
         );
       }
-      await fetchShop();
     } catch {
-      setError("Purchase failed");
+      setNotice("Purchase failed");
     } finally {
       setPurchasingSlug(null);
     }
@@ -201,6 +209,12 @@ export default function TokenShopModal() {
         </div>
 
         <div className="p-6 overflow-y-auto max-h-[calc(90vh-136px)]">
+          {notice && (
+            <div role="status" className="mb-4 rounded-xl border border-amber-400/30 bg-amber-900/20 px-4 py-3 text-sm text-amber-100">
+              {notice}
+            </div>
+          )}
+
           {loading && (
             <div className="text-sm text-white/60">Loading live shop...</div>
           )}
@@ -243,7 +257,7 @@ export default function TokenShopModal() {
                       {item.canAfford ? "Affordable now" : "Insufficient funds"}
                     </span>
                     <button
-                      onClick={() => { void handlePurchase(item.slug); }}
+                      onClick={() => { handlePurchase(item).catch(() => undefined); }}
                       disabled={!!purchasingSlug || !item.canAfford}
                       className="px-3.5 py-1.5 rounded-full text-xs font-bold uppercase tracking-wider bg-gradient-to-r from-amber-500 to-fuchsia-500 text-white disabled:opacity-40 disabled:cursor-not-allowed"
                     >

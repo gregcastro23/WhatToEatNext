@@ -2,6 +2,7 @@
 
 import { SPECIES_LIST, getCutsForSpecies } from "@/data/butcher/cutsCatalogue";
 import { isFabricationTicket, knifeNormalAtAngle } from "@/lib/butcher/science/butcherGame";
+import { formatButcherPortion } from "@/lib/butcher/science/butcherUnits";
 import { evaluateGrainSlice, strategyLabel } from "@/lib/butcher/science/meatPhysics";
 import { ticketCutChecks, ticketMethodCheck } from "@/lib/butcher/science/ticketChecklist";
 import type {
@@ -14,6 +15,7 @@ import type {
   SpeciesId,
 } from "@/lib/butcher/types";
 import { FabricationStepsCard, MasteryBadges, SliceCueChip } from "./BlockExtras";
+import { useButcherUnit } from "./ButcherUnitControl";
 import { LazyButcherStage } from "./LazyButcherStage";
 import { OrderScorecard } from "./OrderScorecard";
 import { ScoreMeter, TicketChecklist } from "./TicketChecklist";
@@ -52,12 +54,13 @@ function currentTargetMassG(ticket: ButcherOrderTicket, pulled: number): number 
 }
 
 function ActiveTicketCard({ ticket }: { readonly ticket: ButcherOrderTicket }): JSX.Element {
+  const unit = useButcherUnit();
   return (
     <div className="bt-ticket">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <span className="bt-label text-amber-200">Active Order Ticket · {ticket.tier.toUpperCase()}</span>
         <span className="flex flex-wrap gap-1.5">
-          <span className="bt-chip bt-num">Portion {ticket.targetMassG} g</span>
+          <span className="bt-chip bt-num">Portion {formatButcherPortion(ticket.targetMassG, unit)}</span>
           <span className="bt-chip bt-num">Grain {ticket.targetAngleDeg}°</span>
           {scoresThermal(ticket) ? <span className="bt-chip">{strategyLabel(ticket.targetMethod)} · <span className="bt-num">{ticket.targetCoreTempC} °C</span></span> : null}
         </span>
@@ -181,6 +184,7 @@ function BlockCarveControls({
   readonly liveSliceEval: GrainSliceEvaluation;
   readonly onSelectCut: (speciesId: SpeciesId, cutId: string) => void;
 }): JSX.Element {
+  const unit = useButcherUnit();
   const targetMassG = currentTargetMassG(ticket, lab.fabricationPicks.length);
   return (
     <div className="grid gap-4 sm:grid-cols-2">
@@ -194,9 +198,9 @@ function BlockCarveControls({
       </div>
       <div>
         <label htmlFor="bt-game-mass-range" className="bt-label block">
-          Portion Trim Mass ({lab.portionMassG} g vs {targetMassG} g)
+          Portion Trim Mass ({formatButcherPortion(lab.portionMassG, unit)} vs {formatButcherPortion(targetMassG, unit)})
         </label>
-        <input id="bt-game-mass-range" type="range" min={60} max={1500} step={5} value={lab.portionMassG} onChange={(e) => lab.setPortionMassG(Number(e.target.value))} className="bt-range mt-2" />
+        <input id="bt-game-mass-range" type="range" min={60} max={1500} step={5} value={lab.portionMassG} aria-valuetext={formatButcherPortion(lab.portionMassG, unit)} onChange={(e) => lab.setPortionMassG(Number(e.target.value))} className="bt-range mt-2" />
       </div>
       <div>
         <label htmlFor="bt-game-angle-range" className="bt-label block">
