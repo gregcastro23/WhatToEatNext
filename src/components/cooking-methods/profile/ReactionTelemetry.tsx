@@ -7,6 +7,10 @@
  * positions itself) and re-runs the pure per-method snapshot pipeline
  * whenever the sky moves. Pure compute — no fetches, no intervals here.
  * Degrades to em-dash placeholders if the engine throws or kinetics are null.
+ *
+ * The page is built ahead of time, and its HTML cannot know whether the sun will
+ * be up when it is opened. Every number depends on that, so the numbers wait until
+ * the context knows. The two labels depend on the method alone and show at once.
  */
 import { useMemo } from "react";
 import {
@@ -45,17 +49,18 @@ export default function ReactionTelemetry({
   methodId: string;
   method: CookingMethodData;
 }) {
-  const { planetaryPositions } = useAlchemical();
+  const { planetaryPositions, isDaytime } = useAlchemical();
 
   const snapshot: MethodAlchemicalSnapshot | null = useMemo(() => {
     try {
-      return computeMethodSnapshot(methodId, method, { planetaryPositions });
+      return computeMethodSnapshot(methodId, method, { planetaryPositions, isDaytime: isDaytime ?? true });
     } catch {
       return null;
     }
-  }, [methodId, method, planetaryPositions]);
+  }, [methodId, method, planetaryPositions, isDaytime]);
 
-  const kinetics = snapshot?.kinetics ?? null;
+  const labels = snapshot?.kinetics ?? null;
+  const readings = isDaytime === null ? null : snapshot;
 
   return (
     <div className="ma-rule border-b-0 border-t pt-5">
@@ -68,13 +73,13 @@ export default function ReactionTelemetry({
           LIVE_TELEMETRY
         </span>
         <div className="flex flex-wrap gap-2">
-          {kinetics ? (
+          {labels ? (
             <>
-              <MaChip tone={FORCE_TONES[kinetics.forceClassification] ?? "outline"}>
-                {kinetics.forceClassification}
+              <MaChip tone={FORCE_TONES[labels.forceClassification] ?? "outline"}>
+                {labels.forceClassification}
               </MaChip>
-              <MaChip tone={THERMAL_TONES[kinetics.thermalDirection] ?? "outline"}>
-                {kinetics.thermalDirection}
+              <MaChip tone={THERMAL_TONES[labels.thermalDirection] ?? "outline"}>
+                {labels.thermalDirection}
               </MaChip>
             </>
           ) : (
@@ -86,22 +91,22 @@ export default function ReactionTelemetry({
       <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
         <MaDataReadout
           label="CHARGE Q"
-          value={fmt(kinetics?.charge)}
+          value={fmt(readings?.kinetics?.charge)}
           valueClassName="text-[var(--ma-accent-soft)]"
         />
         <MaDataReadout
           label="POTENTIAL V"
-          value={fmt(kinetics?.potentialDifference)}
+          value={fmt(readings?.kinetics?.potentialDifference)}
           valueClassName="text-[var(--ma-accent-soft)]"
         />
         <MaDataReadout
           label="CURRENT I"
-          value={fmt(kinetics?.currentFlow)}
+          value={fmt(readings?.kinetics?.currentFlow)}
           valueClassName="text-[var(--ma-accent-soft)]"
         />
         <MaDataReadout
           label="POWER P"
-          value={fmt(kinetics?.power)}
+          value={fmt(readings?.kinetics?.power)}
           valueClassName="text-[var(--ma-accent-soft)]"
         />
       </div>
@@ -109,14 +114,14 @@ export default function ReactionTelemetry({
       <div className="mt-4 grid grid-cols-2 gap-4 border-t border-ma-line/30 pt-4">
         <MaDataReadout
           label="MONICA_CONSTANT"
-          value={fmt(snapshot?.monica)}
+          value={fmt(readings?.monica)}
           valueClassName="text-ma-fg"
         />
         <MaDataReadout
           label="HARMONY_INDEX"
           value={
-            snapshot && Number.isFinite(snapshot.harmony.harmonyIndex)
-              ? `${Math.round(snapshot.harmony.harmonyIndex)}%`
+            readings && Number.isFinite(readings.harmony.harmonyIndex)
+              ? `${Math.round(readings.harmony.harmonyIndex)}%`
               : "—"
           }
           valueClassName="text-ma-fg"

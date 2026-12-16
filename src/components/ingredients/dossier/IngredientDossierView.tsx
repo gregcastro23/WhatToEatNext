@@ -3,17 +3,18 @@
 /**
  * The ingredient dossier body. Its data arrives from the server page (SSR),
  * so the card, the recipes that use it and the counts are in the first HTML;
- * only the sky match and the trending strip are live on the client.
+ * only the sky match, the current month and the trending strip are live on the client.
  */
-import { useState, type JSX } from "react";
 import { CulinaryCardButton } from "@/components/ingredients/culinary/CulinaryCardButton";
 import { IngredientActions } from "@/components/ingredients/IngredientActions";
 import { ProcurementKit, type ProcurementItem } from "@/components/ui/alchm";
+import { useNowOnceMounted } from "@/hooks/useNowOnceMounted";
 import type { IngredientDossier } from "@/lib/ingredients/dossier";
 import { titleCase } from "@/lib/ingredients/dossierView";
 import { PairingsPanel, SensoryPanel, SeasonalityPanel, UsedInPanel } from "./DossierDetailPanels";
 import { IdentityPanel, SkyMatchPanel, UsagePanel } from "./DossierHeroPanels";
 import { TrendingTicker } from "./TrendingTicker";
+import type { JSX } from "react";
 
 const LAYOUT_CSS = `
   .ihero { padding: 18px 14px 40px; display: flex; flex-direction: column; gap: 22px; }
@@ -41,7 +42,7 @@ export function IngredientDossierView({
   butcherCutName?: string | null;
 }): JSX.Element {
   const { card, recipes, recipeCount } = dossier;
-  const [now] = useState(() => new Date());
+  const now = useNowOnceMounted();
   return (
     <div style={{ minHeight: "calc(100vh - 70px)", background: "var(--bg)" }}>
       <TrendingTicker />

@@ -331,6 +331,7 @@ export const EnhancedIngredientRecommender: React.FC<
 
   // Hooks
   const alchemicalContext = useAlchemical();
+  const { isDaytime } = alchemicalContext;
   const ingredientService = useMemo(() => IngredientService.getInstance(), []);
   const pantry = usePantry();
   const [pantryFeedback, setPantryFeedback] = useState<string | null>(null);
@@ -488,17 +489,16 @@ export const EnhancedIngredientRecommender: React.FC<
       filtered = filtered.filter((ing) => pantry.hasItem(ing.name));
     }
 
-    const liveAlch = deriveLiveSkyQuantities(
-      alchemicalContext.planetaryPositions,
-      alchemicalContext.isDaytime,
-    );
+    // Until the page has mounted it is not known whether the sun is up; scoring stays neutral on it.
+    const liveAlch =
+      isDaytime === null ? null : deriveLiveSkyQuantities(alchemicalContext.planetaryPositions, isDaytime);
 
     const scoringCtx = {
       currentElementals,
       ...(alchemicalContext.zodiacSign ? { zodiacSign: alchemicalContext.zodiacSign } : {}),
       ...(alchemicalContext.lunarPhase ? { lunarPhase: alchemicalContext.lunarPhase } : {}),
       planetaryPositions: alchemicalContext.planetaryPositions,
-      isDaytime: alchemicalContext.isDaytime,
+      ...(isDaytime === null ? {} : { isDaytime }),
       ...(alchemicalContext.planetaryHour ? { hourRuler: alchemicalContext.planetaryHour } : {}),
       ...(liveAlch ? { alchemical: liveAlch } : {}),
     };
@@ -544,7 +544,7 @@ export const EnhancedIngredientRecommender: React.FC<
     alchemicalContext.zodiacSign,
     alchemicalContext.lunarPhase,
     alchemicalContext.planetaryPositions,
-    alchemicalContext.isDaytime,
+    isDaytime,
     alchemicalContext.planetaryHour,
   ]);
 

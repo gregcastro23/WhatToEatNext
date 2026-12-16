@@ -16,7 +16,7 @@
 
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import React, { useMemo } from "react";
+import React from "react";
 import GenerateRecipeButton from "@/components/recipe-builder/GenerateRecipeButton";
 import QuickGenerateBar from "@/components/recipe-builder/QuickGenerateBar";
 import {
@@ -25,6 +25,7 @@ import {
 } from "@/components/recipe-builder/useRecipeGeneration";
 import { useUser } from "@/contexts/UserContext";
 import { useAstrologicalState } from "@/hooks/useAstrologicalState";
+import { useNowOnceMounted } from "@/hooks/useNowOnceMounted";
 import { currentDayOfWeek } from "@/lib/recipe-builder/generateRecommendations";
 import { createLogger } from "@/utils/logger";
 import { getPlanetaryDayCharacteristics } from "@/utils/planetaryDayRecommendations";
@@ -193,7 +194,8 @@ export default function RecipeBuilderPage(): React.JSX.Element {
   const { currentUser } = useUser();
   const generation = useRecipeGeneration();
   const { isGenerating, hasGenerated, generationError, quickGenerate } = generation;
-  const planetaryDayInfo = useMemo(() => getPlanetaryDayCharacteristics(currentDayOfWeek()), []);
+  const now = useNowOnceMounted();
+  const planetaryDay = now ? getPlanetaryDayCharacteristics(currentDayOfWeek(now)) : null;
   const isPersonalized = Boolean(currentUser?.natalChart);
 
   return (
@@ -206,7 +208,7 @@ export default function RecipeBuilderPage(): React.JSX.Element {
             quickGenerate(mealType).catch((err: unknown) => logger.error("Quick generate failed:", err));
           }}
           isGenerating={isGenerating}
-          planetaryInfo={planetaryDayInfo}
+          planetaryDay={planetaryDay}
           planetaryHour={astroState.currentPlanetaryHour}
           lunarPhase={astroState.lunarPhase}
           isPersonalized={isPersonalized}

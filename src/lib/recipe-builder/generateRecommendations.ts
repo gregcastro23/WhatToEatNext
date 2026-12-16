@@ -23,9 +23,9 @@ export const GENERATION_COST_COPY = "5 Spirit · 5 Essence";
 
 const DAYS: readonly DayOfWeek[] = [0, 1, 2, 3, 4, 5, 6];
 
-/** Today's planetary day, read from the local clock. */
-export function currentDayOfWeek(): DayOfWeek {
-  return DAYS[new Date().getDay()] ?? 0;
+/** Today's planetary day on the local calendar. */
+export function currentDayOfWeek(now: Date = new Date()): DayOfWeek {
+  return DAYS[now.getDay()] ?? 0;
 }
 
 export interface GenerationRequest {

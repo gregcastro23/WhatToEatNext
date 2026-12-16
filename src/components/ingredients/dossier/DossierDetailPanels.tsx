@@ -19,7 +19,8 @@ const DASHED_NOTE = {
   borderRadius: 8,
 };
 
-export function SeasonalityPanel({ seasons, now }: { seasons: readonly string[]; now: Date }): JSX.Element {
+/** `now` is null in the cached page, which may be opened in a later month. Until it is known, no month is marked and dashes hold its name's place. */
+export function SeasonalityPanel({ seasons, now }: { seasons: readonly string[]; now: Date | null }): JSX.Element {
   return (
     <div className="alchm-panel" style={{ padding: "20px 24px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "baseline", marginBottom: 14 }}>
@@ -30,10 +31,10 @@ export function SeasonalityPanel({ seasons, now }: { seasons: readonly string[];
           </div>
         </div>
         <span className="t-mono" style={{ fontSize: 9, color: "var(--accent)" }}>
-          MONTH · {now.toLocaleString("en-US", { month: "short" }).toUpperCase()}
+          MONTH · {now?.toLocaleString("en-US", { month: "short" }).toUpperCase() ?? "---"}
         </span>
       </div>
-      <SeasonalityChart yields={buildYieldCurve(seasons)} activeMonth={now.getMonth()} />
+      <SeasonalityChart yields={buildYieldCurve(seasons)} {...(now ? { activeMonth: now.getMonth() } : {})} />
     </div>
   );
 }

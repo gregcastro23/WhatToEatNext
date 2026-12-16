@@ -49,6 +49,8 @@ export interface MethodMomentInput {
   planetaryPositions?: Record<string, unknown> | null;
   /** Live ESMS override (e.g. from /api/alchm-quantities). */
   baseESMS?: AlchemicalQuantities | null;
+  /** Whether the sun is up over New York. Worked out from `date` when omitted. */
+  isDaytime?: boolean;
   /** Moment timestamp used for the real New York solar-altitude sect. */
   date?: Date;
   focusMode?: FocusMode;
@@ -133,7 +135,7 @@ export function computeMethodSnapshot(
     moment.baseESMS ??
     calculateAlchemicalFromPlanets(
       alchemicalPositions,
-      isCurrentSkyDiurnal(moment.date ?? new Date()),
+      moment.isDaytime ?? isCurrentSkyDiurnal(moment.date ?? new Date()),
     );
   const baseESMS: AlchemicalQuantities = {
     Spirit: live.Spirit,

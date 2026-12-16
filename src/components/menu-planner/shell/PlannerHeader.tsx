@@ -30,6 +30,7 @@ import {
 } from "lucide-react";
 import React from "react";
 import { useMenuPlanner } from "@/contexts/MenuPlannerContext";
+import { useNowOnceMounted } from "@/hooks/useNowOnceMounted";
 import ContextChips from "./ContextChips";
 import Menu from "./Menu";
 import PlanMyWeekButton from "./PlanMyWeekButton";
@@ -63,6 +64,8 @@ export default function PlannerHeader({
   const ui = usePlannerUI();
   const { state } = ui;
   const { rangeLabel, todayDayOfWeek } = useWeekDates();
+  // The planner opens on the current week. Prebuilt HTML cannot say which week that will be.
+  const weekIsKnown = useNowOnceMounted() !== null;
   const { clearWeekWithUndo } = useUndoableClear();
   const hasMeals = (currentMenu?.meals ?? []).some((m) => m.recipe);
 
@@ -195,7 +198,7 @@ export default function PlannerHeader({
             <ChevronLeft className="h-5 w-5" aria-hidden />
           </button>
           <span className="min-w-[10.5rem] text-center font-mono text-sm text-on-surface" aria-live="polite">
-            {rangeLabel}
+            {weekIsKnown ? rangeLabel : "This week"}
           </span>
           <button
             type="button"

@@ -51,6 +51,23 @@ const ELEMENT_STYLES: Record<string, ElementStyle> = {
   },
 };
 
+/** Prebuilt HTML cannot know what day it will be opened on, so it names no planet and no element. */
+const UNKNOWN_DAY_STYLE: ElementStyle = {
+  icon: "🪐",
+  badge: "border-white/10 bg-white/[0.04] text-white/60",
+  text: "text-white/50",
+  glow: "shadow-none",
+};
+
+interface PlanetaryDay {
+  planet: string;
+  element: string;
+}
+
+function styleFor(day: PlanetaryDay | null): ElementStyle {
+  return day ? (ELEMENT_STYLES[day.element] ?? DEFAULT_ELEMENT_STYLE) : UNKNOWN_DAY_STYLE;
+}
+
 function StatusPill({ icon, label, className }: { icon: string; label: string; className: string }): React.JSX.Element {
   return (
     <div className={`flex items-center gap-1.5 px-2.5 py-1 border rounded-lg ${className}`}>
@@ -63,19 +80,20 @@ function StatusPill({ icon, label, className }: { icon: string; label: string; c
 interface QuickGenerateBarProps {
   onGenerate: (mealType: MealType) => void;
   isGenerating: boolean;
-  planetaryInfo: { planet: string; element: string };
+  /** Null until the page knows what day it is. */
+  planetaryDay: PlanetaryDay | null;
   planetaryHour: string | null;
   lunarPhase: string;
   isPersonalized: boolean;
 }
 
 function CelestialTelemetry({
-  planetaryInfo,
+  planetaryDay,
   planetaryHour,
   lunarPhase,
   isPersonalized,
 }: Omit<QuickGenerateBarProps, "onGenerate" | "isGenerating">): React.JSX.Element {
-  const style = ELEMENT_STYLES[planetaryInfo.element] ?? DEFAULT_ELEMENT_STYLE;
+  const style = styleFor(planetaryDay);
   return (
     <div className="flex flex-wrap items-center gap-3">
       <div className="flex items-center gap-3">
@@ -84,14 +102,18 @@ function CelestialTelemetry({
         </span>
         <div>
           <div className="flex items-center gap-2">
-            <p className="text-sm font-semibold text-white tracking-wide">{planetaryInfo.planet} Day</p>
+            <p className="text-sm font-semibold text-white tracking-wide">
+              {planetaryDay ? `${planetaryDay.planet} Day` : "Planetary Day"}
+            </p>
             {planetaryHour && (
               <span className="t-mono text-[10px] text-white/50 px-1.5 py-0.5 rounded bg-white/[0.06] border border-white/10">
                 {planetaryHour} Hour
               </span>
             )}
           </div>
-          <p className={`text-xs font-medium ${style.text}`}>{planetaryInfo.element} Element Energy</p>
+          <p className={`text-xs font-medium ${style.text}`}>
+            {planetaryDay ? `${planetaryDay.element} Element Energy` : "Element Energy"}
+          </p>
         </div>
       </div>
       <div className="flex items-center gap-2">
@@ -107,8 +129,8 @@ function CelestialTelemetry({
 }
 
 export default function QuickGenerateBar(props: QuickGenerateBarProps): React.JSX.Element {
-  const { onGenerate, isGenerating, planetaryInfo } = props;
-  const style = ELEMENT_STYLES[planetaryInfo.element] ?? DEFAULT_ELEMENT_STYLE;
+  const { onGenerate, isGenerating, planetaryDay } = props;
+  const style = styleFor(planetaryDay);
 
   return (
     <div className={`glass-card-premium rounded-2xl p-4 sm:p-5 border border-white/10 ${style.glow} transition-all`}>

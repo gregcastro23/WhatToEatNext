@@ -46,8 +46,8 @@ export interface SauceFilterConsoleProps {
   pantryCount: number;
   currentZodiac?: string;
   planetaryHour?: string | null;
-  detectedSeason: string;
-  isDaytime: boolean;
+  detectedSeason: string | null;
+  isDaytime: boolean | null;
   hasActiveFilters: boolean;
   onResetFilters: () => void;
 }
