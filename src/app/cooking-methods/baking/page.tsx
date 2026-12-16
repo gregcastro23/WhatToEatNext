@@ -13,7 +13,7 @@ const experiments = [
   },
   {
     preset: GENOISE_SPONGE,
-    note: "Change the batter depth and compare how quickly the centre heats.",
+    note: "Change the batter depth and compare how quickly the center heats.",
   },
   {
     preset: BROWN_BUTTER_COOKIE,
@@ -65,7 +65,7 @@ export default function BakingMethodPage(): JSX.Element {
         <h1 className="mb-3 font-grimoire text-4xl text-ma-fg md:text-6xl">Baking</h1>
         <p className="mb-6 max-w-2xl font-mono text-sm leading-relaxed text-ma-fg-dim md:text-base">
           Oven heat sets the inside of a dough or batter while its surface dries and browns.
-          Track the centre and crust separately to see how a change in oven settings affects each.
+          Track the center and crust separately to see how a change in oven settings affects each.
         </p>
         <Link
           href={bakingHref("oven", DEFAULT_GOOD_ID)}

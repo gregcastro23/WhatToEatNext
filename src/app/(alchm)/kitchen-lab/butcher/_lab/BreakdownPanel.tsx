@@ -1,24 +1,25 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useId, useMemo, useState, type JSX } from "react";
+import { useId, useState, type JSX } from "react";
 import { SPECIES_LIST, getSpeciesSpec } from "@/data/butcher/cutsCatalogue";
-import { estimateFabricationSequence, type FabricationPieceEstimate } from "@/lib/butcher/science/fabricationSequenceEstimate";
+import type { CarcassFabricationView } from "@/data/butcher/fabricationWalkthroughs";
+import type { FabricationPieceEstimate } from "@/lib/butcher/science/fabricationSequenceEstimate";
 import { BUTCHER_CAMERA_FRAMINGS } from "@/lib/butcher/stage/cameraFramings";
 import { OVERLAY_COLOR_LEGEND } from "@/lib/butcher/stage/overlayLegend";
 import type { CameraFramingId, ColorOverlayMode, SpeciesId } from "@/lib/butcher/types";
-import { useButcherUnit } from "./ButcherUnitControl";
 import { CutCompareDrawer } from "./CutCompareDrawer";
 import { CutContextDeck } from "./CutContextDeck";
 import { CutSummaryStrip } from "./CutSummaryStrip";
-import { FabricationSequence, FabricationSetup, type FabricationPosition } from "./FabricationSequence";
 import { LazyButcherStage } from "./LazyButcherStage";
 import { PrimalExplorerSection } from "./PrimalExplorerSection";
-import { useBreakdownFabrication } from "./useBreakdownFabrication";
-import { useFabricationWeight } from "./useFabricationWeight";
+import type { FabricationWalkthroughSession } from "./FabricationWalkthrough";
 import type { ButcherLabState } from "./useButcherLab";
 
-const FabricationWeightBreakdown = dynamic(() => import("./FabricationWeightBreakdown").then((m) => m.FabricationWeightBreakdown));
+const FabricationWalkthroughTop = dynamic(() => import("./FabricationWalkthrough").then((m) => m.FabricationWalkthroughTop));
+const FabricationWalkthroughSection = dynamic(() => import("./FabricationWalkthrough").then((m) => m.FabricationWalkthroughSection), {
+  loading: () => <div className="bt-card text-xs text-white/50">Loading fabrication walkthrough…</div>,
+});
 
 /**
  * Tab 1 — `Breakdown` (3D/2D Anatomical Explorer & Cut Context Atlas).
@@ -171,23 +172,14 @@ function BreakdownHeading({ lab, onPlanYield, guiding, toggleGuide }: {
   );
 }
 
-function BreakdownStage({ lab, onSelect, position, inspectedCutId, inspectedPieceEstimate }: {
+function BreakdownStage({ lab, guiding, onSelect, fabrication, inspectedCutId, inspectedPieceEstimate }: {
   readonly lab: ButcherLabState;
+  readonly guiding: boolean;
   readonly onSelect: (cutId: string) => void;
-  readonly position: FabricationPosition | null;
+  readonly fabrication: CarcassFabricationView | undefined;
   readonly inspectedCutId: string | null;
   readonly inspectedPieceEstimate: FabricationPieceEstimate | undefined;
 }): JSX.Element {
-  const fabrication = useMemo(() => {
-    if (!position) return undefined;
-    const cutIds = position.sequence.steps.map((step) => step.cutId);
-    return {
-      cutIds,
-      completedCutIds: cutIds.slice(0, position.index),
-      activePlane: position.sequence.steps[position.index]?.cutPlane ?? null,
-    };
-  }, [position]);
-
   return (
     <LazyButcherStage
       speciesId={lab.speciesId}
@@ -197,11 +189,11 @@ function BreakdownStage({ lab, onSelect, position, inspectedCutId, inspectedPiec
       {...(fabrication ? { fabrication } : {})}
       inspectedCutId={inspectedCutId}
       {...(inspectedPieceEstimate ? { inspectedPieceEstimate } : {})}
-      explodeFactor={position ? 0.14 : lab.explodeFactor}
-      colorMode={position ? "anatomical" : lab.colorMode}
-      framing={position ? "butcher-block-slice" : lab.framing}
+      explodeFactor={guiding ? 0.14 : lab.explodeFactor}
+      colorMode={guiding ? "anatomical" : lab.colorMode}
+      framing={guiding ? "butcher-block-slice" : lab.framing}
       showSlicePlane={false}
-      showBoneLandmarks={!position && lab.showBoneLandmarks}
+      showBoneLandmarks={!guiding && lab.showBoneLandmarks}
       sliceAngleDeg={lab.sliceAngleDeg}
       onSelectCut={onSelect}
       onHoverCut={lab.setHoveredCutId}
@@ -225,26 +217,35 @@ function BreakdownExplorer({ lab, onSelectCut }: Pick<BreakdownPanelProps, "lab"
 
 export function BreakdownPanel(p: BreakdownPanelProps): JSX.Element {
   const { lab, onSelectSpecies, onSelectCut, onPlanYield } = p;
-  const { position, inspectedCutId, toggle, start, chooseStep, chooseCut } = useBreakdownFabrication(p);
-  const sequence = position?.sequence;
-  const { grams: startingG, text: startingWeight, update: updateWeight } = useFabricationWeight(sequence?.id, useButcherUnit());
-  const estimate = useMemo(() => sequence && startingG !== null ? estimateFabricationSequence(sequence, startingG) : null, [sequence, startingG]);
-  const inspectedPieceEstimate = estimate?.outputs.find((output): output is FabricationPieceEstimate =>
-    output.kind === "finished" && output.cutId === inspectedCutId);
+  const [guiding, setGuiding] = useState(false);
+  const [session, setSession] = useState<FabricationWalkthroughSession | null>(null);
+  const exitGuide = (): void => {
+    lab.setHoveredCutId(null);
+    setGuiding(false);
+    setSession(null);
+  };
+  const toggleGuide = (): void => {
+    if (guiding) exitGuide();
+    else setGuiding(true);
+  };
+  const activeWalkthrough = guiding && session !== null;
 
   return (
     <div className="space-y-3">
-      <BreakdownHeading lab={lab} onPlanYield={onPlanYield} guiding={position !== null} toggleGuide={toggle} />
-      {sequence ? (
-        <FabricationSetup sequence={sequence} onChange={start} startingWeight={startingWeight}
-          invalidWeight={startingWeight !== "" && !estimate} onWeightChange={updateWeight} />
-      ) : (
+      <BreakdownHeading lab={lab} onPlanYield={onPlanYield} guiding={guiding} toggleGuide={toggleGuide} />
+      {activeWalkthrough ? <FabricationWalkthroughTop session={session} /> : (
         <BreakdownToolbar speciesId={lab.speciesId} framing={lab.framing} onSelectSpecies={onSelectSpecies} onSetFraming={lab.setFraming} />
       )}
-      {estimate && sequence ? <FabricationWeightBreakdown estimate={estimate} profile={sequence.yieldProfile} /> : null}
-      <BreakdownStage lab={lab} onSelect={chooseCut} position={position} inspectedCutId={inspectedCutId} inspectedPieceEstimate={inspectedPieceEstimate} />
-      {position ? (
-        <FabricationSequence position={position} cut={lab.cut} onSelect={chooseStep} onChooseCut={chooseCut} inspectedCutId={inspectedCutId} />
+      <BreakdownStage
+        lab={lab}
+        guiding={activeWalkthrough}
+        onSelect={session ? session.chooseCut : (cutId): void => onSelectCut(lab.speciesId, cutId)}
+        fabrication={session?.fabrication}
+        inspectedCutId={session?.inspectedCutId ?? null}
+        inspectedPieceEstimate={session?.inspectedPieceEstimate}
+      />
+      {guiding ? (
+        <FabricationWalkthroughSection lab={lab} onSelectCut={onSelectCut} onSessionChange={setSession} onExit={exitGuide} />
       ) : (
         <BreakdownExplorer lab={lab} onSelectCut={onSelectCut} />
       )}
