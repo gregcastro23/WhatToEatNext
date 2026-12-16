@@ -168,7 +168,7 @@ SMTP_USER=<smtp-user>
 
 ### Admin operator console
 
-Admin-gated to `gregcastro23@gmail.com` with `role === "admin"` (`src/app/admin/layout.tsx`).
+Admin-gated to configured operator accounts (`AUTH_ADMIN_EMAIL` / `src/lib/auth/adminEmails.ts`) with `role === "admin"` (`src/app/admin/layout.tsx`).
 
 - **`/admin`** — Operational dashboard. Top-to-bottom:
   - `TodaysHighlightsPanel` — 8 tiles, 24h vs prior-24h deltas (signups, active users, onboardings, recipe activity, diary entries, token txns, agent events, sign-in failures). 5 min polling.
