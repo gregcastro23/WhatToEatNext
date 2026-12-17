@@ -21,6 +21,7 @@ import { mintEsmsClaim, minterConfigured, preflightEsmsClaimMint } from "@/lib/e
 import { _logger } from "@/lib/logger";
 import { confirmClaimMint } from "@/services/esmsClaimConfirm";
 import { holdUndebitedClaim, readClaimDebit } from "@/services/esmsClaimDebit";
+import { settleUnlinkedClaim, type UnlinkedClaimOutcome } from "@/services/esmsClaimExpire";
 import { closeClaimRefundedInLedger, recordClaimMinted } from "@/services/esmsClaimRefund";
 import { esmsOnchainClaimService, type ClaimClose, type EsmsOnchainClaim } from "@/services/esmsOnchainClaimService";
 import type { Address, Hex } from "viem";
@@ -50,9 +51,10 @@ const MIN_CONFIRM_WAIT_MS = 4_000;
 
 export interface ClaimSettlerSummary {
   scanned: number;
-  reconciled: number; // minted on-chain and recorded (before this run or after its re-send), or never debited or already refunded (closed)
+  reconciled: number; // minted on-chain and recorded (before this run or after its re-send), expired, or never debited/already refunded (closed)
   retried: number; // mint re-sent
-  held: number; // waiting for the user to link a wallet: nothing an operator can fix, so not a failure
+  held: number; // waiting for the user to link a wallet within grace period: nothing an operator can fix, so not a failure
+  expired: number; // unlinked-wallet claim past grace period that was auto-refunded
   failures: number;
   firstError?: string;
   /** Why the claims could not be listed. The run did not do its job, but no claim is known to be stuck. */
@@ -167,22 +169,39 @@ async function settleResent(
   }
 }
 
+function applyUnlinkedOutcome(outcome: UnlinkedClaimOutcome, summary: ClaimSettlerSummary): void {
+  switch (outcome.status) {
+    case "held":
+      summary.held++;
+      break;
+    case "expired":
+      summary.expired++;
+      summary.reconciled++;
+      break;
+    case "minted":
+      countMinted(summary, outcome.recorded);
+      break;
+    case "failed":
+      countFailure(summary, outcome.reason);
+      break;
+    case "skipped":
+      break;
+  }
+}
+
 /** Settle one stale claim: record what the chain and the ledger already say, or re-send its mint. */
 async function settleStaleClaim(claim: EsmsOnchainClaim, budget: ConfirmBudget, summary: ClaimSettlerSummary): Promise<void> {
   const mintedOnchain = await readEsmsClaimed(claim.claimId);
   if (!mintedOnchain && !(await mayMint(claim, summary))) return;
   if (await settledWithoutSending(claim, mintedOnchain, summary)) return;
-  // The mint is still owed. Closing a claim needs neither the minter nor the user's wallet; sending does.
-  if (!minterConfigured()) {
-    countFailure(summary, "ESMS minter not configured");
-    return;
-  }
+  // Closing or expiring an unlinked claim needs neither the minter nor a linked wallet.
   const recipient = await recipientOf(claim);
   if (!recipient) {
-    // Not a failure: no operator can link the user's wallet. The claim waits, as it does for the route,
-    // and is counted so the heartbeat shows how many do.
-    await esmsOnchainClaimService.recordError(claim.id, "The user has no linked wallet; the claim waits until one is linked");
-    summary.held++;
+    applyUnlinkedOutcome(await settleUnlinkedClaim(claim), summary);
+    return;
+  }
+  if (!minterConfigured()) {
+    countFailure(summary, "ESMS minter not configured");
     return;
   }
   const amounts = {
@@ -245,7 +264,7 @@ async function confirmSentClaims(rail: string, limit: number, summary: ClaimSett
 
 /** 1. Settle in-flight ESMS claims the request path lost track of on a specific rail. */
 export async function settleStaleClaims(rail: string, limit = 25): Promise<ClaimSettlerSummary> {
-  const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 };
+  const summary: ClaimSettlerSummary = { scanned: 0, reconciled: 0, retried: 0, held: 0, expired: 0, failures: 0 };
   if (rail.startsWith("eip155:") && !esmsOnchainConfigured()) return summary;
   if (rail.startsWith("solana:")) {
     // Solana settlement is handled by ASOL worker; WTEN does not hold Solana signing keys.

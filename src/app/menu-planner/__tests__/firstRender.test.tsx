@@ -23,13 +23,17 @@ const SUNDAY = "2026-12-20T17:00:00Z";
 
 let opened: OpenedPage;
 
-async function open(openedAt: string): Promise<OpenedPage> {
+beforeEach(() => {
+  window.localStorage.clear();
+});
+
+async function open(openedAt: string, beforeHydrate?: () => void): Promise<OpenedPage> {
   const page = (
     <UserProvider>
       <MenuPlannerPage />
     </UserProvider>
   );
-  opened = await openPrebuilt(page, { builtAt: SATURDAY, openedAt });
+  opened = await openPrebuilt(page, { builtAt: SATURDAY, openedAt, beforeHydrate });
   return opened;
 }
 
@@ -37,7 +41,10 @@ function weekSwitcher(page: ParentNode): string {
   return page.querySelector('nav[aria-label="Week"]')?.textContent ?? "";
 }
 
-afterEach(() => opened.close());
+afterEach(async () => {
+  await opened.close();
+  window.localStorage.clear();
+});
 
 it.each([
   ["at the moment it was built", SATURDAY],
@@ -65,4 +72,44 @@ it("still offers the way back from another week", async () => {
     fireEvent.click(screen.getByRole("button", { name: "This week" }));
   });
   expect(weekSwitcher(document)).toBe("Dec 20 – 26, 2026");
+});
+
+it("hydrates returning-visitor localStorage preferences and meal plan after mount without #418 errors", async () => {
+  const { html, errors } = await open(SUNDAY, () => {
+    window.localStorage.setItem(
+      "alchm-generation-preferences",
+      JSON.stringify({
+        preferredCuisines: ["Italian", "Japanese"],
+        dietaryRestrictions: ["vegetarian"],
+        maxPrepTimeMinutes: 30,
+      }),
+    );
+    window.localStorage.setItem(
+      "alchm:meal-plan:v1",
+      JSON.stringify([
+        {
+          id: "entry-1",
+          date: "2026-12-21",
+          recipeId: "recipe-1",
+          recipeName: "Risotto",
+          mealType: "dinner",
+          servings: 2,
+          addedAt: 1700000000000,
+        },
+      ]),
+    );
+  });
+
+  const prebuilt = document.createElement("div");
+  prebuilt.innerHTML = html;
+  const prebuiltChips = prebuilt.querySelector('[aria-label="Active plan settings"]')?.textContent ?? "";
+  expect(prebuiltChips).toContain("Set preferences");
+  expect(prebuiltChips).not.toContain("Italian, Japanese");
+
+  expect(errors).toEqual([]);
+  const hydratedChips = document.querySelector('[aria-label="Active plan settings"]')?.textContent ?? "";
+  expect(hydratedChips).toContain("Italian, Japanese");
+  expect(hydratedChips).toContain("vegetarian");
+  expect(hydratedChips).toContain("≤ 30 min");
+  expect(hydratedChips).toContain("Plan settings");
 });

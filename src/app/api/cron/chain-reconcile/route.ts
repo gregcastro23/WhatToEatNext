@@ -57,7 +57,7 @@ export async function GET(request: NextRequest): Promise<NextResponse> {
         current: "DEGRADED",
         severity: "warn",
         title: `${claims.failures} stuck ESMS claim(s) on ${rail} failed to settle`,
-        message: `Scanned ${claims.scanned} stale claims on ${rail}: ${claims.reconciled} reconciled, ${claims.retried} re-sent, ${claims.failures} failed.${reasonSuffix}`,
+        message: `Scanned ${claims.scanned} stale claims on ${rail}: ${claims.reconciled} reconciled (${claims.expired} expired), ${claims.retried} re-sent, ${claims.failures} failed.${reasonSuffix}`,
       });
       alerts.push("chain-claims");
     }

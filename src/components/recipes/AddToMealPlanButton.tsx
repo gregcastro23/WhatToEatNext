@@ -23,11 +23,15 @@ function todayISO(): string {
 export function AddToMealPlanButton({ recipe, servings }: Props) {
   const { addEntry, entriesForRecipe } = useMealPlan();
   const [open, setOpen] = useState(false);
-  const [date, setDate] = useState(todayISO());
+  const [date, setDate] = useState("");
   const [mealType, setMealType] = useState<string>("dinner");
   const [justAdded, setJustAdded] = useState(false);
 
   const scheduledCount = entriesForRecipe(recipe.id).length;
+
+  useEffect((): void => {
+    setDate((prev): string => prev || todayISO());
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -55,7 +59,10 @@ export function AddToMealPlanButton({ recipe, servings }: Props) {
     <>
       <button
         type="button"
-        onClick={() => setOpen(true)}
+        onClick={(): void => {
+          setDate((prev): string => prev || todayISO());
+          setOpen(true);
+        }}
         className="flex items-center gap-2 px-5 py-2.5 rounded-xl font-medium transition-all duration-200 bg-white/10/80 border border-white/10/50 text-white/80 hover:bg-amber-500/10 hover:border-amber-500/30 hover:text-amber-300"
       >
         <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
