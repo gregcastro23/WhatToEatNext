@@ -55,6 +55,40 @@ export async function acquireSendSlot(id: string, recipient: string): Promise<bo
   }
 }
 
+/**
+ * Take the exclusive lease to expire and auto-refund an unsent pending claim whose user still
+ * has no linked EVM wallet after `graceDays`. Setting `updated_at = now()` locks out concurrent
+ * `acquireSendSlot` calls for {@link CLAIM_SEND_LEASE_SECONDS} so linking a wallet mid-refund
+ * cannot trigger a simultaneous mint.
+ */
+export async function acquireUnlinkedRefundSlot(
+  id: string,
+  userId: string,
+  graceDays: number,
+): Promise<boolean> {
+  try {
+    const taken = await executeQuery(
+      `UPDATE esms_onchain_claims c
+       SET updated_at = now()
+       FROM users u
+       WHERE c.id = $1
+         AND c.user_id = $2
+         AND u.id = c.user_id
+         AND c.status = 'pending'
+         AND c.tx_hash IS NULL
+         AND c.updated_at < now() - make_interval(secs => $3::double precision)
+         AND c.created_at <= now() - make_interval(days => $4::int)
+         AND (u.wallet_address IS NULL OR u.wallet_address !~ '^0x[0-9a-fA-F]{40}$')
+       RETURNING c.id`,
+      [id, userId, CLAIM_SEND_LEASE_SECONDS, graceDays],
+    );
+    return taken.rows.length > 0;
+  } catch (err) {
+    _logger.error("[esmsOnchainClaimService] acquireUnlinkedRefundSlot failed:", err);
+    return false;
+  }
+}
+
 /** The final status a claim row must not be moved to once it holds the other one. */
 const OPPOSITE_FINAL: Readonly<Record<"minted" | "refunded", "minted" | "refunded">> = {
   minted: "refunded",

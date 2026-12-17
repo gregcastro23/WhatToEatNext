@@ -13,7 +13,7 @@ import { randomUUID } from "crypto";
 import { keccak256, toHex } from "viem";
 import { executeQuery } from "@/lib/database";
 import { _logger } from "@/lib/logger";
-import { CLAIM_SEND_LEASE_SECONDS, acquireSendSlot, closeClaim, pendingClaimState, type ClaimClose } from "@/services/esmsOnchainClaimClosing";
+import { CLAIM_SEND_LEASE_SECONDS, acquireSendSlot, acquireUnlinkedRefundSlot, closeClaim, pendingClaimState, type ClaimClose } from "@/services/esmsOnchainClaimClosing";
 import type { Hex } from "viem";
 
 export { CLAIM_SEND_LEASE_SECONDS, type ClaimClose };
@@ -291,5 +291,6 @@ export const esmsOnchainClaimService = {
   },
 
   acquireSendSlot,
+  acquireUnlinkedRefundSlot,
   pendingClaimState,
 };

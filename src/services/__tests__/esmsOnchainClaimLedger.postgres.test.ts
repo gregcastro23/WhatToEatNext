@@ -397,6 +397,46 @@ suite("the claim ledger on disposable PostgreSQL", () => {
     });
   });
 
+  describe("the right to expire and refund an unlinked claim", () => {
+    it("is granted once for an idle, unsent, unlinked claim >= 14 days old, and blocks send-slot races", async () => {
+      const claim = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5 });
+      await db().query(
+        "UPDATE esms_onchain_claims SET created_at = now() - interval '15 days' WHERE id = $1",
+        [claim.id],
+      );
+
+      await expect(esmsOnchainClaimService.acquireUnlinkedRefundSlot(claim.id, claim.userId, 14)).resolves.toBe(true);
+      await expect(esmsOnchainClaimService.acquireUnlinkedRefundSlot(claim.id, claim.userId, 14)).resolves.toBe(false);
+      await expect(esmsOnchainClaimService.acquireSendSlot(claim.id, WALLET)).resolves.toBe(false);
+    });
+
+    it("refuses claims within the 14-day grace period, with a linked EVM wallet, or with a broadcast tx_hash", async () => {
+      const withinGrace = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5 });
+      await expect(
+        esmsOnchainClaimService.acquireUnlinkedRefundSlot(withinGrace.id, withinGrace.userId, 14),
+      ).resolves.toBe(false);
+
+      const linked = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5 });
+      await db().query("UPDATE users SET wallet_address = $2 WHERE id = $1", [linked.userId, WALLET]);
+      await db().query(
+        "UPDATE esms_onchain_claims SET created_at = now() - interval '15 days' WHERE id = $1",
+        [linked.id],
+      );
+      await expect(
+        esmsOnchainClaimService.acquireUnlinkedRefundSlot(linked.id, linked.userId, 14),
+      ).resolves.toBe(false);
+
+      const sent = await newClaim({ ageSeconds: CLAIM_SEND_LEASE_SECONDS + 5, txHash: "0xsent" });
+      await db().query(
+        "UPDATE esms_onchain_claims SET created_at = now() - interval '15 days', updated_at = now() - interval '5 minutes' WHERE id = $1",
+        [sent.id],
+      );
+      await expect(
+        esmsOnchainClaimService.acquireUnlinkedRefundSlot(sent.id, sent.userId, 14),
+      ).resolves.toBe(false);
+    });
+  });
+
   describe("the wallet check", () => {
     let serial = 0;
     /** A wallet no other case uses, with letters in both cases as a checksummed address has. */

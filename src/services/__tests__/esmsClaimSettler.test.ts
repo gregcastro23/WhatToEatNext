@@ -103,7 +103,7 @@ describe("a claim that was sent and whose sender is gone", () => {
     expect(sent).toHaveBeenCalledWith({ minMinutes: CONFIRM_AFTER_MINUTES, maxMinutes: RESEND_AFTER_MINUTES }, 25, RAIL);
     expect(minted).toHaveBeenCalledWith("a1");
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
-    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 0, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 0, held: 0, expired: 0, failures: 0 });
   });
 
   it("is left alone while the chain has not minted it: it may still be mining", async () => {
@@ -114,7 +114,7 @@ describe("a claim that was sent and whose sender is gone", () => {
     expect(minted).not.toHaveBeenCalled();
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
     expect(noted).not.toHaveBeenCalled();
-    expect(summary).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, expired: 0, failures: 0 });
   });
 
   it("counts as a failure when it is minted and its refund is in the ledger: the user holds the coins twice", async () => {
@@ -137,7 +137,7 @@ describe("a claim that was sent and whose sender is gone", () => {
 
     expect(mockLogError).toHaveBeenCalledWith(expect.stringContaining("a1"), expect.anything());
     expect(minted).toHaveBeenCalledWith("a2");
-    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 0, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 0, held: 0, expired: 0, failures: 0 });
   });
 
   // Until the request that sent it is over, the claim is that request's to confirm.
@@ -159,7 +159,7 @@ describe("a worklist that cannot be read", () => {
 
     const summary = await settleStaleClaims(RAIL);
 
-    expect(summary).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, failures: 0, listError: "connection lost" });
+    expect(summary).toEqual({ scanned: 0, reconciled: 0, retried: 0, held: 0, expired: 0, failures: 0, listError: "connection lost" });
   });
 });
 
@@ -172,7 +172,7 @@ describe("a mint the sweep sends again", () => {
 
     expect(hashed).toHaveBeenCalledWith("b1", "0xresent");
     expect(minted).toHaveBeenCalledWith("b1", "0xresent");
-    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 1, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 1, reconciled: 1, retried: 1, held: 0, expired: 0, failures: 0 });
   });
 
   it("records no hash when the receipt that arrives is another transaction's and the claim is minted", async () => {
@@ -203,7 +203,7 @@ describe("a mint the sweep sends again", () => {
 
     expect(hashed).toHaveBeenCalledWith("b1", "0xresent");
     expect(minted).not.toHaveBeenCalled();
-    expect(summary).toEqual({ scanned: 1, reconciled: 0, retried: 1, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 1, reconciled: 0, retried: 1, held: 0, expired: 0, failures: 0 });
   });
 
   // Each re-send touches the row, so no query on the row's age can see this: a nonce that never
@@ -276,7 +276,7 @@ describe("the time one run waits for the mints it sends", () => {
       { hash: "0xresent", timeout: RESEND_CONFIRM_BUDGET_MS - 6_000 },
     ]);
     expect(hashed.mock.calls.map(([id]) => id)).toEqual(["d1", "d2", "d3"]);
-    expect(summary).toEqual({ scanned: 3, reconciled: 0, retried: 3, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 3, reconciled: 0, retried: 3, held: 0, expired: 0, failures: 0 });
   });
 
   // After an outage is fixed, a run re-sends many claims at once: those it had no time for are not stuck.
@@ -288,6 +288,6 @@ describe("the time one run waits for the mints it sends", () => {
 
     expect(mockWaitForTransactionReceipt).toHaveBeenCalledTimes(1);
     expect(hashed).toHaveBeenCalledWith("d2", "0xresent");
-    expect(summary).toEqual({ scanned: 2, reconciled: 0, retried: 2, held: 0, failures: 0 });
+    expect(summary).toEqual({ scanned: 2, reconciled: 0, retried: 2, held: 0, expired: 0, failures: 0 });
   });
 });

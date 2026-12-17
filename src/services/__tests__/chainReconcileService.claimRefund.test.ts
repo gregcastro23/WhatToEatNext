@@ -18,8 +18,12 @@ let currentWallet: string | null | Error = null;
 const mockExecuteQuery = jest.fn();
 const mockLogError = jest.fn();
 const mockDispatchAlert = jest.fn();
+const mockCreditDetailed = jest.fn();
 jest.mock("@/lib/database", () => ({
   executeQuery: (...args: unknown[]) => mockExecuteQuery(...args),
+}));
+jest.mock("@/services/TokenEconomyService", () => ({
+  tokenEconomy: { creditMultipleTokensDetailed: (...args: unknown[]) => mockCreditDetailed(...args) },
 }));
 jest.mock("@/services/alertService", () => ({
   dispatchAlert: (...args: unknown[]) => mockDispatchAlert(...args),
@@ -254,6 +258,11 @@ describe("settleStaleClaims and refunds", () => {
 describe("settleStaleClaims and the wallet a claim is minted to", () => {
   let noted: jest.SpyInstance;
   let slot: jest.SpyInstance;
+  let unlinkedSlot: jest.SpyInstance;
+  let refunded: jest.SpyInstance;
+  let listStale: jest.SpyInstance;
+
+  const recentCreatedAt = (): string => new Date(Date.now() - 2 * 24 * 60 * 60 * 1000).toISOString();
 
   beforeEach(() => {
     jest.clearAllMocks();
@@ -263,6 +272,7 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
     minterReady = true;
     currentWallet = null;
     mockDispatchAlert.mockResolvedValue({});
+    mockCreditDetailed.mockResolvedValue({ status: "credited", balances: null, written: 1, requested: 1 });
     mockMintEsmsClaim.mockResolvedValue("0xtx");
     mockPreflightEsmsClaimMint.mockResolvedValue({ ok: true, minterAddress: "0x1111111111111111111111111111111111111111", custody: "privy" });
     mockExecuteQuery.mockImplementation(async (sql: string) => {
@@ -275,10 +285,14 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
       return { rows: [] };
     });
     jest.spyOn(esmsOnchainClaimService, "listSentPending").mockResolvedValue([]);
-    jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([CLAIM]);
+    listStale = jest.spyOn(esmsOnchainClaimService, "listStalePending").mockResolvedValue([
+      { ...CLAIM, createdAt: recentCreatedAt() },
+    ]);
     jest.spyOn(esmsOnchainClaimService, "recordTxHash").mockResolvedValue();
+    refunded = jest.spyOn(esmsOnchainClaimService, "markRefunded").mockResolvedValue("closed");
     noted = jest.spyOn(esmsOnchainClaimService, "recordError").mockResolvedValue();
     slot = jest.spyOn(esmsOnchainClaimService, "acquireSendSlot").mockResolvedValue(true);
+    unlinkedSlot = jest.spyOn(esmsOnchainClaimService, "acquireUnlinkedRefundSlot").mockResolvedValue(true);
   });
   afterEach(() => jest.restoreAllMocks());
 
@@ -300,33 +314,61 @@ describe("settleStaleClaims and the wallet a claim is minted to", () => {
 
   // The route answers `no_wallet` and sends nothing for a user with no linked wallet. The soulbound
   // coins must not go to the wallet the user has just unlinked: they may no longer hold it, and the
-  // wallet check no longer audits it. The claim waits for a wallet, as it does for the route.
-  it("holds the claim, and sends nothing, when the user has no linked wallet now", async () => {
+  // wallet check no longer audits it. The claim waits within the 14-day grace period, then auto-refunds.
+  it("holds the claim within grace, and sends nothing, when the user has no linked wallet now", async () => {
     const summary = await settleStaleClaims("eip155:84532");
 
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
+    expect(mockCreditDetailed).not.toHaveBeenCalled();
     expect(noted).toHaveBeenCalledWith("claim-row-9", expect.stringMatching(/wallet/i));
-    // Nothing an operator can fix: the user has to link a wallet. Not a failure, so no alert; it is
-    // counted, so the heartbeat shows how many claims are waiting on a user.
-    expect(summary).toMatchObject({ scanned: 1, retried: 0, held: 1, failures: 0 });
+    expect(summary).toMatchObject({ scanned: 1, retried: 0, held: 1, expired: 0, failures: 0 });
   });
 
-  it("holds the claim when the user's stored wallet is not an address", async () => {
+  it("holds the claim within grace when the user's stored wallet is not an address", async () => {
     currentWallet = "not-an-address";
 
     const summary = await settleStaleClaims("eip155:84532");
 
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
-    expect(summary).toMatchObject({ retried: 0, held: 1, failures: 0 });
+    expect(summary).toMatchObject({ retried: 0, held: 1, expired: 0, failures: 0 });
   });
 
-  it("holds the claim when the user's wallet is now on another network's format", async () => {
+  it("holds the claim within grace when the user's wallet is now on another network's format", async () => {
     currentWallet = "So11111111111111111111111111111111111111112";
 
     const summary = await settleStaleClaims("eip155:84532");
 
     expect(mockMintEsmsClaim).not.toHaveBeenCalled();
-    expect(summary).toMatchObject({ retried: 0, failures: 0 });
+    expect(summary).toMatchObject({ retried: 0, held: 1, expired: 0, failures: 0 });
+  });
+
+  it("auto-refunds an unsent claim past 14 days with no linked wallet, even when minter is not configured", async () => {
+    minterReady = false;
+    listStale.mockResolvedValue([CLAIM]);
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(unlinkedSlot).toHaveBeenCalledWith("claim-row-9", "user-9", 14);
+    expect(mockCreditDetailed).toHaveBeenCalledWith(
+      "user-9",
+      expect.any(Array),
+      "onchain_claim_refund",
+      expect.objectContaining({ idempotencyKey: "onchain_claim_refund:claim-row-9" }),
+    );
+    expect(refunded).toHaveBeenCalledWith("claim-row-9", expect.stringContaining("14 days"));
+    expect(summary).toMatchObject({ scanned: 1, reconciled: 1, retried: 0, held: 0, expired: 1, failures: 0 });
+  });
+
+  it("fails without auto-refunding an unlinked claim past 14 days that has a prior tx_hash", async () => {
+    listStale.mockResolvedValue([{ ...CLAIM, txHash: "0xprior" }]);
+
+    const summary = await settleStaleClaims("eip155:84532");
+
+    expect(unlinkedSlot).not.toHaveBeenCalled();
+    expect(mockCreditDetailed).not.toHaveBeenCalled();
+    expect(refunded).not.toHaveBeenCalled();
+    expect(summary).toMatchObject({ scanned: 1, reconciled: 0, expired: 0, failures: 1 });
+    expect(summary.firstError).toContain("0xprior");
   });
 
   it("sends nothing, and counts a failure, when the wallet lookup fails", async () => {

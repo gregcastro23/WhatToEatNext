@@ -43,7 +43,11 @@ function recordStaleAttributes(errors: string[]): jest.SpyInstance {
 /** Build `page` at `builtAt` into an empty document, then open it at `openedAt`. Close it after the test. */
 export async function openPrebuilt(
   page: ReactElement,
-  { builtAt, openedAt }: { builtAt: string; openedAt: string },
+  {
+    builtAt,
+    openedAt,
+    beforeHydrate,
+  }: { builtAt: string; openedAt: string; beforeHydrate?: () => void },
 ): Promise<OpenedPage> {
   setClock(builtAt);
   const html = renderToString(page);
@@ -51,6 +55,7 @@ export async function openPrebuilt(
   container.innerHTML = html;
   document.body.replaceChildren(container);
 
+  beforeHydrate?.();
   setClock(openedAt);
   const errors: string[] = [];
   const consoleError = recordStaleAttributes(errors);

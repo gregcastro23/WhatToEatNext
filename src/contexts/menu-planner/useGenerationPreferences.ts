@@ -10,7 +10,7 @@
  * @file src/contexts/menu-planner/useGenerationPreferences.ts
  */
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type {
   FlavorPreference,
   GenerationPreferences,
@@ -160,6 +160,14 @@ function writeStorage(prefs: GenerationPreferences): void {
   }
 }
 
+function clearStorage(): void {
+  try {
+    localStorage.removeItem(STORAGE_KEY);
+  } catch {
+    // localStorage may be unavailable
+  }
+}
+
 export interface UseGenerationPreferencesReturn {
   generationPreferences: GenerationPreferences;
   setGenerationPreferences: (prefs: GenerationPreferences) => void;
@@ -170,20 +178,32 @@ export interface UseGenerationPreferencesReturn {
   resetGenerationPreferences: () => void;
 }
 
+function readStoredPreferences(): GenerationPreferences | null {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if (!saved) return null;
+    const parsed: unknown = JSON.parse(saved);
+    return parseStoredGenerationPreferences(parsed);
+  } catch {
+    return null;
+  }
+}
+
 export function useGenerationPreferences(): UseGenerationPreferencesReturn {
-  const [generationPreferences, setRaw] = useState<GenerationPreferences>(() => {
-    if (typeof window === "undefined") return DEFAULT_GENERATION_PREFERENCES;
-    try {
-      const saved = localStorage.getItem(STORAGE_KEY);
-      if (!saved) return DEFAULT_GENERATION_PREFERENCES;
-      const parsed: unknown = JSON.parse(saved);
-      return parseStoredGenerationPreferences(parsed);
-    } catch {
-      return DEFAULT_GENERATION_PREFERENCES;
-    }
-  });
+  const [generationPreferences, setRaw] = useState<GenerationPreferences>(
+    DEFAULT_GENERATION_PREFERENCES,
+  );
+  const mutatedRef = useRef(false);
+
+  // Defer localStorage read until mount so returning visitors match prebuilt SSR HTML.
+  useEffect(() => {
+    if (mutatedRef.current) return;
+    const stored = readStoredPreferences();
+    if (stored) setRaw(stored);
+  }, []);
 
   const setGenerationPreferences = useCallback((prefs: GenerationPreferences) => {
+    mutatedRef.current = true;
     setRaw(prefs);
     writeStorage(prefs);
   }, []);
@@ -193,6 +213,7 @@ export function useGenerationPreferences(): UseGenerationPreferencesReturn {
       key: K,
       value: GenerationPreferences[K],
     ) => {
+      mutatedRef.current = true;
       setRaw((prev) => {
         const updated = { ...prev, [key]: value };
         writeStorage(updated);
@@ -203,12 +224,9 @@ export function useGenerationPreferences(): UseGenerationPreferencesReturn {
   );
 
   const resetGenerationPreferences = useCallback(() => {
+    mutatedRef.current = true;
     setRaw(DEFAULT_GENERATION_PREFERENCES);
-    try {
-      localStorage.removeItem(STORAGE_KEY);
-    } catch {
-      // localStorage may be unavailable
-    }
+    clearStorage();
   }, []);
 
   return {

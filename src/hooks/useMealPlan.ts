@@ -26,21 +26,48 @@ export interface MealPlanEntry {
 type Listener = (plan: MealPlanEntry[]) => void;
 const listeners = new Set<Listener>();
 let cached: MealPlanEntry[] | null = null;
+let cachedSource: "local" | "remote" | null = null;
+
+function isPlainRecord(val: unknown): val is Record<string, unknown> {
+  return typeof val === "object" && val !== null && !Array.isArray(val);
+}
+
+function isMealPlanEntry(val: unknown): val is MealPlanEntry {
+  if (!isPlainRecord(val)) return false;
+  return (
+    typeof val.id === "string" &&
+    typeof val.date === "string" &&
+    typeof val.recipeId === "string" &&
+    typeof val.addedAt === "number" &&
+    Number.isFinite(val.addedAt) &&
+    (val.recipeName === undefined || typeof val.recipeName === "string") &&
+    (val.mealType === undefined || typeof val.mealType === "string") &&
+    (val.servings === undefined ||
+      (typeof val.servings === "number" && Number.isFinite(val.servings)))
+  );
+}
+
+function parseLocalEntries(raw: string): MealPlanEntry[] {
+  const parsed: unknown = JSON.parse(raw);
+  return Array.isArray(parsed) ? parsed.filter(isMealPlanEntry) : [];
+}
 
 function readLocal(): MealPlanEntry[] {
   if (typeof window === "undefined") return [];
-  if (cached !== null) return cached;
+  if (cachedSource === "remote" && cached !== null) return cached;
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
-    cached = raw ? (JSON.parse(raw) as MealPlanEntry[]) : [];
+    cached = raw ? parseLocalEntries(raw) : [];
   } catch {
     cached = [];
   }
+  cachedSource = "local";
   return cached;
 }
 
 function writeLocal(next: MealPlanEntry[]): void {
   cached = next;
+  cachedSource = "local";
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
   } catch (err) {
@@ -51,6 +78,7 @@ function writeLocal(next: MealPlanEntry[]): void {
 
 function clearLocal(): void {
   cached = [];
+  cachedSource = "local";
   try {
     window.localStorage.removeItem(STORAGE_KEY);
   } catch {
@@ -73,16 +101,18 @@ export function useMealPlan(): UseMealPlanReturn {
   const userKey = user?.id ?? user?.email ?? "";
   const isAuthed = status === "authenticated";
 
-  const [plan, setPlan] = useState<MealPlanEntry[]>(() => readLocal());
+  const [plan, setPlan] = useState<MealPlanEntry[]>([]);
   const syncRan = useRef(false);
 
-  // Listener registration + cross-tab sync
+  // Hydrate from localStorage after mount (SSR-safe) + cross-tab sync
   useEffect(() => {
+    setPlan(readLocal());
     const listener: Listener = (next) => { setPlan(next); };
     listeners.add(listener);
     const onStorage = (e: StorageEvent): void => {
       if (e.key === STORAGE_KEY) {
         cached = null;
+        cachedSource = null;
         setPlan(readLocal());
       }
     };
@@ -149,6 +179,7 @@ export function useMealPlan(): UseMealPlanReturn {
           // Remote is source of truth when authed. Mirror into cache for
           // instant render, but do NOT persist to localStorage — we cleared it.
           cached = parsed.data.entries;
+          cachedSource = "remote";
           listeners.forEach((l) => {
             if (cached) l(cached);
           });

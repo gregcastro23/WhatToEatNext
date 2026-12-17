@@ -8,11 +8,11 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2297,
+    "total": 2296,
     "asAny": 0,
     "chained": 72,
-    "single": 2225,
-    "production": 1753,
+    "single": 2224,
+    "production": 1752,
     "test": 544,
     "asConst": 618,
     "nonNull": 529
