@@ -84,14 +84,14 @@ describe("cuisineScoringEngine overhaul", () => {
 
     expect(first.scoredCuisines).toEqual(second.scoredCuisines);
     expect(first.scoredCuisines).toHaveLength(15);
-    expect(first.filterSummary.totalPublicRecipes).toBe(578);
+    expect(first.filterSummary.totalPublicRecipes).toBe(678);
 
     const names = first.scoredCuisines.map((c) => c.cuisine);
     expect(names).not.toContain("HSCA");
     expect(names).not.toContain("hsca");
 
     const indian = first.scoredCuisines.find((c) => c.cuisine === "Indian");
-    expect(indian?.totalRecipeCount).toBe(39);
+    expect(indian?.totalRecipeCount).toBe(45);
 
     const scores = first.scoredCuisines.map((c) => c.overallScore);
     const spread = Math.max(...scores) - Math.min(...scores);

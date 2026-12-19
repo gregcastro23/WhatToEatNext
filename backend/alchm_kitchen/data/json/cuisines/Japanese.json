@@ -1,10 +1,10 @@
 {
   "name": "Japanese",
   "elementalProperties": {
-    "Fire": 0.2522,
-    "Water": 0.3111,
-    "Earth": 0.2944,
-    "Air": 0.1422
+    "Fire": 0.2521,
+    "Water": 0.3073,
+    "Earth": 0.295,
+    "Air": 0.1456
   },
   "description": "Precision and seasonality with a focus on umami and fresh seafood.",
   "imageUrl": "/images/cuisines/japanese.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 45
+    "recipes": 52
   }
 }

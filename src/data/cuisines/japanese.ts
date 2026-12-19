@@ -548,7 +548,330 @@ export const japanese: Cuisine = {
             }
           ]
         },
-      ],
+                    {
+                      "id": "japanese-lunch-all-california-roll",
+                      "name": "California Roll",
+                      "description": "Classic inside-out sushi roll (uramaki) wrapping seasoned short-grain rice around creamy avocado, crisp cucumber, and sweet crab, dusted with toasted sesame seeds.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 30,
+                        "cookTimeMinutes": 20,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "cups",
+                          "name": "short-grain white rice",
+                          "notes": "Japanese sushi rice, rinsed until water runs nearly clear."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "For seasoning the warm rice."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "granulated sugar",
+                          "notes": "Dissolved into the rice vinegar."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "tsp",
+                          "name": "kosher salt",
+                          "notes": "Dissolved into the rice vinegar."
+                        },
+                        {
+                          "amount": 8,
+                          "unit": "oz",
+                          "name": "crab",
+                          "notes": "Cooked sweet crab meat, gently flaked and lightly dressed."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "mayonnaise",
+                          "notes": "Binds the crab delicately."
+                        },
+                        {
+                          "amount": 5,
+                          "unit": "oz",
+                          "name": "avocado",
+                          "notes": "Ripe but firm, sliced lengthwise."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "oz",
+                          "name": "cucumber",
+                          "notes": "Seeded and cut into crisp matchsticks."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "oz",
+                          "name": "nori seaweed",
+                          "notes": "4 half-sheets toasted nori."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted, for coating the outside."
+                        },
+                        {
+                          "amount": 1.75,
+                          "unit": "cups",
+                          "name": "water",
+                          "notes": "For cooking sushi rice."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Cook sushi rice. Combine rinsed rice and water in a lidded pot; bring to a boil, reduce to lowest simmer 15 minutes, then rest off heat 10 minutes covered.",
+                        "Step 2: Season rice. Warm rice vinegar, sugar, and salt until dissolved. Fan cooked rice in a wide bowl while cutting the seasoning gently through it until glossy and lukewarm.",
+                        "Step 3: Prep fillings. Gently fold crab with mayonnaise. Slice avocado and cucumber into neat batons.",
+                        "Step 4: Roll inside-out. Wrap a bamboo mat in plastic wrap. Lay a half-sheet of nori rough-side up, press 3/4 cup seasoned rice evenly over it with damp hands, and scatter with toasted sesame seeds. Flip nori rice-side down.",
+                        "Step 5: Fill and tighten. Arrange crab, avocado, and cucumber in a neat strip along the bottom third. Roll forward tightly with the mat, tucking ingredients in as you go, and press firmly to square off.",
+                        "Step 6: Slice each roll into 8 clean pieces with a damp sharp knife and serve with soy sauce and pickled ginger."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "appetizer",
+                          "dinner"
+                        ],
+                        "cookingMethods": [
+                          "simmering",
+                          "raw"
+                        ]
+                      },
+                      "allergens": [
+                        "shellfish",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.15,
+                        "Water": 0.3682,
+                        "Earth": 0.3091,
+                        "Air": 0.1727
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Moon",
+                          "Neptune"
+                        ],
+                        "signs": [
+                          "Cancer",
+                          "Pisces"
+                        ],
+                        "lunarPhases": [
+                          "First Quarter"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 523,
+                        "proteinG": 20,
+                        "carbsG": 84,
+                        "fatG": 12,
+                        "fiberG": 5
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 1.78,
+                        "Essence": 3.23,
+                        "Matter": 4.13,
+                        "Substance": 3.89
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0218,
+                        "entropy": 0.2841,
+                        "reactivity": 1.4677,
+                        "gregsEnergy": -0.3952,
+                        "kalchm": 0.0018,
+                        "monica": -0.0425
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "crab",
+                          "substituteOptions": [
+                            "cooked shrimp",
+                            "marinated roasted red pepper for vegetarian"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "japanese-lunch-all-spicy-tuna-roll",
+                      "name": "Spicy Tuna Roll",
+                      "description": "Sushi-bar favorite pairing finely minced tuna dressed in creamy chili-sesame mayonnaise with crisp cucumber, seasoned sushi rice, toasted nori, and sesame seeds.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 30,
+                        "cookTimeMinutes": 20,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Medium",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 10,
+                          "unit": "oz",
+                          "name": "canned tuna",
+                          "notes": "Sushi-grade raw tuna preferred where available; drained albacore works for cooked home rolls."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "cups",
+                          "name": "short-grain white rice",
+                          "notes": "Japanese sushi rice, rinsed well."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "For seasoning sushi rice."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "granulated sugar",
+                          "notes": "Dissolved into vinegar."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "tsp",
+                          "name": "kosher salt",
+                          "notes": "For rice seasoning."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "mayonnaise",
+                          "notes": "Rich creamy base."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "hot sauce",
+                          "notes": "Sriracha or chili sauce for vibrant heat."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted sesame oil deepens flavor."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "oz",
+                          "name": "cucumber",
+                          "notes": "Seeded, cut into thin sticks."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Finely sliced into the tuna mix."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "oz",
+                          "name": "nori seaweed",
+                          "notes": "4 half-sheets toasted nori."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 1.75,
+                          "unit": "cups",
+                          "name": "water",
+                          "notes": "For cooking rice."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Cook and season sushi rice. Boil rinsed rice and water, cover, and simmer on lowest heat 15 minutes; rest 10 minutes. Fold in warmed rice vinegar, sugar, and salt while fanning until lukewarm.",
+                        "Step 2: Mix spicy tuna. Flake or finely mince tuna and fold with mayonnaise, hot sauce, toasted sesame oil, and finely sliced scallions. Adjust heat to taste.",
+                        "Step 3: Assemble inside-out roll. Place nori rough-side up on a plastic-wrapped sushi mat. Spread 3/4 cup seasoned rice evenly, sprinkle with toasted sesame seeds, and flip nori over.",
+                        "Step 4: Fill and roll. Lay cucumber sticks and a line of spicy tuna along the bottom third. Roll tightly into a cylinder using the mat and press gently to shape.",
+                        "Step 5: Slice into 8 clean pieces with a wet knife and serve immediately with soy sauce."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "dinner",
+                          "appetizer"
+                        ],
+                        "cookingMethods": [
+                          "simmering",
+                          "raw"
+                        ]
+                      },
+                      "allergens": [
+                        "fish",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.1808,
+                        "Water": 0.3231,
+                        "Earth": 0.3038,
+                        "Air": 0.1923
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Moon",
+                          "Neptune"
+                        ],
+                        "signs": [
+                          "Cancer",
+                          "Pisces"
+                        ],
+                        "lunarPhases": [
+                          "First Quarter"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 589,
+                        "proteinG": 36,
+                        "carbsG": 83,
+                        "fatG": 12,
+                        "fiberG": 3
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 2.82,
+                        "Essence": 4.19,
+                        "Matter": 5.3,
+                        "Substance": 4.89
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0346,
+                        "entropy": 0.312,
+                        "reactivity": 1.5793,
+                        "gregsEnergy": -0.4582,
+                        "kalchm": 0.0005,
+                        "monica": -0.0378
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "canned tuna",
+                          "substituteOptions": [
+                            "fresh sushi-grade tuna",
+                            "cooked salmon"
+                          ]
+                        }
+                      ]
+                    }
+        ],
       summer: [
         {
           "name": "Authentic Hiyashi Chuka (Cold Ramen)",
@@ -3175,7 +3498,819 @@ export const japanese: Cuisine = {
           substitutions: [{"originalIngredient":"thinly sliced beef","substituteOptions":["pork belly (more traditional in Osaka)","chicken thigh"]},{"originalIngredient":"shirataki noodles","substituteOptions":["snap peas","green beans"]}],
             nutritionPerServing: {"calories":207,"proteinG":17,"carbsG":4,"fatG":13,"fiberG":1,"sodiumMg":50,"sugarG":2,"vitamins":["Vitamin B12","Vitamin B6","Niacin","Riboflavin","Thiamin","Vitamin C","Folate","Vitamin A","Vitamin K"],"minerals":["Zinc","Iron","Phosphorus","Selenium","Magnesium","Potassium","Manganese"]}
         },
-      ],
+                    {
+                      "id": "japanese-dinner-all-chicken-teriyaki",
+                      "name": "Chicken Teriyaki",
+                      "description": "Skin-on or boneless chicken seared golden and basted in a shimmering homemade tare glaze of soy sauce, mirin, sake, and sugar until lacquered and richly caramelized.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 10,
+                        "cookTimeMinutes": 18,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "chicken",
+                          "notes": "Boneless skinless chicken thighs for juiciness, patted dry."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "soy sauce",
+                          "notes": "Traditional Japanese brewed shoyu."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "mirin",
+                          "notes": "Sweet rice wine gives teriyaki its mirror gloss."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sake",
+                          "notes": "Tenderizes and rounds out the glaze."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "granulated sugar",
+                          "notes": "Helps the tare caramelize onto the chicken."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Grated, adds bright lift."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For pan-searing."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted, for garnish."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk the tare sauce. Combine soy sauce, mirin, sake, sugar, grated ginger, and garlic until sugar dissolves.",
+                        "Step 2: Sear the chicken. Heat oil in a large skillet over medium-high heat. Place chicken thighs smooth-side down and sear 5 to 6 minutes undisturbed until deeply browned. Flip and sear 4 minutes more until nearly cooked through.",
+                        "Step 3: Deglaze and reduce. Wipe away excess grease, pour in the tare mixture, and simmer over medium heat 3 to 4 minutes, spooning the bubbling glaze repeatedly over the chicken until thick, syrupy, and glossy and internal temperature hits 165°F (74°C).",
+                        "Step 4: Rest and slice. Transfer chicken to a cutting board and let rest 3 minutes so juices redistribute before slicing cleanly into neat strips.",
+                        "Step 5: Plate and garnish. Arrange over steamed short-grain rice, spoon remaining pan glaze over top, and finish with toasted sesame seeds and sliced scallions."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "pan-frying",
+                          "simmering"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.325,
+                        "Water": 0.215,
+                        "Earth": 0.28,
+                        "Air": 0.18
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 382,
+                        "proteinG": 51,
+                        "carbsG": 17,
+                        "fatG": 10,
+                        "fiberG": 1
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.52,
+                        "Essence": 3.61,
+                        "Matter": 3.47,
+                        "Substance": 3.36
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.1011,
+                        "entropy": 0.4151,
+                        "reactivity": 2.6237,
+                        "gregsEnergy": -0.9879,
+                        "kalchm": 1.9633,
+                        "monica": 0.5581
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "sake",
+                          "substituteOptions": [
+                            "dry sherry",
+                            "water"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "granulated sugar",
+                          "substituteOptions": [
+                            "honey",
+                            "brown sugar"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "japanese-dinner-all-chicken-katsu-curry",
+                      "name": "Chicken Katsu Curry",
+                      "description": "Crisp panko-crusted chicken cutlets sliced over fluffy short-grain white rice and bathed in a velvety, mildly spiced Japanese curry sauce thickened with savory curry roux, carrots, onions, and potatoes.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 35,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "chicken breast",
+                          "notes": "Butterflied into 4 even cutlets, pounded 1/2 inch thick."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "panko breadcrumbs",
+                          "notes": "Japanese coarse flakes for maximum crunch."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "all-purpose flour",
+                          "notes": "For the first dredging step."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Beaten with 1 tbsp water."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "medium",
+                          "name": "yellow onion",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 1.25,
+                          "unit": "cups",
+                          "name": "carrots",
+                          "notes": "Cut into bite-sized chunks (rangiri)."
+                        },
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "yukon gold potatoes",
+                          "notes": "Peeled and cubed."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cups",
+                          "name": "chicken broth",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "oz",
+                          "name": "curry roux",
+                          "notes": "Japanese curry roux blocks (about half a standard box)."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Deepens the curry umami."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "cups",
+                          "name": "short-grain white rice",
+                          "notes": "Cooked separately for serving."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For frying the cutlets."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Simmer the curry base. Sauté sliced onion in 1 tbsp oil over medium heat 8 minutes until sweet and golden. Add garlic, ginger, carrots, and potatoes for 2 minutes, then pour in chicken broth. Bring to a boil, skim foam, and simmer 15 minutes until vegetables are tender.",
+                        "Step 2: Melt the curry roux. Turn heat to low. Break curry roux into the hot broth and stir until completely dissolved and thick. Stir in soy sauce and simmer gently 5 minutes more.",
+                        "Step 3: Bread the chicken. Season cutlets with salt and pepper. Dredge in flour, dip in beaten egg, and press firmly into panko breadcrumbs.",
+                        "Step 4: Fry katsu. Heat remaining oil in a heavy skillet to 340°F (170°C). Fry cutlets 3 to 4 minutes per side until deeply golden brown and 165°F (74°C) internally. Rest on a wire rack 3 minutes before slicing into strips.",
+                        "Step 5: Plate generously. Mound steamed short-grain rice on one side of each plate, ladle rich curry onto the other, and lay sliced crispy katsu neatly across the seam."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "simmering"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "egg",
+                        "soy"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2536,
+                        "Water": 0.2643,
+                        "Earth": 0.3143,
+                        "Air": 0.1678
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 1248,
+                        "proteinG": 76,
+                        "carbsG": 166,
+                        "fatG": 31,
+                        "fiberG": 8
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.25,
+                        "Essence": 4.72,
+                        "Matter": 5.88,
+                        "Substance": 5.56
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0634,
+                        "entropy": 0.3927,
+                        "reactivity": 1.8613,
+                        "gregsEnergy": -0.6675,
+                        "kalchm": 0.0015,
+                        "monica": -0.0553
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "chicken breast",
+                          "substituteOptions": [
+                            "boneless pork loin chops",
+                            "firm tofu slabs"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "curry roux",
+                          "substituteOptions": [
+                            "butter-flour roux whisked with curry powder and garam masala"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "japanese-dinner-all-teriyaki-salmon",
+                      "name": "Teriyaki Salmon",
+                      "description": "Crisp-skinned salmon fillets glazed to a jewel-like sheen in a quick reduction of soy sauce, mirin, sake, ginger, and honey, served with steamed rice and toasted sesame seeds.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 10,
+                        "cookTimeMinutes": 12,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "salmon",
+                          "notes": "Four 6-oz skin-on fillets, patted completely dry."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Brewed Japanese shoyu."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "mirin",
+                          "notes": "Delivers sweetness and mirror glaze."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sake",
+                          "notes": "Balances the richness of salmon."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "honey",
+                          "notes": "Promotes quick lacquering."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "clove",
+                          "name": "garlic",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For searing."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk the glaze. Stir together soy sauce, mirin, sake, honey, ginger, and garlic in a small bowl.",
+                        "Step 2: Crisp the skin. Season salmon lightly with salt. Heat oil in a skillet over medium-high heat. Lay fillets skin-side down, press gently for 15 seconds to keep flat, and sear 4 minutes until skin is crackling crisp.",
+                        "Step 3: Glaze and finish. Flip salmon, sear 1 minute, then pour the teriyaki sauce around the fish. Baste continuously as it bubbles and reduces to a glossy syrup (about 2 minutes) until salmon reaches 125°F to 130°F (52°C to 54°C) for silky medium.",
+                        "Step 4: Rest briefly off heat. Let the salmon rest 2 minutes in the warm pan glaze so it stays moist and glossy.",
+                        "Step 5: Plate and garnish. Transfer salmon to plates over steamed rice, spoon extra glaze over top, and scatter with toasted sesame seeds and scallions."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "pan-frying",
+                          "simmering"
+                        ]
+                      },
+                      "allergens": [
+                        "fish",
+                        "soy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.31,
+                        "Water": 0.27,
+                        "Earth": 0.265,
+                        "Air": 0.155
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 509,
+                        "proteinG": 46,
+                        "carbsG": 12,
+                        "fatG": 28,
+                        "fiberG": 1
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.52,
+                        "Essence": 4.01,
+                        "Matter": 3.39,
+                        "Substance": 3.33
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0957,
+                        "entropy": 0.3748,
+                        "reactivity": 2.9757,
+                        "gregsEnergy": -1.0196,
+                        "kalchm": 6.3874,
+                        "monica": 0.1848
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "honey",
+                          "substituteOptions": [
+                            "brown sugar",
+                            "granulated sugar"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "sake",
+                          "substituteOptions": [
+                            "dry white wine",
+                            "water"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "japanese-dinner-all-yaki-udon",
+                      "name": "Yaki Udon",
+                      "description": "Thick, pillowy Japanese udon noodles stir-fried with sliced pork or chicken, shiitake mushrooms, crisp cabbage, carrots, and scallions in a smoky, savory soy-mirin-oyster glaze.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 15,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 16,
+                          "unit": "oz",
+                          "name": "udon noodles",
+                          "notes": "Vacuum-packed cooked sanuki udon noodles, warmed briefly to loosen."
+                        },
+                        {
+                          "amount": 10,
+                          "unit": "oz",
+                          "name": "pork",
+                          "notes": "Thinly sliced pork belly or shoulder."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cups",
+                          "name": "cabbage",
+                          "notes": "Cut into 1.5-inch squares."
+                        },
+                        {
+                          "amount": 6,
+                          "unit": "oz",
+                          "name": "shiitake mushrooms",
+                          "notes": "Sliced thickly."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Thinly sliced on the diagonal."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 2-inch pieces."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Balanced savory base."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "mirin",
+                          "notes": "Adds gentle sweetness and sheen."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Deepens umami."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Finished off heat."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For wok searing."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Loosen udon noodles. Soak packaged udon in hot tap water for 2 minutes, then drain gently without breaking strands.",
+                        "Step 2: Whisk sauce. Combine soy sauce, mirin, and oyster sauce in a small bowl.",
+                        "Step 3: Sear pork. Heat vegetable oil in a large skillet or wok over high heat. Sear pork 3 minutes until browned and crisp at edges; push aside.",
+                        "Step 4: Cook vegetables. Add shiitake mushrooms, carrots, cabbage, and garlic; stir-fry 3 minutes until edges blister lightly.",
+                        "Step 5: Toss with udon. Add drained udon noodles and pour in the sauce. Toss over high heat 2 minutes until noodles are glazed and lightly caramelized. Fold in scallions and drizzle sesame oil before serving."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "noodles"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.25,
+                        "Water": 0.275,
+                        "Earth": 0.3208,
+                        "Air": 0.1542
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 407,
+                        "proteinG": 27,
+                        "carbsG": 41,
+                        "fatG": 15,
+                        "fiberG": 5
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.58,
+                        "Essence": 4.36,
+                        "Matter": 4.89,
+                        "Substance": 4.48
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0614,
+                        "entropy": 0.3401,
+                        "reactivity": 1.9173,
+                        "gregsEnergy": -0.5907,
+                        "kalchm": 0.0304,
+                        "monica": -0.0882
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "pork",
+                          "substituteOptions": [
+                            "chicken thigh",
+                            "firm tofu"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "oyster sauce",
+                          "substituteOptions": [
+                            "worcestershire sauce"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "japanese-dinner-all-pork-shogayaki",
+                      "name": "Pork Shogayaki",
+                      "description": "Beloved Japanese weeknight classic of paper-thin pork slices quickly seared with sweet onions and lacquered in a punchy freshly grated ginger, soy sauce, mirin, and sake glaze.",
+                      "details": {
+                        "cuisine": "Japanese",
+                        "prepTimeMinutes": 15,
+                        "cookTimeMinutes": 10,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.25,
+                          "unit": "lbs",
+                          "name": "pork",
+                          "notes": "Thinly sliced pork loin or shoulder (shogayaki cut)."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Finely grated with all its aromatic juice."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "medium",
+                          "name": "yellow onion",
+                          "notes": "Thinly sliced into half-moons."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Japanese shoyu."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "mirin",
+                          "notes": "Balanced sweetness."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sake",
+                          "notes": "Tenderizes pork."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "granulated sugar",
+                          "notes": "Optional extra caramelization."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "all-purpose flour",
+                          "notes": "Light dusting helps the ginger glaze cling."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For searing."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cups",
+                          "name": "cabbage",
+                          "notes": "Finely shredded raw cabbage served alongside."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk the ginger sauce. Combine soy sauce, mirin, sake, sugar, and 2 tbsp grated ginger with its juice (reserve 1/2 tbsp fresh ginger for the final toss).",
+                        "Step 2: Dust the pork. Lightly dust pork slices on both sides with flour, shaking off excess.",
+                        "Step 3: Sear pork. Heat oil in a large skillet over medium-high heat. Sear pork slices in a single layer 90 seconds per side until lightly browned; remove to a plate.",
+                        "Step 4: Soften onion. Sauté sliced onion in the same pan 2 minutes until translucent with crisp edges.",
+                        "Step 5: Glaze and finish. Return pork, pour in the ginger-soy sauce, and toss 60 seconds until glossy and thickened. Stir in the reserved raw grated ginger off heat for fresh fragrance. Serve immediately over steamed rice next to shredded cabbage."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "pan-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.29,
+                        "Water": 0.265,
+                        "Earth": 0.295,
+                        "Air": 0.15
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 467,
+                        "proteinG": 42,
+                        "carbsG": 20,
+                        "fatG": 24,
+                        "fiberG": 4
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.06,
+                        "Essence": 3.21,
+                        "Matter": 3.82,
+                        "Substance": 3.52
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0745,
+                        "entropy": 0.3795,
+                        "reactivity": 1.9036,
+                        "gregsEnergy": -0.6479,
+                        "kalchm": 0.0922,
+                        "monica": -0.1428
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "pork",
+                          "substituteOptions": [
+                            "thinly sliced beef ribeye",
+                            "chicken thigh"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "sake",
+                          "substituteOptions": [
+                            "dry sherry",
+                            "water"
+                          ]
+                        }
+                      ]
+                    }
+        ],
       winter: [
         {
           "name": "Authentic Sukiyaki",

@@ -1845,7 +1845,7 @@
     "italianFound": true,
     "italianDishCount": {
       "breakfast": 3,
-      "dinner": 22
+      "dinner": 35
     },
     "japaneseFound": true,
     "monicaCompatibility": 0.5953,
@@ -1855,9 +1855,9 @@
       "grilling"
     ],
     "italianKalchmAnalysis": {
-      "totalKalchm": 1.0617,
-      "averageRecipeKalchm": 1.0637,
-      "recipesAnalyzed": 41
+      "totalKalchm": 1.0528,
+      "averageRecipeKalchm": 1.0535,
+      "recipesAnalyzed": 57
     }
   },
   "recommenderAdapter": {

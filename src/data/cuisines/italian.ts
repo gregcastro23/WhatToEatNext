@@ -1256,7 +1256,326 @@ export const italian: Cuisine = {
             }
           ]
         },
-      ],
+            {
+              "id": "italian-lunch-all-minestrone-soup",
+              "name": "Minestrone Soup",
+              "description": "Hearty Italian garden soup brimming with soffritto vegetables, green beans, zucchini, cannellini beans, crushed tomatoes, tender small pasta, and herbaceous rosemary-thyme broth finished with Parmesan.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Peeled and diced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "celery",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "green beans",
+                  "notes": "Trimmed and cut into 1-inch pieces."
+                },
+                {
+                  "amount": 15,
+                  "unit": "oz",
+                  "name": "cannellini beans",
+                  "notes": "Drained and rinsed."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Bright tomato base."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cups",
+                  "name": "vegetable broth",
+                  "notes": "Low-sodium."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Or ditalini / small pasta shapes."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "spinach",
+                  "notes": "Baby spinach, wilted in at the finish."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Extra-virgin preferred."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Dried Italian oregano."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Dried or fresh thyme leaves."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Grated, for serving (optional for vegan)."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat aromatics. Warm olive oil in a large pot over medium heat. Cook onion, carrots, and celery 8 minutes until softened and fragrant. Add garlic, oregano, and thyme for 1 minute.",
+                "Step 2: Simmer broth base. Stir in crushed tomatoes, green beans, cannellini beans, and vegetable broth. Bring to a boil, reduce heat, and simmer 15 minutes until vegetables are tender.",
+                "Step 3: Cook pasta in the soup. Add small pasta and simmer 8 to 10 minutes until just al dente, adding a splash of water if broth thickens too much.",
+                "Step 4: Wilt greens. Remove pot from heat and fold in baby spinach until bright green and just wilted (about 60 seconds). Season with salt and freshly cracked black pepper.",
+                "Step 5: Ladle into bowls and top with grated Parmesan and a drizzle of good olive oil."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2571,
+                "Water": 0.2429,
+                "Earth": 0.3179,
+                "Air": 0.1821
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 622,
+                "proteinG": 32,
+                "carbsG": 86,
+                "fatG": 20,
+                "fiberG": 19
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.38,
+                "Essence": 5.05,
+                "Matter": 5.32,
+                "Substance": 4.78
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0762,
+                "entropy": 0.3526,
+                "reactivity": 2.1297,
+                "gregsEnergy": -0.6748,
+                "kalchm": 0.1786,
+                "monica": -0.1839
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cannellini beans",
+                  "substituteOptions": [
+                    "kidney beans",
+                    "chickpeas"
+                  ]
+                },
+                {
+                  "originalIngredient": "parmesan",
+                  "substituteOptions": [
+                    "nutritional yeast for vegan"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-lunch-all-tomato-basil-bruschetta",
+              "name": "Tomato Basil Bruschetta",
+              "description": "Crisp garlic-rubbed grilled sourdough toasted golden with olive oil and piled high with ripe juicy tomatoes, fragrant chiffonade basil, balsamic glaze, and flaky sea salt.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 8,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "roma tomatoes",
+                  "notes": "Ripe, seeded, and neatly diced into 1/3-inch cubes."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "sourdough bread",
+                  "notes": "8 rustic slices cut 1/2 inch thick."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Fresh basil leaves, stacked and cut into thin ribbons."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "2 minced for topping, 1 halved raw for rubbing hot toast."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Divided for brushing bread and dressing tomatoes."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "balsamic vinegar",
+                  "notes": "Adds sweet-tart depth."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "sea salt",
+                  "notes": "Flaky finishing salt preferred."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked."
+                }
+              ],
+              "instructions": [
+                "Step 1: Macerate the tomatoes. Toss diced Roma tomatoes with minced garlic, 1.5 tbsp extra-virgin olive oil, balsamic vinegar, sea salt, and black pepper. Let stand 15 minutes at room temperature so juices brighten and meld.",
+                "Step 2: Toast the bread. Brush sourdough slices lightly on both sides with remaining olive oil. Grill or broil at 450°F (230°C) for 2 to 3 minutes per side until edges char and centers stay lightly chewy.",
+                "Step 3: Rub with raw garlic. Immediately drag the cut side of the raw garlic clove firmly over each hot toasted slice for savory fragrance.",
+                "Step 4: Fold basil into tomatoes at the last moment so leaves stay vibrant green.",
+                "Step 5: Spoon tomato topping generously onto warm garlic toasts with a slotted spoon, drizzle with a touch more oil, and serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "appetizer",
+                  "snack"
+                ],
+                "cookingMethods": [
+                  "grilling",
+                  "broiling"
+                ]
+              },
+              "allergens": [
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3088,
+                "Water": 0.215,
+                "Earth": 0.3038,
+                "Air": 0.1724
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 278,
+                "proteinG": 7,
+                "carbsG": 36,
+                "fatG": 12,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 3,
+                "Essence": 3.1,
+                "Matter": 2.96,
+                "Substance": 2.69
+              },
+              "thermodynamicProperties": {
+                "heat": 0.102,
+                "entropy": 0.378,
+                "reactivity": 2.4424,
+                "gregsEnergy": -0.8213,
+                "kalchm": 2.5324,
+                "monica": 0.3619
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "roma tomatoes",
+                  "substituteOptions": [
+                    "cherry tomatoes"
+                  ]
+                },
+                {
+                  "originalIngredient": "sourdough bread",
+                  "substituteOptions": [
+                    "baguette",
+                    "ciabatta"
+                  ]
+                }
+              ]
+            }
+        ],
       winter: [
         {
           "name": "Authentic Ribollita (Tuscan Bean Soup)",
@@ -4202,6 +4521,2086 @@ export const italian: Cuisine = {
                   ]
                 }
               ]
+            },
+            {
+              "id": "italian-dinner-all-chicken-parmesan",
+              "name": "Chicken Parmesan",
+              "description": "Golden pan-fried breaded chicken cutlets topped with bright garlic-basil marinara, melted whole-milk mozzarella, and nutty Parmesan cheese baked until bubbling and browned.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Sliced horizontally into 4 thin cutlets and pounded to 1/2-inch thickness."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "breadcrumbs",
+                  "notes": "Italian-style seasoned or plain fine breadcrumbs."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Freshly grated, divided between breading and topping."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "For dredging."
+                },
+                {
+                  "amount": 2,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Beaten with 1 tbsp water."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "tomato sauce",
+                  "notes": "Bright marinara sauce."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "mozzarella",
+                  "notes": "Low-moisture whole-milk mozzarella, sliced or coarsely grated."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced, bloomed into the tomato sauce."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Fresh basil leaves, torn for garnish."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "olive oil",
+                  "notes": "For shallow-frying the cutlets."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons chicken and breading."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly ground."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 425°F (220°C). Warm tomato sauce gently with minced garlic in a small saucepan for 5 minutes so flavors meld.",
+                "Step 2: Set up breading station. Season chicken with salt and pepper. Place flour in one shallow dish, beaten eggs in a second, and breadcrumbs mixed with 1/2 cup grated Parmesan in a third.",
+                "Step 3: Dredge cutlets. Coat each cutlet in flour (shaking off excess), dip in egg, and press firmly into the Parmesan breadcrumb mix until evenly covered.",
+                "Step 4: Pan-fry golden. Heat olive oil in a large skillet over medium-high heat. Fry cutlets 3 to 4 minutes per side until deeply golden and crisp; drain briefly on a wire rack.",
+                "Step 5: Top and bake. Arrange cutlets in a baking dish. Spoon 3 to 4 tbsp warm tomato sauce over the center of each (leaving crispy edges exposed), top with mozzarella and remaining Parmesan, and bake 12 to 15 minutes until cheese bubbles and browns in spots and chicken reaches 165°F (74°C).",
+                "Step 6: Finish with torn fresh basil and serve alongside spaghetti or crisp green salad."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2558,
+                "Water": 0.2308,
+                "Earth": 0.315,
+                "Air": 0.1984
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 1102,
+                "proteinG": 93,
+                "carbsG": 69,
+                "fatG": 49,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.14,
+                "Essence": 4.95,
+                "Matter": 5.68,
+                "Substance": 5.59
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0598,
+                "entropy": 0.3883,
+                "reactivity": 2.0325,
+                "gregsEnergy": -0.7293,
+                "kalchm": 0.0034,
+                "monica": -0.0631
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "breadcrumbs",
+                  "substituteOptions": [
+                    "panko breadcrumbs"
+                  ]
+                },
+                {
+                  "originalIngredient": "mozzarella",
+                  "substituteOptions": [
+                    "provolone cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-fettuccine-alfredo",
+              "name": "Fettuccine Alfredo",
+              "description": "Velvety, glossy Italian-American pasta classic built by emulsifying starchy pasta water with rich unsalted butter, heavy cream, finely grated Parmigiano-Reggiano, garlic, and freshly cracked black pepper.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "Use wide flat fettuccine ribbons when available; long pasta holds the emulsion best."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "unsalted butter",
+                  "notes": "Cut into cubes for smooth emulsification (1 stick)."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Room temperature so it never splits."
+                },
+                {
+                  "amount": 1.75,
+                  "unit": "cups",
+                  "name": "parmesan",
+                  "notes": "Finely microplaned Parmigiano-Reggiano (never pre-shredded)."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Gently smashed and lightly infused in butter."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked."
+                },
+                {
+                  "amount": 0.125,
+                  "unit": "tsp",
+                  "name": "ground nutmeg",
+                  "notes": "Classic subtle aromatic warmth."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped, for garnish."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "For seasoning pasta cooking water."
+                }
+              ],
+              "instructions": [
+                "Step 1: Boil pasta. Bring a large pot of salted water to a rolling boil. Cook pasta until just shy of al dente, reserving 1 cup starchy cooking water before draining.",
+                "Step 2: Melt butter and infuse garlic. In a wide skillet over medium-low heat, melt butter gently with smashed garlic cloves for 2 minutes until fragrant without browning; remove garlic if preferred.",
+                "Step 3: Warm cream. Pour in heavy cream and bring to the gentlest simmer for 2 minutes to thicken slightly.",
+                "Step 4: Emulsify cheese. Reduce heat to very low. Add drained hot pasta and 1/3 cup reserved pasta water. Sprinkle in Parmesan in three handfuls while tossing vigorously with tongs so cheese melts into a satin, clingy sauce without clumping.",
+                "Step 5: Season and serve. Add extra splashes of pasta water if needed for a glossy flow, season with cracked black pepper and a whisper of nutmeg, and serve immediately in warm bowls topped with parsley."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "boiling",
+                  "simmering",
+                  "emulsify"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2889,
+                "Water": 0.1833,
+                "Earth": 0.3578,
+                "Air": 0.17
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 1237,
+                "proteinG": 54,
+                "carbsG": 91,
+                "fatG": 75,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.2,
+                "Essence": 3.48,
+                "Matter": 4.44,
+                "Substance": 4.24
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0623,
+                "entropy": 0.3957,
+                "reactivity": 1.7583,
+                "gregsEnergy": -0.6335,
+                "kalchm": 0.0093,
+                "monica": -0.077
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "parmesan",
+                  "substituteOptions": [
+                    "pecorino romano",
+                    "grana padano"
+                  ]
+                },
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "butter plus extra starchy pasta water for Roman style"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-spaghetti-and-meatballs",
+              "name": "Spaghetti and Meatballs",
+              "description": "Tender pan-seared beef and pork meatballs enriched with milk-soaked breadcrumbs, Parmesan, garlic, and parsley, simmered gently in rich crushed tomato marinara and twirled over al dente spaghetti.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 6,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "lb",
+                  "name": "ground beef",
+                  "notes": "80/20 chuck for juicy texture."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "ground pork",
+                  "notes": "Adds classic sweetness and tenderness."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "breadcrumbs",
+                  "notes": "Soaked in milk to form a panade."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Softens the breadcrumbs."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Finely grated, plus extra for serving."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Binds the meatballs gently."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely minced, divided between meatballs and sauce."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 28,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "San Marzano style preferred."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced for the marinara."
+                },
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "Classic bronze-die spaghetti."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For browning meatballs and softening onion."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Divided between meat and sauce."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Dried Italian oregano."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Optional warmth.",
+                  "optional": true
+                }
+              ],
+              "instructions": [
+                "Step 1: Make the panade and mix meatballs. Soak breadcrumbs in whole milk 5 minutes. Gently fold in ground beef, ground pork, egg, Parmesan, half the minced garlic, parsley, 1/2 tsp salt, and black pepper without compacting tightly.",
+                "Step 2: Roll into 1.5-inch meatballs (about 20 to 24). Keep hands slightly damp so they shape smoothly.",
+                "Step 3: Brown meatballs. Heat olive oil in a Dutch oven over medium-high heat. Brown meatballs in two batches on all sides (about 6 minutes per batch) without crowding; transfer to a plate.",
+                "Step 4: Build marinara. Lower heat to medium and sauté onion in the drippings 5 minutes until soft. Add remaining garlic, oregano, and chili flakes for 30 seconds, then pour in crushed tomatoes and remaining salt.",
+                "Step 5: Simmer together. Return meatballs to the simmering sauce, cover partially, and cook gently 20 minutes until meatballs reach 160°F (71°C) and sauce thickens.",
+                "Step 6: Boil spaghetti in salted water until al dente. Toss briefly with a ladle of sauce, plate into warm bowls, nestle meatballs on top, and shower with extra Parmesan."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "simmering",
+                  "boiling"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2833,
+                "Water": 0.2533,
+                "Earth": 0.308,
+                "Air": 0.1554
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 843,
+                "proteinG": 54,
+                "carbsG": 88,
+                "fatG": 31,
+                "fiberG": 6
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.59,
+                "Essence": 6.18,
+                "Matter": 7.49,
+                "Substance": 7.14
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0456,
+                "entropy": 0.3563,
+                "reactivity": 1.8157,
+                "gregsEnergy": -0.6012,
+                "kalchm": 0,
+                "monica": -0.0305
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ground pork",
+                  "substituteOptions": [
+                    "ground veal",
+                    "additional ground beef"
+                  ]
+                },
+                {
+                  "originalIngredient": "whole milk",
+                  "substituteOptions": [
+                    "ricotta cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-baked-ziti",
+              "name": "Baked Ziti",
+              "description": "Bubbling Italian-American casserole of tender pasta layered with savory Italian sausage marinara, creamy herb ricotta, and golden broiled mozzarella and Parmesan.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 6,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Use tubular ziti or rigatoni pasta when available; cook 2 minutes shy of al dente."
+                },
+                {
+                  "amount": 1,
+                  "unit": "lb",
+                  "name": "pork sausage",
+                  "notes": "Sweet or hot Italian sausage, casings removed."
+                },
+                {
+                  "amount": 28,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "For a rich, thick sauce."
+                },
+                {
+                  "amount": 15,
+                  "unit": "oz",
+                  "name": "ricotta",
+                  "notes": "Whole-milk ricotta for velvety layers."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "mozzarella",
+                  "notes": "Low-moisture mozzarella, coarsely grated, divided."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Freshly grated, divided."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Stabilizes the ricotta mixture."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Freshly torn."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For sautéing sausage and onion."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "To season sauce and ricotta."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 375°F (190°C) and lightly grease a 9x13-inch baking dish.",
+                "Step 2: Brown sausage and simmer sauce. Heat olive oil in a Dutch oven over medium-high heat; crumble and brown Italian sausage 6 minutes. Add onion and cook 4 minutes, then garlic 30 seconds. Stir in crushed tomatoes, salt, and half the basil; simmer 15 minutes.",
+                "Step 3: Mix ricotta filling. Whisk together ricotta, egg, 1/2 cup Parmesan, and a pinch of salt and pepper until creamy.",
+                "Step 4: Parboil pasta. Cook pasta in salted boiling water 2 minutes less than package instructions so it finishes gently in the oven without turning mushy. Drain and toss with half the tomato sauce.",
+                "Step 5: Layer and bake. Spread half the sauced pasta in the baking dish. Dollop ricotta evenly over top and scatter half the mozzarella. Top with remaining pasta, remaining sauce, remaining mozzarella, and remaining Parmesan.",
+                "Step 6: Bake uncovered 25 to 30 minutes until bubbling vigorously at the edges and golden brown on top. Rest 10 minutes before serving with remaining basil."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "casserole"
+                ],
+                "cookingMethods": [
+                  "simmering",
+                  "boiling",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2517,
+                "Water": 0.2892,
+                "Earth": 0.315,
+                "Air": 0.1441
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 833,
+                "proteinG": 44,
+                "carbsG": 36,
+                "fatG": 48,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.97,
+                "Essence": 5.16,
+                "Matter": 5.68,
+                "Substance": 5.48
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0543,
+                "entropy": 0.3503,
+                "reactivity": 2.0196,
+                "gregsEnergy": -0.6531,
+                "kalchm": 0.0053,
+                "monica": -0.0616
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "pork sausage",
+                  "substituteOptions": [
+                    "ground beef",
+                    "sautéed cremini mushrooms for vegetarian"
+                  ]
+                },
+                {
+                  "originalIngredient": "ricotta",
+                  "substituteOptions": [
+                    "cottage cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-penne-alla-vodka",
+              "name": "Penne alla Vodka",
+              "description": "Silky rosy tomato-cream sauce energized by a splash of vodka that releases hidden fat- and alcohol-soluble tomato aromatics, balanced with caramelized tomato paste, chili flakes, and Parmesan.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Use ridged penne rigate when available to trap the creamy sauce."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "tomato paste",
+                  "notes": "Double-concentrated, caramelized for deep brick-red sweetness."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "shallots",
+                  "notes": "Finely minced (about 2 medium shallots)."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "vodka",
+                  "notes": "Simmered off cleanly to unlock tomato aromatics."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Creates signature blush hue and velvet finish."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Finely grated, plus extra for passing."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Mounted in for silky gloss."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For sweating shallots."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Signature gentle back-heat."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Fresh leaves, torn at finish."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat aromatics. Warm olive oil and 1 tbsp butter in a large skillet over medium heat. Cook shallots 5 minutes until glossy and sweet. Add garlic and red pepper flakes for 45 seconds.",
+                "Step 2: Caramelize tomato paste. Add tomato paste and stir steadily 3 to 4 minutes until it darkens from bright crimson to rusty mahogany.",
+                "Step 3: Deglaze with vodka. Remove briefly from flame, pour in vodka, and return to medium heat, scraping up fond while simmering 2 minutes until raw alcohol smell evaporates.",
+                "Step 4: Finish with cream. Lower heat to medium-low and whisk in heavy cream until smooth and rosy. Simmer gently 3 minutes.",
+                "Step 5: Boil pasta and emulsify. Cook pasta in salted water until al dente, reserving 1 cup cooking water. Add hot pasta, remaining 2 tbsp cold butter, Parmesan, salt, and splashes of pasta water directly to the sauce; toss vigorously until glossy and clinging. Scatter with fresh basil and serve."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering",
+                  "boiling",
+                  "emulsify"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2642,
+                "Water": 0.2142,
+                "Earth": 0.3608,
+                "Air": 0.1608
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 724,
+                "proteinG": 27,
+                "carbsG": 47,
+                "fatG": 49,
+                "fiberG": 7
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.95,
+                "Essence": 5.07,
+                "Matter": 6.24,
+                "Substance": 5.73
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0496,
+                "entropy": 0.3436,
+                "reactivity": 1.7049,
+                "gregsEnergy": -0.5361,
+                "kalchm": 0.0004,
+                "monica": -0.0405
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "vodka",
+                  "substituteOptions": [
+                    "chicken broth plus 1 tsp lemon juice"
+                  ]
+                },
+                {
+                  "originalIngredient": "shallots",
+                  "substituteOptions": [
+                    "yellow onion"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-chicken-piccata",
+              "name": "Chicken Piccata",
+              "description": "Light, zippy Italian cutlet classic: flour-dusted chicken seared golden and glazed in a bright pan sauce of dry white wine, fresh lemon juice, briny capers, cold butter, and parsley.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Cut horizontally into 4 thin cutlets, pounded evenly to 1/3 inch."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "For light dredging and subtle sauce thickening."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "dry white wine",
+                  "notes": "Pinot Grigio or Sauvignon Blanc."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "chicken broth",
+                  "notes": "Low-sodium."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "About 1/4 cup fresh lemon juice, plus thin slices for garnish."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "capers",
+                  "notes": "Drained and lightly rinsed."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Cold, cubed, divided for searing and mounting the sauce."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Prevents butter from scorching."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "For seasoning cutlets."
+                }
+              ],
+              "instructions": [
+                "Step 1: Dredge cutlets. Pat chicken dry, season with salt and black pepper, and dredge lightly in flour, shaking off excess.",
+                "Step 2: Sear golden. Heat olive oil and 1 tbsp butter in a wide skillet over medium-high heat. Sear cutlets 2.5 to 3 minutes per side until lightly golden and just cooked through (165°F/74°C). Transfer to a warm platter.",
+                "Step 3: Build pan sauce. Add sliced garlic for 20 seconds, then deglaze with dry white wine, scraping up browned bits. Simmer 2 minutes until reduced by half.",
+                "Step 4: Brighten with broth, lemon, and capers. Add chicken broth, fresh lemon juice, and capers; simmer 2 minutes until slightly syrupy.",
+                "Step 5: Mount butter and serve. Remove skillet from heat and swirl in remaining 3 tbsp cold butter until glossy and velvety. Fold in parsley, return chicken briefly to coat, and spoon sauce generously over each cutlet."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "deglazing",
+                  "emulsify"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2091,
+                "Water": 0.2818,
+                "Earth": 0.2836,
+                "Air": 0.2255
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 546,
+                "proteinG": 53,
+                "carbsG": 18,
+                "fatG": 25,
+                "fiberG": 1
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.31,
+                "Essence": 4.4,
+                "Matter": 4.8,
+                "Substance": 4.61
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0516,
+                "entropy": 0.3387,
+                "reactivity": 2.0022,
+                "gregsEnergy": -0.6266,
+                "kalchm": 0.0167,
+                "monica": -0.0765
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dry white wine",
+                  "substituteOptions": [
+                    "additional chicken broth plus 1 tsp white wine vinegar"
+                  ]
+                },
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "veal cutlets",
+                    "firm fish fillets"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-spaghetti-bolognese",
+              "name": "Spaghetti Bolognese",
+              "description": "Slow-simmered meat ragù uniting finely minced sofrito vegetables, browned beef and pork, dry red wine, crushed tomatoes, whole milk for tender silkiness, and Parmesan over spaghetti.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 75,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "ground beef",
+                  "notes": "80/20 chuck."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "ground pork",
+                  "notes": "Balances lean beef with savory richness."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "celery",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "tomato paste",
+                  "notes": "Caramelized deeply."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Kept restrained so meat remains the star."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "dry red wine",
+                  "notes": "Sangiovese or Chianti."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Classic Emilian tenderizer and acid softener."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "beef broth",
+                  "notes": "For slow simmering."
+                },
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "Al dente."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Freshly grated for finishing."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For sweating sofrito."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Enriches the base."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat the sofrito. Warm olive oil and butter in a Dutch oven over medium-low heat. Soften onion, carrot, and celery slowly for 10 minutes until sweet without browning. Add garlic 1 minute.",
+                "Step 2: Brown meats. Raise heat to medium-high, add ground beef and pork with a pinch of salt, and break finely with a wooden spoon until moisture evaporates and meat browns deeply (8 minutes).",
+                "Step 3: Caramelize paste and deglaze. Stir in tomato paste for 2 minutes, then pour in red wine and cook down until nearly dry.",
+                "Step 4: Simmer low and slow. Add crushed tomatoes, beef broth, and whole milk. Bring to a bare bubble, lower heat to minimum, and simmer uncovered 50 minutes, stirring occasionally and adding water if too thick.",
+                "Step 5: Finish and serve. Boil spaghetti in salted water until al dente, toss a minute in the skillet with ragù and a splash of pasta water, and serve topped generously with Parmesan."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "braising",
+                  "simmering",
+                  "boiling"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.27,
+                "Water": 0.2833,
+                "Earth": 0.3367,
+                "Air": 0.11
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 791,
+                "proteinG": 49,
+                "carbsG": 68,
+                "fatG": 32,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.51,
+                "Essence": 6.7,
+                "Matter": 7.94,
+                "Substance": 7.11
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0404,
+                "entropy": 0.3048,
+                "reactivity": 1.6926,
+                "gregsEnergy": -0.4755,
+                "kalchm": 0,
+                "monica": -0.0259
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dry red wine",
+                  "substituteOptions": [
+                    "dry white wine",
+                    "beef broth"
+                  ]
+                },
+                {
+                  "originalIngredient": "spaghetti",
+                  "substituteOptions": [
+                    "tagliatelle",
+                    "pappardelle"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-margherita-pizza",
+              "name": "Margherita Pizza",
+              "description": "Neapolitan classic on blistered homemade yeast crust brushed with crushed bright tomatoes, crowned with fresh mozzarella, fragrant whole basil leaves, sea salt, and fruity extra-virgin olive oil.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 30,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2.5,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "Tipo 00 or high-protein bread flour works even better."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "water",
+                  "notes": "Lukewarm (105°F/40°C)."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "active dry yeast",
+                  "notes": "Gives airy leopard-spotted rim."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Plus a pinch for the tomatoes."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "granulated sugar",
+                  "notes": "Feeds the yeast gently."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Divided between dough and final drizzle."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Uncooked bright sauce with just salt."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "mozzarella",
+                  "notes": "Fresh mozzarella torn into chunks and patted dry on towels."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Whole fresh leaves."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Optional fine dusting before baking."
+                }
+              ],
+              "instructions": [
+                "Step 1: Mix and knead dough. Dissolve yeast and sugar in warm water 5 minutes until foamy. Stir in flour, salt, and 1 tbsp olive oil, then knead 6 to 8 minutes until smooth and elastic.",
+                "Step 2: Proof until doubled. Transfer dough to a lightly oiled bowl, cover, and rise 60 to 90 minutes (or cold-ferment overnight for deeper flavor).",
+                "Step 3: Preheat oven blistering hot. Place a baking steel or inverted sheet pan in the oven at 500°F (260°C) for at least 30 minutes.",
+                "Step 4: Stretch and top. Divide dough into 2 balls. Gently press and stretch into thin 11-inch rounds leaving a puffy outer rim. Spread 1/2 cup salted crushed tomatoes thinly over each, dot with patted-dry mozzarella, and dust with Parmesan.",
+                "Step 5: Bake until charred and bubbling. Slide pizzas onto the hot steel/pan and bake 8 to 11 minutes until edges puff and blister dark gold and cheese melts cleanly.",
+                "Step 6: Top hot pies with whole fresh basil leaves and remaining extra-virgin olive oil; slice and serve right away."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "kneading",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.192,
+                "Water": 0.302,
+                "Earth": 0.323,
+                "Air": 0.183
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 600,
+                "proteinG": 28,
+                "carbsG": 66,
+                "fatG": 24,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.34,
+                "Essence": 3.86,
+                "Matter": 4.61,
+                "Substance": 4.26
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0301,
+                "entropy": 0.2864,
+                "reactivity": 1.5897,
+                "gregsEnergy": -0.4253,
+                "kalchm": 0.0024,
+                "monica": -0.0445
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "all-purpose flour",
+                  "substituteOptions": [
+                    "tipo 00 pizza flour",
+                    "bread flour"
+                  ]
+                },
+                {
+                  "originalIngredient": "mozzarella",
+                  "substituteOptions": [
+                    "vegan mozzarella"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-spaghetti-aglio-e-olio",
+              "name": "Spaghetti Aglio e Olio",
+              "description": "Minimalist Neapolitan midnight pasta perfecting five pantry staples: paper-thin garlic gently golden in extra-virgin olive oil with red chili flakes, lemon zest, parsley, and glossy emulsified pasta water.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "High-starch bronze-extruded spaghetti for silky emulsion."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Fruity, fresh olive oil is the sauce base."
+                },
+                {
+                  "amount": 6,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Shaved paper-thin so it sweetens instead of burning."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Bloomed gently in warm oil."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Flat-leaf parsley, finely chopped."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Zest and small squeeze of fresh juice to brighten."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "For pasta cooking water."
+                }
+              ],
+              "instructions": [
+                "Step 1: Start pasta. Boil spaghetti in well-salted water until 2 minutes shy of al dente.",
+                "Step 2: Gently infuse oil. Combine cold extra-virgin olive oil and thinly sliced garlic in a wide skillet over medium-low heat. Warm slowly 5 to 6 minutes until garlic barely turns pale straw gold and oil bubbles gently around it.",
+                "Step 3: Bloom chili flakes. Stir in red pepper flakes and half the chopped parsley; turn heat to low so garlic never scorches.",
+                "Step 4: Emulsify with pasta water. Reserve 1 cup starchy pasta water. Transfer spaghetti directly to the skillet with 1/2 cup pasta water. Toss briskly over medium heat 2 minutes until starch, oil, and water marry into a glossy coating.",
+                "Step 5: Brighten off heat with remaining parsley, lemon zest, and cracked black pepper. Serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "boiling",
+                  "sautéing",
+                  "emulsify"
+                ]
+              },
+              "allergens": [
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2643,
+                "Water": 0.2,
+                "Earth": 0.3171,
+                "Air": 0.2186
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 570,
+                "proteinG": 15,
+                "carbsG": 88,
+                "fatG": 19,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.57,
+                "Essence": 2.69,
+                "Matter": 2.99,
+                "Substance": 2.83
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0781,
+                "entropy": 0.3836,
+                "reactivity": 2.0122,
+                "gregsEnergy": -0.6938,
+                "kalchm": 0.3227,
+                "monica": -0.3048
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "spaghetti",
+                  "substituteOptions": [
+                    "linguine",
+                    "bucatini"
+                  ]
+                },
+                {
+                  "originalIngredient": "parsley",
+                  "substituteOptions": [
+                    "basil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-penne-allarrabbiata",
+              "name": "Penne all'Arrabbiata",
+              "description": "Fiery Roman classic translating to 'angry pasta': garlicky crushed tomatoes simmered briskly with generous crushed red chili flakes, fruity olive oil, parsley, and pecorino.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 20,
+                "baseServingSize": 4,
+                "spiceLevel": "Hot",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Use ridged penne rigate to hold the fiery tomato sauce."
+                },
+                {
+                  "amount": 28,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Bright, lightly sweet plum tomatoes."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Thinly sliced or minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Generous Roman heat; adjust as desired."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Generous base for garlic infusion."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Fresh flat-leaf, finely chopped."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "pecorino romano",
+                  "notes": "Sharp sheep's milk cheese for serving."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                }
+              ],
+              "instructions": [
+                "Step 1: Warm garlic oil. Heat extra-virgin olive oil in a large skillet over medium heat. Add sliced garlic and red pepper flakes; sizzle gently 2 minutes until garlic turns pale golden.",
+                "Step 2: Simmer tomato sauce. Pour in crushed tomatoes and salt. Simmer lively 12 to 15 minutes until thick, glossy, and vibrant red.",
+                "Step 3: Boil pasta. Cook pasta in well-salted water until 1 minute shy of al dente; reserve 1/2 cup pasta water.",
+                "Step 4: Toss together. Add drained pasta and a splash of pasta water directly into the skillet. Cook and toss 1 to 2 minutes until sauce coats every ridge.",
+                "Step 5: Finish off heat with chopped fresh parsley and sharp grated Pecorino Romano."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering",
+                  "boiling"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.29,
+                "Water": 0.2037,
+                "Earth": 0.3237,
+                "Air": 0.1826
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 449,
+                "proteinG": 18,
+                "carbsG": 38,
+                "fatG": 26,
+                "fiberG": 7
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.47,
+                "Essence": 2.84,
+                "Matter": 3.34,
+                "Substance": 3.25
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0602,
+                "entropy": 0.373,
+                "reactivity": 1.8542,
+                "gregsEnergy": -0.6314,
+                "kalchm": 0.0699,
+                "monica": -0.128
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "pecorino romano",
+                  "substituteOptions": [
+                    "parmesan",
+                    "omit for vegan"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-linguine-alle-vongole",
+              "name": "Linguine alle Vongole",
+              "description": "Coastal Italian treasure: tender sweet clams steamed open in garlic, olive oil, dry white wine, and chili flakes so their briny nectar emulsifies straight into al dente pasta and fresh parsley.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2,
+                  "unit": "lbs",
+                  "name": "clams",
+                  "notes": "Littleneck or Manila clams, scrubbed and purged in salted water."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "Use flat linguine or spaghetti."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "dry white wine",
+                  "notes": "Crisp Italian Vermentino or Pinot Grigio."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Plus a finishing drizzle."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Gentle coastal heat."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Optional velvety gloss."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Fresh flat-leaf, roughly chopped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh lemon juice and zest at the finish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Start pasta. Boil pasta in lightly salted water (clam liquor is briny) until 2 minutes shy of al dente.",
+                "Step 2: Infuse garlic oil. Warm extra-virgin olive oil in a wide Dutch oven over medium heat. Sauté garlic and red pepper flakes 90 seconds until aromatic.",
+                "Step 3: Steam clams open. Pour in dry white wine, bring to a brisk simmer, add scrubbed clams, and cover tightly. Steam 4 to 6 minutes, shaking the pan occasionally, until clams open wide. Discard any unopened shells.",
+                "Step 4: Emulsify pasta with clam broth. Transfer al dente pasta directly into the clam pot with 1/2 cup starchy pasta water and butter. Toss vigorously over medium-high heat 2 minutes until the briny wine broth turns lightly silky and clings to every strand.",
+                "Step 5: Finish with lemon juice, zest, and abundant fresh parsley. Serve in warm bowls immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "seafood"
+                ],
+                "cookingMethods": [
+                  "steaming",
+                  "boiling",
+                  "emulsify"
+                ]
+              },
+              "allergens": [
+                "shellfish",
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2389,
+                "Water": 0.2833,
+                "Earth": 0.2689,
+                "Air": 0.2089
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 922,
+                "proteinG": 71,
+                "carbsG": 90,
+                "fatG": 25,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.14,
+                "Essence": 3.85,
+                "Matter": 3.33,
+                "Substance": 3.05
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0821,
+                "entropy": 0.3222,
+                "reactivity": 2.6378,
+                "gregsEnergy": -0.7678,
+                "kalchm": 3.9585,
+                "monica": 0.2116
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dry white wine",
+                  "substituteOptions": [
+                    "clam juice plus a splash of lemon"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "extra-virgin olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-shrimp-scampi",
+              "name": "Shrimp Scampi",
+              "description": "Sweet plump shrimp flash-sautéed in garlicky butter, olive oil, dry white wine, lemon juice, and chili flakes, served tossed over tender spaghetti and finished with bright chopped parsley.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "shrimp",
+                  "notes": "Large peeled and deveined shrimp, patted dry."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "spaghetti",
+                  "notes": "Or linguine."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Cut into cubes."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "extra-virgin olive oil",
+                  "notes": "Combines with butter for silky scampi sauce."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Thinly sliced or minced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "dry white wine",
+                  "notes": "Crisp Pinot Grigio."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh lemon juice plus zest."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "red pepper flakes",
+                  "notes": "Bright gentle heat."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons shrimp and sauce."
+                }
+              ],
+              "instructions": [
+                "Step 1: Boil pasta. Cook pasta in salted boiling water until just shy of al dente, reserving 1/2 cup cooking water.",
+                "Step 2: Sauté garlic and chili. Warm olive oil and 2 tbsp butter in a large skillet over medium heat. Cook garlic and red pepper flakes 60 seconds until fragrant without browning.",
+                "Step 3: Deglaze and reduce. Pour in white wine and lemon juice; simmer 2 minutes to reduce slightly and cook off raw wine sharpness.",
+                "Step 4: Sear shrimp swiftly. Season shrimp with salt, lay in a single layer in the bubbling sauce, and cook 90 seconds per side until just pink and curled.",
+                "Step 5: Toss with pasta. Swirl in remaining 2 tbsp cold butter off heat, add hot pasta and a splash of pasta water, and toss 1 minute until glossy. Fold in chopped parsley and lemon zest; serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "seafood"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "deglazing",
+                  "boiling"
+                ]
+              },
+              "allergens": [
+                "shellfish",
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.225,
+                "Water": 0.27,
+                "Earth": 0.287,
+                "Air": 0.218
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 661,
+                "proteinG": 40,
+                "carbsG": 68,
+                "fatG": 25,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.27,
+                "Essence": 4.25,
+                "Matter": 4.26,
+                "Substance": 4.1
+              },
+              "thermodynamicProperties": {
+                "heat": 0.06,
+                "entropy": 0.3357,
+                "reactivity": 2.2121,
+                "gregsEnergy": -0.6827,
+                "kalchm": 0.1444,
+                "monica": -0.1595
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dry white wine",
+                  "substituteOptions": [
+                    "chicken broth plus 1 tbsp lemon juice"
+                  ]
+                },
+                {
+                  "originalIngredient": "spaghetti",
+                  "substituteOptions": [
+                    "angel hair pasta",
+                    "crusty bread"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "italian-dinner-all-ricotta-stuffed-shells",
+              "name": "Ricotta Stuffed Shells",
+              "description": "Classic Sunday comfort bake of tender pasta stuffed generously with lemony herb ricotta, spinach, egg, Parmesan, and mozzarella, nestled into garlic marinara and baked golden.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Use jumbo pasta shells when available; cook 2 minutes shy of al dente."
+                },
+                {
+                  "amount": 15,
+                  "unit": "oz",
+                  "name": "ricotta",
+                  "notes": "Whole-milk ricotta, drained briefly."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "mozzarella",
+                  "notes": "Shredded, divided between filling and bubbly topping."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "parmesan",
+                  "notes": "Freshly grated."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Holds the ricotta filling fluffy."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cups",
+                  "name": "spinach",
+                  "notes": "Wilted, squeezed completely dry, and finely chopped."
+                },
+                {
+                  "amount": 24,
+                  "unit": "oz",
+                  "name": "tomato sauce",
+                  "notes": "Savory marinara sauce."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Freshly chopped."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons filling."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "ground nutmeg",
+                  "notes": "Warm classic pairing with ricotta and spinach."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 375°F (190°C). Spread 1 cup tomato sauce evenly across the bottom of a 9x13-inch baking dish.",
+                "Step 2: Parboil pasta shells in salted water until just flexible (about 2 minutes under package time). Drain and cool on oiled wax paper.",
+                "Step 3: Mix filling. Stir together ricotta, egg, half the mozzarella, 1/2 cup Parmesan, squeezed chopped spinach, minced garlic, half the basil, salt, pepper, and nutmeg.",
+                "Step 4: Fill and arrange. Pipe or spoon generous mounds of filling into each shell (or layer neatly if using smaller pasta) and nestle in the sauced dish.",
+                "Step 5: Bake covered. Spoon remaining sauce over top, scatter remaining mozzarella and Parmesan, cover tightly with foil, and bake 20 minutes. Uncover and bake 10 minutes more until browned and bubbling. Garnish with remaining basil."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "pasta",
+                  "casserole"
+                ],
+                "cookingMethods": [
+                  "boiling",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.22,
+                "Water": 0.2927,
+                "Earth": 0.3164,
+                "Air": 0.1709
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 526,
+                "proteinG": 31,
+                "carbsG": 37,
+                "fatG": 21,
+                "fiberG": 9
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.2,
+                "Essence": 4.18,
+                "Matter": 4.82,
+                "Substance": 4.77
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0486,
+                "entropy": 0.3582,
+                "reactivity": 1.919,
+                "gregsEnergy": -0.6387,
+                "kalchm": 0.0048,
+                "monica": -0.0624
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "spinach",
+                  "substituteOptions": [
+                    "chopped kale",
+                    "roasted zucchini"
+                  ]
+                },
+                {
+                  "originalIngredient": "ricotta",
+                  "substituteOptions": [
+                    "whole-milk cottage cheese"
+                  ]
+                }
+              ]
             }
         ],
       summer: [
@@ -4462,7 +6861,139 @@ export const italian: Cuisine = {
           substitutions: [{"originalIngredient":"Mascarpone cheese","substituteOptions":["Full-fat cream cheese blended with heavy cream (less rich result)"]},{"originalIngredient":"Marsala wine","substituteOptions":["Dark rum","Coffee liqueur","Omit for an alcohol-free version"]},{"originalIngredient":"Egg yolks (raw)","substituteOptions":["Pasteurized liquid egg yolks for food safety"]}],
             nutritionPerServing: {"calories":430,"proteinG":7,"carbsG":38,"fatG":28,"fiberG":1,"sodiumMg":105,"sugarG":28,"vitamins":["Vitamin A","Vitamin B12","Vitamin D","Riboflavin"],"minerals":["Calcium","Phosphorus","Selenium"]}
         },
-      ],
+            {
+              "id": "italian-dessert-all-vanilla-bean-panna-cotta",
+              "name": "Vanilla Bean Panna Cotta",
+              "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with agar powder for a spoon-trembling satin finish.",
+              "details": {
+                "cuisine": "Italian",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "heavy cream",
+                  "notes": "Rich silky body."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Lightens the richness cleanly."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "granulated sugar",
+                  "notes": "Balanced delicate sweetness."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "agar powder",
+                  "notes": "Sets a delicate wobbly custard; unflavored gelatin may substitute 1:1 in traditional prep."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "vanilla extract",
+                  "notes": "Pure vanilla extract."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "vanilla bean",
+                  "notes": "Scraped seeds for iconic dark speckles."
+                },
+                {
+                  "amount": 0.125,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Sharpens sweet dairy notes."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk cold base. In a saucepan whisk agar powder thoroughly into the cold whole milk so no lumps form; rest 5 minutes.",
+                "Step 2: Add cream and aromatics. Pour in heavy cream, sugar, scraped vanilla bean seeds, and salt.",
+                "Step 3: Bring to a gentle simmer. Heat over medium, stirring frequently, until just bubbling at the edges. Simmer 2 full minutes so the agar activates completely.",
+                "Step 4: Infuse vanilla extract. Remove from heat and stir in vanilla extract. Strain through a fine-mesh sieve into a spouted pitcher.",
+                "Step 5: Chill to set. Pour evenly into 4 ramekins or dessert glasses. Cool to room temperature, cover, and chill at least 4 hours until delicately set and trembling. Serve plain or topped with berry compote."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dessert"
+                ],
+                "cookingMethods": [
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1571,
+                "Water": 0.35,
+                "Earth": 0.3786,
+                "Air": 0.1143
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 395,
+                "proteinG": 4,
+                "carbsG": 21,
+                "fatG": 34,
+                "fiberG": 1,
+                "sugarG": 20
+              },
+              "alchemicalProperties": {
+                "Spirit": 1.1,
+                "Essence": 2.44,
+                "Matter": 3.42,
+                "Substance": 3.39
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0121,
+                "entropy": 0.2935,
+                "reactivity": 1.304,
+                "gregsEnergy": -0.3706,
+                "kalchm": 0.0023,
+                "monica": -0.0469
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "agar powder",
+                  "substituteOptions": [
+                    "unflavored gelatin"
+                  ]
+                },
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "coconut cream for dairy-free"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           "name": "Authentic Gelato Artigianale (Fior di Latte)",

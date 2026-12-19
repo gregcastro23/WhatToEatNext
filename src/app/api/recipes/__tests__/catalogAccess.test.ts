@@ -223,9 +223,9 @@ describe("every cuisine the site links to returns its recipes", () => {
     expect(byKey.total).toBe(publicExpected);
   });
 
-  it("serves the 44 Middle Eastern recipes the slug used to miss", async () => {
+  it("serves the 47 Middle Eastern recipes the slug used to miss", async () => {
     const served = await get("?cuisine=middle-eastern");
-    expect(served.total).toBe(44);
+    expect(served.total).toBe(47);
     expect(served.recipes.every((r) => r.cuisine === "middle eastern")).toBe(true);
   });
 

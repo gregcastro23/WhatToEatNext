@@ -1,10 +1,10 @@
 {
   "name": "Indian",
   "elementalProperties": {
-    "Fire": 0.3019,
-    "Water": 0.2532,
-    "Earth": 0.3192,
-    "Air": 0.1256
+    "Fire": 0.2969,
+    "Water": 0.254,
+    "Earth": 0.3157,
+    "Air": 0.1334
   },
   "description": "Complex spice blends and traditional cooking methods like the tandoor.",
   "imageUrl": "/images/cuisines/indian.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 39
+    "recipes": 45
   }
 }

@@ -128,8 +128,9 @@ describe("diet: derived from ingredients, the basis shown", () => {
   it("step 4 diet diff controls: curated tables and parentheses preserve vegan/vegetarian verdicts", () => {
     const vegan = new Set(search("vegan", ALL).recipes.map((r) => r.name));
     const vegetarian = new Set(search("vegetarian", ALL).recipes.map((r) => r.name));
-    expect(vegan.size).toBe(412);
-    expect(vegetarian.size).toBe(676);
+    // [MEASURED 2026-12-18] 100 canonical staples added (+2 vegan, +21 vegetarian; 0 existing flips).
+    expect(vegan.size).toBe(414);
+    expect(vegetarian.size).toBe(697);
     for (const name of ["BASIL-WALNUT PESTO", "BASIC SEITAN RECIPE", "MUHAMMARA", "Authentic Churros"]) {
       expect(vegan.has(name)).toBe(true);
     }

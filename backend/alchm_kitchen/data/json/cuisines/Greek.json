@@ -1,10 +1,10 @@
 {
   "name": "Greek",
   "elementalProperties": {
-    "Fire": 0.2468,
-    "Water": 0.2706,
-    "Earth": 0.3587,
-    "Air": 0.1238
+    "Fire": 0.2477,
+    "Water": 0.2702,
+    "Earth": 0.3563,
+    "Air": 0.1259
   },
   "description": "Mediterranean flavors with fresh herbs, olive oil, and seafood.",
   "imageUrl": "/images/cuisines/greek.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 42
+    "recipes": 43
   }
 }

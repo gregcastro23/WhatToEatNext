@@ -2489,6 +2489,166 @@ export const russian: Cuisine = {
               thermodynamicProperties: {"heat":0.1003,"entropy":0.4073,"reactivity":2.0812,"gregsEnergy":-0.7473,"kalchm":0.3934,"monica":0.6596},
               substitutions: [{"originalIngredient":"bone-in lamb","substituteOptions":["beef chuck","chicken thighs (shorter cook time)"]},{"originalIngredient":"devzira or basmati rice","substituteOptions":["jasmine rice"]}],
                 nutritionPerServing: {"calories":368,"proteinG":46,"carbsG":10,"fatG":15,"fiberG":2,"sodiumMg":120,"sugarG":4,"vitamins":["Vitamin B12","Niacin","Vitamin B6","Riboflavin","Vitamin pantothenic_acid","Vitamin A","Vitamin K","Vitamin C","Folate"],"minerals":["Zinc","Selenium","Phosphorus","Iron","Copper","Potassium","Manganese","Calcium"]}
+            },
+            {
+              "id": "russian-dinner-all-chicken-kiev",
+              "name": "Chicken Kiev",
+              "description": "Classic celebratory Eastern European dish: crisp golden breaded chicken breasts wrapped snugly around a chilled log of garlic, dill, parsley, and lemon compound butter that bursts luxuriously when sliced.",
+              "details": {
+                "cuisine": "Russian",
+                "prepTimeMinutes": 30,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "4 boneless breasts carefully butterflied and pounded to even 1/4-inch sheets."
+                },
+                {
+                  "amount": 6,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Softened, whipped with herbs and lemon, then frozen into 4 sturdy logs."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely grated into the compound butter."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "dill",
+                  "notes": "Fresh feathery dill, finely chopped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Fresh flat-leaf parsley, finely chopped."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh zest and small squeeze blended into butter."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "panko breadcrumbs",
+                  "notes": "Crisp golden crust seals the butter inside."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "First dredge."
+                },
+                {
+                  "amount": 2,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Lightly beaten for tight double-sealed breading."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "vegetable oil",
+                  "notes": "For quick golden sear before finishing in oven."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Divided between herb butter and chicken."
+                }
+              ],
+              "instructions": [
+                "Step 1: Freeze compound herb butter. Mash softened butter with garlic, dill, parsley, lemon zest, and 1/4 tsp salt. Roll into 4 tight cylinders in plastic wrap and freeze 20 minutes until rock-solid.",
+                "Step 2: Seal chicken around butter. Season pounded breasts with salt and pepper. Lay one frozen butter log down the center of each; fold sides in tightly first, then roll from bottom to top into completely sealed neat parcels.",
+                "Step 3: Double-bread to lock butter in. Dredge rolls in flour, dip in egg, coat in panko, then dip again lightly in egg and panko for a leak-proof golden shell. Chill 15 minutes.",
+                "Step 4: Sear and bake. Preheat oven to 375°F (190°C). Heat oil in a skillet over medium-high heat and sear rolls 90 seconds per side until pale golden. Transfer to a baking sheet and bake 18 to 20 minutes until internal chicken reads 165°F (74°C).",
+                "Step 5: Rest 3 minutes, plate immediately over mashed potatoes, and slice open at the table so aromatic herb butter cascades out."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2227,
+                "Water": 0.2545,
+                "Earth": 0.2973,
+                "Air": 0.2255
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 860,
+                "proteinG": 62,
+                "carbsG": 58,
+                "fatG": 41,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.35,
+                "Essence": 4.08,
+                "Matter": 4.6,
+                "Substance": 4.55
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0575,
+                "entropy": 0.3758,
+                "reactivity": 2.0321,
+                "gregsEnergy": -0.7061,
+                "kalchm": 0.0161,
+                "monica": -0.0842
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dill",
+                  "substituteOptions": [
+                    "tarragon",
+                    "chives"
+                  ]
+                },
+                {
+                  "originalIngredient": "panko breadcrumbs",
+                  "substituteOptions": [
+                    "fine breadcrumbs"
+                  ]
+                }
+              ]
             }
         ],
       winter: [

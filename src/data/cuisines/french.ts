@@ -816,7 +816,294 @@ export const french: Cuisine = {
             }
           ]
         },
-      ],
+            {
+              "id": "french-breakfast-all-french-fine-herbs-omelette",
+              "name": "French Fine Herbs Omelette",
+              "description": "Classical pale-gold bistro omelette folded seamlessly around a tender custardy center and scented gently with fresh butter, snipped chives, flat-leaf parsley, and crisp sea salt.",
+              "details": {
+                "cuisine": "French",
+                "prepTimeMinutes": 5,
+                "cookTimeMinutes": 5,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 6,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Very fresh, whisked thoroughly with zero unblended whites."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "2 tbsp for cooking, 1 tbsp rubbed over the warm finished roll."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "chives",
+                  "notes": "Very finely snipped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Finely chopped flat-leaf parsley."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Whisked into the eggs right before cooking."
+                },
+                {
+                  "amount": 0.125,
+                  "unit": "tsp",
+                  "name": "white pepper",
+                  "notes": "Keeps the exterior immaculate pale gold."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "shallots",
+                  "notes": "Optional whisper of finely minced fresh shallot.",
+                  "optional": true
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk thoroughly. Beat eggs with salt, white pepper, and half the chopped herbs until completely fluid and smooth.",
+                "Step 2: Foam the butter gently. Melt 2 tbsp butter in a smooth 8-inch nonstick skillet over medium heat until sizzling foam subsides — do not let it brown.",
+                "Step 3: Stir rapidly for fine curds. Pour in eggs and immediately shake the pan with one hand while stirring swiftly in tight circles with a silicone spatula until creamy soft curds just coat the pan bottom.",
+                "Step 4: Set and roll. Stop stirring, smooth evenly with the spatula, sprinkle remaining fresh herbs down the center, and remove from heat while the surface still gleams like custard. Tilt pan and roll neatly into a seamless cigar shape.",
+                "Step 5: Slide seam-side down onto warmed plates, brush lightly with cold butter for gloss, and serve right away."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch",
+                  "lunch"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.25,
+                "Water": 0.2429,
+                "Earth": 0.31,
+                "Air": 0.1971
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 379,
+                "proteinG": 19,
+                "carbsG": 3,
+                "fatG": 32,
+                "fiberG": 1
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.74,
+                "Essence": 2.99,
+                "Matter": 3.02,
+                "Substance": 3.13
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0774,
+                "entropy": 0.4041,
+                "reactivity": 2.3812,
+                "gregsEnergy": -0.8849,
+                "kalchm": 0.4178,
+                "monica": -0.4258
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "parsley",
+                  "substituteOptions": [
+                    "fresh chervil",
+                    "tarragon"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "french-breakfast-all-croque-madame",
+              "name": "Croque Madame",
+              "description": "Elevated Parisian café toast layering Dijon-brushed bread, savory ham, and nutty Gruyère cheese drowned in velvety nutmeg béchamel, broiled bubbling brown, and crowned with a runny sunny-side egg.",
+              "details": {
+                "cuisine": "French",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "white sandwich bread",
+                  "notes": "Thick-cut pain de mie or rustic white bread."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "ham",
+                  "notes": "Thinly sliced Parisian jambon de Paris."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "gruyere",
+                  "notes": "Freshly grated, divided inside and bubbling on top."
+                },
+                {
+                  "amount": 2,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Fried sunny-side up for the iconic hat."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "2 tbsp for béchamel, 1 tbsp for frying eggs."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "all-purpose flour",
+                  "notes": "For silky béchamel roux."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Warm milk prevents lumps."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Brushed cleanly inside each sandwich."
+                },
+                {
+                  "amount": 0.125,
+                  "unit": "tsp",
+                  "name": "ground nutmeg",
+                  "notes": "Classic aromatic spark in béchamel."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons sauce and egg."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk nutmeg béchamel. Melt 2 tbsp butter in a small saucepan over medium heat, whisk in flour 90 seconds, then slowly whisk in warm whole milk. Simmer 3 minutes until velvety thick; season with salt, pepper, and nutmeg.",
+                "Step 2: Assemble sandwiches. Spread Dijon mustard on inner faces of bread. Layer ham and half the grated Gruyère inside and close.",
+                "Step 3: Top and broil. Lay sandwiches on a parchment-lined sheet pan. Spoon generous warm béchamel across the tops and blanket with remaining Gruyère. Broil 3 to 5 minutes until puffed, bubbling, and dappled dark gold.",
+                "Step 4: Fry eggs cleanly. Melt remaining 1 tbsp butter over medium-low heat and cook eggs sunny-side up until whites set while yolks stay golden and runny.",
+                "Step 5: Crown each sizzling sandwich with a fried egg, crack fresh black pepper over top, and serve hot with a fork and knife."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch",
+                  "lunch"
+                ],
+                "cookingMethods": [
+                  "simmering",
+                  "broiling",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.205,
+                "Water": 0.24,
+                "Earth": 0.365,
+                "Air": 0.19
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 752,
+                "proteinG": 31,
+                "carbsG": 62,
+                "fatG": 42,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.59,
+                "Essence": 3.34,
+                "Matter": 4.67,
+                "Substance": 4.54
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0379,
+                "entropy": 0.3692,
+                "reactivity": 1.523,
+                "gregsEnergy": -0.5243,
+                "kalchm": 0.0005,
+                "monica": -0.0455
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "gruyere",
+                  "substituteOptions": [
+                    "comte",
+                    "cheddar cheese"
+                  ]
+                },
+                {
+                  "originalIngredient": "white sandwich bread",
+                  "substituteOptions": [
+                    "sourdough bread",
+                    "brioche"
+                  ]
+                }
+              ]
+            }
+        ],
     },
     lunch: {
       all: [
@@ -1579,7 +1866,161 @@ export const french: Cuisine = {
             }
           ]
         },
-      ],
+            {
+              "id": "french-lunch-all-potato-leek-soup",
+              "name": "Potato Leek Soup",
+              "description": "Classic French bistro Potage Parmentier: sweet butter-sweated leeks, garlic, and fragrant thyme simmered gently with creamy Yukon gold potatoes until puréed into satin velvet with chives and cracked pepper.",
+              "details": {
+                "cuisine": "French",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "yukon gold potatoes",
+                  "notes": "Peeled and diced into 1-inch chunks for naturally buttery texture."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "leeks",
+                  "notes": "White and pale green parts only, washed thoroughly and sliced thin."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Sweats leeks sweet without browning."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Smashed."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cups",
+                  "name": "vegetable broth",
+                  "notes": "Or chicken broth, low-sodium."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Swirled in off heat for bistro luxury."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Fresh thyme leaves."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "chives",
+                  "notes": "Finely snipped for garnish."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "white pepper",
+                  "notes": "Keeps the pale ivory color pristine."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat leeks patiently. Melt butter in a heavy soup pot over medium-low heat. Add thoroughly rinsed leeks, garlic, thyme, and a pinch of salt. Cover and sweat gently 10 minutes until silky and sweet with zero browning.",
+                "Step 2: Simmer potatoes. Add diced Yukon gold potatoes and vegetable broth. Bring to a boil, reduce heat, cover, and simmer 18 to 20 minutes until potatoes fall apart easily.",
+                "Step 3: Purée velvety smooth. Remove from heat and blend with an immersion blender until completely smooth and satiny.",
+                "Step 4: Enrich gently. Swirl in heavy cream, salt, and white pepper; warm briefly on low without boiling.",
+                "Step 5: Ladle into warmed bowls garnished with snipped chives and crusty bread."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup",
+                  "starter"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.275,
+                "Water": 0.19,
+                "Earth": 0.34,
+                "Air": 0.195
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 492,
+                "proteinG": 15,
+                "carbsG": 68,
+                "fatG": 20,
+                "fiberG": 9
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.53,
+                "Essence": 3.82,
+                "Matter": 4.68,
+                "Substance": 4.52
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0664,
+                "entropy": 0.4048,
+                "reactivity": 1.8902,
+                "gregsEnergy": -0.6987,
+                "kalchm": 0.0115,
+                "monica": -0.0827
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "whole milk",
+                    "olive oil for vegan"
+                  ]
+                },
+                {
+                  "originalIngredient": "vegetable broth",
+                  "substituteOptions": [
+                    "chicken broth"
+                  ]
+                }
+              ]
+            }
+        ],
     },
     dinner: {
       all: [
@@ -4604,6 +5045,313 @@ export const french: Cuisine = {
               alchemicalProperties: {"Spirit":0.7,"Essence":0.7,"Matter":0.7,"Substance":0.7},
               thermodynamicProperties: {"heat":0.0589,"entropy":0.409,"reactivity":1.9418,"gregsEnergy":-0.7353,"kalchm":1.0,"monica":0.3344},
               "substitutions": []
+            },
+            {
+              "id": "french-dinner-all-steak-frites",
+              "name": "Steak Frites",
+              "description": "Quintessential Parisian brasserie plate pairing a crusted garlic-thyme butter-basted steak alongside crisp golden twice-fried hand-cut russet frites and fresh parsley.",
+              "details": {
+                "cuisine": "French",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "beef",
+                  "notes": "Bavette, flank, or New York strip steaks, brought to room temp and patted bone dry."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "russet potatoes",
+                  "notes": "Cut into neat 1/3-inch shoestring batons, rinsed, and thoroughly dried."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "For aromatic basting and finishing herb butter."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Smashed lightly in skin for basting."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "thyme",
+                  "notes": "Fresh thyme sprigs."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "shallots",
+                  "notes": "Finely minced for pan glaze."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "vegetable oil",
+                  "notes": "For double-frying crisp frites plus 1 tbsp for searing steak."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "tsp",
+                  "name": "sea salt",
+                  "notes": "Coarse flaky salt for steak and fries."
+                }
+              ],
+              "instructions": [
+                "Step 1: First fry for frites. Heat vegetable oil to 325°F (165°C). Fry dried potato batons 5 minutes until pale and tender inside; drain on a rack.",
+                "Step 2: Sear steaks deeply. Season steaks generously with sea salt and cracked black pepper. Heat 1 tbsp oil in a heavy cast-iron skillet over high heat until smoking; sear steaks 3 to 4 minutes per side until dark Mahogany crust forms.",
+                "Step 3: Butter-baste (arroser). Lower heat to medium, add butter, smashed garlic, and thyme sprigs. Tilt skillet and continuously spoon foaming herb butter over steaks 90 seconds until center hits 130°F (54°C) medium-rare. Rest on a board 8 minutes.",
+                "Step 4: Crisp the frites. Refry potatoes at 375°F (190°C) for 2 to 3 minutes until deeply golden and shatteringly crisp. Toss straight away with flaky sea salt and half the parsley.",
+                "Step 5: Slice steak thinly against the grain, spoon warm herb pan butter and minced shallots over top, and serve beside a generous mound of hot frites."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "searing",
+                  "pan-frying",
+                  "deep-frying"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3111,
+                "Water": 0.2278,
+                "Earth": 0.2911,
+                "Air": 0.17
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 823,
+                "proteinG": 49,
+                "carbsG": 40,
+                "fatG": 51,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.63,
+                "Essence": 3.34,
+                "Matter": 4.34,
+                "Substance": 4.03
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0456,
+                "entropy": 0.3464,
+                "reactivity": 1.6082,
+                "gregsEnergy": -0.5114,
+                "kalchm": 0.0044,
+                "monica": -0.0587
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "beef",
+                  "substituteOptions": [
+                    "ribeye",
+                    "hanger steak"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "french-dinner-all-chicken-cordon-bleu",
+              "name": "Chicken Cordon Bleu",
+              "description": "Golden crisp panko-breaded chicken breasts rolled snugly around savory Parisian ham and molten nutty Gruyère cheese, baked tender and draped in silky Dijon-lemon cream sauce.",
+              "details": {
+                "cuisine": "French",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "4 boneless breasts butterflied open and pounded gently to 1/4-inch thickness."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "ham",
+                  "notes": "Thinly sliced savory deli ham."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "gruyere",
+                  "notes": "Thinly sliced (or Swiss cheese)."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "panko breadcrumbs",
+                  "notes": "Gives crisp golden bakery crunch."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "For dredging."
+                },
+                {
+                  "amount": 2,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Lightly beaten."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Divided for drizzling panko and building Dijon sauce."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Base for silky Dijon pan sauce."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Bright classic French lift."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Small squeeze balances the cream sauce."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons chicken and coating."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 400°F (205°C). Line a rimmed baking sheet with parchment and lightly mist with oil.",
+                "Step 2: Roll tightly. Season flattened chicken breasts with salt and pepper. Lay 1 slice ham and 1 oz Gruyère across each, leaving borders clear. Roll snugly into tight logs, tucking ends in, and secure with toothpicks.",
+                "Step 3: Bread evenly. Dredge each roll in flour, dip in beaten egg, and press firmly into panko breadcrumbs. Drizzle tops lightly with 1 tbsp melted butter.",
+                "Step 4: Bake crisp. Bake seam-side down 25 to 28 minutes until deeply golden brown and internal chicken temp reaches 165°F (74°C). Rest 5 minutes before removing toothpicks.",
+                "Step 5: Whisk Dijon sauce. Gently simmer remaining 2 tbsp butter, heavy cream, Dijon mustard, lemon juice, and a pinch of salt 3 minutes until glossy. Slice chicken rolls diagonally into pinwheels and drape with warm sauce and parsley."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "baking",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1875,
+                "Water": 0.2708,
+                "Earth": 0.3308,
+                "Air": 0.2109
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 930,
+                "proteinG": 70,
+                "carbsG": 65,
+                "fatG": 42,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.27,
+                "Essence": 4.65,
+                "Matter": 5.64,
+                "Substance": 5.45
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0392,
+                "entropy": 0.3412,
+                "reactivity": 1.7439,
+                "gregsEnergy": -0.5559,
+                "kalchm": 0.0003,
+                "monica": -0.04
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "gruyere",
+                  "substituteOptions": [
+                    "swiss cheese",
+                    "provolone cheese"
+                  ]
+                },
+                {
+                  "originalIngredient": "panko breadcrumbs",
+                  "substituteOptions": [
+                    "regular breadcrumbs"
+                  ]
+                }
+              ]
             }
         ],
     },

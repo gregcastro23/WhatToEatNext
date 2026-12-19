@@ -428,10 +428,10 @@
    "name": "American",
    "description": "Diverse culinary influences reflecting the melting pot of American culture.",
    "elementalProperties": {
-    "Fire": 0.2391,
-    "Water": 0.2875,
-    "Earth": 0.3368,
-    "Air": 0.1366
+    "Fire": 0.2412,
+    "Water": 0.2766,
+    "Earth": 0.3337,
+    "Air": 0.1484
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -959,10 +959,10 @@
    "name": "Chinese",
    "description": "Ancient culinary traditions with a focus on balance and wok hei.",
    "elementalProperties": {
-    "Fire": 0.3012,
-    "Water": 0.2924,
-    "Earth": 0.2692,
-    "Air": 0.1372
+    "Fire": 0.2981,
+    "Water": 0.2807,
+    "Earth": 0.2747,
+    "Air": 0.1465
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -1380,10 +1380,10 @@
    "name": "French",
    "description": "Classical techniques and a focus on high-quality ingredients and sauces.",
    "elementalProperties": {
-    "Fire": 0.1864,
-    "Water": 0.3171,
-    "Earth": 0.3321,
-    "Air": 0.1643
+    "Fire": 0.1938,
+    "Water": 0.3068,
+    "Earth": 0.3315,
+    "Air": 0.1678
    },
    "motherSauces": {
     "bechamel": {
@@ -1817,10 +1817,10 @@
    "name": "Greek",
    "description": "Mediterranean flavors with fresh herbs, olive oil, and seafood.",
    "elementalProperties": {
-    "Fire": 0.2468,
-    "Water": 0.2706,
-    "Earth": 0.3587,
-    "Air": 0.1238
+    "Fire": 0.2477,
+    "Water": 0.2702,
+    "Earth": 0.3563,
+    "Air": 0.1259
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -2292,10 +2292,10 @@
    "name": "Indian",
    "description": "Complex spice blends and traditional cooking methods like the tandoor.",
    "elementalProperties": {
-    "Fire": 0.3019,
-    "Water": 0.2532,
-    "Earth": 0.3192,
-    "Air": 0.1256
+    "Fire": 0.2969,
+    "Water": 0.254,
+    "Earth": 0.3157,
+    "Air": 0.1334
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -2898,10 +2898,10 @@
    "name": "Italian",
    "description": "Regional specialties with a focus on fresh pasta, tomatoes, and olive oil.",
    "elementalProperties": {
-    "Fire": 0.202,
-    "Water": 0.3259,
-    "Earth": 0.3171,
-    "Air": 0.155
+    "Fire": 0.2161,
+    "Water": 0.3048,
+    "Earth": 0.3179,
+    "Air": 0.1613
    },
    "motherSauces": {
     "marinaraBase": {
@@ -3432,10 +3432,10 @@
    "name": "Japanese",
    "description": "Precision and seasonality with a focus on umami and fresh seafood.",
    "elementalProperties": {
-    "Fire": 0.2522,
-    "Water": 0.3111,
-    "Earth": 0.2944,
-    "Air": 0.1422
+    "Fire": 0.2521,
+    "Water": 0.3073,
+    "Earth": 0.295,
+    "Air": 0.1456
    },
    "motherSauces": {
     "dashi": {
@@ -3898,10 +3898,10 @@
    "name": "Korean",
    "description": "Bold flavors from fermentation and grilling.",
    "elementalProperties": {
-    "Fire": 0.329,
-    "Water": 0.2729,
-    "Earth": 0.2906,
-    "Air": 0.1075
+    "Fire": 0.3242,
+    "Water": 0.2717,
+    "Earth": 0.2911,
+    "Air": 0.1129
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -4467,10 +4467,10 @@
    "name": "Mexican",
    "description": "Vibrant flavors with a focus on chilies, corn, and traditional salsas.",
    "elementalProperties": {
-    "Fire": 0.2675,
-    "Water": 0.3111,
-    "Earth": 0.312,
-    "Air": 0.1094
+    "Fire": 0.2622,
+    "Water": 0.2997,
+    "Earth": 0.3102,
+    "Air": 0.1278
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -4976,10 +4976,10 @@
    "name": "Middle Eastern",
    "description": "Aromatic spices, grains, and grilled meats with fresh vegetable salads.",
    "elementalProperties": {
-    "Fire": 0.2857,
-    "Water": 0.2526,
-    "Earth": 0.3628,
-    "Air": 0.0989
+    "Fire": 0.2842,
+    "Water": 0.2515,
+    "Earth": 0.359,
+    "Air": 0.1053
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -5492,10 +5492,10 @@
    "name": "Russian",
    "description": "Hearty soups, grains, and preserved foods suitable for cold climates.",
    "elementalProperties": {
-    "Fire": 0.1833,
-    "Water": 0.3526,
-    "Earth": 0.3436,
-    "Air": 0.1205
+    "Fire": 0.1843,
+    "Water": 0.3501,
+    "Earth": 0.3424,
+    "Air": 0.1231
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -6007,10 +6007,10 @@
    "name": "Thai",
    "description": "Perfect balance of sour, sweet, salty, and spicy flavors.",
    "elementalProperties": {
-    "Fire": 0.3091,
-    "Water": 0.3299,
-    "Earth": 0.247,
-    "Air": 0.114
+    "Fire": 0.3032,
+    "Water": 0.3274,
+    "Earth": 0.2479,
+    "Air": 0.1215
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -6519,10 +6519,10 @@
    "name": "Vietnamese",
    "description": "Fresh, light flavors with an emphasis on herbs and clear broths.",
    "elementalProperties": {
-    "Fire": 0.272,
-    "Water": 0.3366,
-    "Earth": 0.2537,
-    "Air": 0.1378
+    "Fire": 0.2705,
+    "Water": 0.3338,
+    "Earth": 0.2535,
+    "Air": 0.1423
    },
    "motherSauces": {},
    "traditionalSauces": {

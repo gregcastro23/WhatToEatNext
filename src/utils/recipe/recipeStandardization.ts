@@ -108,6 +108,21 @@ export function classifyMonicaScoreLabel(score: number): string {
 // ============ INLINE RECIPE STANDARDIZATION ============
 
 /**
+ * Transliterate common Latin ligatures/diacritics to ASCII equivalents so
+ * slugs remain readable and collision-free (e.g., "Phở Gà" → "Pho Ga").
+ */
+export function transliterateAscii(text: string): string {
+  return text
+    .replace(/[đĐ]/g, "d")
+    .replace(/[øØ]/g, "o")
+    .replace(/ß/g, "ss")
+    .replace(/[æÆ]/g, "ae")
+    .replace(/[œŒ]/g, "oe")
+    .normalize("NFKD")
+    .replace(/\p{M}/gu, "");
+}
+
+/**
  * Generate a standardized ID from recipe name and cuisine.
  */
 export function generateRecipeId(
@@ -143,6 +158,19 @@ export function generateRecipeId(
 }
 
 /**
+ * Generate a standardized ID using NFKD ASCII transliteration for diacritics
+ * and ligatures (preserving existing legacy IDs when called separately).
+ */
+export function generateTransliteratedRecipeId(
+  name: string,
+  cuisine?: string,
+  mealType?: string,
+  season?: string,
+): string {
+  return generateRecipeId(transliterateAscii(name), cuisine, mealType, season);
+}
+
+/**
  * Standardize a single recipe during load.
  */
 export function standardizeRecipe(
@@ -164,7 +192,11 @@ export function standardizeRecipe(
     wasOriginallyEnhanced = true;
   }
   standardized.name = canonicalName;
-  standardized.id = generateRecipeId(canonicalName, cuisineName, mealType, season);
+  const expectedIdPrefix = `${cuisineName.toLowerCase().replace(/[^a-z0-9]/g, "")}-${mealType.toLowerCase().replace(/[^a-z0-9]/g, "")}-${season.toLowerCase().replace(/[^a-z0-9]/g, "")}-`;
+  const authoredId = typeof standardized.id === "string" ? standardized.id.trim() : "";
+  standardized.id = authoredId.startsWith(expectedIdPrefix)
+    ? authoredId
+    : generateRecipeId(canonicalName, cuisineName, mealType, season);
 
   if (!standardized.cuisine) {
     standardized.cuisine = cuisineName.toLowerCase();

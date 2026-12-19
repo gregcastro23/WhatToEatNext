@@ -140,8 +140,13 @@ describe("shipped guides", () => {
   });
 
   it("says so when no recipe has the name asked for", () => {
-    const result = shipped("grilled cheese");
-    if (result.kind === "general" && result.links.length > 0) expect(result.note).not.toMatch(/^Here is the recipe/);
+    // Classic Grilled Cheese is now in the shipped catalog; "poached cheese" hits mentionsAnswer.
+    const result = shipped("poached cheese");
+    expect(result.kind).toBe("general");
+    if (result.kind === "general") {
+      expect(result.links.length).toBeGreaterThan(0);
+      expect(result.note).not.toMatch(/^Here is the recipe/);
+    }
   });
 
   it("shows no roasting or deep-frying record for baking or pan frying", () => {

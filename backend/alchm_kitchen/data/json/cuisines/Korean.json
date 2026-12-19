@@ -1,10 +1,10 @@
 {
   "name": "Korean",
   "elementalProperties": {
-    "Fire": 0.329,
-    "Water": 0.2729,
-    "Earth": 0.2906,
-    "Air": 0.1075
+    "Fire": 0.3242,
+    "Water": 0.2717,
+    "Earth": 0.2911,
+    "Air": 0.1129
   },
   "description": "Bold flavors from fermentation and grilling.",
   "imageUrl": "/images/cuisines/korean.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 40
+    "recipes": 44
   }
 }

@@ -1640,7 +1640,482 @@ export const chinese = {
             }
           ]
         },
-      ],
+                    {
+                      "id": "chinese-lunch-all-egg-drop-soup",
+                      "name": "Egg Drop Soup",
+                      "description": "Silky golden restaurant-style Chinese soup thickened lightly with cornstarch so whisked eggs blossom into delicate, feathery ribbons, perfumed with white pepper, toasted sesame oil, and scallions.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 5,
+                        "cookTimeMinutes": 12,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 4,
+                          "unit": "cups",
+                          "name": "chicken broth",
+                          "notes": "Rich low-sodium broth for the cleanest flavor."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Room temperature, well whisked until streaks disappear."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "cornstarch",
+                          "notes": "Whisked into 3 tbsp cold water to make a smooth slurry."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Smoothed into 2 coins for infusing, removed before serving."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "ground turmeric",
+                          "notes": "Optional pinch for classic golden takeout tint."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "white pepper",
+                          "notes": "Essential aromatic warmth."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "kosher salt",
+                          "notes": "Adjust to broth saltiness."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted, drizzled in off the heat."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Finely sliced for garnish."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Infuse the broth. Bring chicken broth, ginger slices, salt, white pepper, and turmeric to a gentle simmer in a medium saucepan over medium heat for 5 minutes. Remove and discard ginger.",
+                        "Step 2: Thicken the base. Stir the cornstarch slurry to recombine and drizzle it into the simmering broth while stirring continuously. Simmer 1 minute until lightly glossy and thick enough to suspend egg ribbons.",
+                        "Step 3: Create the swirl. Lower heat to very gentle (barely bubbling). Stir the broth in one slow circular motion to form a whirlpool.",
+                        "Step 4: Ribbon the eggs. Slowly drizzle the beaten eggs in a thin, steady stream into the swirling broth, stopping briefly to allow silky ribbons to set into wide feathery petals.",
+                        "Step 5: Finish and serve. Turn off the heat immediately so the eggs stay tender. Swirl in toasted sesame oil, ladle into warmed bowls, and top generously with sliced scallions."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "starter",
+                          "soup"
+                        ],
+                        "cookingMethods": [
+                          "simmering"
+                        ]
+                      },
+                      "allergens": [
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2889,
+                        "Water": 0.2222,
+                        "Earth": 0.3278,
+                        "Air": 0.1611
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 137,
+                        "proteinG": 10,
+                        "carbsG": 12,
+                        "fatG": 6,
+                        "fiberG": 0
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.51,
+                        "Essence": 3.33,
+                        "Matter": 3.82,
+                        "Substance": 3.78
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0915,
+                        "entropy": 0.4506,
+                        "reactivity": 2.2004,
+                        "gregsEnergy": -0.9,
+                        "kalchm": 0.1768,
+                        "monica": -0.236
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "chicken broth",
+                          "substituteOptions": [
+                            "vegetable broth"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "cornstarch",
+                          "substituteOptions": [
+                            "potato starch"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-lunch-all-crispy-pork-egg-rolls",
+                      "name": "Crispy Pork Egg Rolls",
+                      "description": "Blistered, golden takeout-style egg rolls tightly packed with seasoned pork, tender-crisp cabbage, carrots, ginger, and scallions, fried crisp for shattering crunch.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 30,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 8,
+                          "unit": "oz",
+                          "name": "ground pork",
+                          "notes": "Seasoned savory core."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cups",
+                          "name": "cabbage",
+                          "notes": "Green cabbage, finely shredded."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Finely julienned or coarsely grated."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "wonton wrappers",
+                          "notes": "Large thick egg-roll wrappers if available; keep under a damp towel."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Beaten with 1 tbsp water for sealing edges."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Seasons the filling."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Deepens savory flavor."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For frying (1-inch depth in heavy skillet)."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "white pepper",
+                          "notes": "Traditional seasoning note."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Cook the filling. Warm 1 tbsp oil in a wok over medium-high heat. Brown ground pork with garlic and ginger 3 minutes until cooked through.",
+                        "Step 2: Wilt vegetables cleanly. Add cabbage and carrots; stir-fry 3 minutes until just softened and dry. Stir in soy sauce, oyster sauce, white pepper, sesame oil, and scallions. Transfer to a colander to drain and cool completely.",
+                        "Step 3: Roll tightly. Place a wrapper diamond-wise on the board. Mound 2 to 3 tbsp cooled filling across the lower third. Fold bottom corner up over filling, tuck side corners firmly inward, brush top corner with egg wash, and roll tightly to seal.",
+                        "Step 4: Fry until blistered. Heat oil to 350°F (175°C). Fry rolls seam-side down in small batches for 3 to 4 minutes, turning occasionally, until deeply golden and blistered. Drain on a wire rack.",
+                        "Step 5: Slice diagonally in half and serve hot with sweet-and-sour or hot mustard dipping sauce."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "appetizer",
+                          "snack"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "egg",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.3192,
+                        "Water": 0.2423,
+                        "Earth": 0.2846,
+                        "Air": 0.1539
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 603,
+                        "proteinG": 28,
+                        "carbsG": 62,
+                        "fatG": 27,
+                        "fiberG": 8
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.08,
+                        "Essence": 5.04,
+                        "Matter": 4.98,
+                        "Substance": 4.77
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.1082,
+                        "entropy": 0.4377,
+                        "reactivity": 2.6752,
+                        "gregsEnergy": -1.0626,
+                        "kalchm": 2.614,
+                        "monica": 0.4134
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "ground pork",
+                          "substituteOptions": [
+                            "chopped shrimp",
+                            "ground chicken"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "cabbage",
+                          "substituteOptions": [
+                            "napa cabbage"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-lunch-all-crab-rangoon",
+                      "name": "Crab Rangoon",
+                      "description": "Crisp golden wonton purses stuffed with velvety whipped cream cheese, sweet lump crab meat, scallions, garlic, and a touch of Worcestershire sauce, served with tangy sweet-and-sour dipping sauce.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 12,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 8,
+                          "unit": "oz",
+                          "name": "cream cheese",
+                          "notes": "Softened to room temperature for smooth mixing."
+                        },
+                        {
+                          "amount": 6,
+                          "unit": "oz",
+                          "name": "crab",
+                          "notes": "Sweet lump crab meat, picked free of shells and patted dry."
+                        },
+                        {
+                          "amount": 8,
+                          "unit": "oz",
+                          "name": "wonton wrappers",
+                          "notes": "About 24 to 28 square wrappers."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "clove",
+                          "name": "garlic",
+                          "notes": "Very finely grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "worcestershire sauce",
+                          "notes": "Classic savory tang."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "soy sauce",
+                          "notes": "Umami balance."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "granulated sugar",
+                          "notes": "Rounds out the filling."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "white pepper",
+                          "notes": "Subtle peppery warmth."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For frying crisp golden wontons."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Make the filling. Beat softened cream cheese with garlic, Worcestershire sauce, soy sauce, sugar, and white pepper until fluffy. Gently fold in lump crab meat and minced scallions.",
+                        "Step 2: Fold the purses. Place 1 rounded tsp filling in the center of each square wonton wrapper. Brush edges lightly with water, draw all four corners up together above the filling, and pinch tightly along the seams to push out air pockets (air causes bursting).",
+                        "Step 3: Heat oil. Warm vegetable oil in a deep pan to 350°F (175°C).",
+                        "Step 4: Fry until golden. Fry purses in uncrowded batches for 2 to 3 minutes, turning gently, until crisp and evenly amber. Drain on a wire rack.",
+                        "Step 5: Cool 2 minutes (filling is molten hot) and serve alongside sweet chili or sweet-and-sour sauce."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "appetizer",
+                          "snack"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "shellfish",
+                        "dairy",
+                        "wheat",
+                        "soy"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.27,
+                        "Water": 0.25,
+                        "Earth": 0.31,
+                        "Air": 0.17
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 446,
+                        "proteinG": 14,
+                        "carbsG": 38,
+                        "fatG": 17,
+                        "fiberG": 3
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 3.32,
+                        "Essence": 3.54,
+                        "Matter": 3.22,
+                        "Substance": 3.2
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0971,
+                        "entropy": 0.3987,
+                        "reactivity": 2.7252,
+                        "gregsEnergy": -0.9895,
+                        "kalchm": 2.6416,
+                        "monica": 0.3738
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "crab",
+                          "substituteOptions": [
+                            "finely chopped cooked shrimp"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "worcestershire sauce",
+                          "substituteOptions": [
+                            "additional soy sauce plus 1/2 tsp rice vinegar"
+                          ]
+                        }
+                      ]
+                    }
+        ],
       spring: [],
       summer: [],
       autumn: [],
@@ -4889,6 +5364,2190 @@ export const chinese = {
           substitutions: [{"originalIngredient":"Wonton wrappers","substituteOptions":["Gyoza wrappers","Homemade egg dough wrappers"]},{"originalIngredient":"Ground pork","substituteOptions":["Chicken and shrimp","Tofu and water chestnuts"]}],
             nutritionPerServing: {"calories":500,"proteinG":51,"carbsG":6,"fatG":29,"fiberG":1,"sodiumMg":124,"sugarG":3,"vitamins":["Thiamin","Vitamin B6","Niacin","Vitamin B12","Riboflavin","Vitamin C","Folate","Vitamin K","Vitamin A"],"minerals":["Selenium","Zinc","Phosphorus","Iron","Potassium","Manganese","Calcium","Magnesium"]}
         },
+                    {
+                      "id": "chinese-dinner-all-sesame-chicken",
+                      "name": "Sesame Chicken",
+                      "description": "Crispy cornstarch-dredged chicken chunks tossed in a glossy, sweet-savory glaze of toasted sesame oil, soy sauce, rice vinegar, honey, ginger, and garlic, finished with nutty toasted sesame seeds and sliced scallions.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 20,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "chicken",
+                          "notes": "Boneless skinless chicken thighs, cut into 1-inch bite-sized pieces."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "cornstarch",
+                          "notes": "For crisping the chicken, plus 1 tbsp mixed with 2 tbsp water for the glaze slurry."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Lightly beaten, for binding the dredge."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Divided: 1 tbsp for the marinade, 2 tbsp for the glaze."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "shaoxing wine",
+                          "notes": "For velveting the chicken; dry sherry may be substituted."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "Unseasoned, for bright acidity in the glaze."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "honey",
+                          "notes": "Provides gloss and classic sweet balance."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "brown sugar",
+                          "notes": "Deepens the caramel notes of the glaze."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted sesame oil, central to the dish's aroma."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "chicken broth",
+                          "notes": "Low-sodium, to loosen the glaze."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Peeled and finely grated."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Lightly toasted in a dry skillet until fragrant."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced on the bias for garnish."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For shallow-frying the chicken (or enough neutral oil for 1-inch depth)."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "Optional subtle warmth.",
+                          "optional": true
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Marinate and velvet the chicken. Toss the 1-inch chicken pieces with 1 tbsp soy sauce and 1 tbsp Shaoxing wine. Let stand 15 minutes at room temperature.",
+                        "Step 2: Whisk the sesame glaze. In a small bowl combine the remaining 2 tbsp soy sauce, rice vinegar, honey, brown sugar, chicken broth, and 1 tbsp toasted sesame oil. In a separate cup stir 1 tbsp cornstarch with 2 tbsp cold water to form a slurry.",
+                        "Step 3: Dredge the chicken. Mix the beaten egg into the marinated chicken, then toss pieces generously in the remaining cornstarch until thickly coated, pressing gently so craggy flakes form.",
+                        "Step 4: Fry until shattering crisp. Heat vegetable oil in a deep skillet or wok to 350°F (175°C). Fry chicken in two uncrowded batches for 4 to 5 minutes until golden brown and 165°F (74°C) internally. Drain on a wire rack.",
+                        "Step 5: Build the glaze. Pour off all but 1 tbsp oil from the wok over medium heat. Add garlic, ginger, and optional red pepper flakes; stir-fry 30 seconds until fragrant without browning.",
+                        "Step 6: Thicken and toss. Pour in the sauce mixture and bring to a simmer. Stir the cornstarch slurry and stream it in while stirring until the glaze turns glossy and coats the back of a spoon (about 60 seconds). Off heat, stir in the remaining 1 tbsp toasted sesame oil.",
+                        "Step 7: Finish and serve. Add the crisp chicken to the wok and toss quickly to coat without losing crunch. Plate immediately and scatter generously with toasted sesame seeds and sliced scallions alongside steamed jasmine rice."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2906,
+                        "Water": 0.2531,
+                        "Earth": 0.2813,
+                        "Air": 0.175
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 668,
+                        "proteinG": 54,
+                        "carbsG": 45,
+                        "fatG": 29,
+                        "fiberG": 2
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.28,
+                        "Essence": 5.69,
+                        "Matter": 5.72,
+                        "Substance": 5.57
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0894,
+                        "entropy": 0.4137,
+                        "reactivity": 2.5394,
+                        "gregsEnergy": -0.9611,
+                        "kalchm": 0.4221,
+                        "monica": -0.4388
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "shaoxing wine",
+                          "substituteOptions": [
+                            "dry sherry",
+                            "additional chicken broth"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "honey",
+                          "substituteOptions": [
+                            "brown sugar",
+                            "maple syrup"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "soy sauce",
+                          "substituteOptions": [
+                            "tamari"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-general-tsos-chicken",
+                      "name": "General Tso's Chicken",
+                      "description": "Iconic Chinese-American stir-fry of crackling crisp chicken tossed with blistered dried chilies, garlic, and ginger in a bold, tangy-sweet dark soy and Chinkiang vinegar glaze.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 20,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Medium",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "chicken",
+                          "notes": "Boneless skinless chicken thighs, cut into 1.25-inch chunks."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "cornstarch",
+                          "notes": "For dredging, plus 1 tbsp for the sauce slurry."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "all-purpose flour",
+                          "notes": "Blended with cornstarch for a sturdy crunch."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Lightly beaten, for the marinade batter."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Divided between marinade and glaze."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "dark soy sauce",
+                          "notes": "Adds classic mahogany color and molasses depth."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "For clean sour lift."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "hoisin sauce",
+                          "notes": "Adds subtle spiced richness to the glaze."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "granulated sugar",
+                          "notes": "Balances the tangy vinegar and heat."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "chicken broth",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "Or 8 whole dried Tien Tsin chilies, snapped in half."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 1-inch lengths."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For frying the chicken."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Drizzled in at the finish."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Marinate the chicken. Toss chicken chunks with 1 tbsp soy sauce and the beaten egg; let rest 15 minutes.",
+                        "Step 2: Prepare the sauce and slurry. Whisk remaining 2 tbsp soy sauce, dark soy sauce, rice vinegar, hoisin sauce, sugar, and chicken broth in a bowl. Mix 1 tbsp cornstarch with 2 tbsp water in a separate cup.",
+                        "Step 3: Coat the chicken. Combine cornstarch and flour in a wide bowl. Lift chicken from marinade and press firmly into the starch blend until evenly encrusted.",
+                        "Step 4: Double-fry for crunch. Heat oil to 350°F (175°C). Fry chicken in batches 4 minutes until pale golden; drain 3 minutes. Raise heat to 375°F (190°C) and refry 90 seconds until deeply crisp and browned. Transfer to a wire rack.",
+                        "Step 5: Bloom aromatics. Leave 1 tbsp oil in the wok over medium-high heat. Toast the red pepper flakes (or dried chilies) 15 seconds until darkened slightly, then add garlic, ginger, and scallion whites for 20 seconds.",
+                        "Step 6: Glaze and coat. Pour in the sauce, simmer 30 seconds, then stir in the cornstarch slurry until thick and lacquered. Toss in the hot fried chicken, scallion greens, and sesame oil for 15 seconds until evenly coated.",
+                        "Step 7: Serve right away over steamed white rice with blanched broccoli florets if desired."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2781,
+                        "Water": 0.2531,
+                        "Earth": 0.275,
+                        "Air": 0.1938
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 624,
+                        "proteinG": 54,
+                        "carbsG": 50,
+                        "fatG": 22,
+                        "fiberG": 2
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.28,
+                        "Essence": 5.69,
+                        "Matter": 5.65,
+                        "Substance": 5.5
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0906,
+                        "entropy": 0.4135,
+                        "reactivity": 2.5832,
+                        "gregsEnergy": -0.9775,
+                        "kalchm": 0.6181,
+                        "monica": -0.7864
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "dark soy sauce",
+                          "substituteOptions": [
+                            "regular soy sauce plus 1 tsp brown sugar"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "hoisin sauce",
+                          "substituteOptions": [
+                            "oyster sauce"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-orange-chicken",
+                      "name": "Orange Chicken",
+                      "description": "Golden battered chicken pieces glazed in a bright, sticky sauce of fresh orange juice, aromatic orange zest, rice vinegar, soy sauce, garlic, and ginger with a subtle chili kick.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 20,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "chicken",
+                          "notes": "Boneless skinless chicken thighs, cubed."
+                        },
+                        {
+                          "amount": 10,
+                          "unit": "oz",
+                          "name": "orange",
+                          "notes": "Zested finely and juiced (about 3/4 cup fresh juice and 1 tbsp zest)."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "cornstarch",
+                          "notes": "For dredging, plus 1.5 tbsp for thickening the glaze."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "all-purpose flour",
+                          "notes": "Creates a light, crisp coating with cornstarch."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Beaten, for dredging."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "Unseasoned."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "brown sugar",
+                          "notes": "Rounds out the citrus acidity."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Grated or finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Peeled and grated."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "Adjust to taste."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "For finishing aroma."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For frying."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk the citrus sauce. Combine fresh orange juice, half the orange zest, soy sauce, rice vinegar, brown sugar, and red pepper flakes. Stir 1.5 tbsp cornstarch with 2 tbsp water in a small cup.",
+                        "Step 2: Batter and dredge chicken. Toss chicken with beaten egg and a pinch of salt, then dredge thoroughly in the combined cornstarch and flour, shaking off loose excess.",
+                        "Step 3: Fry until golden. Heat vegetable oil to 360°F (182°C). Fry chicken in batches for 4 to 5 minutes until crisp, pale gold, and cooked through to 165°F (74°C). Drain on a rack.",
+                        "Step 4: Cook aromatics. In a clean wok over medium heat, warm 1 tbsp oil. Add garlic and ginger and stir 30 seconds until aromatic.",
+                        "Step 5: Reduce and glaze. Pour in the orange juice mixture and bring to a lively simmer. Stir in the cornstarch slurry and simmer 60 to 90 seconds until syrupy and glossy.",
+                        "Step 6: Toss and brighten. Fold in the crispy chicken, remaining fresh orange zest, sesame oil, and half the scallions. Toss just to coat and garnish with remaining scallions."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2929,
+                        "Water": 0.2393,
+                        "Earth": 0.2643,
+                        "Air": 0.2035
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 641,
+                        "proteinG": 54,
+                        "carbsG": 56,
+                        "fatG": 21,
+                        "fiberG": 3
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.16,
+                        "Essence": 5.64,
+                        "Matter": 5.01,
+                        "Substance": 4.79
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.1024,
+                        "entropy": 0.3995,
+                        "reactivity": 2.932,
+                        "gregsEnergy": -1.0688,
+                        "kalchm": 14.1089,
+                        "monica": 0.1377
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "brown sugar",
+                          "substituteOptions": [
+                            "honey",
+                            "granulated sugar"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "rice vinegar",
+                          "substituteOptions": [
+                            "white wine vinegar"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-chicken-lo-mein",
+                      "name": "Chicken Lo Mein",
+                      "description": "Bouncy wheat egg noodles wok-tossed with tender velveted chicken, crisp cabbage, carrots, bell pepper, scallions, and a savory soy-oyster-sesame sauce.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "fresh chinese wheat noodles",
+                          "notes": "Lo mein egg noodles; spaghetti may be substituted in a pinch."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "lb",
+                          "name": "chicken breast",
+                          "notes": "Thinly sliced across the grain into strips."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cups",
+                          "name": "napa cabbage",
+                          "notes": "Core removed, thinly shredded."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Peeled and cut into thin matchsticks."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "red bell pepper",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 2-inch lengths, whites and greens separated."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Julienned."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "1 tbsp for chicken marinade, 2 tbsp for sauce."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "dark soy sauce",
+                          "notes": "Gives classic golden-brown color to the noodles."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Provides glossy umami depth."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame oil",
+                          "notes": "Added at the finish."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "cornstarch",
+                          "notes": "For velveting the chicken."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For high-heat stir-frying."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "white pepper",
+                          "notes": "Freshly ground."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Velvet the chicken. Toss sliced chicken with 1 tbsp soy sauce and 1 tsp cornstarch; set aside 10 minutes.",
+                        "Step 2: Mix the noodle sauce. Stir together remaining 2 tbsp soy sauce, dark soy sauce, oyster sauce, white pepper, and 2 tbsp warm water.",
+                        "Step 3: Parboil the noodles. Cook fresh Chinese wheat noodles in boiling water for 2 to 3 minutes until just tender-chewy. Drain, rinse briefly under cool water to stop cooking, and toss with 1 tsp vegetable oil.",
+                        "Step 4: Sear chicken. Heat 1 tbsp vegetable oil in a wok over high heat until smoking. Spread chicken in a single layer, sear 60 seconds undisturbed, then stir-fry 2 minutes until just cooked through. Transfer to a plate.",
+                        "Step 5: Stir-fry vegetables. Add remaining 1 tbsp oil. Stir-fry carrots and red bell pepper 2 minutes, then add napa cabbage, scallion whites, garlic, and ginger for 90 seconds until crisp-tender.",
+                        "Step 6: Toss noodles and sauce. Return chicken to the wok along with drained noodles and sauce. Toss vigorously over high heat for 2 minutes until noodles absorb the sauce and take on slight wok char.",
+                        "Step 7: Off heat, drizzle with toasted sesame oil and fold in scallion greens. Serve hot."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "noodles"
+                        ],
+                        "cookingMethods": [
+                          "boiling",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "egg",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2833,
+                        "Water": 0.2267,
+                        "Earth": 0.3167,
+                        "Air": 0.1733
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 638,
+                        "proteinG": 47,
+                        "carbsG": 78,
+                        "fatG": 16,
+                        "fiberG": 7
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.15,
+                        "Essence": 5.45,
+                        "Matter": 5.67,
+                        "Substance": 5.26
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.091,
+                        "entropy": 0.3992,
+                        "reactivity": 2.3452,
+                        "gregsEnergy": -0.8451,
+                        "kalchm": 0.4111,
+                        "monica": -0.4054
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "oyster sauce",
+                          "substituteOptions": [
+                            "hoisin sauce",
+                            "vegetarian mushroom stir-fry sauce"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "fresh chinese wheat noodles",
+                          "substituteOptions": [
+                            "dried egg noodles",
+                            "spaghetti"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-chicken-fried-rice",
+                      "name": "Chicken Fried Rice",
+                      "description": "Classic high-heat wok fried rice using chilled day-old jasmine rice so every grain separates cleanly, tossed with diced chicken, scrambled egg, sweet peas, carrots, soy sauce, and toasted sesame oil.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 15,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 4,
+                          "unit": "cups",
+                          "name": "jasmine rice",
+                          "notes": "Cooked and chilled overnight so grains are dry and distinct."
+                        },
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "chicken breast",
+                          "notes": "Cut into neat 1/2-inch dice."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Lightly beaten with a pinch of salt."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "peas",
+                          "notes": "Frozen green peas, thawed."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Finely diced."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "medium",
+                          "name": "yellow onion",
+                          "notes": "Finely diced."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced, whites and greens separated."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Added around the hot wok rim for smoky aroma."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Optional savory boost."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "Divided for chicken, eggs, and rice."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "white pepper",
+                          "notes": "Freshly ground."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Break up the rice. Gently crumble chilled jasmine rice with damp fingers so no clumps remain.",
+                        "Step 2: Cook the chicken. Heat 1 tbsp vegetable oil in a wok over high heat. Sear diced chicken with a pinch of salt and 1 tsp soy sauce for 3 to 4 minutes until lightly browned and cooked through. Transfer out.",
+                        "Step 3: Soft-scramble the eggs. Add 1/2 tbsp oil over medium heat, pour in beaten eggs, and scramble just until softly set into large curds. Remove to the plate with chicken.",
+                        "Step 4: Stir-fry aromatics and vegetables. Heat remaining 1 tbsp oil over high heat. Cook onion, carrots, and scallion whites 2 to 3 minutes until crisp-tender, adding garlic for the last 20 seconds.",
+                        "Step 5: Fry the rice. Add the chilled rice and toss over high heat for 3 minutes, pressing flat against the wok to toast grains lightly.",
+                        "Step 6: Season on the rim. Drizzle remaining soy sauce and oyster sauce around the sizzling edge of the wok, toss well, and fold in peas, chicken, eggs, and white pepper for 1 minute.",
+                        "Step 7: Remove from heat, drizzle with toasted sesame oil, fold in scallion greens, and serve hot."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "egg",
+                        "wheat",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2538,
+                        "Water": 0.2615,
+                        "Earth": 0.3038,
+                        "Air": 0.1809
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 1199,
+                        "proteinG": 52,
+                        "carbsG": 203,
+                        "fatG": 19,
+                        "fiberG": 6
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.66,
+                        "Essence": 4.83,
+                        "Matter": 5.04,
+                        "Substance": 4.83
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0913,
+                        "entropy": 0.4145,
+                        "reactivity": 2.4001,
+                        "gregsEnergy": -0.9037,
+                        "kalchm": 0.3753,
+                        "monica": -0.3842
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "oyster sauce",
+                          "substituteOptions": [
+                            "additional soy sauce"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "jasmine rice",
+                          "substituteOptions": [
+                            "long-grain white rice"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-mongolian-beef",
+                      "name": "Mongolian Beef",
+                      "description": "Silky cornstarch-coated flank steak seared until caramelized at the edges and tumbled in a sticky, peppery brown sugar, soy, ginger, and garlic glaze packed with blistered scallions.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.25,
+                          "unit": "lbs",
+                          "name": "beef",
+                          "notes": "Flank steak, frozen 20 minutes for easy paper-thin slicing against the grain."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "cornstarch",
+                          "notes": "Coats the sliced beef for tender edges."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "soy sauce",
+                          "notes": "Low-sodium so the reduction stays balanced."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "brown sugar",
+                          "notes": "Gives Mongolian beef its signature caramelized sheen."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "water",
+                          "notes": "Or beef broth, to thin the glaze."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "hoisin sauce",
+                          "notes": "Optional deeper savory tone."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Peeled and grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into generous 2-inch batons."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "For gentle heat."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "High-heat neutral oil for searing."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Finished off heat."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Coat the steak. Pat thinly sliced flank steak dry and toss with cornstarch until lightly dusted; shake off excess. Let sit 10 minutes so the coating adheres.",
+                        "Step 2: Mix the sauce. Whisk together soy sauce, brown sugar, water, and hoisin sauce until sugar dissolves.",
+                        "Step 3: Sear the beef in batches. Heat 2 tbsp vegetable oil in a large wok over high heat until shimmering. Lay half the beef flat without crowding; sear 60 to 90 seconds per side until crisp-browned. Transfer out and repeat with remaining beef.",
+                        "Step 4: Infuse aromatics. Reduce heat to medium-high, add remaining 1 tbsp oil, garlic, ginger, and red pepper flakes; stir 30 seconds until fragrant.",
+                        "Step 5: Reduce the glaze. Pour in the soy-brown sugar sauce and simmer 2 to 3 minutes until thickened to a glossy syrup (the cornstarch from the beef helps bind it).",
+                        "Step 6: Toss together. Return beef and add scallion batons. Toss briskly 45 seconds until meat is glossy and scallions wilt slightly. Finish with sesame oil and serve over jasmine rice."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying",
+                          "searing"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.3417,
+                        "Water": 0.2292,
+                        "Earth": 0.275,
+                        "Air": 0.1541
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 619,
+                        "proteinG": 39,
+                        "carbsG": 39,
+                        "fatG": 33,
+                        "fiberG": 1
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.2,
+                        "Essence": 4.46,
+                        "Matter": 4.69,
+                        "Substance": 4.21
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0904,
+                        "entropy": 0.3809,
+                        "reactivity": 2.2493,
+                        "gregsEnergy": -0.7665,
+                        "kalchm": 0.5466,
+                        "monica": -0.5641
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "beef",
+                          "substituteOptions": [
+                            "skirt steak",
+                            "sirloin steak"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "water",
+                          "substituteOptions": [
+                            "beef broth"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-cashew-chicken",
+                      "name": "Cashew Chicken",
+                      "description": "Fast weeknight stir-fry pairing juicy browned chicken breast with crisp bell pepper, celery, scallions, and crunchy toasted cashews bound in a savory garlic-ginger oyster-soy sauce.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 15,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.25,
+                          "unit": "lbs",
+                          "name": "chicken breast",
+                          "notes": "Cut into 3/4-inch cubes."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "cashews",
+                          "notes": "Unsalted roasted whole cashews."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "red bell pepper",
+                          "notes": "Cut into 3/4-inch squares."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "green bell pepper",
+                          "notes": "Cut into 3/4-inch squares."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "celery",
+                          "notes": "Sliced diagonally into 1/2-inch pieces."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 1-inch pieces."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Rich savory backbone."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "shaoxing wine",
+                          "notes": "Adds classic takeout fragrance."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "chicken broth",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tsp",
+                          "name": "cornstarch",
+                          "notes": "1 tsp for velveting chicken, 1 tsp for sauce."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For stir-frying."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "For finishing."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Marinate chicken. Toss cubed chicken with 1 tsp soy sauce, 1/2 tbsp Shaoxing wine, and 1 tsp cornstarch; set aside 10 minutes.",
+                        "Step 2: Whisk sauce. Combine remaining soy sauce, Shaoxing wine, oyster sauce, chicken broth, and 1 tsp cornstarch.",
+                        "Step 3: Sear chicken. Heat 1.5 tbsp oil in a hot wok over high heat. Brown chicken cubes 3 to 4 minutes until cooked through; remove to a plate.",
+                        "Step 4: Stir-fry vegetables. Add remaining 1/2 tbsp oil. Stir-fry celery and bell peppers 2 minutes until vibrant and crisp-tender. Push aside and cook garlic and ginger 20 seconds.",
+                        "Step 5: Bring together. Stir the sauce and pour into the wok. Simmer 45 seconds until glossy, then return chicken and fold in roasted cashews and scallions. Toss 30 seconds, finish with toasted sesame oil, and serve over rice."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "tree nuts",
+                        "soy",
+                        "wheat",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.28,
+                        "Water": 0.26,
+                        "Earth": 0.2833,
+                        "Air": 0.1767
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 432,
+                        "proteinG": 47,
+                        "carbsG": 27,
+                        "fatG": 15,
+                        "fiberG": 5
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.78,
+                        "Essence": 5.97,
+                        "Matter": 5.56,
+                        "Substance": 5.15
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0757,
+                        "entropy": 0.3395,
+                        "reactivity": 2.495,
+                        "gregsEnergy": -0.7712,
+                        "kalchm": 1.1798,
+                        "monica": 1.8694
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "cashews",
+                          "substituteOptions": [
+                            "peanuts",
+                            "almonds"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "oyster sauce",
+                          "substituteOptions": [
+                            "hoisin sauce"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-moo-shu-pork",
+                      "name": "Moo Shu Pork",
+                      "description": "Classic northern Chinese stir-fry of julienned pork, crisp cabbage, shiitake mushrooms, silky scrambled eggs, and scallions tossed in a fragrant soy-Shaoxing-sesame sauce with sweet hoisin for rolling.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1,
+                          "unit": "lb",
+                          "name": "pork",
+                          "notes": "Pork tenderloin or boneless loin, thinly sliced into matchsticks."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "Lightly beaten with a pinch of salt."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cups",
+                          "name": "napa cabbage",
+                          "notes": "Finely shredded."
+                        },
+                        {
+                          "amount": 6,
+                          "unit": "oz",
+                          "name": "shiitake mushrooms",
+                          "notes": "Stems removed, caps thinly sliced."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Julienned into thin matchsticks."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 2-inch thin strips."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Julienned."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Divided between marinade and sauce."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "shaoxing wine",
+                          "notes": "1 tbsp marinade, 1 tbsp deglaze."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "hoisin sauce",
+                          "notes": "Plus extra at the table for brushing pancakes or wraps."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "Unseasoned."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tsp",
+                          "name": "cornstarch",
+                          "notes": "For velveting the pork."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For wok cooking."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Marinate pork. Toss pork matchsticks with 1 tbsp soy sauce, 1 tbsp Shaoxing wine, and cornstarch; rest 15 minutes.",
+                        "Step 2: Whisk sauce. Stir together remaining soy sauce, Shaoxing wine, rice vinegar, 1 tbsp hoisin sauce, and 2 tbsp water.",
+                        "Step 3: Scramble eggs. Heat 1/2 tbsp oil in a wok over medium heat. Quickly scramble eggs into tender ribbons and transfer out.",
+                        "Step 4: Sear pork. Raise heat to high, add 1 tbsp oil, and stir-fry pork 2 to 3 minutes until browned and cooked through. Remove to the plate.",
+                        "Step 5: Stir-fry mushrooms and vegetables. Add remaining 1/2 tbsp oil; cook shiitake mushrooms 2 minutes until golden. Add carrots, cabbage, garlic, ginger, and scallion whites; stir-fry 2 minutes until crisp-tender.",
+                        "Step 6: Toss and serve. Return pork and eggs, add sauce and remaining scallion greens, and toss 45 seconds until glossy. Finish with sesame oil and serve with warm mandarin pancakes or thin wraps brushed with hoisin."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "egg",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2667,
+                        "Water": 0.27,
+                        "Earth": 0.3033,
+                        "Air": 0.16
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 505,
+                        "proteinG": 41,
+                        "carbsG": 16,
+                        "fatG": 30,
+                        "fiberG": 4
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.98,
+                        "Essence": 5.71,
+                        "Matter": 5.97,
+                        "Substance": 5.59
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0767,
+                        "entropy": 0.3739,
+                        "reactivity": 2.257,
+                        "gregsEnergy": -0.7673,
+                        "kalchm": 0.0959,
+                        "monica": -0.145
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "pork",
+                          "substituteOptions": [
+                            "chicken breast",
+                            "extra-firm tofu"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "shiitake mushrooms",
+                          "substituteOptions": [
+                            "cremini mushrooms",
+                            "wood ear mushrooms"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-pork-potstickers",
+                      "name": "Pork Potstickers",
+                      "description": "Juicy pork, napa cabbage, ginger, and scallion dumplings seared in a skillet until crisp-laced on the bottom, then steamed tender and served with a tangy soy-rice-vinegar chili dipping sauce.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 35,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Mild",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1,
+                          "unit": "lb",
+                          "name": "ground pork",
+                          "notes": "Standard 80/20 blend keeps the filling juicy."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cups",
+                          "name": "napa cabbage",
+                          "notes": "Finely minced, salted, and squeezed dry."
+                        },
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "gyoza wrappers",
+                          "notes": "About 30 to 36 round dumpling wrappers."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Finely chopped."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Finely grated."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Divided: 1.5 tbsp in filling, 1.5 tbsp in dipping sauce."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "shaoxing wine",
+                          "notes": "Adds savory depth to the pork."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "For the dipping sauce."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "sesame oil",
+                          "notes": "1 tbsp in filling, 1/2 tbsp in dipping sauce."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For crisp pan-searing."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "water",
+                          "notes": "For steaming the dumplings."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "kosher salt",
+                          "notes": "For drawing moisture from cabbage and seasoning."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "For dipping sauce.",
+                          "optional": true
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Salt the cabbage. Toss minced napa cabbage with 1/4 tsp salt and let sit 10 minutes. Squeeze very tightly in a clean towel to remove excess water so wrappers stay crisp.",
+                        "Step 2: Mix filling. Combine ground pork, squeezed cabbage, scallions, ginger, garlic, 1.5 tbsp soy sauce, Shaoxing wine, 1 tbsp sesame oil, and remaining salt. Stir vigorously in one direction for 2 minutes until tacky.",
+                        "Step 3: Pleat dumplings. Spoon 1 heaped tsp filling into the center of each wrapper. Moisten edge with water, fold into a half-moon, and pinch 4 to 5 pleats along one side, sealing firmly with flat bottoms.",
+                        "Step 4: Pan-fry and steam. Heat 1 tbsp vegetable oil in a large nonstick skillet over medium-high heat. Arrange half the potstickers flat-side down in a tight circle. Sear 2 minutes until bottoms are deeply golden.",
+                        "Step 5: Add 1/4 cup water carefully, immediately cover with a tight lid, and steam 5 minutes until pork reaches 160°F (71°C). Uncover and cook 1 minute until all water evaporates and bottoms recrisp.",
+                        "Step 6: Repeat with remaining dumplings. Whisk dipping sauce from remaining soy sauce, rice vinegar, sesame oil, and chili flakes; serve hot."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "appetizer",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "pan-frying",
+                          "steaming"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2786,
+                        "Water": 0.2786,
+                        "Earth": 0.2714,
+                        "Air": 0.1714
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 674,
+                        "proteinG": 41,
+                        "carbsG": 59,
+                        "fatG": 29,
+                        "fiberG": 4
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.46,
+                        "Essence": 5.06,
+                        "Matter": 5.63,
+                        "Substance": 5.28
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0717,
+                        "entropy": 0.379,
+                        "reactivity": 2.1121,
+                        "gregsEnergy": -0.7287,
+                        "kalchm": 0.0262,
+                        "monica": -0.0947
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "ground pork",
+                          "substituteOptions": [
+                            "ground chicken",
+                            "finely crumbled firm tofu"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "gyoza wrappers",
+                          "substituteOptions": [
+                            "round mandu wrappers",
+                            "square wonton wrappers"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-chicken-chow-mein",
+                      "name": "Chicken Chow Mein",
+                      "description": "Classic Cantonese-American chow mein with golden pan-crisped egg noodles tossed together with tender chicken, crunchy bean sprouts, celery, bok choy or cabbage, and a savory garlic-soy-oyster glaze.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "fresh chinese wheat noodles",
+                          "notes": "Thin steamed chow mein noodles."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "lb",
+                          "name": "chicken breast",
+                          "notes": "Thinly sliced into bite-sized pieces."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "cups",
+                          "name": "bean sprouts",
+                          "notes": "Rinsed and patted dry for crunch."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "celery",
+                          "notes": "Thinly sliced on the diagonal."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Cut into fine matchsticks."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 2-inch lengths."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Glossy savory finish."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "chicken broth",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tsp",
+                          "name": "cornstarch",
+                          "notes": "Thickens the stir-fry glaze lightly."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For crisping noodles and stir-frying."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Parboil and dry noodles. Blanch fresh wheat noodles 90 seconds in boiling water, drain well, and toss with 1 tsp oil.",
+                        "Step 2: Whisk sauce. Combine soy sauce, oyster sauce, chicken broth, and cornstarch in a small bowl.",
+                        "Step 3: Pan-crisp noodles. Heat 1.5 tbsp oil in a wide skillet or wok over medium-high heat. Spread noodles into an even pancake and cook undisturbed 3 minutes until crisped and golden underneath; flip and crisp 2 minutes more. Transfer to a platter.",
+                        "Step 4: Cook chicken. Add 1 tbsp oil over high heat and stir-fry chicken 3 minutes until cooked through; transfer out.",
+                        "Step 5: Stir-fry vegetables. Add remaining oil, cook celery and carrots 2 minutes, then add garlic, ginger, and scallion whites 30 seconds. Toss in bean sprouts for 30 seconds.",
+                        "Step 6: Glaze and combine. Return chicken and pour in the stirred sauce. Cook 1 minute until glossy and lightly thickened. Drizzle sesame oil and spoon hot over (or toss with) the crisp noodles and scallion greens."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "noodles"
+                        ],
+                        "cookingMethods": [
+                          "pan-frying",
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "egg",
+                        "shellfish",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.25,
+                        "Water": 0.2607,
+                        "Earth": 0.3107,
+                        "Air": 0.1786
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 660,
+                        "proteinG": 49,
+                        "carbsG": 80,
+                        "fatG": 17,
+                        "fiberG": 7
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.28,
+                        "Essence": 4.9,
+                        "Matter": 5.34,
+                        "Substance": 4.97
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0722,
+                        "entropy": 0.3689,
+                        "reactivity": 2.1043,
+                        "gregsEnergy": -0.704,
+                        "kalchm": 0.0548,
+                        "monica": -0.1152
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "oyster sauce",
+                          "substituteOptions": [
+                            "hoisin sauce"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "bean sprouts",
+                          "substituteOptions": [
+                            "shredded napa cabbage"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-beef-chow-fun",
+                      "name": "Beef Chow Fun",
+                      "description": "Cantonese restaurant hallmark (Gan Chao Niu He): wide flat rice noodles seared over roaring heat for smoky wok hei with silky marinated flank steak, crisp bean sprouts, scallions, and light and dark soy.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 20,
+                        "cookTimeMinutes": 12,
+                        "baseServingSize": 4,
+                        "spiceLevel": "None",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 14,
+                          "unit": "oz",
+                          "name": "thick rice noodles",
+                          "notes": "Fresh wide flat ho fun noodles, gently separated into strands."
+                        },
+                        {
+                          "amount": 12,
+                          "unit": "oz",
+                          "name": "beef",
+                          "notes": "Flank steak, thinly sliced across the grain."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cups",
+                          "name": "bean sprouts",
+                          "notes": "Trimmed and dried thoroughly."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 3-inch batons, whites and greens separated."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "medium",
+                          "name": "yellow onion",
+                          "notes": "Thinly sliced into petals."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Julienned."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Divided between beef marinade and noodle seasoning."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "dark soy sauce",
+                          "notes": "Creates classic glossy caramel-brown color."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "oyster sauce",
+                          "notes": "Umami lift."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "shaoxing wine",
+                          "notes": "Splashed onto hot wok rim for aroma."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "cornstarch",
+                          "notes": "Velvets the beef."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "High-smoke-point neutral oil."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Marinate beef. Toss sliced flank steak with 1 tbsp soy sauce, 1 tsp cornstarch, and 1 tsp vegetable oil; marinate 15 minutes.",
+                        "Step 2: Mix sauce. Combine remaining 1 tbsp soy sauce, dark soy sauce, oyster sauce, and 1 tsp toasted sesame oil.",
+                        "Step 3: Sear beef. Heat 1.5 tbsp vegetable oil in a blazing hot wok. Lay beef flat, sear 45 seconds, flip, and cook 30 seconds more until 80% done. Transfer to a plate.",
+                        "Step 4: Char aromatics and noodles. Add remaining oil. Stir-fry onion, ginger, garlic, and scallion whites 1 minute until lightly charred at edges. Add flat rice noodles in an even layer and let sear undisturbed 45 seconds to build wok hei.",
+                        "Step 5: Season and toss carefully. Splash Shaoxing wine around the rim, drizzle in the soy sauce mixture, and gently lift and toss noodles with tongs or spatula so they color evenly without tearing.",
+                        "Step 6: Finish quickly. Return beef with juices, toss in bean sprouts and scallion greens for 30 seconds so sprouts stay snappy, and serve immediately."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "lunch",
+                          "noodles"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying",
+                          "searing"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "shellfish",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2893,
+                        "Water": 0.2357,
+                        "Earth": 0.3036,
+                        "Air": 0.1714
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 740,
+                        "proteinG": 31,
+                        "carbsG": 94,
+                        "fatG": 25,
+                        "fiberG": 5
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.79,
+                        "Essence": 5.03,
+                        "Matter": 5.72,
+                        "Substance": 5.21
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0829,
+                        "entropy": 0.3939,
+                        "reactivity": 2.0824,
+                        "gregsEnergy": -0.7374,
+                        "kalchm": 0.0526,
+                        "monica": -0.1202
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "dark soy sauce",
+                          "substituteOptions": [
+                            "regular soy sauce plus 1/2 tsp dark brown sugar"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "shaoxing wine",
+                          "substituteOptions": [
+                            "dry sherry"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "chinese-dinner-all-sichuan-dry-fried-green-beans",
+                      "name": "Sichuan Dry-Fried Green Beans",
+                      "description": "Blistered, wrinkled green beans wok-seared until sweet and smoky, then tossed with savory minced pork, garlic, ginger, toasted Sichuan peppercorns, dried chili warmth, and soy sauce.",
+                      "details": {
+                        "cuisine": "Chinese",
+                        "prepTimeMinutes": 15,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Medium",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1,
+                          "unit": "lb",
+                          "name": "green beans",
+                          "notes": "Ends trimmed, dried thoroughly to prevent oil spatter."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "oz",
+                          "name": "ground pork",
+                          "notes": "Crumbled finely until deeply browned and crispy."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sichuan peppercorns",
+                          "notes": "Lightly toasted and coarsely crushed for floral tingle."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "red pepper flakes",
+                          "notes": "Or 5 whole dried red chilies."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Low-sodium."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "rice vinegar",
+                          "notes": "Brightens the rich pork and beans."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "granulated sugar",
+                          "notes": "Balances salt and spice."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Finished off heat."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For blistering the beans."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Dry-fry the green beans. Heat 1.5 tbsp oil in a wok over medium-high heat. Add thoroughly dry green beans and toss occasionally for 7 to 9 minutes until skins blister, pucker, and turn deeply browned in spots. Transfer out.",
+                        "Step 2: Crisp the pork. Add remaining 1/2 tbsp oil to the wok. Fry ground pork over medium-high heat for 3 minutes until rendered and crisp.",
+                        "Step 3: Bloom spices. Add garlic, ginger, Sichuan peppercorns, red pepper flakes, and scallion whites; stir-fry 45 seconds until intoxicatingly fragrant.",
+                        "Step 4: Recombine and glaze. Return the blistered green beans. Add soy sauce, rice vinegar, and sugar; toss briskly over high heat for 1 minute until evenly coated and glistening.",
+                        "Step 5: Finish off heat with sesame oil and scallion greens. Serve warm as a vibrant main or shared table side with steamed rice."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "side dish"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.3542,
+                        "Water": 0.225,
+                        "Earth": 0.2458,
+                        "Air": 0.175
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 194,
+                        "proteinG": 11,
+                        "carbsG": 12,
+                        "fatG": 12,
+                        "fiberG": 4
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.62,
+                        "Essence": 4.54,
+                        "Matter": 4.21,
+                        "Substance": 3.97
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.1202,
+                        "entropy": 0.4382,
+                        "reactivity": 2.9175,
+                        "gregsEnergy": -1.1584,
+                        "kalchm": 11.1752,
+                        "monica": 0.1645
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "ground pork",
+                          "substituteOptions": [
+                            "minced shiitake mushrooms",
+                            "crumbled firm tofu"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "sichuan peppercorns",
+                          "substituteOptions": [
+                            "cracked black pepper plus a tiny pinch of coriander"
+                          ]
+                        }
+                      ]
+                    }
         ],
       spring: [],
       summer: [],

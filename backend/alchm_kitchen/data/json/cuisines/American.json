@@ -1,10 +1,10 @@
 {
   "name": "American",
   "elementalProperties": {
-    "Fire": 0.2391,
-    "Water": 0.2875,
-    "Earth": 0.3368,
-    "Air": 0.1366
+    "Fire": 0.2412,
+    "Water": 0.2766,
+    "Earth": 0.3337,
+    "Air": 0.1484
   },
   "description": "Diverse culinary influences reflecting the melting pot of American culture.",
   "imageUrl": "/images/cuisines/american.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 44
+    "recipes": 68
   }
 }
