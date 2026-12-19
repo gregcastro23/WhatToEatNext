@@ -95,6 +95,21 @@ const CONTENT: Record<
           "It cannot capture non-Newtonian shear-thinning hydrocolloids beyond monodisperse Krieger–Dougherty spheres, and its Pairing Studio & Phylogeny tabs are Alchm projections kept under their own banner.",
       },
       {
+        system: "real",
+        title: "Pan Simulator — Cook With What You Have & Live Dish Forking",
+        claim:
+          "Method-first interactive pan builder over the 1,213-recipe corpus with stage-aware fat/aromatic prompts, pantry exclusion routing, MMR-diverse dish forks, and live smoke-point/macro estimates.",
+        href: "/kitchen-lab/simulator",
+        answers: [
+          "Which cooking fats and aromatics pair best with this method and thermal envelope?",
+          "Which real dishes can I steer this pan toward with 1–3 bridge ingredients?",
+          "What else stays reachable when I remove an ingredient or mark something unavailable?",
+          "How does swapping primary method or chaining a secondary technique re-rank the corpus?",
+        ],
+        cannot:
+          "It scores ingredient overlap and thermal method affinity rather than 3D spatial heat-diffusion geometry, and its Elemental / ESMS / Kalchm-Monica gauges are Alchm projections kept under their own banner.",
+      },
+      {
         system: "alchm",
         href: "/kitchen-lab/alchm",
         answers: [

@@ -39,6 +39,9 @@ export function IngredientActions({
       <Link href={cookHref(name)} prefetch={false} className={BUTTON} style={{ borderColor: "var(--line-hi)", color: "var(--fg)" }}>
         Cook with this
       </Link>
+      <Link href={`/kitchen-lab/simulator?ingredient=${encodeURIComponent(name)}`} prefetch={false} className={BUTTON} style={{ borderColor: "var(--line)", color: "var(--fg)" }}>
+        Simulate in pan →
+      </Link>
       {butcherHref !== null && butcherHref.length > 0 ? (
         <Link href={butcherHref} prefetch={false} className={BUTTON} style={{ borderColor: "var(--el-fire)", color: "var(--fg)" }}>
           Inspect {butcherCutName ?? "Cut"} in 3D Butcher Shop →
