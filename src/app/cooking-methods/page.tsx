@@ -101,10 +101,15 @@ function FeaturedVesselSection(): JSX.Element {
             on the alchm lab.
           </p>
         </div>
-        <Link href="/kitchen-lab/physics?tab=vessel" className="ma-label inline-flex shrink-0 items-center gap-2 rounded border border-[var(--ma-accent)]/50 px-5 py-3 text-[var(--ma-accent-soft)] transition-colors hover:bg-[rgba(var(--ma-accent-rgb),0.1)]">
-          <Zap className="h-4 w-4" aria-hidden />
-          OPEN_VESSEL
-        </Link>
+        <div className="flex flex-wrap gap-3">
+          <Link href="/kitchen-lab/simulator" className="ma-label inline-flex shrink-0 items-center gap-2 rounded border border-ma-cyan/50 px-5 py-3 text-ma-cyan-bright transition-colors hover:bg-ma-cyan/10">
+            SIMULATE_IN_PAN
+          </Link>
+          <Link href="/kitchen-lab/physics?tab=vessel" className="ma-label inline-flex shrink-0 items-center gap-2 rounded border border-[var(--ma-accent)]/50 px-5 py-3 text-[var(--ma-accent-soft)] transition-colors hover:bg-[rgba(var(--ma-accent-rgb),0.1)]">
+            <Zap className="h-4 w-4" aria-hidden />
+            OPEN_VESSEL
+          </Link>
+        </div>
       </div>
     </section>
   );

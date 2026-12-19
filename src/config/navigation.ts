@@ -145,6 +145,7 @@ export const NAV_IA: NavIA = {
       { label: "Baking Lab", path: "/kitchen-lab/baking", glyph: "triangle-up", hint: "Formula · substitution · oven phase transitions", system: "real" },
       { label: "Butcher Shop", path: "/kitchen-lab/butcher", glyph: "crosshair", hint: "3D primal cuts · grain angle · collagen & sear physics", system: "real" },
       { label: "Sauce Lab", path: "/kitchen-lab/sauces", glyph: "wave", hint: "Emulsions · reduction physics · mother lineages & pairing", system: "real" },
+      { label: "Pan Simulator", path: "/kitchen-lab/simulator", glyph: "mortar", hint: "Cook with what you have · live dish forks & pan physics", system: "real" },
       { label: "Alchm Physics", path: "/kitchen-lab/alchm", glyph: "spiral", hint: "Ingredient ESMS · kalchm · monica", system: "alchm" },
       { label: "Lab Book", path: "/kitchen-lab/lab-book", glyph: "bookmark", hint: "Scan or paste recipes into your cookbook", system: "alchm" },
       { label: "Grimoire", path: "/grimoire", glyph: "mortar", hint: "The practices · today's resonance · your feats", system: "alchm" },

@@ -106,7 +106,7 @@ const MENU_GROUPS: Partial<
   // first place a user learns the two models are different things, so it has
   // to say so before they have clicked anything.
   kitchenLab: [
-    { label: "Real physics", paths: ["/kitchen-lab/physics"] },
+    { label: "Real physics", paths: ["/kitchen-lab/physics", "/kitchen-lab/simulator"] },
     { label: "Alchm model", paths: ["/kitchen-lab/alchm", "/kitchen-lab/lab-book", "/grimoire"] },
   ],
   celestialLab: [

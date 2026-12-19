@@ -122,6 +122,14 @@ const DEFAULT_THRESHOLDS = {
     // Basis: Measured on master-equivalent tree (410965f3): route 12.2 kB, Next FL 125.0 kB (122.1 KiB page-only),
     // true first-load with layouts 722,198 B = 705.3 KiB. Budget 740 KiB gives ~34.7 KiB (+4.9%) headroom.
   },
+  '/kitchen-lab/simulator': {
+    maxRouteKb: 25,
+    maxFirstLoadKb: 145,
+    maxTotalFirstLoadKb: 735,
+    // Basis: Measured on feat/guided-cooking-simulator (post methodCatalogBuilder split): route 16.6 kB,
+    // Next FL 130.0 kB (129,503 B = 126.5 KiB page-only), true first-load with layouts 717,948 B = 701.1 KiB.
+    // Budget 735 KiB gives ~33.9 KiB (+4.8%) headroom and blocks accidentally bundling static cuisine/method modules.
+  },
   '/sauces': {
     maxRouteKb: 15,
     maxFirstLoadKb: 135,

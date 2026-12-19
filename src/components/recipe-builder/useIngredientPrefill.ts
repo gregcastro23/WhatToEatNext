@@ -11,7 +11,7 @@
 import { useSearchParams } from "next/navigation";
 import { useEffect } from "react";
 import { useRecipeBuilder, type SelectedIngredient } from "@/contexts/RecipeBuilderContext";
-import { PREFILL_PARAM } from "@/lib/recipe-builder/prefillLink";
+import { PREFILL_METHOD_PARAM, PREFILL_PARAM } from "@/lib/recipe-builder/prefillLink";
 import { createLogger } from "@/utils/logger";
 import { getBuilderIngredients } from "./builderIngredientCatalog";
 
@@ -49,6 +49,7 @@ export function prefillIngredients(names: readonly string[], listed: readonly Li
 function withoutPrefill(): string {
   const url = new URL(window.location.href);
   url.searchParams.delete(PREFILL_PARAM);
+  url.searchParams.delete(PREFILL_METHOD_PARAM);
   return `${url.pathname}${url.search}${url.hash}`;
 }
 
@@ -56,20 +57,34 @@ function withoutPrefill(): string {
 const SEPARATOR = "\u0000";
 
 export function useIngredientPrefill(): void {
-  const { isReady, addIngredient } = useRecipeBuilder();
+  const { isReady, addIngredient, addCookingMethod } = useRecipeBuilder();
   // Keyed on the parameter, not on mounting: "Cook with this" from the header
   // while already on the builder is a soft navigation that keeps this
   // component mounted, so an effect that only ran on mount would miss it.
-  const requested = useSearchParams()?.getAll(PREFILL_PARAM).join(SEPARATOR) ?? "";
+  const searchParams = useSearchParams();
+  const requested = searchParams?.getAll(PREFILL_PARAM).join(SEPARATOR) ?? "";
+  const requestedMethods = searchParams?.getAll(PREFILL_METHOD_PARAM).join(SEPARATOR) ?? "";
   useEffect(() => {
-    if (!isReady || requested === "") return;
+    if (!isReady || (requested === "" && requestedMethods === "")) return;
     try {
-      prefillIngredients(requested.split(SEPARATOR), getBuilderIngredients()).forEach(addIngredient);
+      if (requested !== "") {
+        prefillIngredients(requested.split(SEPARATOR), getBuilderIngredients()).forEach(addIngredient);
+      }
+      if (requestedMethods !== "") {
+        const seen = new Set<string>();
+        for (const raw of requestedMethods.split(SEPARATOR)) {
+          const method = raw.trim();
+          const key = method.toLowerCase();
+          if (!method || seen.has(key)) continue;
+          seen.add(key);
+          addCookingMethod(method);
+        }
+      }
     } catch (error) {
-      logger.error("Failed to queue linked ingredients:", error);
+      logger.error("Failed to queue linked ingredients or methods:", error);
     }
     window.history.replaceState(window.history.state, "", withoutPrefill());
-  }, [isReady, addIngredient, requested]);
+  }, [isReady, addIngredient, addCookingMethod, requested, requestedMethods]);
 }
 
 /**

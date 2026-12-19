@@ -98,6 +98,12 @@ function PageHero({ isPersonalized }: { isPersonalized: boolean }): React.JSX.El
       </div>
       <nav aria-label="Recipe pages" className="flex items-center gap-2 shrink-0">
         <Link
+          href="/kitchen-lab/simulator"
+          className={`${NAV_LINK} bg-amber-500/10 hover:bg-amber-500/20 text-amber-200 hover:text-amber-100 font-medium border border-amber-500/25`}
+        >
+          Pan Simulator
+        </Link>
+        <Link
           href="/cosmic-recipe"
           className={`${NAV_LINK} bg-purple-500/10 hover:bg-purple-500/20 text-purple-300 hover:text-purple-200 font-medium border border-purple-500/25 hover:shadow-[0_0_12px_rgba(168,85,247,0.2)]`}
         >

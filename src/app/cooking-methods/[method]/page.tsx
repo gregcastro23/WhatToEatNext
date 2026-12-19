@@ -243,6 +243,12 @@ export default async function CookingMethodPage({
           TRANSMUTATION_HUB
         </Link>
         <div className="flex items-center gap-3">
+          <Link
+            href={`/kitchen-lab/simulator?method=${encodeURIComponent(key)}`}
+            className="ma-label inline-flex items-center gap-1.5 rounded border border-ma-cyan/40 px-3 py-1 text-ma-cyan-bright transition-colors hover:bg-ma-cyan/10"
+          >
+            SIMULATE_IN_PAN →
+          </Link>
           <MaChip tone="accent">{display.classification}</MaChip>
           <span className="ma-label hidden text-ma-outline md:block">
             PROCEDURE // {key.toUpperCase()}

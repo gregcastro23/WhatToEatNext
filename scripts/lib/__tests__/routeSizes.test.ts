@@ -292,7 +292,7 @@ describe("routeSizes gate", () => {
   });
 
   describe("DEFAULT_THRESHOLDS defensible values", () => {
-    it("defines budgets for all 17 key routes with documented basis", () => {
+    it("defines budgets for all 18 key routes with documented basis", () => {
       const routes = [
         "/",
         "/menu-planner",
@@ -304,6 +304,7 @@ describe("routeSizes gate", () => {
         "/kitchen-lab/baking",
         "/kitchen-lab/butcher",
         "/kitchen-lab/sauces",
+        "/kitchen-lab/simulator",
         "/cooking-methods",
         "/sauces",
         "/shop",
