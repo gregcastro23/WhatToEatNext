@@ -4706,8 +4706,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 16,
                   "unit": "oz",
-                  "name": "spaghetti",
-                  "notes": "Use wide flat fettuccine ribbons when available; long pasta holds the emulsion best."
+                  "name": "fettuccine",
+                  "notes": "Wide flat fettuccine ribbons hold the butter-cheese emulsion best."
                 },
                 {
                   "amount": 0.5,
@@ -4784,8 +4784,8 @@ export const italian: Cuisine = {
               "elementalProperties": {
                 "Fire": 0.2889,
                 "Water": 0.1833,
-                "Earth": 0.3578,
-                "Air": 0.17
+                "Earth": 0.3467,
+                "Air": 0.1811
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -4803,23 +4803,23 @@ export const italian: Cuisine = {
               "nutritionPerServing": {
                 "calories": 1237,
                 "proteinG": 54,
-                "carbsG": 91,
+                "carbsG": 90,
                 "fatG": 75,
-                "fiberG": 5
+                "fiberG": 4
               },
               "alchemicalProperties": {
-                "Spirit": 3.2,
-                "Essence": 3.48,
-                "Matter": 4.44,
-                "Substance": 4.24
+                "Spirit": 3.24,
+                "Essence": 3.57,
+                "Matter": 4.64,
+                "Substance": 4.43
               },
               "thermodynamicProperties": {
-                "heat": 0.0623,
-                "entropy": 0.3957,
-                "reactivity": 1.7583,
-                "gregsEnergy": -0.6335,
-                "kalchm": 0.0093,
-                "monica": -0.077
+                "heat": 0.0594,
+                "entropy": 0.3959,
+                "reactivity": 1.7299,
+                "gregsEnergy": -0.6254,
+                "kalchm": 0.0047,
+                "monica": -0.0674
               },
               "substitutions": [
                 {
@@ -5043,8 +5043,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 16,
                   "unit": "oz",
-                  "name": "macaroni",
-                  "notes": "Use tubular ziti or rigatoni pasta when available; cook 2 minutes shy of al dente."
+                  "name": "ziti",
+                  "notes": "Tubular ziti pasta; cook 2 minutes shy of al dente before baking."
                 },
                 {
                   "amount": 1,
@@ -5139,10 +5139,10 @@ export const italian: Cuisine = {
                 "egg"
               ],
               "elementalProperties": {
-                "Fire": 0.2517,
-                "Water": 0.2892,
-                "Earth": 0.315,
-                "Air": 0.1441
+                "Fire": 0.2433,
+                "Water": 0.2825,
+                "Earth": 0.33,
+                "Air": 0.1442
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -5158,25 +5158,25 @@ export const italian: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 833,
-                "proteinG": 44,
-                "carbsG": 36,
-                "fatG": 48,
-                "fiberG": 5
+                "calories": 989,
+                "proteinG": 50,
+                "carbsG": 75,
+                "fatG": 47,
+                "fiberG": 6
               },
               "alchemicalProperties": {
-                "Spirit": 3.97,
-                "Essence": 5.16,
-                "Matter": 5.68,
-                "Substance": 5.48
+                "Spirit": 3.89,
+                "Essence": 5.14,
+                "Matter": 6.06,
+                "Substance": 5.76
               },
               "thermodynamicProperties": {
-                "heat": 0.0543,
-                "entropy": 0.3503,
-                "reactivity": 2.0196,
-                "gregsEnergy": -0.6531,
-                "kalchm": 0.0053,
-                "monica": -0.0616
+                "heat": 0.0484,
+                "entropy": 0.3468,
+                "reactivity": 1.8341,
+                "gregsEnergy": -0.5876,
+                "kalchm": 0.0007,
+                "monica": -0.0439
               },
               "substitutions": [
                 {
@@ -5212,8 +5212,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 16,
                   "unit": "oz",
-                  "name": "macaroni",
-                  "notes": "Use ridged penne rigate when available to trap the creamy sauce."
+                  "name": "penne",
+                  "notes": "Ridged penne rigate to trap the creamy vodka sauce."
                 },
                 {
                   "amount": 0.5,
@@ -5307,10 +5307,10 @@ export const italian: Cuisine = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.2642,
-                "Water": 0.2142,
-                "Earth": 0.3608,
-                "Air": 0.1608
+                "Fire": 0.2558,
+                "Water": 0.2058,
+                "Earth": 0.3733,
+                "Air": 0.165
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -5326,25 +5326,25 @@ export const italian: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 724,
-                "proteinG": 27,
-                "carbsG": 47,
-                "fatG": 49,
+                "calories": 959,
+                "proteinG": 36,
+                "carbsG": 105,
+                "fatG": 47,
                 "fiberG": 7
               },
               "alchemicalProperties": {
-                "Spirit": 3.95,
-                "Essence": 5.07,
-                "Matter": 6.24,
-                "Substance": 5.73
+                "Spirit": 3.89,
+                "Essence": 5.05,
+                "Matter": 6.58,
+                "Substance": 5.98
               },
               "thermodynamicProperties": {
-                "heat": 0.0496,
-                "entropy": 0.3436,
-                "reactivity": 1.7049,
-                "gregsEnergy": -0.5361,
-                "kalchm": 0.0004,
-                "monica": -0.0405
+                "heat": 0.0451,
+                "entropy": 0.342,
+                "reactivity": 1.5829,
+                "gregsEnergy": -0.4963,
+                "kalchm": 0.0001,
+                "monica": -0.0326
               },
               "substitutions": [
                 {
@@ -6017,8 +6017,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 16,
                   "unit": "oz",
-                  "name": "macaroni",
-                  "notes": "Use ridged penne rigate to hold the fiery tomato sauce."
+                  "name": "penne",
+                  "notes": "Ridged penne rigate to hold the fiery tomato sauce."
                 },
                 {
                   "amount": 28,
@@ -6087,10 +6087,10 @@ export const italian: Cuisine = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.29,
-                "Water": 0.2037,
-                "Earth": 0.3237,
-                "Air": 0.1826
+                "Fire": 0.2775,
+                "Water": 0.1913,
+                "Earth": 0.3425,
+                "Air": 0.1888
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -6106,25 +6106,25 @@ export const italian: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 449,
-                "proteinG": 18,
-                "carbsG": 38,
-                "fatG": 26,
+                "calories": 684,
+                "proteinG": 26,
+                "carbsG": 96,
+                "fatG": 24,
                 "fiberG": 7
               },
               "alchemicalProperties": {
-                "Spirit": 2.47,
-                "Essence": 2.84,
-                "Matter": 3.34,
-                "Substance": 3.25
+                "Spirit": 2.41,
+                "Essence": 2.82,
+                "Matter": 3.68,
+                "Substance": 3.5
               },
               "thermodynamicProperties": {
-                "heat": 0.0602,
-                "entropy": 0.373,
-                "reactivity": 1.8542,
-                "gregsEnergy": -0.6314,
-                "kalchm": 0.0699,
-                "monica": -0.128
+                "heat": 0.0512,
+                "entropy": 0.3673,
+                "reactivity": 1.6167,
+                "gregsEnergy": -0.5426,
+                "kalchm": 0.016,
+                "monica": -0.0811
               },
               "substitutions": [
                 {
@@ -6160,8 +6160,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 14,
                   "unit": "oz",
-                  "name": "spaghetti",
-                  "notes": "Use flat linguine or spaghetti."
+                  "name": "linguine",
+                  "notes": "Flat linguine ribbons catch emulsified clam broth and garlic oil cleanly."
                 },
                 {
                   "amount": 0.75,
@@ -6232,9 +6232,9 @@ export const italian: Cuisine = {
               ],
               "elementalProperties": {
                 "Fire": 0.2389,
-                "Water": 0.2833,
-                "Earth": 0.2689,
-                "Air": 0.2089
+                "Water": 0.2856,
+                "Earth": 0.2522,
+                "Air": 0.2233
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -6257,18 +6257,18 @@ export const italian: Cuisine = {
                 "fiberG": 4
               },
               "alchemicalProperties": {
-                "Spirit": 3.14,
-                "Essence": 3.85,
-                "Matter": 3.33,
-                "Substance": 3.05
+                "Spirit": 3.2,
+                "Essence": 3.95,
+                "Matter": 3.47,
+                "Substance": 3.18
               },
               "thermodynamicProperties": {
-                "heat": 0.0821,
-                "entropy": 0.3222,
-                "reactivity": 2.6378,
-                "gregsEnergy": -0.7678,
-                "kalchm": 3.9585,
-                "monica": 0.2116
+                "heat": 0.0798,
+                "entropy": 0.3231,
+                "reactivity": 2.6087,
+                "gregsEnergy": -0.763,
+                "kalchm": 3.165,
+                "monica": 0.2539
               },
               "substitutions": [
                 {
@@ -6459,8 +6459,8 @@ export const italian: Cuisine = {
                 {
                   "amount": 12,
                   "unit": "oz",
-                  "name": "macaroni",
-                  "notes": "Use jumbo pasta shells when available; cook 2 minutes shy of al dente."
+                  "name": "jumbo pasta shells",
+                  "notes": "Large cupped pasta shells; cook 2 minutes shy of al dente."
                 },
                 {
                   "amount": 15,
@@ -6547,10 +6547,10 @@ export const italian: Cuisine = {
                 "egg"
               ],
               "elementalProperties": {
-                "Fire": 0.22,
-                "Water": 0.2927,
-                "Earth": 0.3164,
-                "Air": 0.1709
+                "Fire": 0.2109,
+                "Water": 0.2855,
+                "Earth": 0.3345,
+                "Air": 0.1691
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -6566,25 +6566,25 @@ export const italian: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 526,
-                "proteinG": 31,
-                "carbsG": 37,
-                "fatG": 21,
+                "calories": 643,
+                "proteinG": 35,
+                "carbsG": 66,
+                "fatG": 20,
                 "fiberG": 9
               },
               "alchemicalProperties": {
-                "Spirit": 3.2,
-                "Essence": 4.18,
-                "Matter": 4.82,
-                "Substance": 4.77
+                "Spirit": 3.12,
+                "Essence": 4.14,
+                "Matter": 5.22,
+                "Substance": 5.07
               },
               "thermodynamicProperties": {
-                "heat": 0.0486,
-                "entropy": 0.3582,
-                "reactivity": 1.919,
-                "gregsEnergy": -0.6387,
-                "kalchm": 0.0048,
-                "monica": -0.0624
+                "heat": 0.0422,
+                "entropy": 0.3565,
+                "reactivity": 1.7092,
+                "gregsEnergy": -0.5672,
+                "kalchm": 0.0006,
+                "monica": -0.0447
               },
               "substitutions": [
                 {
@@ -6864,7 +6864,7 @@ export const italian: Cuisine = {
             {
               "id": "italian-dessert-all-vanilla-bean-panna-cotta",
               "name": "Vanilla Bean Panna Cotta",
-              "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with agar powder for a spoon-trembling satin finish.",
+              "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with unflavored gelatin for a spoon-trembling satin finish.",
               "details": {
                 "cuisine": "Italian",
                 "prepTimeMinutes": 10,
@@ -6895,10 +6895,10 @@ export const italian: Cuisine = {
                   "notes": "Balanced delicate sweetness."
                 },
                 {
-                  "amount": 0.75,
+                  "amount": 2.25,
                   "unit": "tsp",
-                  "name": "agar powder",
-                  "notes": "Sets a delicate wobbly custard; unflavored gelatin may substitute 1:1 in traditional prep."
+                  "name": "gelatin",
+                  "notes": "1 standard envelope unflavored powdered gelatin for a silky, spoon-trembling custard."
                 },
                 {
                   "amount": 1,
@@ -6920,10 +6920,10 @@ export const italian: Cuisine = {
                 }
               ],
               "instructions": [
-                "Step 1: Whisk cold base. In a saucepan whisk agar powder thoroughly into the cold whole milk so no lumps form; rest 5 minutes.",
-                "Step 2: Add cream and aromatics. Pour in heavy cream, sugar, scraped vanilla bean seeds, and salt.",
-                "Step 3: Bring to a gentle simmer. Heat over medium, stirring frequently, until just bubbling at the edges. Simmer 2 full minutes so the agar activates completely.",
-                "Step 4: Infuse vanilla extract. Remove from heat and stir in vanilla extract. Strain through a fine-mesh sieve into a spouted pitcher.",
+                "Step 1: Bloom gelatin. Sprinkle unflavored gelatin evenly over the cold whole milk in a small bowl and let stand 5 to 10 minutes until spongy.",
+                "Step 2: Heat cream and aromatics. Combine heavy cream, sugar, scraped vanilla bean seeds, and salt in a saucepan over medium heat, stirring until sugar dissolves and edges barely steam (do not boil vigorously).",
+                "Step 3: Dissolve gelatin gently. Remove saucepan from heat and whisk in the bloomed gelatin milk until completely smooth and dissolved.",
+                "Step 4: Infuse vanilla extract. Stir in vanilla extract and strain through a fine-mesh sieve into a spouted pitcher.",
                 "Step 5: Chill to set. Pour evenly into 4 ramekins or dessert glasses. Cool to room temperature, cover, and chill at least 4 hours until delicately set and trembling. Serve plain or topped with berry compote."
               ],
               "classifications": {
@@ -6938,10 +6938,10 @@ export const italian: Cuisine = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.1571,
-                "Water": 0.35,
-                "Earth": 0.3786,
-                "Air": 0.1143
+                "Fire": 0.1614,
+                "Water": 0.3571,
+                "Earth": 0.3643,
+                "Air": 0.1171
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -6957,32 +6957,32 @@ export const italian: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 395,
-                "proteinG": 4,
-                "carbsG": 21,
+                "calories": 401,
+                "proteinG": 6,
+                "carbsG": 20,
                 "fatG": 34,
-                "fiberG": 1,
+                "fiberG": 0,
                 "sugarG": 20
               },
               "alchemicalProperties": {
-                "Spirit": 1.1,
-                "Essence": 2.44,
-                "Matter": 3.42,
-                "Substance": 3.39
+                "Spirit": 1.13,
+                "Essence": 2.56,
+                "Matter": 3.43,
+                "Substance": 3.83
               },
               "thermodynamicProperties": {
-                "heat": 0.0121,
-                "entropy": 0.2935,
-                "reactivity": 1.304,
-                "gregsEnergy": -0.3706,
-                "kalchm": 0.0023,
-                "monica": -0.0469
+                "heat": 0.0115,
+                "entropy": 0.3549,
+                "reactivity": 1.5744,
+                "gregsEnergy": -0.5473,
+                "kalchm": 0.0011,
+                "monica": -0.0509
               },
               "substitutions": [
                 {
-                  "originalIngredient": "agar powder",
+                  "originalIngredient": "gelatin",
                   "substituteOptions": [
-                    "unflavored gelatin"
+                    "agar powder (0.75 tsp simmered 2 minutes for vegetarian prep)"
                   ]
                 },
                 {

@@ -1224,7 +1224,7 @@
       "fruits": 77,
       "grains": 51,
       "herbs": 52,
-      "misc": 477,
+      "misc": 492,
       "oils": 48,
       "proteins": 80,
       "seasonings": 107,
@@ -1233,7 +1233,7 @@
       "vegetables": 75,
       "vinegars": 11
     },
-    "totalIngredients": 1148,
+    "totalIngredients": 1163,
     "samples": [
       {
         "name": "garlic",
@@ -1855,8 +1855,8 @@
       "grilling"
     ],
     "italianKalchmAnalysis": {
-      "totalKalchm": 1.0528,
-      "averageRecipeKalchm": 1.0535,
+      "totalKalchm": 1.0501,
+      "averageRecipeKalchm": 1.0513,
       "recipesAnalyzed": 57
     }
   },

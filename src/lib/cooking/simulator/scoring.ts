@@ -28,6 +28,13 @@ const BINDER_SWEETENER_KEYS: ReadonlySet<string> = new Set([
 const DIRECT_PAN_METHODS: ReadonlySet<string> = new Set([
   "saute", "stir_frying", "pan_sear", "frying", "grilling",
 ]);
+const WET_VESSEL_METHODS: ReadonlySet<string> = new Set([
+  "simmering", "boiling", "poaching", "steaming",
+]);
+const WET_OR_SKILLET_TOKENS: ReadonlySet<string> = new Set([
+  "simmering", "boiling", "poaching", "steaming", "braising", "stewing",
+  "pan_frying", "saute", "shallow_frying",
+]);
 const DOUGH_ANCHOR_KEYS: ReadonlySet<string> = new Set([
   "all_purpose_flour", "flour", "bread_flour", "cornmeal",
   "active_dry_yeast", "baking_powder", "baking_soda",
@@ -38,6 +45,8 @@ const COLD_ONLY_TOKENS: ReadonlySet<string> = new Set([
   "whipping", "layering", "folding",
 ]);
 const COLD_DISH_NAME_RE = /\b(lassi|smoothie|lemonade|ice cream|sorbet|popsicle|mousse|panna cotta|parfait|tiramisu)\b/i;
+const WET_OR_SAVORY_ROUX_RE = /\b(gravy|sauce|veloute|bechamel|mornay|espagnole|hollandaise|soup|chowder|stew|gumbo|curry|bisque|broth|braise|poached|steamed|boiled|dumplings?|bao|gnocchi|crab cakes?|fish cakes?|rice cakes?|cabbage rolls?|gratin|macaroni|lasagna|ziti|casserole|pot pie|shepherd|cottage pie|croque|moussaka|pastitsio|enchilada|tetrazzini|pudding)\b/i;
+const DRY_BAKERY_PASTRY_RE = /\b(cookies?|shortbread|brownies?|blondies?|biscotti|macarons?|meringues?|challah|brioche|focaccia|ciabatta|baguette|sourdough|naan|pita|flatbread|cornbread|bread|loaf|biscuits?|croissants?|muffins?|scones?|cupcakes?|shortcake|cheesecake|cakes?|tarts?|pies?|galettes?|crust|dough|cinnamon rolls?|dinner rolls?|sticky buns?|pizza|rugelach|tuiles?|genoise|waffles?|pancakes?|crepes?|crackers?)\b/i;
 const COVERAGE_PRIOR_WEIGHT = 4.5;
 
 const roleWeight = (role: CulinaryRole): number => (role === "fat" ? 0.65 : role === "aromatic" ? 0.9 : 1.0);
@@ -61,6 +70,20 @@ function requiresUnstartedDough(recipe: SimulatorRecipeSpec, hasDoughAnchor: boo
 const isColdOnlyRecipe = (recipe: SimulatorRecipeSpec): boolean =>
   COLD_DISH_NAME_RE.test(recipe.name) ||
   (recipe.methodTokens.length > 0 && recipe.methodTokens.every((t) => COLD_ONLY_TOKENS.has(t)));
+
+function isDryPastryForWetVessel(recipe: SimulatorRecipeSpec): boolean {
+  const folded = recipe.name.normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (WET_OR_SAVORY_ROUX_RE.test(folded)) return false;
+  if (recipe.componentKind === "dough_crust" || DRY_BAKERY_PASTRY_RE.test(folded)) return true;
+  const effectiveTokens = recipe.cuisine === "Global" && recipe.methodTokens.includes("baking")
+    ? recipe.methodTokens.filter((t) => t !== "steaming" && t !== "simmering" && t !== "raw")
+    : recipe.methodTokens;
+  const hasWetOrSkillet = effectiveTokens.some((t) => WET_OR_SKILLET_TOKENS.has(t));
+  const hasBakeOrKnead = effectiveTokens.some((t) => t === "baking" || t === "kneading");
+  const hasFlour = recipe.coreIngredientIds.some((id) => id === "all_purpose_flour" || id === "flour" || id === "bread_flour" || id === "cornmeal");
+  const hasLeavener = recipe.coreIngredientIds.some((id) => id === "active_dry_yeast" || id === "baking_powder" || id === "baking_soda");
+  return !hasWetOrSkillet && hasFlour && (hasBakeOrKnead || hasLeavener);
+}
 
 function bestCredit(activeIds: readonly string[], recipeIngId: string): { readonly credit: number; readonly activeId: string | null } {
   let best = 0;
@@ -126,6 +149,9 @@ function contextPenalty(recipe: SimulatorRecipeSpec, primaryMethodId: string | n
   let mult = isEligibleComponent(recipe, primaryMethodId, rawCoverage) ? 1.0 : 0.84;
   if (primaryMethodId !== null && DIRECT_PAN_METHODS.has(primaryMethodId)) {
     if (requiresUnstartedDough(recipe, hasDoughAnchor)) mult *= 0.5;
+    if (isColdOnlyRecipe(recipe)) mult *= 0.45;
+  } else if (primaryMethodId !== null && WET_VESSEL_METHODS.has(primaryMethodId)) {
+    if (isDryPastryForWetVessel(recipe)) mult *= 0.5;
     if (isColdOnlyRecipe(recipe)) mult *= 0.45;
   }
   return mult;
@@ -243,7 +269,10 @@ export function selectDishForks(corpus: SimulatorCorpus, state: PanSimulationSta
   const isForkEligible = (m: ScoredRecipeMatch): boolean => {
     const r = recipeById.get(m.recipeId);
     if (!r || !isClean(m) || !isEligibleComponent(r, state.primaryMethodId, m.recipeCoverage)) return false;
-    return !(state.primaryMethodId !== null && DIRECT_PAN_METHODS.has(state.primaryMethodId) && (requiresUnstartedDough(r, hasDoughAnchor) || isColdOnlyRecipe(r)));
+    const mid = state.primaryMethodId;
+    if (mid !== null && DIRECT_PAN_METHODS.has(mid) && (requiresUnstartedDough(r, hasDoughAnchor) || isColdOnlyRecipe(r))) return false;
+    if (mid !== null && WET_VESSEL_METHODS.has(mid) && (isDryPastryForWetVessel(r) || isColdOnlyRecipe(r))) return false;
+    return true;
   };
   let pool = rankedRecipes.filter((m) => isForkEligible(m) && (activeIds.length === 0 || m.matchedIngredientIds.length >= 1));
   if (pool.length < limit) pool = rankedRecipes.filter(isClean);

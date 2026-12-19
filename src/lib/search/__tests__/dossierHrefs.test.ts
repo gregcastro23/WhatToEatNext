@@ -42,14 +42,14 @@ describe("hero href → dossier resolution", () => {
     expect(misroutes).toEqual([]);
   });
 
-  it("every src/data card resolves by name: 926/926, zero misroutes", () => {
+  it("every src/data card resolves by name: 941/941, zero misroutes", () => {
     const misroutes = Object.entries(allIngredients)
       .filter(([key, card]) => {
         const hit = resolveCatalogIngredient(card.name)?.entry;
         return hit?.key !== key && !hit?.aliases.includes(key);
       })
       .map(([key]) => key);
-    expect(Object.keys(allIngredients)).toHaveLength(926);
+    expect(Object.keys(allIngredients)).toHaveLength(941);
     expect(misroutes).toEqual([]);
   });
 

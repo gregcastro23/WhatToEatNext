@@ -1,10 +1,10 @@
 {
-  "verifiedAt": "2026-12-18T23:00:15.145Z",
-  "snapshotId": "snap_1797634811829_ae4b0686496f",
+  "verifiedAt": "2026-12-19T20:29:50.170Z",
+  "snapshotId": "snap_1797712189254_e6518b3ae72e",
   "schemaVersion": 1,
   "source": "degraded_static_fallback",
   "sourceStatus": "degraded",
-  "contentDigest": "ae4b0686496fad7e6b01c32295f477a3f2cb2b2f34c1637dfc2540c638e5391a",
+  "contentDigest": "e6518b3ae72efec297e2f64e1014c867bc055dd5fecf000804fbbff86c6f229c",
   "totalRecipes": 1213,
   "nutritionCoverage": {
     "total": 1213,
@@ -3846,7 +3846,7 @@
       "id": "american-breakfast-all-bagel-with-lox-and-cream-cheese",
       "name": "Bagel with Lox and Cream Cheese",
       "cuisine": "american",
-      "description": "Classic New York appetizing counter breakfast pairing chewy toasted bread/bagel halves slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
+      "description": "Classic New York appetizing counter breakfast pairing chewy toasted bagels slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -3854,7 +3854,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "white bread",
+          "name": "bagels",
           "amount": 8,
           "unit": "oz",
           "optional": false
@@ -3918,22 +3918,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 628.003856923762,
-        "protein": 27.745044404366226,
-        "carbs": 74.49732242526188,
-        "fat": 13.897353982360588,
-        "fiber": 6.366087239085557,
+        "calories": 592.8564885027093,
+        "protein": 28.62041282541886,
+        "carbs": 71.31416453052505,
+        "fat": 11.151880298150063,
+        "fiber": 5.34482408119082,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.23333333333333334,
-        "Water": 0.30000000000000004,
-        "Earth": 0.27777777777777785,
+        "Fire": 0.24444444444444446,
+        "Water": 0.2944444444444445,
+        "Earth": 0.27222222222222225,
         "Air": 0.1888888888888889
       },
       "sourceRevision": "unknown",
-      "contentDigest": "f0fb8a2ceee9f9710fcfbb5b062cf1c1e17b6848cb79fd6b270ec8e974f8379b"
+      "contentDigest": "6c3cb544818bf0faefe4f0c8c4cf5cb6b49277ea0c512a432229087167702ec1"
     },
     {
       "id": "american-breakfast-all-corned-beef-hash-and-eggs",
@@ -4254,7 +4254,7 @@
       "id": "american-breakfast-all-eggs-benedict",
       "name": "Eggs Benedict",
       "cuisine": "american",
-      "description": "Show-stopping brunch classic layering crisp toasted bread, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
+      "description": "Show-stopping brunch classic layering fork-split toasted English muffins, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -4286,9 +4286,9 @@
           "optional": false
         },
         {
-          "name": "brioche",
+          "name": "english muffins",
           "amount": 4,
-          "unit": "slices",
+          "unit": "oz",
           "optional": false
         },
         {
@@ -4332,22 +4332,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 902.6835482468849,
-        "protein": 34.54272384815995,
-        "carbs": 29.628296146044622,
-        "fat": 71.80870906983482,
-        "fiber": 1.4603448275862068,
+        "calories": 828.9782850889902,
+        "protein": 33.219565953423114,
+        "carbs": 29.89040140920252,
+        "fat": 64.10344591194009,
+        "fiber": 2.0524500907441015,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.24,
-        "Water": 0.28500000000000003,
-        "Earth": 0.275,
-        "Air": 0.2
+        "Fire": 0.22999999999999998,
+        "Water": 0.275,
+        "Earth": 0.28700000000000003,
+        "Air": 0.20800000000000002
       },
       "sourceRevision": "unknown",
-      "contentDigest": "9e13d47c2925978f8297654c2364e8f8ed7bebb68c32dfec55771ffd9e397f6b"
+      "contentDigest": "dc74b552c11405695073a8992dc1d96e7a29c311c07eab8f48fc107ace82cf4d"
     },
     {
       "id": "american-breakfast-all-homemade-cinnamon-rolls",
@@ -6196,13 +6196,13 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.18571428571428567,
-        "Water": 0.3928571428571428,
-        "Earth": 0.28571428571428575,
+        "Fire": 0.19285714285714284,
+        "Water": 0.36428571428571427,
+        "Earth": 0.3071428571428572,
         "Air": 0.1357142857142857
       },
       "sourceRevision": "unknown",
-      "contentDigest": "5a6a9652f45267e3554d78a5a38fe2d86c190ab1845280ad99cdfa0ef4bd3644"
+      "contentDigest": "931fdd022f567771b1d300f9505582589bc3d9bd069dcee411a55de011862925"
     },
     {
       "id": "american-dinner-all-authentic-meatloaf-with-mashed-potatoes",
@@ -7051,7 +7051,7 @@
       "id": "american-dinner-all-beer-battered-fish-and-chips",
       "name": "Beer-Battered Fish and Chips",
       "cuisine": "american",
-      "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter (traditionally brewed with cold lager or sparkling water) fried golden alongside double-cooked crispy hand-cut russet fries.",
+      "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter brewed with cold pale lager beer, fried golden alongside double-cooked crispy hand-cut russet fries.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -7089,7 +7089,7 @@
           "optional": false
         },
         {
-          "name": "water",
+          "name": "lager beer",
           "amount": 1,
           "unit": "cup",
           "optional": false
@@ -7121,7 +7121,7 @@
       ],
       "instructions": [
         "Step 1: Par-fry the chips. Heat oil to 325°F (165°C). Fry dried russet potato batons 5 to 6 minutes until soft inside and pale; drain on a wire rack.",
-        "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold water (or cold lager beer) just until barely smooth with a few tiny lumps.",
+        "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold lager beer just until barely smooth with a few tiny lumps.",
         "Step 3: Dredge and batter fish. Season cod lightly with salt, dust in extra flour (shaking off excess), then dip into cold batter letting excess drip briefly.",
         "Step 4: Fry fish crisp. Raise oil to 365°F (185°C). Lower battered fillets slowly away from you; fry 5 to 6 minutes turning once until deeply golden, puffed, and 145°F (63°C) flaky inside. Drain on a rack and sprinkle with salt.",
         "Step 5: Crisp the chips. Refry potatoes at 375°F (190°C) for 2 to 3 minutes until shatteringly crisp and golden. Toss with salt and serve straight away with fish, lemon wedges, and malt vinegar or tartar sauce."
@@ -7129,22 +7129,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 655.2948091892205,
-        "protein": 39.1296988779383,
-        "carbs": 81.10821156618222,
+        "calories": 679.4638232737275,
+        "protein": 39.40012141314957,
+        "carbs": 83.23778903097096,
         "fat": 19.310280644315583,
         "fiber": 5.437982461081598,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.179,
-        "Water": 0.319,
-        "Earth": 0.30800000000000005,
-        "Air": 0.194
+        "Fire": 0.19399999999999998,
+        "Water": 0.2839999999999999,
+        "Earth": 0.308,
+        "Air": 0.21399999999999997
       },
       "sourceRevision": "unknown",
-      "contentDigest": "966f97208189ca633bcba8d047514313a9320e25e1883e1ec131c14bf5dd887f"
+      "contentDigest": "9f2a4e31ad36915eb725fe08a40ba430ceb8fbf11660f2eadc4564566ced7abb"
     },
     {
       "id": "american-dinner-all-classic-american-apple-pie",
@@ -9323,7 +9323,7 @@
       "id": "american-lunch-all-corned-beef-reuben-sandwich",
       "name": "Corned Beef Reuben Sandwich",
       "cuisine": "american",
-      "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Gruyère/Swiss cheese, and zesty Russian dressing between crisp butter-griddled bread.",
+      "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Swiss cheese, and zesty Russian dressing between crisp butter-griddled rye bread.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -9337,13 +9337,13 @@
           "optional": false
         },
         {
-          "name": "sourdough bread",
-          "amount": 4,
-          "unit": "slices",
+          "name": "rye bread",
+          "amount": 5,
+          "unit": "oz",
           "optional": false
         },
         {
-          "name": "gruyere",
+          "name": "swiss cheese",
           "amount": 4,
           "unit": "oz",
           "optional": false
@@ -9395,22 +9395,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 851.0625878043525,
-        "protein": 39.924799612152555,
-        "carbs": 55.09651809954751,
-        "fat": 51.69216957552253,
-        "fiber": 6.105196078431373,
+        "calories": 1001.2862857210191,
+        "protein": 52.85987773715255,
+        "carbs": 44.62859622454751,
+        "fat": 67.46949770052252,
+        "fiber": 6.556732536764706,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
         "Fire": 0.25,
-        "Water": 0.2222222222222222,
-        "Earth": 0.37222222222222223,
-        "Air": 0.15555555555555556
+        "Water": 0.22777777777777775,
+        "Earth": 0.37,
+        "Air": 0.15222222222222223
       },
       "sourceRevision": "unknown",
-      "contentDigest": "3d7f166b4fb9745740d07f2814186cdca0c1970b9796ec7afef4fe39b0c7a1bf"
+      "contentDigest": "a89be8b7a4c5991f35082f6824c6f491358788b309c086070d1789a38388137d"
     },
     {
       "id": "american-lunch-all-creamy-tomato-basil-soup",
@@ -9521,7 +9521,7 @@
       "id": "american-lunch-all-patty-melt",
       "name": "Patty Melt",
       "cuisine": "american",
-      "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted gruyere/Swiss cheese griddled inside golden buttered sandwich bread.",
+      "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted Swiss cheese griddled inside golden buttered rye bread.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -9541,13 +9541,13 @@
           "optional": false
         },
         {
-          "name": "sourdough bread",
-          "amount": 4,
-          "unit": "slices",
+          "name": "rye bread",
+          "amount": 5,
+          "unit": "oz",
           "optional": false
         },
         {
-          "name": "gruyere",
+          "name": "swiss cheese",
           "amount": 4,
           "unit": "oz",
           "optional": false
@@ -9587,22 +9587,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 903.1282984988867,
-        "protein": 46.15742943331178,
-        "carbs": 51.398384615384614,
-        "fat": 55.700566831860954,
-        "fiber": 4.79,
+        "calories": 1053.3519964155532,
+        "protein": 59.09250755831178,
+        "carbs": 40.93046274038461,
+        "fat": 71.47789495686095,
+        "fiber": 5.241536458333333,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
         "Fire": 0.22499999999999998,
-        "Water": 0.225,
-        "Earth": 0.4125,
-        "Air": 0.1375
+        "Water": 0.23124999999999998,
+        "Earth": 0.41,
+        "Air": 0.13375
       },
       "sourceRevision": "unknown",
-      "contentDigest": "4ed163018732e2ed8ef28476727f3c46f9ca683870df6d62708040f52e7b25be"
+      "contentDigest": "e66d5d4e06323a826ea600237d2e883304911f29347dabde8b71425e6d729a23"
     },
     {
       "id": "american-lunch-all-tuna-melt",
@@ -21383,13 +21383,13 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.29133333333333333,
-        "Water": 0.25533333333333336,
-        "Earth": 0.28800000000000003,
+        "Fire": 0.2846666666666667,
+        "Water": 0.25,
+        "Earth": 0.3,
         "Air": 0.16533333333333333
       },
       "sourceRevision": "unknown",
-      "contentDigest": "d74dc752bbe5a1835d5417b481bb2f7f1842c6e30b3d6887f2c1b32d42ee2d27"
+      "contentDigest": "6bb252eca569495fc39f38675f21d9377e0688a2a8a75134732d968202d9d9c9"
     },
     {
       "id": "greek-dinner-all-authentic-greek-revithia-chickpea-stew",
@@ -79483,7 +79483,7 @@
       "id": "italian-dessert-all-vanilla-bean-panna-cotta",
       "name": "Vanilla Bean Panna Cotta",
       "cuisine": "italian",
-      "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with agar powder for a spoon-trembling satin finish.",
+      "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with unflavored gelatin for a spoon-trembling satin finish.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -79509,8 +79509,8 @@
           "optional": false
         },
         {
-          "name": "agar powder",
-          "amount": 0.75,
+          "name": "gelatin",
+          "amount": 2.25,
           "unit": "tsp",
           "optional": false
         },
@@ -79534,31 +79534,31 @@
         }
       ],
       "instructions": [
-        "Step 1: Whisk cold base. In a saucepan whisk agar powder thoroughly into the cold whole milk so no lumps form; rest 5 minutes.",
-        "Step 2: Add cream and aromatics. Pour in heavy cream, sugar, scraped vanilla bean seeds, and salt.",
-        "Step 3: Bring to a gentle simmer. Heat over medium, stirring frequently, until just bubbling at the edges. Simmer 2 full minutes so the agar activates completely.",
-        "Step 4: Infuse vanilla extract. Remove from heat and stir in vanilla extract. Strain through a fine-mesh sieve into a spouted pitcher.",
+        "Step 1: Bloom gelatin. Sprinkle unflavored gelatin evenly over the cold whole milk in a small bowl and let stand 5 to 10 minutes until spongy.",
+        "Step 2: Heat cream and aromatics. Combine heavy cream, sugar, scraped vanilla bean seeds, and salt in a saucepan over medium heat, stirring until sugar dissolves and edges barely steam (do not boil vigorously).",
+        "Step 3: Dissolve gelatin gently. Remove saucepan from heat and whisk in the bloomed gelatin milk until completely smooth and dissolved.",
+        "Step 4: Infuse vanilla extract. Stir in vanilla extract and strain through a fine-mesh sieve into a spouted pitcher.",
         "Step 5: Chill to set. Pour evenly into 4 ramekins or dessert glasses. Cool to room temperature, cover, and chill at least 4 hours until delicately set and trembling. Serve plain or topped with berry compote."
       ],
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 394.99863095238095,
-        "protein": 3.702916666666667,
-        "carbs": 21.093029761904766,
+        "calories": 401.4272023809524,
+        "protein": 6.066755952380952,
+        "carbs": 20.389904761904766,
         "fat": 33.74166666666667,
-        "fiber": 0.65625,
+        "fiber": 0,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.15714285714285717,
-        "Water": 0.35000000000000003,
-        "Earth": 0.37857142857142856,
-        "Air": 0.1142857142857143
+        "Fire": 0.16142857142857142,
+        "Water": 0.3571428571428572,
+        "Earth": 0.36428571428571427,
+        "Air": 0.11714285714285715
       },
       "sourceRevision": "unknown",
-      "contentDigest": "946a17449539afeb2a7e107f4cecd5ba1d5dc5413dee21d0019001bfe7b3e975"
+      "contentDigest": "b5a0b3bb4fae5c98dde2bef17068cbbd2dae3f6de536135aeda86091f303c0d4"
     },
     {
       "id": "italian-dessert-summer-authentic-gelato-artigianale-fior-di-latte",
@@ -81289,7 +81289,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "macaroni",
+          "name": "ziti",
           "amount": 16,
           "unit": "oz",
           "optional": false
@@ -81372,22 +81372,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 832.8931625333059,
-        "protein": 44.16792213226754,
-        "carbs": 36.26878607296577,
-        "fat": 48.384173771947815,
-        "fiber": 5.358831300813009,
+        "calories": 989.4931625333058,
+        "protein": 49.837922132267536,
+        "carbs": 74.82478607296578,
+        "fat": 46.96217377194782,
+        "fiber": 5.538831300813009,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.25166666666666665,
-        "Water": 0.28916666666666674,
-        "Earth": 0.315,
+        "Fire": 0.24333333333333332,
+        "Water": 0.28250000000000003,
+        "Earth": 0.33,
         "Air": 0.14416666666666667
       },
       "sourceRevision": "unknown",
-      "contentDigest": "a3ad7afc9c9cefe11d36a9477e9884080f78d8710678c5b7856d77bb876cf5fb"
+      "contentDigest": "f8b121f2c5adee2cf1a03526d29ac6342c77b9c9ef72a7edd7defb0b30a28666"
     },
     {
       "id": "italian-dinner-all-chicken-parmesan",
@@ -81618,7 +81618,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "spaghetti",
+          "name": "fettuccine",
           "amount": 16,
           "unit": "oz",
           "optional": false
@@ -81683,21 +81683,21 @@
         "status": "complete",
         "basis": "per_serving",
         "calories": 1236.963392857143,
-        "protein": 54.28955357142857,
-        "carbs": 90.96791666666667,
-        "fat": 74.59032738095239,
-        "fiber": 4.517083333333334,
+        "protein": 53.88455357142857,
+        "carbs": 89.95541666666666,
+        "fat": 74.99532738095239,
+        "fiber": 4.314583333333333,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.2888888888888889,
-        "Water": 0.18333333333333335,
-        "Earth": 0.35777777777777786,
-        "Air": 0.17
+        "Fire": 0.28888888888888886,
+        "Water": 0.18333333333333332,
+        "Earth": 0.3466666666666667,
+        "Air": 0.18111111111111108
       },
       "sourceRevision": "unknown",
-      "contentDigest": "c0ee1760e57864f2192096e7bb8bf6a96142140744956cae53e75ccc2b2a4b79"
+      "contentDigest": "7b100b4c6998936558fd69b3de2def09f01332c09ada7eb0c6039b69f8d4cede"
     },
     {
       "id": "italian-dinner-all-linguine-alle-vongole",
@@ -81717,7 +81717,7 @@
           "optional": false
         },
         {
-          "name": "spaghetti",
+          "name": "linguine",
           "amount": 14,
           "unit": "oz",
           "optional": false
@@ -81776,21 +81776,21 @@
         "status": "complete",
         "basis": "per_serving",
         "calories": 922.3212492514247,
-        "protein": 71.34272990437555,
+        "protein": 70.98835490437554,
         "carbs": 90.20575233265721,
-        "fat": 25.31488706896551,
-        "fiber": 4.492417385057472,
+        "fat": 25.492074568965513,
+        "fiber": 4.315229885057472,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.23888888888888887,
-        "Water": 0.2833333333333333,
-        "Earth": 0.2688888888888889,
-        "Air": 0.20888888888888887
+        "Fire": 0.23888888888888893,
+        "Water": 0.28555555555555556,
+        "Earth": 0.25222222222222224,
+        "Air": 0.2233333333333333
       },
       "sourceRevision": "unknown",
-      "contentDigest": "28bcd789137897f2abdd002df9a6b033fa751c775ee3eb1e3a5f0e5bbbe948c6"
+      "contentDigest": "4f4e1f131ff349c98203fb73453de45d6e07af6a8d1d5c495b2e760d38d803e8"
     },
     {
       "id": "italian-dinner-all-margherita-pizza",
@@ -81904,7 +81904,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "macaroni",
+          "name": "penne",
           "amount": 16,
           "unit": "oz",
           "optional": false
@@ -81986,22 +81986,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 724.1857142857143,
-        "protein": 27.215,
-        "carbs": 47.466928571428575,
-        "fat": 48.51703571428571,
-        "fiber": 6.87125,
+        "calories": 959.0857142857143,
+        "protein": 35.720000000000006,
+        "carbs": 105.30092857142856,
+        "fat": 46.586535714285716,
+        "fiber": 7.141249999999999,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.2641666666666667,
-        "Water": 0.2141666666666667,
-        "Earth": 0.36083333333333334,
-        "Air": 0.16083333333333336
+        "Fire": 0.2558333333333333,
+        "Water": 0.2058333333333333,
+        "Earth": 0.3733333333333333,
+        "Air": 0.16499999999999998
       },
       "sourceRevision": "unknown",
-      "contentDigest": "18d75cf86ba5784a782ad09e570ab7cd3282abbe58c41fe3b8c38b8f7cefe249"
+      "contentDigest": "499ce1e1a0c1c0e7f8730c995ca983ad9df48c7d5ab38a203d904523ad05e656"
     },
     {
       "id": "italian-dinner-all-penne-allarrabbiata",
@@ -82015,7 +82015,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "macaroni",
+          "name": "penne",
           "amount": 16,
           "unit": "oz",
           "optional": false
@@ -82073,22 +82073,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 448.975181475029,
-        "protein": 17.611363240418118,
-        "carbs": 38.24119381533101,
-        "fat": 26.257093641114984,
-        "fiber": 6.8690802845528465,
+        "calories": 683.8751814750292,
+        "protein": 26.116363240418117,
+        "carbs": 96.07519381533102,
+        "fat": 24.326593641114982,
+        "fiber": 7.139080284552846,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.29,
-        "Water": 0.20374999999999996,
-        "Earth": 0.32375,
-        "Air": 0.1825
+        "Fire": 0.2775,
+        "Water": 0.19125,
+        "Earth": 0.3425,
+        "Air": 0.18875
       },
       "sourceRevision": "unknown",
-      "contentDigest": "c6200dbe0ab19acc7ae888f070fbb7d76a793b0db7702a5369d189d9b7990616"
+      "contentDigest": "642c1d501866cf853b701deb154d489ad9c290745ee544739a8212fa5b3e2373"
     },
     {
       "id": "italian-dinner-all-ricotta-stuffed-shells",
@@ -82102,7 +82102,7 @@
       "mealTypes": [],
       "ingredients": [
         {
-          "name": "macaroni",
+          "name": "jumbo pasta shells",
           "amount": 12,
           "unit": "oz",
           "optional": false
@@ -82178,22 +82178,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 525.8255022118136,
-        "protein": 30.504415495706485,
-        "carbs": 37.2952911787666,
-        "fat": 20.85264851678376,
-        "fiber": 8.58672358834244,
+        "calories": 643.2755022118137,
+        "protein": 34.75691549570648,
+        "carbs": 66.21229117876659,
+        "fat": 19.78614851678376,
+        "fiber": 8.72172358834244,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.22,
-        "Water": 0.2927272727272727,
-        "Earth": 0.31636363636363635,
-        "Air": 0.1709090909090909
+        "Fire": 0.2109090909090909,
+        "Water": 0.2854545454545455,
+        "Earth": 0.33454545454545453,
+        "Air": 0.16909090909090907
       },
       "sourceRevision": "unknown",
-      "contentDigest": "42987bd8a1e3110aea6a03207ddc05ffff80c2059e1b106f33b46081c04b3d78"
+      "contentDigest": "5a47360fc5f53f4a801aa4a1c243c1404baeeaba8574d589e186460cb7caf886"
     },
     {
       "id": "italian-dinner-all-shrimp-scampi",
@@ -88682,13 +88682,13 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.17500000000000002,
-        "Water": 0.3,
-        "Earth": 0.35000000000000003,
+        "Fire": 0.18333333333333335,
+        "Water": 0.26666666666666666,
+        "Earth": 0.375,
         "Air": 0.17500000000000002
       },
       "sourceRevision": "unknown",
-      "contentDigest": "a548f8143cc118e52f677fcdc6fc58b63f9cd7f19811b2cac199fbbe32f82b3a"
+      "contentDigest": "f70fcb79a8abbed016404a6f660baabf40da9db2ec8dfd0940bfe70ee19ac13c"
     },
     {
       "id": "korean-dinner-all-authentic-beef-bulgogi",
@@ -92299,7 +92299,7 @@
           "optional": false
         },
         {
-          "name": "flatbread",
+          "name": "flour tortillas",
           "amount": 8,
           "unit": "oz",
           "optional": false
@@ -92333,22 +92333,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 876.285223986086,
-        "protein": 45.88461285006005,
-        "carbs": 75.57097895728396,
-        "fat": 45.061741823648404,
-        "fiber": 12.307333428552226,
+        "calories": 896.760223986086,
+        "protein": 45.63261285006005,
+        "carbs": 74.94097895728395,
+        "fat": 47.77074182364841,
+        "fiber": 12.370333428552225,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.18454545454545454,
-        "Water": 0.28818181818181815,
-        "Earth": 0.3409090909090909,
+        "Fire": 0.19818181818181815,
+        "Water": 0.27909090909090906,
+        "Earth": 0.33636363636363636,
         "Air": 0.18636363636363634
       },
       "sourceRevision": "unknown",
-      "contentDigest": "75984f5f5bb978451823951b2e2dd29c0e22a4d337201059d58fcb38a73d140e"
+      "contentDigest": "4fdb302589a8748345bdd67869cb0f13a3e5f7fa17a94aa4f28dbba0b36594e5"
     },
     {
       "id": "mexican-breakfast-all-enfrijoladas",
@@ -92709,19 +92709,19 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.21000000000000002,
-        "Water": 0.38,
-        "Earth": 0.3,
+        "Fire": 0.22000000000000003,
+        "Water": 0.34,
+        "Earth": 0.33,
         "Air": 0.11000000000000001
       },
       "sourceRevision": "unknown",
-      "contentDigest": "65b4dad5a7675624e98e2d27277e62f08abbe60173935d1ef92420b87f4df7c1"
+      "contentDigest": "7d35584e9ab0db9c3fc2b3c95898746a9addeaada3891a23f040265729687c18"
     },
     {
       "id": "mexican-dessert-all-tres-leches-cake",
       "name": "Tres Leches Cake",
       "cuisine": "mexican",
-      "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, whole milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
+      "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, sweetened condensed milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -92754,7 +92754,7 @@
         },
         {
           "name": "granulated sugar",
-          "amount": 1,
+          "amount": 0.75,
           "unit": "cup",
           "optional": false
         },
@@ -92768,6 +92768,12 @@
           "name": "evaporated milk",
           "amount": 1.5,
           "unit": "cups",
+          "optional": false
+        },
+        {
+          "name": "sweetened condensed milk",
+          "amount": 1,
+          "unit": "cup",
           "optional": false
         },
         {
@@ -92791,31 +92797,31 @@
       ],
       "instructions": [
         "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
-        "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+        "Step 2: Build sponge batter. Beat egg yolks with 1/2 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
         "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
         "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
-        "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+        "Step 5: Mix milk soak. Whisk evaporated milk, sweetened condensed milk, 1/2 cup heavy cream, and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
         "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
       ],
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 397.7528541666667,
-        "protein": 9.155002083333335,
-        "carbs": 42.03658333333333,
-        "fat": 22.01425,
+        "calories": 399.7528541666667,
+        "protein": 10.445002083333334,
+        "carbs": 37.75783333333334,
+        "fat": 23.454250000000002,
         "fiber": 0.5041666666666668,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.20399999999999996,
-        "Water": 0.279,
-        "Earth": 0.358,
-        "Air": 0.15899999999999997
+        "Fire": 0.19909090909090907,
+        "Water": 0.2854545454545455,
+        "Earth": 0.3618181818181818,
+        "Air": 0.15363636363636365
       },
       "sourceRevision": "unknown",
-      "contentDigest": "56068ddf95cc1a84a0dec69164bfb7fc17988b406a9d02701c0f059aaa3693b2"
+      "contentDigest": "e2148a98756ad54b899fd6f7211f3daa28640fae42d8c92ca1713f85d1015689"
     },
     {
       "id": "mexican-dessert-summer-paletas",
@@ -94265,7 +94271,7 @@
           "optional": false
         },
         {
-          "name": "water",
+          "name": "lager beer",
           "amount": 0.75,
           "unit": "cup",
           "optional": false
@@ -94327,7 +94333,7 @@
       ],
       "instructions": [
         "Step 1: Make lime crema and slaw. Whisk sour cream, mayonnaise, 1.5 tbsp lime juice, and a pinch of salt. Toss shredded cabbage with remaining lime juice and half the cilantro.",
-        "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold water (or lager) just before frying until barely smooth.",
+        "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold lager beer just before frying until barely smooth.",
         "Step 3: Fry fish strips crisp. Heat oil to 360°F (182°C). Dip seasoned cod strips into batter and fry in batches 3 to 4 minutes until puffed, deeply golden, and flaky inside (145°F/63°C). Drain on a rack.",
         "Step 4: Warm corn tortillas cleanly on a hot dry skillet.",
         "Step 5: Assemble tacos with crunchy lime cabbage, golden fish, avocado slices, a drizzle of crema, and fresh cilantro leaves. Serve immediately with extra lime."
@@ -94335,22 +94341,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 729.1291417858943,
-        "protein": 36.69655253723349,
-        "carbs": 75.40854436492988,
+        "calories": 747.2559023492745,
+        "protein": 36.89936943864194,
+        "carbs": 77.00572746352144,
         "fat": 32.19151960535741,
         "fiber": 8.808139293270036,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.18,
-        "Water": 0.3328571428571428,
+        "Fire": 0.1907142857142857,
+        "Water": 0.30785714285714283,
         "Earth": 0.27357142857142863,
-        "Air": 0.21357142857142858
+        "Air": 0.22785714285714284
       },
       "sourceRevision": "unknown",
-      "contentDigest": "3cb3c61dde0d9d78669f943d0797f1bdebe9d393f25305161cca6a77e063cd3e"
+      "contentDigest": "28c1725d88eee74c559ff0b7f610a0523ce800c1b8a173ef2917cd7351578575"
     },
     {
       "id": "mexican-dinner-all-birria",
@@ -94574,7 +94580,7 @@
           "optional": false
         },
         {
-          "name": "flatbread",
+          "name": "flour tortillas",
           "amount": 8,
           "unit": "oz",
           "optional": false
@@ -94662,22 +94668,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 1273.2952186534249,
-        "protein": 77.24961359847151,
-        "carbs": 163.27147643333896,
-        "fat": 35.870197253707374,
-        "fiber": 14.613616330572224,
+        "calories": 1293.7702186534248,
+        "protein": 76.9976135984715,
+        "carbs": 162.64147643333897,
+        "fat": 38.57919725370738,
+        "fiber": 14.676616330572223,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.2107142857142857,
-        "Water": 0.2678571428571429,
-        "Earth": 0.31999999999999995,
+        "Fire": 0.2214285714285714,
+        "Water": 0.26071428571428573,
+        "Earth": 0.3164285714285714,
         "Air": 0.20142857142857146
       },
       "sourceRevision": "unknown",
-      "contentDigest": "655392c7b9d4401584752da97ffd4a4592d6e2c501525523e9b3cee3dbcab6d6"
+      "contentDigest": "a3a4bdbf39ab6b399cceb2da104f63ee92ebaa7bbeecdb60eee49c73294254c4"
     },
     {
       "id": "mexican-dinner-all-chiles-en-nogada",
@@ -95024,7 +95030,7 @@
           "optional": false
         },
         {
-          "name": "tomato sauce",
+          "name": "enchilada sauce",
           "amount": 2,
           "unit": "cups",
           "optional": false
@@ -95094,22 +95100,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 697.8058466607323,
-        "protein": 46.752822359040294,
-        "carbs": 42.54246616225305,
-        "fat": 37.92358084652945,
-        "fiber": 5.470503292700014,
+        "calories": 703.9781079149608,
+        "protein": 46.4655467930762,
+        "carbs": 41.978323565323564,
+        "fat": 38.67715878043525,
+        "fiber": 5.42470573870574,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.3291666666666667,
-        "Water": 0.1791666666666667,
-        "Earth": 0.31083333333333335,
-        "Air": 0.18083333333333335
+        "Fire": 0.35000000000000003,
+        "Water": 0.17916666666666667,
+        "Earth": 0.29416666666666663,
+        "Air": 0.17666666666666667
       },
       "sourceRevision": "unknown",
-      "contentDigest": "17c46878d2bf52ada7526875e38c1b5819b76128ec89d0df27412ddddc0df6f9"
+      "contentDigest": "4391c46d26d2e7c251b91b878697b1154b3e93abeab51e617c2a0f60356e3e9d"
     },
     {
       "id": "mexican-dinner-all-sizzling-chicken-fajitas",
@@ -95189,7 +95195,7 @@
           "optional": false
         },
         {
-          "name": "flatbread",
+          "name": "flour tortillas",
           "amount": 8,
           "unit": "oz",
           "optional": false
@@ -95211,22 +95217,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 572.3441603400922,
-        "protein": 56.871695731337745,
-        "carbs": 45.95658372886418,
-        "fat": 18.140851593711414,
-        "fiber": 6.845394338347329,
+        "calories": 592.8191603400923,
+        "protein": 56.61969573133774,
+        "carbs": 45.326583728864186,
+        "fat": 20.849851593711413,
+        "fiber": 6.908394338347329,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.3038461538461539,
-        "Water": 0.22307692307692306,
-        "Earth": 0.2561538461538462,
+        "Fire": 0.31538461538461543,
+        "Water": 0.21538461538461537,
+        "Earth": 0.25230769230769234,
         "Air": 0.2169230769230769
       },
       "sourceRevision": "unknown",
-      "contentDigest": "dcbabce35d224fb6f18016d2b18b9e4350a6bf0b13706bf98b85fd0e62ecb101"
+      "contentDigest": "d575e2c3e5247966e71cd7f5a02a59002ddf3fe265099cdfb3f4cd8e28a20c2d"
     },
     {
       "id": "mexican-dinner-all-tamales-verdes",
@@ -96053,7 +96059,7 @@
           "optional": false
         },
         {
-          "name": "flatbread",
+          "name": "flour tortillas",
           "amount": 8,
           "unit": "oz",
           "optional": false
@@ -96135,22 +96141,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 696.5885127135814,
-        "protein": 49.10011280718842,
-        "carbs": 43.04124086131165,
-        "fat": 37.333474989891585,
-        "fiber": 3.907868860945902,
+        "calories": 717.0635127135814,
+        "protein": 48.84811280718842,
+        "carbs": 42.41124086131165,
+        "fat": 40.04247498989158,
+        "fiber": 3.9708688609459015,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.22692307692307695,
-        "Water": 0.28076923076923077,
-        "Earth": 0.30230769230769233,
+        "Fire": 0.23846153846153847,
+        "Water": 0.27307692307692305,
+        "Earth": 0.29846153846153844,
         "Air": 0.18999999999999997
       },
       "sourceRevision": "unknown",
-      "contentDigest": "66d2b0a7bee3a54add5674fb3be2920bcdec07ca7d764a2dc7a547514e0eaeb8"
+      "contentDigest": "509910c2d148e500267e09be08f6d11affc2e75f0a02d79b08901b7ae1b823b1"
     },
     {
       "id": "mexican-lunch-all-chicken-tortilla-soup",
@@ -107862,7 +107868,7 @@
       "id": "thai-dinner-all-thai-yellow-curry-chicken",
       "name": "Thai Yellow Curry Chicken",
       "cuisine": "thai",
-      "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and red curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
+      "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and Thai yellow curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
       "servings": null,
       "prepTimeMinutes": null,
       "cookTimeMinutes": null,
@@ -107900,8 +107906,8 @@
           "optional": false
         },
         {
-          "name": "red curry paste",
-          "amount": 2,
+          "name": "thai yellow curry paste",
+          "amount": 3,
           "unit": "tbsp",
           "optional": false
         },
@@ -107970,22 +107976,22 @@
       "nutrition": {
         "status": "complete",
         "basis": "per_serving",
-        "calories": 656.364022828443,
-        "protein": 57.15734984831363,
-        "carbs": 41.05574864857262,
-        "fat": 30.787327619371396,
-        "fiber": 7.251917798804472,
+        "calories": 658.7598561617764,
+        "protein": 57.00891234831363,
+        "carbs": 41.64168614857262,
+        "fat": 30.735244286038064,
+        "fiber": 7.564417798804472,
         "isLowerBound": false,
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.2553333333333333,
-        "Water": 0.2813333333333333,
-        "Earth": 0.25866666666666666,
-        "Air": 0.20466666666666666
+        "Fire": 0.25533333333333336,
+        "Water": 0.2813333333333334,
+        "Earth": 0.26200000000000007,
+        "Air": 0.20133333333333336
       },
       "sourceRevision": "unknown",
-      "contentDigest": "fb504d2b11a0c43c5c2859cc08d1f91a236a45001ec81e117578b50f29237e79"
+      "contentDigest": "37fb10515d36b7a781aabf554a2bdedd04119ba7cf267ecea2d2364769e944fe"
     },
     {
       "id": "thai-dinner-summer-nam-kang-sai",
@@ -108048,13 +108054,13 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.17500000000000002,
-        "Water": 0.3375,
-        "Earth": 0.35,
+        "Fire": 0.18750000000000003,
+        "Water": 0.2875,
+        "Earth": 0.38749999999999996,
         "Air": 0.1375
       },
       "sourceRevision": "unknown",
-      "contentDigest": "2f81bc46abca9b9d43ad989f31179823cbff6546ab4000efc3d1a8ddb2f4de75"
+      "contentDigest": "384e9a3d502e8a2f88ce166aa2fa0548c6ce80b1b13a5359ce1f9f8f1e938b72"
     },
     {
       "id": "thai-dinner-winter-gaeng-massaman-neua",
@@ -110006,13 +110012,13 @@
         "servingsKnown": false
       },
       "elementalProperties": {
-        "Fire": 0.17857142857142858,
-        "Water": 0.4428571428571428,
-        "Earth": 0.23571428571428574,
+        "Fire": 0.18571428571428572,
+        "Water": 0.4142857142857143,
+        "Earth": 0.2571428571428572,
         "Air": 0.14285714285714288
       },
       "sourceRevision": "unknown",
-      "contentDigest": "2fdc55058087ca6407103ddd348bf7152d44d2fd3c65708ddda7492db265f428"
+      "contentDigest": "ba74974366ccedca21b15625c4221d0034895b002124428d45d8054bcb08a5d1"
     },
     {
       "id": "vietnamese-dessert-all-ch-chui",

@@ -57,10 +57,10 @@
   "American": {
     "name": "American",
     "elementalProperties": {
-      "Fire": 0.2412,
-      "Water": 0.2766,
+      "Fire": 0.2415,
+      "Water": 0.276,
       "Earth": 0.3337,
-      "Air": 0.1484
+      "Air": 0.1487
     },
     "description": "Diverse culinary influences reflecting the melting pot of American culture.",
     "imageUrl": "/images/cuisines/american.webp",
@@ -332,10 +332,10 @@
   "Italian": {
     "name": "Italian",
     "elementalProperties": {
-      "Fire": 0.2161,
-      "Water": 0.3048,
-      "Earth": 0.3179,
-      "Air": 0.1613
+      "Fire": 0.2154,
+      "Water": 0.3043,
+      "Earth": 0.3183,
+      "Air": 0.162
     },
     "description": "Regional specialties with a focus on fresh pasta, tomatoes, and olive oil.",
     "imageUrl": "/images/cuisines/italian.webp",
@@ -497,10 +497,10 @@
   "Mexican": {
     "name": "Mexican",
     "elementalProperties": {
-      "Fire": 0.2622,
-      "Water": 0.2997,
-      "Earth": 0.3102,
-      "Air": 0.1278
+      "Fire": 0.2637,
+      "Water": 0.2988,
+      "Earth": 0.3097,
+      "Air": 0.1279
     },
     "description": "Vibrant flavors with a focus on chilies, corn, and traditional salsas.",
     "imageUrl": "/images/cuisines/mexican.webp",
@@ -664,7 +664,7 @@
     "elementalProperties": {
       "Fire": 0.3032,
       "Water": 0.3274,
-      "Earth": 0.2479,
+      "Earth": 0.248,
       "Air": 0.1215
     },
     "description": "Perfect balance of sour, sweet, salty, and spicy flavors.",
