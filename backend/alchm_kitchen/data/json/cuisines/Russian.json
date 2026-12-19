@@ -1,10 +1,10 @@
 {
   "name": "Russian",
   "elementalProperties": {
-    "Fire": 0.1833,
-    "Water": 0.3526,
-    "Earth": 0.3436,
-    "Air": 0.1205
+    "Fire": 0.1843,
+    "Water": 0.3501,
+    "Earth": 0.3424,
+    "Air": 0.1231
   },
   "description": "Hearty soups, grains, and preserved foods suitable for cold climates.",
   "imageUrl": "/images/cuisines/russian.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 39
+    "recipes": 40
   }
 }

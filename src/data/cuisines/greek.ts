@@ -5112,6 +5112,148 @@ export const greek: Cuisine = {
           substitutions: [{"originalIngredient":"Greek thyme honey","substituteOptions":["Maple syrup","Date syrup"]},{"originalIngredient":"Walnuts","substituteOptions":["Pistachios","Almonds"]}],
             nutritionPerServing: {"calories":80,"proteinG":0,"carbsG":0,"fatG":9,"fiberG":0,"sodiumMg":0,"sugarG":0,"vitamins":[],"minerals":[]}
         },
+            {
+              "id": "greek-dinner-all-greek-lemon-potatoes",
+              "name": "Greek Lemon Potatoes",
+              "description": "Classic tavern Patates Lemonates: golden Yukon gold potato wedges slow-roasted in generous lemon juice, fruity extra-virgin olive oil, garlic, oregano, and chicken broth until custardy within and deeply caramelized outside.",
+              "details": {
+                "cuisine": "Greek",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 60,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2.5,
+                  "unit": "lbs",
+                  "name": "yukon gold potatoes",
+                  "notes": "Peeled and cut into generous thick wedges."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "olive oil",
+                  "notes": "Extra-virgin Greek olive oil."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "lemon",
+                  "notes": "Freshly squeezed lemon juice (about 2 large lemons)."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Low-sodium, absorbed cleanly as potatoes roast."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely minced."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Dried Greek oregano."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Emulsifies oil and lemon into a glossy glaze."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Plus freshly cracked black pepper."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Fresh chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 400°F (205°C).",
+                "Step 2: Whisk lemon glaze. Combine olive oil, lemon juice, chicken broth, minced garlic, oregano, Dijon mustard, salt, and black pepper in a 9x13-inch roasting pan.",
+                "Step 3: Toss potato wedges thoroughly so every surface glistens; arrange in a mostly single layer.",
+                "Step 4: Roast and baste. Roast uncovered 35 minutes, turn potatoes gently, and roast 20 to 25 minutes more until broth evaporates into a lemony oil glaze and wedges crisp dark golden on the edges while staying pillowy inside.",
+                "Step 5: Finish with fresh parsley and extra lemon zest; serve hot beside grilled chicken or lamb."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "side dish"
+                ],
+                "cookingMethods": [
+                  "roasting"
+                ]
+              },
+              "allergens": [],
+              "elementalProperties": {
+                "Fire": 0.2833,
+                "Water": 0.25,
+                "Earth": 0.2522,
+                "Air": 0.2145
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 348,
+                "proteinG": 6,
+                "carbsG": 43,
+                "fatG": 18,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.37,
+                "Essence": 3.72,
+                "Matter": 4.19,
+                "Substance": 4.06
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0711,
+                "entropy": 0.3952,
+                "reactivity": 2.1217,
+                "gregsEnergy": -0.7674,
+                "kalchm": 0.0665,
+                "monica": -0.1334
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken broth",
+                  "substituteOptions": [
+                    "vegetable broth for vegan"
+                  ]
+                },
+                {
+                  "originalIngredient": "yukon gold potatoes",
+                  "substituteOptions": [
+                    "russet potatoes"
+                  ]
+                }
+              ]
+            }
         ],
     },
     dessert: {

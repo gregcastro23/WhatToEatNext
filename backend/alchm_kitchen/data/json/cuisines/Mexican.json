@@ -1,10 +1,10 @@
 {
   "name": "Mexican",
   "elementalProperties": {
-    "Fire": 0.2675,
-    "Water": 0.3111,
-    "Earth": 0.312,
-    "Air": 0.1094
+    "Fire": 0.2622,
+    "Water": 0.2997,
+    "Earth": 0.3102,
+    "Air": 0.1278
   },
   "description": "Vibrant flavors with a focus on chilies, corn, and traditional salsas.",
   "imageUrl": "/images/cuisines/mexican.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 39
+    "recipes": 51
   }
 }

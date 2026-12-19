@@ -40,7 +40,150 @@ export const korean: Cuisine = {
           substitutions: [{"originalIngredient":"Minced vegetables","substituteOptions":["Abalone (for Jeonbokjuk)","Minced beef"]}],
             nutritionPerServing: {"calories":339,"proteinG":62,"carbsG":0,"fatG":8,"fiberG":0,"sodiumMg":148,"sugarG":0,"vitamins":["Vitamin B6","Niacin","Vitamin B12"],"minerals":["Selenium","Phosphorus","Zinc"]}
         },
-      ],
+            {
+              "id": "korean-breakfast-all-gyeran-mari",
+              "name": "Gyeran Mari",
+              "description": "Classic Korean rolled egg omelette folded in thin layers studded with finely minced carrots, scallions, and sesame aroma, sliced into neat pinwheels for breakfast or banchan.",
+              "details": {
+                "cuisine": "Korean",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 6,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Room temperature, whisked thoroughly and strained for a silky sheet."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Very finely minced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "scallions",
+                  "notes": "Thinly sliced green parts."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "yellow onion",
+                  "notes": "Very finely minced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "whole milk",
+                  "notes": "Keeps the rolled layers tender."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even seasoning."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "sesame oil",
+                  "notes": "Subtle roasted aroma."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "For brushing the skillet between layers."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk the egg base. Combine eggs, whole milk, salt, and toasted sesame oil; whisk until completely uniform with no visible white streaks. Fold in finely minced carrots, scallions, and onion.",
+                "Step 2: Heat the skillet gently. Brush a medium nonstick skillet lightly with vegetable oil and warm over medium-low heat.",
+                "Step 3: Pour the first layer. Ladle one-third of the egg mixture into the pan, tilting to cover the bottom evenly. Cook until the bottom sets but the surface remains softly glistening (about 90 seconds).",
+                "Step 4: Roll and extend. Using two spatulas, fold the edge over into a flat 1-inch strip and roll tightly to the far side of the pan. Brush exposed pan with oil, pour in the next third of egg (lifting the roll slightly so raw egg flows underneath), and roll back once set.",
+                "Step 5: Finish and slice. Repeat with remaining egg mixture, pressing gently along the sides to shape a neat log. Cool 3 minutes on a cutting board, then slice into 3/4-inch pinwheels and serve warm or room temperature."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "side dish",
+                  "lunch"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "egg",
+                "dairy",
+                "sesame"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1937,
+                "Water": 0.3313,
+                "Earth": 0.3188,
+                "Air": 0.1562
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 159,
+                "proteinG": 10,
+                "carbsG": 3,
+                "fatG": 12,
+                "fiberG": 0
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.51,
+                "Essence": 3.38,
+                "Matter": 3.84,
+                "Substance": 3.84
+              },
+              "thermodynamicProperties": {
+                "heat": 0.045,
+                "entropy": 0.3408,
+                "reactivity": 1.8873,
+                "gregsEnergy": -0.5981,
+                "kalchm": 0.0201,
+                "monica": -0.0811
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "whole milk",
+                  "substituteOptions": [
+                    "water",
+                    "dashi broth"
+                  ]
+                },
+                {
+                  "originalIngredient": "carrots",
+                  "substituteOptions": [
+                    "finely diced red bell pepper",
+                    "finely chopped spinach"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Kong Guksu",
@@ -144,7 +287,176 @@ export const korean: Cuisine = {
           substitutions: [{"originalIngredient":"Pork belly","substituteOptions":["Canned tuna","More tofu (vegan)"]}],
             nutritionPerServing: {"calories":70,"proteinG":7,"carbsG":4,"fatG":3,"fiberG":1,"sodiumMg":16,"sugarG":2,"vitamins":["Thiamin","Vitamin B6","Niacin","Vitamin B12","Riboflavin","Vitamin K","Folate","Vitamin C"],"minerals":["Selenium","Zinc","Phosphorus","Iron","Potassium","Manganese"]}
         },
-      ],
+                    {
+                      "id": "korean-lunch-all-kimchi-fried-rice",
+                      "name": "Kimchi Fried Rice",
+                      "description": "Funky, fiery, deeply satisfying Korean comfort bowl (Kimchi Bokkeumbap) of caramelized aged kimchi, day-old rice, gochujang, toasted sesame oil, crispy nori, and a runny fried egg on top.",
+                      "details": {
+                        "cuisine": "Korean",
+                        "prepTimeMinutes": 10,
+                        "cookTimeMinutes": 15,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Medium",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 4,
+                          "unit": "cups",
+                          "name": "short-grain white rice",
+                          "notes": "Chilled day-old rice for non-mushy grains."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "cups",
+                          "name": "kimchi",
+                          "notes": "Well-fermented napa cabbage kimchi, roughly chopped, plus 3 tbsp juice."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "slices",
+                          "name": "bacon",
+                          "notes": "Cut into small lardons for smoky richness."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "large",
+                          "name": "egg",
+                          "notes": "One per bowl, fried crispy-edged with runny yolks."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tbsp",
+                          "name": "gochujang",
+                          "notes": "Adds rich fermented chili sweetness."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Savory seasoning."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "unsalted butter",
+                          "notes": "Melted at the end to soften kimchi heat."
+                        },
+                        {
+                          "amount": 1.5,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "oz",
+                          "name": "nori seaweed",
+                          "notes": "Crumbled over top just before eating."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Render bacon. Cook bacon pieces in a wide skillet over medium heat 5 minutes until crisp. Pour off excess fat leaving about 1.5 tbsp.",
+                        "Step 2: Caramelize kimchi. Add garlic, scallion whites, and chopped kimchi. Stir-fry 4 minutes over medium-high heat until kimchi darkens and smells sweet and nutty.",
+                        "Step 3: Stir in paste and rice. Mix in gochujang and kimchi juice, add chilled rice, and break up all clumps while tossing 3 to 4 minutes until evenly red and lightly toasted.",
+                        "Step 4: Enrich and finish. Add soy sauce, butter, and toasted sesame oil; toss 1 minute until glossy. Taste and adjust seasoning.",
+                        "Step 5: Fry eggs crispy-edged in a separate lightly oiled pan. Spoon fried rice into bowls, crown each with a sunny-side egg, and garnish with scallion greens, toasted sesame seeds, and crumbled nori."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "lunch",
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "stir-frying",
+                          "pan-frying"
+                        ]
+                      },
+                      "allergens": [
+                        "egg",
+                        "soy",
+                        "dairy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2875,
+                        "Water": 0.2417,
+                        "Earth": 0.3042,
+                        "Air": 0.1666
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Saturn",
+                          "Mercury"
+                        ],
+                        "signs": [
+                          "Virgo",
+                          "Capricorn"
+                        ],
+                        "lunarPhases": [
+                          "New Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 1166,
+                        "proteinG": 37,
+                        "carbsG": 202,
+                        "fatG": 24,
+                        "fiberG": 5
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.03,
+                        "Essence": 4.49,
+                        "Matter": 4.44,
+                        "Substance": 4.26
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0845,
+                        "entropy": 0.3842,
+                        "reactivity": 2.4311,
+                        "gregsEnergy": -0.8496,
+                        "kalchm": 0.6491,
+                        "monica": -0.8086
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "bacon",
+                          "substituteOptions": [
+                            "diced ham",
+                            "mushrooms for vegetarian"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "unsalted butter",
+                          "substituteOptions": [
+                            "additional sesame oil"
+                          ]
+                        }
+                      ]
+                    }
+        ],
       summer: [
         {
           name: "Naengmyeon",
@@ -2059,7 +2371,376 @@ export const korean: Cuisine = {
           thermodynamicProperties: {"heat":0.1094,"entropy":0.3997,"reactivity":3.0586,"gregsEnergy":-1.1132,"kalchm":8.1594,"monica":0.7628},
           substitutions: [{"originalIngredient":"Mixed seafood","substituteOptions":["Additional tofu","Chicken pieces"]},{"originalIngredient":"Anchovy stock","substituteOptions":["Vegetable stock","Water with dashi"]}],
             nutritionPerServing: {"calories":40,"proteinG":2,"carbsG":7,"fatG":1,"fiberG":1,"sodiumMg":6,"sugarG":4,"vitamins":["Vitamin C","Vitamin B6","Vitamin K","Folate"],"minerals":["Manganese","Selenium","Iron"]}
-        }
+        },
+                    {
+                      "id": "korean-dinner-all-korean-fried-chicken",
+                      "name": "Korean Fried Chicken",
+                      "description": "Audibly crackling twice-fried chicken wings and chunks (Yangnyeom Chicken) lacquered in a sticky, sweet, garlicky gochujang glaze scattered with toasted sesame seeds and scallions.",
+                      "details": {
+                        "cuisine": "Korean",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 25,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Medium",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 2,
+                          "unit": "lbs",
+                          "name": "chicken",
+                          "notes": "Chicken drumettes and boneless thigh pieces, patted bone dry."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "potato starch",
+                          "notes": "Produces the signature glass-crisp Korean crust."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "all-purpose flour",
+                          "notes": "For structure."
+                        },
+                        {
+                          "amount": 0.5,
+                          "unit": "tsp",
+                          "name": "baking powder",
+                          "notes": "Lightens and blisters the batter."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "gochujang",
+                          "notes": "Korean fermented chili paste."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "honey",
+                          "notes": "Classic sweet gloss (or corn syrup)."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Savory balance."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "rice vinegar",
+                          "notes": "Cuts through the rich fried crust."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "ketchup",
+                          "notes": "Gives tangy tomato body to yangnyeom sauce."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Finely grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 0.33,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Thinly sliced."
+                        },
+                        {
+                          "amount": 0.25,
+                          "unit": "cup",
+                          "name": "vegetable oil",
+                          "notes": "For double-frying."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk the yangnyeom glaze. In a small saucepan combine gochujang, honey, soy sauce, rice vinegar, ketchup, garlic, ginger, and 2 tbsp water. Simmer gently 3 minutes until glossy and slightly thickened; stir in sesame oil off heat.",
+                        "Step 2: Coat the chicken. Season chicken with salt and pepper. Whisk potato starch, flour, and baking powder; dredge chicken thoroughly so every crevice is coated.",
+                        "Step 3: First fry. Heat oil to 340°F (170°C). Fry chicken in batches 6 minutes until pale golden and cooked through. Drain on a rack for 5 minutes so moisture escapes.",
+                        "Step 4: Second fry. Raise oil temperature to 375°F (190°C) and refry 2 to 3 minutes until deeply amber and shattering crisp (165°F/74°C internal).",
+                        "Step 5: Glaze to order. Transfer hot chicken to a large bowl, spoon warm yangnyeom sauce over, and toss gently until evenly lacquered. Garnish with toasted sesame seeds and scallions."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "appetizer",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "deep-frying",
+                          "simmering"
+                        ]
+                      },
+                      "allergens": [
+                        "wheat",
+                        "soy",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.2927,
+                        "Water": 0.2393,
+                        "Earth": 0.2653,
+                        "Air": 0.2027
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 760,
+                        "proteinG": 72,
+                        "carbsG": 63,
+                        "fatG": 23,
+                        "fiberG": 2
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 4.9,
+                        "Essence": 5.06,
+                        "Matter": 5.66,
+                        "Substance": 5.44
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.0847,
+                        "entropy": 0.4265,
+                        "reactivity": 2.2613,
+                        "gregsEnergy": -0.8796,
+                        "kalchm": 0.0481,
+                        "monica": -0.1282
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "potato starch",
+                          "substituteOptions": [
+                            "cornstarch"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "honey",
+                          "substituteOptions": [
+                            "brown sugar",
+                            "rice syrup"
+                          ]
+                        }
+                      ]
+                    },
+                    {
+                      "id": "korean-dinner-all-spicy-pork-bulgogi",
+                      "name": "Spicy Pork Bulgogi",
+                      "description": "Sweet, smoky, fiery Korean stir-fry (Jeyuk Bokkeum) of thinly sliced pork marinated in gochujang, gochugaru, garlic, ginger, soy, and honey, seared fast over high heat with sweet onions and scallions.",
+                      "details": {
+                        "cuisine": "Korean",
+                        "prepTimeMinutes": 25,
+                        "cookTimeMinutes": 12,
+                        "baseServingSize": 4,
+                        "spiceLevel": "Hot",
+                        "season": [
+                          "all"
+                        ]
+                      },
+                      "ingredients": [
+                        {
+                          "amount": 1.5,
+                          "unit": "lbs",
+                          "name": "pork",
+                          "notes": "Pork shoulder or belly, sliced 1/8-inch thick across the grain."
+                        },
+                        {
+                          "amount": 3,
+                          "unit": "tbsp",
+                          "name": "gochujang",
+                          "notes": "Korean red chili paste."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "gochugaru",
+                          "notes": "Coarse Korean chili flakes for vibrant red color and fruit heat."
+                        },
+                        {
+                          "amount": 2.5,
+                          "unit": "tbsp",
+                          "name": "soy sauce",
+                          "notes": "Savory foundation."
+                        },
+                        {
+                          "amount": 2,
+                          "unit": "tbsp",
+                          "name": "brown sugar",
+                          "notes": "Helps char the pork deliciously."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "honey",
+                          "notes": "Glossy caramel note."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "mirin",
+                          "notes": "Softens meat and rounds spice."
+                        },
+                        {
+                          "amount": 4,
+                          "unit": "cloves",
+                          "name": "garlic",
+                          "notes": "Finely minced."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "fresh ginger",
+                          "notes": "Grated."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame oil",
+                          "notes": "Toasted."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "medium",
+                          "name": "yellow onion",
+                          "notes": "Thickly sliced."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "carrots",
+                          "notes": "Thinly sliced into coins or matchsticks."
+                        },
+                        {
+                          "amount": 0.75,
+                          "unit": "cup",
+                          "name": "scallions",
+                          "notes": "Cut into 2-inch lengths."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "vegetable oil",
+                          "notes": "For high-heat searing."
+                        },
+                        {
+                          "amount": 1,
+                          "unit": "tbsp",
+                          "name": "sesame seeds",
+                          "notes": "Toasted, for garnish."
+                        }
+                      ],
+                      "instructions": [
+                        "Step 1: Whisk marinade. Combine gochujang, gochugaru, soy sauce, brown sugar, honey, mirin, garlic, ginger, and toasted sesame oil in a large bowl.",
+                        "Step 2: Marinate pork and vegetables. Fold thinly sliced pork, onion, and carrots into the paste until thoroughly coated. Chill at least 20 minutes (up to overnight).",
+                        "Step 3: Sear hard. Heat vegetable oil in a large cast-iron skillet or wok over high heat until smoking. Spread pork mixture in an even layer and cook 3 minutes undisturbed so edges caramelize and char lightly.",
+                        "Step 4: Stir-fry through. Toss briskly 4 to 5 minutes until pork is glazed, tender, and cooked through and onions soften.",
+                        "Step 5: Fold in scallions for the last 30 seconds, scatter with toasted sesame seeds, and serve sizzling with short-grain rice and crisp lettuce cups."
+                      ],
+                      "classifications": {
+                        "mealType": [
+                          "dinner",
+                          "main course"
+                        ],
+                        "cookingMethods": [
+                          "marinating",
+                          "stir-frying",
+                          "searing"
+                        ]
+                      },
+                      "allergens": [
+                        "soy",
+                        "wheat",
+                        "sesame"
+                      ],
+                      "elementalProperties": {
+                        "Fire": 0.3333,
+                        "Water": 0.2267,
+                        "Earth": 0.2967,
+                        "Air": 0.1433
+                      },
+                      "astrologicalAffinities": {
+                        "planets": [
+                          "Sun",
+                          "Mars"
+                        ],
+                        "signs": [
+                          "Aries",
+                          "Leo"
+                        ],
+                        "lunarPhases": [
+                          "Full Moon"
+                        ]
+                      },
+                      "nutritionPerServing": {
+                        "calories": 617,
+                        "proteinG": 50,
+                        "carbsG": 30,
+                        "fatG": 32,
+                        "fiberG": 4
+                      },
+                      "alchemicalProperties": {
+                        "Spirit": 5.49,
+                        "Essence": 5.35,
+                        "Matter": 5.7,
+                        "Substance": 5.25
+                      },
+                      "thermodynamicProperties": {
+                        "heat": 0.1051,
+                        "entropy": 0.4318,
+                        "reactivity": 2.4056,
+                        "gregsEnergy": -0.9336,
+                        "kalchm": 0.7373,
+                        "monica": -1.2732
+                      },
+                      "substitutions": [
+                        {
+                          "originalIngredient": "pork",
+                          "substituteOptions": [
+                            "boneless chicken thigh"
+                          ]
+                        },
+                        {
+                          "originalIngredient": "gochugaru",
+                          "substituteOptions": [
+                            "smoked paprika plus crushed red pepper flakes"
+                          ]
+                        }
+                      ]
+                    }
         ],
       winter: [
         {

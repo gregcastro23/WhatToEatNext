@@ -815,7 +815,142 @@ export const indian = {
             }
           ]
         },
-      ],
+            {
+              "id": "indian-lunch-all-mango-lassi",
+              "name": "Mango Lassi",
+              "description": "Chilled, velvety Indian yogurt drink blending peak-ripe sweet mango with tangy whole-milk yogurt, a splash of cold milk, honey, a pinch of fragrant ground cardamom, and a whisper of bright lime.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 8,
+                "cookTimeMinutes": 2,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "mango",
+                  "notes": "Ripe sweet mango chunks (fresh Alphonso/Ataulfo or thawed frozen)."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "plain yogurt",
+                  "notes": "Cold whole-milk yogurt for classic creaminess."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Cold, adjusts pourable consistency."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "honey",
+                  "notes": "Sweeten to taste depending on mango ripeness."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "ground cardamom",
+                  "notes": "Fragrant authentic warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "lime",
+                  "notes": "Tiny brightening squeeze."
+                },
+                {
+                  "amount": 0.125,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Sharpens tropical fruit sweetness."
+                }
+              ],
+              "instructions": [
+                "Step 1: Prepare ingredients cold. Chill yogurt, milk, and ripe mango chunks before blending so the drink pours frosty thick without melting ice.",
+                "Step 2: Briefly toast ground cardamom 30 seconds in a dry pan to wake up volatile citrus-floral oils, then cool 1 minute.",
+                "Step 3: Combine mango, yogurt, milk, honey, cardamom, lime juice, and salt in a high-speed blender.",
+                "Step 4: Blend 60 seconds until completely silky, frothy, and jewel-golden. Taste and adjust honey or milk thickness.",
+                "Step 5: Pour into tall chilled glasses, dust lightly with extra cardamom, and serve alongside spicy curries."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "breakfast",
+                  "beverage",
+                  "dessert"
+                ],
+                "cookingMethods": [
+                  "raw"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2,
+                "Water": 0.3714,
+                "Earth": 0.2571,
+                "Air": 0.1715
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 176,
+                "proteinG": 6,
+                "carbsG": 32,
+                "fatG": 5,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.32,
+                "Essence": 3.43,
+                "Matter": 2.78,
+                "Substance": 2.83
+              },
+              "thermodynamicProperties": {
+                "heat": 0.056,
+                "entropy": 0.2878,
+                "reactivity": 2.7497,
+                "gregsEnergy": -0.7355,
+                "kalchm": 1.4825,
+                "monica": 0.6793
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "plain yogurt",
+                  "substituteOptions": [
+                    "greek yogurt thinned with extra milk"
+                  ]
+                },
+                {
+                  "originalIngredient": "honey",
+                  "substituteOptions": [
+                    "granulated sugar",
+                    "maple syrup"
+                  ]
+                }
+              ]
+            }
+        ],
       winter: [
         {
           "name": "Authentic Dal Makhani",
@@ -4584,6 +4719,889 @@ export const indian = {
                   "originalIngredient": "Khoya",
                   "substituteOptions": [
                     "Milk powder mixed with cream (cheat version)"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "indian-dinner-all-garlic-butter-naan",
+              "name": "Garlic Butter Naan",
+              "description": "Blistered, pillowy leavened Indian flatbread enriched with tangy yogurt, seared fast on a screaming-hot cast-iron skillet until charred in spots, then slathered generously with garlic-cilantro melted butter.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2.5,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "Plus extra for rolling."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "water",
+                  "notes": "Warm (105°F/40°C) for activating yeast."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "active dry yeast",
+                  "notes": "Delivers iconic airy chew."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "plain yogurt",
+                  "notes": "Whole-milk yogurt tenderizes the dough."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Or ghee, inside the dough."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "granulated sugar",
+                  "notes": "Feeds the yeast."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even dough seasoning."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Melted for brushing the hot naan."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Very finely minced and steeped in warm butter."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Finely chopped, pressed into the butter glaze."
+                }
+              ],
+              "instructions": [
+                "Step 1: Proof yeast. Stir yeast and sugar into warm water; let sit 5 minutes until foamy.",
+                "Step 2: Mix and knead soft dough. Combine flour and salt in a bowl. Add foamy yeast, plain yogurt, and oil. Knead 6 minutes until soft, smooth, and barely tacky.",
+                "Step 3: First rise. Cover in a lightly oiled bowl and let rise 60 minutes until doubled in size.",
+                "Step 4: Shape flatbreads. Divide into 6 equal balls. Roll each into a rustic 1/4-inch oval teardrop.",
+                "Step 5: Blister on hot cast iron. Heat a dry cast-iron skillet over high heat until lightly smoking. Lay one naan flat; cook 60 to 90 seconds until large puffed bubbles appear, flip, and cook 45 seconds more until lightly charred.",
+                "Step 6: Brush hot with garlic butter (melted butter steeped with minced garlic) and scatter with chopped cilantro. Stack wrapped in a clean towel to keep plush."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "side dish"
+                ],
+                "cookingMethods": [
+                  "kneading",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.203,
+                "Water": 0.272,
+                "Earth": 0.34,
+                "Air": 0.185
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 317,
+                "proteinG": 7,
+                "carbsG": 43,
+                "fatG": 13,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.66,
+                "Essence": 3.76,
+                "Matter": 4.59,
+                "Substance": 4.26
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0396,
+                "entropy": 0.315,
+                "reactivity": 1.6256,
+                "gregsEnergy": -0.4724,
+                "kalchm": 0.0037,
+                "monica": -0.052
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "plain yogurt",
+                  "substituteOptions": [
+                    "greek yogurt",
+                    "buttermilk"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "ghee",
+                    "olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "indian-dinner-all-tandoori-chicken",
+              "name": "Tandoori Chicken",
+              "description": "Classic clay-oven-inspired roast chicken deeply slashed and marinated in tangy yogurt, lemon, ginger, garlic, garam masala, cumin, coriander, turmeric, and smoky paprika until charred outside and juicy within.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Bone-in skinless thighs and drumsticks slashed deeply so marinade penetrates."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "plain yogurt",
+                  "notes": "Whole-milk yogurt tenderizes and chars beautifully."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh lemon juice for bright tang."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Finely grated."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely grated."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "garam masala",
+                  "notes": "Warm aromatic spice backbone."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground coriander",
+                  "notes": "Bright citrusy spice."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "paprika",
+                  "notes": "Provides rich signature crimson hue."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Warm golden undertone."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "cayenne pepper",
+                  "notes": "Adjust heat level to preference."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "Helps char evenly."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even seasoning."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk the yogurt marinade. Combine yogurt, lemon juice, ginger, garlic, garam masala, cumin, coriander, paprika, turmeric, cayenne, oil, and salt into a vivid red paste.",
+                "Step 2: Marinate deeply. Coat slashed chicken thoroughly, pressing marinade deep into the cuts. Chill at least 4 hours (ideally overnight).",
+                "Step 3: Preheat oven to 450°F (230°C) with a wire rack set over a foil-lined rimmed sheet pan.",
+                "Step 4: Roast high and hot. Arrange chicken pieces on the rack (spacing apart so air circulates) and roast 25 to 30 minutes until deeply blistered and internal temperature reaches 170°F (77°C) for tender dark meat.",
+                "Step 5: Broil 2 to 3 minutes watching closely for signature tandoor char spots. Rest 5 minutes and serve with fresh cilantro, lemon wedges, and red onion."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "marinating",
+                  "roasting",
+                  "broiling"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.325,
+                "Water": 0.1929,
+                "Earth": 0.2771,
+                "Air": 0.205
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 459,
+                "proteinG": 69,
+                "carbsG": 11,
+                "fatG": 15,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 5.11,
+                "Essence": 4.79,
+                "Matter": 4.94,
+                "Substance": 4.88
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1122,
+                "entropy": 0.4813,
+                "reactivity": 2.6841,
+                "gregsEnergy": -1.1796,
+                "kalchm": 1.2369,
+                "monica": 2.067
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "plain yogurt",
+                  "substituteOptions": [
+                    "greek yogurt"
+                  ]
+                },
+                {
+                  "originalIngredient": "paprika",
+                  "substituteOptions": [
+                    "kashmiri red chili powder"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "indian-dinner-all-chicken-korma",
+              "name": "Chicken Korma",
+              "description": "Fragrant Mughlai comfort curry braising tender chicken in a lush, velvety golden sauce of caramelized onions, toasted cashews, yogurt, heavy cream, ginger, garlic, coriander, and warm garam masala.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs cut into 1.5-inch chunks."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "cashews",
+                  "notes": "Raw unsalted cashews, soaked in hot water 15 minutes and blended silky."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Thinly sliced and caramelized golden."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "plain yogurt",
+                  "notes": "Room temperature so it incorporates smoothly."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Delivers regal velvety texture."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Grated."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Grated."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground coriander",
+                  "notes": "Floral citrus backbone."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy balance."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "garam masala",
+                  "notes": "Added near the end for bright perfume."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Warm golden tint."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "chicken broth",
+                  "notes": "Simmers sauce to silky consistency."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Or ghee."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Caramelize onions. Melt butter/ghee in a deep skillet over medium heat. Cook sliced onion with a pinch of salt 12 minutes until deep golden brown and sweet.",
+                "Step 2: Blend silky base. Cool onions slightly, then blend with soaked drained cashews, ginger, garlic, and 1/3 cup chicken broth until completely velvety.",
+                "Step 3: Bloom spices. Return paste to the skillet over medium heat; cook coriander, cumin, and turmeric 2 minutes until oil separates slightly.",
+                "Step 4: Simmer chicken. Stir in chicken pieces, remaining broth, yogurt (whisked smooth first), and salt. Cover and simmer gently 15 to 18 minutes until chicken is tender (165°F/74°C).",
+                "Step 5: Finish luxuriously. Fold in heavy cream and garam masala, simmering uncovered 3 minutes until glossy. Serve hot garnished with fresh cilantro over basmati rice or naan."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering",
+                  "braising"
+                ]
+              },
+              "allergens": [
+                "tree nuts",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2786,
+                "Water": 0.2393,
+                "Earth": 0.3021,
+                "Air": 0.18
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 510,
+                "proteinG": 55,
+                "carbsG": 17,
+                "fatG": 25,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.82,
+                "Essence": 5.58,
+                "Matter": 5.67,
+                "Substance": 5.38
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0774,
+                "entropy": 0.3761,
+                "reactivity": 2.3406,
+                "gregsEnergy": -0.8028,
+                "kalchm": 0.1795,
+                "monica": -0.1997
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cashews",
+                  "substituteOptions": [
+                    "blanched almonds"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "ghee",
+                    "olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "indian-dinner-all-chicken-vindaloo",
+              "name": "Chicken Vindaloo",
+              "description": "Bold Goan curry balancing bright tangy vinegar, fiery cayenne and paprika, garlic, ginger, toasted cumin, coriander, and cinnamon in a deeply brick-red slow-simmered sauce over tender chicken and potatoes.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 40,
+                "baseServingSize": 4,
+                "spiceLevel": "Hot",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs, cubed."
+                },
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "yukon gold potatoes",
+                  "notes": "Cubed into 1-inch chunks."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "apple cider vinegar",
+                  "notes": "Signature Goan tang (derived from Portuguese 'vinha d'alhos')."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "tomato paste",
+                  "notes": "Deepens the brick-red gravy."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Grated or crushed into a paste."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Finely grated."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "paprika",
+                  "notes": "Vivid ruby color and sweetness."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "cayenne pepper",
+                  "notes": "Fiery Goan heat; adjust to taste."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Warm spice base."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground coriander",
+                  "notes": "Citrus lift."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground cinnamon",
+                  "notes": "Signature subtle sweet warmth."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Earthy gold."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Simmering liquid."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "For sautéing."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Marinate in spice paste. Whisk vinegar, garlic, ginger, paprika, cayenne, cumin, coriander, cinnamon, turmeric, and salt. Coat chicken well and rest 20 minutes.",
+                "Step 2: Brown onions deeply. Heat oil in a heavy pot over medium heat. Cook diced onion 10 to 12 minutes until dark golden brown and sweet.",
+                "Step 3: Bloom tomato paste and chicken. Add tomato paste for 2 minutes until rusty, then add marinated chicken with all paste and sear 4 minutes until fragrant.",
+                "Step 4: Simmer until lush. Pour in chicken broth and add potato cubes. Bring to a simmer, cover, and cook gently 25 minutes until potatoes are fork-tender, chicken reaches 170°F (77°C), and sauce clings thickly.",
+                "Step 5: Taste and balance tang/salt with a tiny splash more vinegar if desired. Serve steaming hot over steamed rice garnished with cilantro."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "marinating",
+                  "sautéing",
+                  "braising",
+                  "simmering"
+                ]
+              },
+              "allergens": [],
+              "elementalProperties": {
+                "Fire": 0.3,
+                "Water": 0.2188,
+                "Earth": 0.28,
+                "Air": 0.2012
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 452,
+                "proteinG": 55,
+                "carbsG": 27,
+                "fatG": 14,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 5.41,
+                "Essence": 5.2,
+                "Matter": 6.11,
+                "Substance": 5.69
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0937,
+                "entropy": 0.443,
+                "reactivity": 2.1763,
+                "gregsEnergy": -0.8704,
+                "kalchm": 0.039,
+                "monica": -0.1232
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken",
+                  "substituteOptions": [
+                    "pork shoulder",
+                    "beef chuck"
+                  ]
+                },
+                {
+                  "originalIngredient": "apple cider vinegar",
+                  "substituteOptions": [
+                    "white wine vinegar",
+                    "tamarind paste"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "indian-dinner-all-matar-paneer",
+              "name": "Matar Paneer",
+              "description": "Beloved North Indian vegetarian staple pairing golden pan-seared cubes of creamy paneer cheese and sweet green peas inside a spiced ginger-garlic onion-tomato gravy finished with garam masala and cilantro.",
+              "details": {
+                "cuisine": "Indian",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "paneer",
+                  "notes": "Cut into 3/4-inch cubes and soaked briefly in warm water after browning so cubes stay tender."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "peas",
+                  "notes": "Sweet green peas (fresh or frozen thawed)."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Rich bright base."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Grated."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Warm earthy note."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground coriander",
+                  "notes": "Balanced backbone."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Golden warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "garam masala",
+                  "notes": "Sprinkled at the finish."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "paprika",
+                  "notes": "Rich color."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Optional velvety swirl."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Or ghee."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "water",
+                  "notes": "Adjusts gravy thickness."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Golden-sear paneer. Melt 1 tbsp butter in a skillet over medium heat. Brown paneer cubes lightly on two sides (3 minutes total); transfer to a bowl of warm lightly salted water to keep plush.",
+                "Step 2: Build onion-tomato masala. Melt remaining butter; cook onion 8 minutes until golden. Add ginger and garlic 1 minute, then stir in cumin, coriander, turmeric, and paprika for 30 seconds.",
+                "Step 3: Simmer gravy. Pour in crushed tomatoes and cook 6 to 8 minutes until thickened and glossy. Add water and green peas; simmer 5 minutes until peas are bright and tender.",
+                "Step 4: Fold in drained paneer cubes gently and simmer 3 minutes to absorb spiced gravy.",
+                "Step 5: Finish off heat with garam masala, swirl of heavy cream, and chopped fresh cilantro. Serve warm with garlic butter naan or basmati rice."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.28,
+                "Water": 0.26,
+                "Earth": 0.3,
+                "Air": 0.16
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 425,
+                "proteinG": 20,
+                "carbsG": 26,
+                "fatG": 28,
+                "fiberG": 8
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.9,
+                "Essence": 6.02,
+                "Matter": 5.9,
+                "Substance": 5.24
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0753,
+                "entropy": 0.3311,
+                "reactivity": 2.2861,
+                "gregsEnergy": -0.6816,
+                "kalchm": 0.5725,
+                "monica": -0.5347
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "paneer",
+                  "substituteOptions": [
+                    "extra-firm tofu for vegan"
+                  ]
+                },
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "cashew cream",
+                    "plain yogurt"
                   ]
                 }
               ]

@@ -27949,15 +27949,15 @@
     }
   },
   "elementalProperties": {
-    "Fire": 0.2857,
-    "Water": 0.2526,
-    "Earth": 0.3628,
-    "Air": 0.0989
+    "Fire": 0.2842,
+    "Water": 0.2515,
+    "Earth": 0.359,
+    "Air": 0.1053
   },
   "regionalVarieties": 5,
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 45
+    "recipes": 48
   }
 }

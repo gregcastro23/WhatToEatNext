@@ -587,7 +587,193 @@ export const vietnamese: Cuisine = {
           substitutions: [{"originalIngredient":"Pork and shrimp","substituteOptions":["Mushrooms and tofu"]}],
             nutritionPerServing: {"calories":368,"proteinG":8,"carbsG":8,"fatG":36,"fiberG":3,"sodiumMg":64,"sugarG":5,"vitamins":["Vitamin C","Thiamin","Vitamin B6","Niacin","Vitamin B12","Riboflavin"],"minerals":["Manganese","Iron","Magnesium","Phosphorus","Selenium","Zinc","Potassium"]}
         },
-      ],
+            {
+              "id": "vietnamese-lunch-all-chicken-pho-pho-ga",
+              "name": "Chicken Pho (Phở Gà)",
+              "description": "Crystal-clear, deeply aromatic Vietnamese chicken noodle soup perfumed with charred ginger and onion, toasted star anise and coriander, fish sauce, silky rice noodles, tender shredded chicken, herbs, and lime.",
+              "details": {
+                "cuisine": "Vietnamese",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 50,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Bone-in skin-on thighs or whole legs for luscious clear broth."
+                },
+                {
+                  "amount": 7,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Simmered gently with charred aromatics and whole spices."
+                },
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "rice noodles",
+                  "notes": "Flat banh pho rice noodles, soaked tender."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Halved and charred deeply."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Thick sliced coins, charred alongside the onion."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "star anise",
+                  "notes": "About 2 whole star anise pods, dry-toasted."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground coriander",
+                  "notes": "Toasted lightly (whole coriander seeds ideal)."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Bright authentic seasoning."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "granulated sugar",
+                  "notes": "Balances salty umami."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "bean sprouts",
+                  "notes": "Fresh crisp topping."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "scallions",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh leaves."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Fresh Thai basil sprigs."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh lime wedges squeezed into each bowl."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "Thinly sliced rings for optional heat.",
+                  "optional": true
+                }
+              ],
+              "instructions": [
+                "Step 1: Char the aromatics. Broil halved onion and thick ginger slices on a foil-lined tray (or sear in a dry cast-iron skillet) 5 to 6 minutes until darkly blistered and fragrant.",
+                "Step 2: Toast warm spices. In the dry soup pot over medium heat, toast star anise and coriander 60 seconds until aromatic.",
+                "Step 3: Simmer clear broth. Pour in chicken broth, add charred onion, ginger, chicken pieces, sugar, and 1 tbsp fish sauce. Bring to a bare simmer (never a rolling boil) and skim impurities. Poach gently 25 minutes until chicken is tender.",
+                "Step 4: Shred chicken and finish broth. Lift chicken out to cool, then shred into neat ribbons. Simmer broth 15 minutes more, strain clear through a fine mesh sieve, and season with remaining fish sauce.",
+                "Step 5: Cook rice noodles briefly according to package directions and divide into large warmed bowls. Top with shredded chicken and sliced scallions, ladle piping-hot clear broth over top, and serve with bean sprouts, Thai basil, cilantro, jalapeño, and fresh lime wedges."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup",
+                  "noodles"
+                ],
+                "cookingMethods": [
+                  "charring",
+                  "simmering",
+                  "poaching"
+                ]
+              },
+              "allergens": [
+                "fish"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2327,
+                "Water": 0.2813,
+                "Earth": 0.2373,
+                "Air": 0.2487
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 667,
+                "proteinG": 65,
+                "carbsG": 79,
+                "fatG": 9,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.93,
+                "Essence": 5.39,
+                "Matter": 4.54,
+                "Substance": 4.43
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1064,
+                "entropy": 0.4034,
+                "reactivity": 3.2063,
+                "gregsEnergy": -1.1871,
+                "kalchm": 32.5384,
+                "monica": 0.1063
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "rice noodles",
+                  "substituteOptions": [
+                    "vermicelli rice noodles"
+                  ]
+                },
+                {
+                  "originalIngredient": "basil",
+                  "substituteOptions": [
+                    "mint",
+                    "additional cilantro"
+                  ]
+                }
+              ]
+            }
+        ],
     },
     dinner: {
       all: [
@@ -3159,6 +3345,180 @@ export const vietnamese: Cuisine = {
           substitutions: [{"originalIngredient":"Pandan leaves","substituteOptions":["Pandan extract","Matcha powder for green color"]},{"originalIngredient":"Adzuki beans","substituteOptions":["Red kidney beans","Black-eyed peas"]}],
             nutritionPerServing: {"calories":47,"proteinG":0,"carbsG":2,"fatG":4,"fiberG":1,"sodiumMg":0,"sugarG":0,"vitamins":["Folate"],"minerals":["Manganese","Copper","Iron"]}
         },
+            {
+              "id": "vietnamese-dinner-all-vietnamese-lemongrass-chicken",
+              "name": "Vietnamese Lemongrass Chicken",
+              "description": "Fragrant, caramelized Vietnamese stir-fry (Ga Xao Sa Ot) marrying juicy marinated chicken thighs with mountains of finely minced lemongrass, garlic, shallots, chili heat, fish sauce, and golden sugar glaze.",
+              "details": {
+                "cuisine": "Vietnamese",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs, sliced into bite-sized pieces."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "lemongrass",
+                  "notes": "Tender white inner bulbs finely minced (about 3 stalks)."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "shallots",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely minced."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Authentic Vietnamese nuoc mam."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "brown sugar",
+                  "notes": "Caramelizes deeply over high heat."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "soy sauce",
+                  "notes": "Adds dark savory gloss."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "Thinly sliced (or red Thai chili)."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh bright squeeze at finish."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "scallions",
+                  "notes": "Sliced on the bias."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "For sizzling caramelization."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Optional golden color."
+                }
+              ],
+              "instructions": [
+                "Step 1: Marinate chicken. Toss chicken pieces with 1.5 tbsp fish sauce, soy sauce, brown sugar, turmeric, and half the minced lemongrass and garlic. Rest 15 minutes.",
+                "Step 2: Bloom remaining lemongrass. Heat vegetable oil in a wide skillet over medium-high heat. Sauté remaining lemongrass, shallots, garlic, and chili 2 minutes until intensely fragrant and pale gold.",
+                "Step 3: Caramelize chicken. Raise heat to high and spread chicken in an even layer. Sear undisturbed 3 minutes until glossy golden-brown caramel forms on the bottom.",
+                "Step 4: Toss through. Stir-fry 4 to 5 minutes until chicken is tender, caramelized, and reaches 170°F (77°C). Deglaze with remaining fish sauce and 2 tbsp water if pan looks dry.",
+                "Step 5: Finish off heat with fresh lime juice, scallions, and cilantro. Serve steaming hot over jasmine rice or vermicelli bowls."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "marinating",
+                  "stir-frying",
+                  "searing"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "soy",
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2485,
+                "Water": 0.2708,
+                "Earth": 0.2615,
+                "Air": 0.2192
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 392,
+                "proteinG": 52,
+                "carbsG": 17,
+                "fatG": 12,
+                "fiberG": 1
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.74,
+                "Essence": 5.17,
+                "Matter": 4.2,
+                "Substance": 4.04
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1123,
+                "entropy": 0.3967,
+                "reactivity": 3.3007,
+                "gregsEnergy": -1.1971,
+                "kalchm": 66.7587,
+                "monica": 0.0863
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken",
+                  "substituteOptions": [
+                    "pork shoulder",
+                    "firm tofu"
+                  ]
+                },
+                {
+                  "originalIngredient": "brown sugar",
+                  "substituteOptions": [
+                    "honey"
+                  ]
+                }
+              ]
+            }
         ],
     },
     dessert: {

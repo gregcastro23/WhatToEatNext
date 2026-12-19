@@ -372,7 +372,1103 @@ export const american: Cuisine = {
             }
           ]
         },
-      ],
+            {
+              "id": "american-breakfast-all-eggs-benedict",
+              "name": "Eggs Benedict",
+              "description": "Show-stopping brunch classic layering crisp toasted bread, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 4,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Cold fresh eggs for tidy poaching."
+                },
+                {
+                  "amount": 51,
+                  "unit": "g",
+                  "name": "egg yolks",
+                  "notes": "About 3 large egg yolks, for emulsifying the hollandaise sauce."
+                },
+                {
+                  "amount": 6,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Melted and gently warm for hollandaise."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "ham",
+                  "notes": "Canadian bacon or thick-cut smoky ham, lightly seared."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "brioche",
+                  "notes": "Or 2 split toasted English muffins."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh lemon juice brightens the hollandaise."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "white wine vinegar",
+                  "notes": "Added to poaching water to help whites set neatly."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "cayenne pepper",
+                  "notes": "Tiny warming pinch in the sauce."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "chives",
+                  "notes": "Finely snipped for garnish."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons hollandaise."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk warm hollandaise. Place egg yolks and lemon juice in a heatproof bowl over barely simmering water (do not touch water). Whisk constantly until thickened and pale yellow, then slowly stream in warm melted butter while whisking until velvety. Season with salt and cayenne; keep warm off heat.",
+                "Step 2: Sear ham and toast bread. Brown ham slices 1 minute per side in a lightly oiled skillet. Toast split brioche/muffins until crisp golden.",
+                "Step 3: Simmer poaching water. Bring 3 inches of water with white wine vinegar to a gentle bare simmer (tiny lazy bubbles, not rolling boil).",
+                "Step 4: Poach eggs. Crack each egg into a ramekin, slip gently into the water, and poach 3 minutes until whites set firmly while yolks stay fluid. Lift out with a slotted spoon and blot gently on towels.",
+                "Step 5: Assemble and serve immediately. Top each toasted half with warm ham and a poached egg, drape lavishly with glossy hollandaise, and scatter with snipped chives."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch"
+                ],
+                "cookingMethods": [
+                  "poaching",
+                  "emulsify",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "egg",
+                "dairy",
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.24,
+                "Water": 0.285,
+                "Earth": 0.275,
+                "Air": 0.2
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 903,
+                "proteinG": 35,
+                "carbsG": 30,
+                "fatG": 72,
+                "fiberG": 1
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.37,
+                "Essence": 4.3,
+                "Matter": 3.89,
+                "Substance": 3.95
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0686,
+                "entropy": 0.3534,
+                "reactivity": 2.6303,
+                "gregsEnergy": -0.8609,
+                "kalchm": 0.7089,
+                "monica": -0.9513
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ham",
+                  "substituteOptions": [
+                    "smoked salmon for Eggs Royale",
+                    "wilted spinach for Eggs Florentine"
+                  ]
+                },
+                {
+                  "originalIngredient": "brioche",
+                  "substituteOptions": [
+                    "split toasted english muffins"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-denver-omelette",
+              "name": "Denver Omelette",
+              "description": "Hearty classic diner (Western) omelette folded over sweet sautéed onions, crisp red and green bell peppers, savory diced ham, and melted sharp cheddar cheese.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 6,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Beaten until smooth and airy."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "ham",
+                  "notes": "Diced into neat 1/3-inch cubes."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "green bell pepper",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "red bell pepper",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, freshly grated."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Divided for cooking filling and eggs."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "whole milk",
+                  "notes": "Lightens the egg texture."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Plus freshly cracked black pepper."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "chives",
+                  "notes": "Finely snipped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sauté filling. Melt 1 tbsp butter in a 10-inch nonstick skillet over medium heat. Cook ham, bell peppers, and onion 4 to 5 minutes until ham browns lightly and vegetables soften. Transfer to a bowl.",
+                "Step 2: Whisk eggs. Beat eggs with milk, salt, and black pepper until thoroughly homogenized.",
+                "Step 3: Cook omelette sheet. Melt remaining 1 tbsp butter over medium-low heat. Pour in eggs; gently push cooked edges inward while tilting raw egg toward the pan sides until softly set on the bottom and lightly moist on top (about 2 minutes).",
+                "Step 4: Fill and fold. Scatter cooked ham-pepper filling and grated cheddar across half the omelette. Cover 30 seconds so cheese begins melting, then fold cleanly into a crescent.",
+                "Step 5: Slide onto warm plates, scatter with chives, and serve with buttered toast."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.22,
+                "Water": 0.31,
+                "Earth": 0.32,
+                "Air": 0.15
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 609,
+                "proteinG": 38,
+                "carbsG": 9,
+                "fatG": 47,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.03,
+                "Essence": 5.06,
+                "Matter": 4.96,
+                "Substance": 4.85
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0377,
+                "entropy": 0.289,
+                "reactivity": 2.0975,
+                "gregsEnergy": -0.5684,
+                "kalchm": 0.0176,
+                "monica": -0.0671
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ham",
+                  "substituteOptions": [
+                    "cooked bacon",
+                    "sautéed mushrooms"
+                  ]
+                },
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "american cheese",
+                    "monterey jack"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-crispy-belgian-waffles",
+              "name": "Crispy Belgian Waffles",
+              "description": "Deep-pocketed brunch waffles made shatteringly crisp outside and cloud-light inside by folding whipped egg whites into tangy buttermilk batter enriched with melted butter and vanilla.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 20,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "Sifted for light batter."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cornstarch",
+                  "notes": "Secret to long-lasting crisp waffle exterior."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "baking powder",
+                  "notes": "Primary leavening."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "baking soda",
+                  "notes": "Reacts with buttermilk for loft."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Balances sweetness."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "granulated sugar",
+                  "notes": "Helps golden caramelization."
+                },
+                {
+                  "amount": 1.75,
+                  "unit": "cups",
+                  "name": "buttermilk",
+                  "notes": "Room temperature."
+                },
+                {
+                  "amount": 2,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Separated into yolks and whites (whip whites to stiff peaks)."
+                },
+                {
+                  "amount": 6,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Melted and cooled slightly."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "vanilla extract",
+                  "notes": "Pure vanilla."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "maple syrup",
+                  "notes": "Warm pure maple syrup for serving."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat waffle iron to medium-high heat so grids are evenly piping hot.",
+                "Step 2: Whisk dry ingredients. Combine flour, cornstarch, baking powder, baking soda, salt, and sugar in a large bowl.",
+                "Step 3: Combine wet base. Whisk buttermilk, egg yolks, melted butter, and vanilla together. Pour into dry ingredients and stir just until combined with small lumps intact.",
+                "Step 4: Whip and fold egg whites. Beat egg whites with a whisk or mixer to glossy stiff peaks. Gently fold whites into the batter in two additions to preserve airy volume.",
+                "Step 5: Bake until crisp. Lightly grease the hot waffle iron, pour in batter to fill grids cleanly, close lid, and cook 4 to 5 minutes until steam slows and waffles release deeply golden and crisp. Serve straight away with butter and warm maple syrup."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch"
+                ],
+                "cookingMethods": [
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1809,
+                "Water": 0.2627,
+                "Earth": 0.3982,
+                "Air": 0.1582
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 606,
+                "proteinG": 13,
+                "carbsG": 89,
+                "fatG": 22,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.27,
+                "Essence": 3.13,
+                "Matter": 4.84,
+                "Substance": 4.62
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0288,
+                "entropy": 0.3565,
+                "reactivity": 1.3274,
+                "gregsEnergy": -0.4443,
+                "kalchm": 0.0001,
+                "monica": -0.0361
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "buttermilk",
+                  "substituteOptions": [
+                    "whole milk mixed with 1.5 tbsp lemon juice"
+                  ]
+                },
+                {
+                  "originalIngredient": "maple syrup",
+                  "substituteOptions": [
+                    "honey",
+                    "berry compote"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-bacon-egg-and-cheese-biscuit",
+              "name": "Bacon, Egg, and Cheese Biscuit",
+              "description": "Handheld Southern diner staple tucking smoky crisp bacon, a plush folded butter-cooked egg, and melted sharp cheddar inside a flaky golden homemade buttermilk biscuit.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "Chilled briefly for extra-flaky biscuit layers."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "baking powder",
+                  "notes": "Delivers dramatic biscuit rise."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even seasoning."
+                },
+                {
+                  "amount": 7,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "6 tbsp cold cubed for biscuits, 1 tbsp for folding eggs."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "buttermilk",
+                  "notes": "Ice cold."
+                },
+                {
+                  "amount": 8,
+                  "unit": "slices",
+                  "name": "bacon",
+                  "notes": "Thick-cut bacon cooked crisp."
+                },
+                {
+                  "amount": 4,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Whisked lightly for soft folded squares."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, sliced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 425°F (220°C). Whisk flour, baking powder, and salt. Cut 6 tbsp cold cubed butter into the flour until pea-sized flakes form.",
+                "Step 2: Mix and fold biscuits. Stir in cold buttermilk gently just until cohesive. Pat into a rectangle, fold in thirds twice for flaky layers, pat 3/4 inch thick, and cut 4 large rounds.",
+                "Step 3: Bake biscuits on a parchment-lined sheet 12 to 15 minutes until tall and golden brown.",
+                "Step 4: Crisp bacon in a skillet over medium heat 8 minutes; drain flat. Wipe skillet, melt 1 tbsp butter over medium-low heat, and cook seasoned egg into 4 neat folded pillows.",
+                "Step 5: Split warm biscuits, lay sharp cheddar directly on hot bottoms to melt, stack folded egg and crisscrossed crispy bacon on top, cap, and serve hot."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "baking",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2656,
+                "Water": 0.2378,
+                "Earth": 0.3367,
+                "Air": 0.1599
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 903,
+                "proteinG": 42,
+                "carbsG": 54,
+                "fatG": 57,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.82,
+                "Essence": 3.27,
+                "Matter": 4.11,
+                "Substance": 4.15
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0533,
+                "entropy": 0.3994,
+                "reactivity": 1.8217,
+                "gregsEnergy": -0.6742,
+                "kalchm": 0.0073,
+                "monica": -0.0753
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "bacon",
+                  "substituteOptions": [
+                    "pork sausage patties",
+                    "sliced ham"
+                  ]
+                },
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "american cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-corned-beef-hash-and-eggs",
+              "name": "Corned Beef Hash and Eggs",
+              "description": "Crispy-crusted cast-iron diner breakfast marrying browned diced corned beef, golden Yukon gold potatoes, sweet onion, bell pepper, garlic, thyme, and runny sunny-side eggs.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "beef",
+                  "notes": "Cooked corned beef brisket, finely diced into 1/2-inch cubes."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "yukon gold potatoes",
+                  "notes": "Finely diced into 1/2-inch cubes and par-steamed or microwaved 4 minutes for fast crisping."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "red bell pepper",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 4,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Cooked sunny-side up or over-easy right on top."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Helps form an unbeatable brown crust."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Prevents scorching."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Fresh leaves."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Savory diner glaze."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "paprika",
+                  "notes": "Warm color."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Crisp the potatoes. Warm olive oil and butter in a wide cast-iron skillet over medium-high heat. Add par-cooked potato cubes in an even layer and cook undisturbed 5 minutes until golden brown underneath.",
+                "Step 2: Add aromatics and corned beef. Toss in onion, red bell pepper, paprika, and thyme; cook 4 minutes until tender. Add garlic and diced corned beef, splashing with Worcestershire sauce.",
+                "Step 3: Press and crust. Flatten the hash firmly into a cake with a spatula and let sear untouched 5 minutes until a rich crunchy bottom crust develops; flip sections to crisp throughout.",
+                "Step 4: Nest eggs on top. Make 4 shallow wells in the hash, crack an egg into each, cover skillet briefly, and cook 3 to 4 minutes until whites set while yolks stay silky and runny.",
+                "Step 5: Season generously with cracked black pepper and chopped parsley; serve straight from the skillet."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "searing"
+                ]
+              },
+              "allergens": [
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3042,
+                "Water": 0.2417,
+                "Earth": 0.2725,
+                "Air": 0.1816
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 540,
+                "proteinG": 33,
+                "carbsG": 37,
+                "fatG": 29,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.86,
+                "Essence": 5.13,
+                "Matter": 5.62,
+                "Substance": 5.29
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0535,
+                "entropy": 0.339,
+                "reactivity": 1.9983,
+                "gregsEnergy": -0.6238,
+                "kalchm": 0.0074,
+                "monica": -0.0635
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "beef",
+                  "substituteOptions": [
+                    "leftover roast beef",
+                    "diced ham"
+                  ]
+                },
+                {
+                  "originalIngredient": "yukon gold potatoes",
+                  "substituteOptions": [
+                    "russet potatoes"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-homemade-cinnamon-rolls",
+              "name": "Homemade Cinnamon Rolls",
+              "description": "Pillowy enriched brioche-style yeast dough swirled generously with dark brown sugar, warm cinnamon, and soft butter, baked tender golden and blanketed in tangy vanilla cream cheese frosting.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 35,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 8,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 3,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "Plus light dusting for rolling."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "Warmed gently to 105°F (40°C)."
+                },
+                {
+                  "amount": 2.25,
+                  "unit": "tsp",
+                  "name": "active dry yeast",
+                  "notes": "One standard packet."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "granulated sugar",
+                  "notes": "Sweetens dough gently."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Room temperature, enriches crumb."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "unsalted butter",
+                  "notes": "Softened, divided: 4 tbsp dough, 3 tbsp filling, 1 tbsp frosting."
+                },
+                {
+                  "amount": 0.67,
+                  "unit": "cup",
+                  "name": "brown sugar",
+                  "notes": "Dark brown sugar for gooey swirl."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "ground cinnamon",
+                  "notes": "Generous fragrant warmth."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cream cheese",
+                  "notes": "Softened for classic tangy frosting."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "powdered sugar",
+                  "notes": "Whisked into frosting until glossy."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "vanilla extract",
+                  "notes": "Pure vanilla."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Sharpens sweetness."
+                }
+              ],
+              "instructions": [
+                "Step 1: Proof yeast and mix dough. Bloom yeast with 1 tsp sugar in warm milk 5 minutes until foamy. Beat in remaining sugar, egg, and 4 tbsp softened butter. Mix in flour and salt, then knead 6 minutes until supple and elastic.",
+                "Step 2: First rise. Cover dough in a greased bowl and let rise in a warm spot 60 minutes until doubled.",
+                "Step 3: Roll and fill. Roll dough on a lightly floured surface into a 12x18-inch rectangle. Spread 3 tbsp softened butter evenly across the surface, leaving a 1/2-inch top edge. Mix brown sugar and cinnamon and pat evenly over the butter.",
+                "Step 4: Shape and second rise. Roll tightly from the long side into a snug log; pinch seam closed. Slice cleanly into 8 thick rolls using unflavored dental floss or a serrated knife. Arrange in a buttered 9x13-inch dish and rise covered 30 minutes until puffy.",
+                "Step 5: Bake at 350°F (175°C) for 22 to 26 minutes until lightly golden and centers bounce softly.",
+                "Step 6: Beat softened cream cheese, 1 tbsp butter, powdered sugar, and vanilla until fluffy. Spread lavishly over warm rolls so it melts into every swirl and serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch",
+                  "dessert"
+                ],
+                "cookingMethods": [
+                  "kneading",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2167,
+                "Water": 0.25,
+                "Earth": 0.3875,
+                "Air": 0.1458
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 504,
+                "proteinG": 7,
+                "carbsG": 85,
+                "fatG": 14,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.54,
+                "Essence": 3.51,
+                "Matter": 5.14,
+                "Substance": 5
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0312,
+                "entropy": 0.3654,
+                "reactivity": 1.4369,
+                "gregsEnergy": -0.4939,
+                "kalchm": 0.0001,
+                "monica": -0.0355
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "brown sugar",
+                  "substituteOptions": [
+                    "dark muscovado sugar"
+                  ]
+                },
+                {
+                  "originalIngredient": "cream cheese",
+                  "substituteOptions": [
+                    "mascarpone"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-breakfast-all-bagel-with-lox-and-cream-cheese",
+              "name": "Bagel with Lox and Cream Cheese",
+              "description": "Classic New York appetizing counter breakfast pairing chewy toasted bread/bagel halves slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 4,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "white bread",
+                  "notes": "Use 2 chewy New York bagels split horizontally (toasted lightly)."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "smoked salmon",
+                  "notes": "Silky cold-smoked Nova lox slices."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cream cheese",
+                  "notes": "Softened full-fat schmear."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "tomato",
+                  "notes": "Thin ripe slices."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "red onion",
+                  "notes": "Paper-thin shaved rings."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "capers",
+                  "notes": "Drained."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "dill",
+                  "notes": "Fresh feathery fronds."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Squeezed lightly over the salmon."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked."
+                }
+              ],
+              "instructions": [
+                "Step 1: Slice bagels (or thick white rounds) cleanly in half horizontally.",
+                "Step 2: Toast lightly until edges turn crisp golden while centers stay pillowy warm.",
+                "Step 3: Whip softened cream cheese briefly with a fork so it spreads generously without tearing.",
+                "Step 4: Layer generously. Spread a thick schmear over each warm cut face. Shingle silky smoked salmon ribbons across the cheese, followed by tomato slices, shaved red onion rings, and scattered capers.",
+                "Step 5: Brighten with a quick squeeze of fresh lemon juice, cracked black pepper, and fresh dill fronds. Serve open-faced immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch",
+                  "lunch"
+                ],
+                "cookingMethods": [
+                  "raw"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "dairy",
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2333,
+                "Water": 0.3,
+                "Earth": 0.2778,
+                "Air": 0.1889
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 628,
+                "proteinG": 28,
+                "carbsG": 74,
+                "fatG": 14,
+                "fiberG": 6
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.26,
+                "Essence": 3.88,
+                "Matter": 3.15,
+                "Substance": 2.91
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0932,
+                "entropy": 0.3315,
+                "reactivity": 2.9218,
+                "gregsEnergy": -0.8753,
+                "kalchm": 10.9182,
+                "monica": 0.1253
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cream cheese",
+                  "substituteOptions": [
+                    "labneh",
+                    "goat cheese"
+                  ]
+                },
+                {
+                  "originalIngredient": "dill",
+                  "substituteOptions": [
+                    "chives"
+                  ]
+                }
+              ]
+            }
+        ],
       spring: [
         {
           "name": "Authentic Spring Vegetable Frittata",
@@ -1375,7 +2471,1358 @@ export const american: Cuisine = {
           thermodynamicProperties: {"heat":0.0348,"entropy":0.1072,"reactivity":1.2857,"gregsEnergy":-0.103,"kalchm":1.0,"monica":-0.0188},
           "substitutions": []
         },
-      ],
+            {
+              "id": "american-lunch-all-classic-grilled-cheese",
+              "name": "Classic Grilled Cheese",
+              "description": "The diner gold standard: golden butter-toasted sourdough crisped slowly over gentle heat around an irresistibly stretchy dual-cheese melt of sharp cheddar and creamy American cheese.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 5,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "sourdough bread",
+                  "notes": "Cut 1/2 inch thick so crust crunches without crushing."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, freshly grated for even melting."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "american cheese",
+                  "notes": "Delivers iconic smooth diner pull."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Softened for spreading edge-to-edge on the exterior."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Optional thin inside/outside smear for crisp golden crust."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "garlic",
+                  "notes": "Tiny pinch minced inside or garlic powder optional.",
+                  "optional": true
+                }
+              ],
+              "instructions": [
+                "Step 1: Butter the bread. Spread softened butter evenly right to the crust on one side of all 4 slices (optionally smear a whisper of mayonnaise on the opposite sides for extra diner richness).",
+                "Step 2: Layer the cheeses. Lay 2 slices butter-side down on the board; layer American cheese and grated sharp cheddar evenly over both, then cap with remaining slices butter-side up.",
+                "Step 3: Toast low and slow. Heat a heavy skillet or griddle over medium-low heat. Place sandwiches in the pan, press lightly with a spatula, and cook covered 3 to 4 minutes until deeply golden brown and cheese begins slumping.",
+                "Step 4: Flip and finish. Flip carefully, uncover, and toast 2 to 3 minutes more until both sides shatter crisply and cheese melts seamlessly to the edges.",
+                "Step 5: Rest 1 minute on a board, slice diagonally, and serve piping hot alongside tomato soup."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2417,
+                "Water": 0.2333,
+                "Earth": 0.4,
+                "Air": 0.125
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 554,
+                "proteinG": 20,
+                "carbsG": 34,
+                "fatG": 38,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 1.73,
+                "Essence": 2.36,
+                "Matter": 3,
+                "Substance": 2.7
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0392,
+                "entropy": 0.2883,
+                "reactivity": 1.3824,
+                "gregsEnergy": -0.3594,
+                "kalchm": 0.0496,
+                "monica": -0.0866
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "sourdough bread",
+                  "substituteOptions": [
+                    "white sandwich bread",
+                    "rye bread"
+                  ]
+                },
+                {
+                  "originalIngredient": "american cheese",
+                  "substituteOptions": [
+                    "gruyere",
+                    "provolone cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-chicken-noodle-soup",
+              "name": "Chicken Noodle Soup",
+              "description": "Restorative American kitchen staple of golden thyme-and-bay chicken broth packed with tender shredded chicken, sweet carrots, celery, onions, silky egg noodles, and bright fresh parsley and dill.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Or boneless thighs, poached directly in the broth."
+                },
+                {
+                  "amount": 8,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Rich low-sodium broth."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "fresh wheat noodles",
+                  "notes": "Wide egg noodles, cooked right in the simmering broth."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "carrots",
+                  "notes": "Peeled and sliced into coins."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "cups",
+                  "name": "celery",
+                  "notes": "Sliced diagonally."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Gives classic golden broth sheen."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Fresh leaves or 1/2 tsp dried."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "dill",
+                  "notes": "Fresh chopped dill lifts the broth brightly."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Bright finishing squeeze."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat aromatics. Melt butter in a large soup pot over medium heat. Cook onion, carrots, and celery 6 to 7 minutes until lightly softened and sweet. Stir in garlic and thyme for 1 minute.",
+                "Step 2: Poach chicken gently. Pour in chicken broth and salt; add whole chicken breasts. Bring to a gentle simmer (do not boil hard) and poach 15 minutes until internal temperature reaches 165°F (74°C).",
+                "Step 3: Shred chicken. Transfer chicken to a bowl and shred into bite-sized ribbons using two forks.",
+                "Step 4: Cook noodles. Return pot to a lively simmer, add wheat egg noodles, and cook 6 to 8 minutes until tender.",
+                "Step 5: Finish and brighten. Return shredded chicken to the pot, turn off heat, and fold in fresh parsley, dill, lemon juice, and cracked black pepper. Serve steaming hot."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering",
+                  "poaching"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2115,
+                "Water": 0.2615,
+                "Earth": 0.3092,
+                "Air": 0.2178
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 430,
+                "proteinG": 45,
+                "carbsG": 40,
+                "fatG": 10,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.91,
+                "Essence": 4.62,
+                "Matter": 5.35,
+                "Substance": 5.07
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0612,
+                "entropy": 0.3698,
+                "reactivity": 1.9514,
+                "gregsEnergy": -0.6604,
+                "kalchm": 0.0082,
+                "monica": -0.0705
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "fresh wheat noodles",
+                  "substituteOptions": [
+                    "dried egg noodles",
+                    "orzo pasta"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-blt-sandwich",
+              "name": "BLT Sandwich",
+              "description": "The timeless triple-threat sandwich: thick-cut crispy bacon, ripe salted tomatoes, crisp cold lettuce, and creamy black-pepper mayonnaise stacked cleanly between golden toasted bread.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 8,
+                  "unit": "slices",
+                  "name": "bacon",
+                  "notes": "Thick-cut smoked bacon cooked crisp and flat."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "white sandwich bread",
+                  "notes": "Lightly toasted until crisp outside and soft inside."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "tomato",
+                  "notes": "Thick ripe heirloom or beefsteak slices, salted lightly right before stacking."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "romaine lettuce",
+                  "notes": "Crisp cold leaves patted completely dry."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Spread generously on both toasted inner faces."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked directly over the tomatoes."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "sea salt",
+                  "notes": "Flaky salt wakes up tomato sweetness."
+                }
+              ],
+              "instructions": [
+                "Step 1: Crisp the bacon. Arrange bacon slices in a cold skillet and cook over medium heat 8 to 10 minutes, turning once, until deeply browned and crisp. Drain flat on paper towels.",
+                "Step 2: Toast bread evenly. Toast slices to light golden brown so they stay crunchy without cutting the roof of your mouth.",
+                "Step 3: Season the tomatoes. Slice tomatoes 1/4-inch thick, blot lightly on a towel, and sprinkle with flaky sea salt and cracked black pepper.",
+                "Step 4: Layer cleanly. Spread mayonnaise edge-to-edge on all 4 warm slices (acts as a moisture barrier). Lay crisp dry lettuce on bottom slices, top with seasoned tomatoes, then shingle crispy bacon strips snugly on top.",
+                "Step 5: Cap, press gently, slice diagonally into halves, and serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2714,
+                "Water": 0.2571,
+                "Earth": 0.3143,
+                "Air": 0.1572
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 922,
+                "proteinG": 48,
+                "carbsG": 38,
+                "fatG": 63,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.04,
+                "Essence": 2.15,
+                "Matter": 2.25,
+                "Substance": 2.09
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0813,
+                "entropy": 0.3491,
+                "reactivity": 2.0252,
+                "gregsEnergy": -0.6257,
+                "kalchm": 0.7671,
+                "monica": -1.1655
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "white sandwich bread",
+                  "substituteOptions": [
+                    "sourdough bread",
+                    "whole grain bread"
+                  ]
+                },
+                {
+                  "originalIngredient": "romaine lettuce",
+                  "substituteOptions": [
+                    "iceberg lettuce"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-patty-melt",
+              "name": "Patty Melt",
+              "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted gruyere/Swiss cheese griddled inside golden buttered sandwich bread.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "ground beef",
+                  "notes": "80/20 chuck, divided into two oval patties matching bread shape."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Thinly sliced into half-moons."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "sourdough bread",
+                  "notes": "Marbled rye traditionally; sturdy sourdough works cleanly."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "gruyere",
+                  "notes": "Sliced (or Swiss cheese)."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "1 tbsp for onions, 2 tbsp for griddling the melt."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Mixed with a splash of ketchup or mustard optional."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Savory glaze for the caramelized onions."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Seasons beef and onions."
+                }
+              ],
+              "instructions": [
+                "Step 1: Caramelize onions. Melt 1 tbsp butter in a skillet over medium-low heat. Cook sliced onions with a pinch of salt 15 to 18 minutes, stirring occasionally, until jammy and deep mahogany; splash with Worcestershire sauce and set aside.",
+                "Step 2: Sear oval patties. Season beef patties with salt and pepper. Sear in the hot skillet over medium-high heat 2.5 minutes per side until well-crusted and just cooked through; transfer out and wipe skillet.",
+                "Step 3: Assemble the melts. Butter the outer faces of all 4 bread slices. Stack cheese, warm seared patty, pile of caramelized onions, and more cheese between slices.",
+                "Step 4: Griddle until crisp and molten. Cook sandwiches over medium-low heat 3 minutes per side until bread is deeply toasted and cheese melts richly around the patty.",
+                "Step 5: Slice cleanly in half and serve hot with pickles."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "searing"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.225,
+                "Water": 0.225,
+                "Earth": 0.4125,
+                "Air": 0.1375
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 903,
+                "proteinG": 46,
+                "carbsG": 51,
+                "fatG": 56,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 1.64,
+                "Essence": 2.34,
+                "Matter": 4.46,
+                "Substance": 4.11
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0201,
+                "entropy": 0.3553,
+                "reactivity": 1.0605,
+                "gregsEnergy": -0.3567,
+                "kalchm": 0.0001,
+                "monica": -0.0348
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "gruyere",
+                  "substituteOptions": [
+                    "provolone cheese",
+                    "cheddar cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-tuna-melt",
+              "name": "Tuna Melt",
+              "description": "Crisp golden diner classic pairing bright lemon-celery-dill tuna salad with juicy tomato slices and sharp bubbling cheddar toasted inside buttered sourdough bread.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "canned tuna",
+                  "notes": "Albacore tuna in water or oil, drained very thoroughly."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "sourdough bread",
+                  "notes": "Thick-cut diner sourdough."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, sliced or grated."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Creamy binder."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "celery",
+                  "notes": "Very finely diced for crunch."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "red onion",
+                  "notes": "Finely minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh lemon juice brightens the tuna."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Classic savory snap."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dill",
+                  "notes": "Fresh chopped dill."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "tomato",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Softened for toasting bread."
+                }
+              ],
+              "instructions": [
+                "Step 1: Mix bright tuna salad. Flake drained tuna with a fork and gently fold in mayonnaise, diced celery, minced red onion, Dijon mustard, lemon juice, chopped dill, salt, and cracked black pepper.",
+                "Step 2: Build sandwiches. Butter outside faces of sourdough slices. Mound half the tuna salad onto 2 slices, lay thin tomato slices over top, and blanket generously with cheddar cheese before capping with remaining bread.",
+                "Step 3: Toast gently until golden. Cook sandwiches in a heavy skillet over medium-low heat 3 to 4 minutes per side (cover loosely for the first side so warmth melts the cheese evenly).",
+                "Step 4: Flip carefully once golden and finish toasting until shattering crisp on both faces.",
+                "Step 5: Slice diagonally and serve warm with crisp potato chips or pickles."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2364,
+                "Water": 0.2864,
+                "Earth": 0.2909,
+                "Air": 0.1863
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 938,
+                "proteinG": 74,
+                "carbsG": 40,
+                "fatG": 53,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.7,
+                "Essence": 5.1,
+                "Matter": 4.95,
+                "Substance": 4.5
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0586,
+                "entropy": 0.3013,
+                "reactivity": 2.1889,
+                "gregsEnergy": -0.6009,
+                "kalchm": 0.2154,
+                "monica": -0.1788
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "provolone cheese",
+                    "gruyere"
+                  ]
+                },
+                {
+                  "originalIngredient": "mayonnaise",
+                  "substituteOptions": [
+                    "greek yogurt"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-club-sandwich",
+              "name": "Club Sandwich",
+              "description": "Classic double-decker diner triumph stacking toasted white bread with tender sliced chicken, smoky crispy bacon, sharp cheddar, ripe tomato, crisp lettuce, and creamy mayonnaise secured into neat quarters.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 2,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 6,
+                  "unit": "slices",
+                  "name": "white sandwich bread",
+                  "notes": "Three toasted slices per club sandwich."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "chicken breast",
+                  "notes": "Cooked, chilled, and thinly sliced."
+                },
+                {
+                  "amount": 6,
+                  "unit": "slices",
+                  "name": "bacon",
+                  "notes": "Cooked crisp."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "tomato",
+                  "notes": "Ripe thick slices, blotted dry."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "romaine lettuce",
+                  "notes": "Crisp cold leaves."
+                },
+                {
+                  "amount": 4,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Spread thinly on inner faces of every slice."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Freshly cracked."
+                }
+              ],
+              "instructions": [
+                "Step 1: Crisp the bacon. Pan-fry bacon over medium heat 8 minutes until deeply crisp and flat; drain on paper towels.",
+                "Step 2: Toast bread slices. Toast all 6 slices until evenly golden so the center tier stays crisp.",
+                "Step 3: Build first layer. Spread mayonnaise on top of 2 bottom slices. Layer crisp lettuce, seasoned sliced chicken breast, and cheddar cheese.",
+                "Step 4: Build second layer. Spread mayonnaise on both sides of the middle toast slices and lay over the cheese. Top with tomato slices seasoned with pepper, crispy bacon, and extra lettuce. Cap with remaining mayo-spread toast.",
+                "Step 5: Secure and quarter. Insert four toothpicks near each side, press gently, slice cleanly corner-to-corner into four crisp triangles, and serve immediately."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2875,
+                "Water": 0.25,
+                "Earth": 0.2875,
+                "Air": 0.175
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 1201,
+                "proteinG": 80,
+                "carbsG": 52,
+                "fatG": 72,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.39,
+                "Essence": 2.95,
+                "Matter": 3.11,
+                "Substance": 3.01
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0606,
+                "entropy": 0.342,
+                "reactivity": 2.0489,
+                "gregsEnergy": -0.6401,
+                "kalchm": 0.2077,
+                "monica": -0.1988
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "roasted turkey breast",
+                    "sliced ham"
+                  ]
+                },
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "provolone cheese",
+                    "swiss cheese"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-corned-beef-reuben-sandwich",
+              "name": "Corned Beef Reuben Sandwich",
+              "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Gruyère/Swiss cheese, and zesty Russian dressing between crisp butter-griddled bread.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 2,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "beef",
+                  "notes": "Thinly sliced deli corned beef brisket."
+                },
+                {
+                  "amount": 4,
+                  "unit": "slices",
+                  "name": "sourdough bread",
+                  "notes": "Use seeded marbled rye bread when available."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "gruyere",
+                  "notes": "Sliced (or classic Swiss cheese)."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "sauerkraut",
+                  "notes": "Thoroughly drained and squeezed dry so bread stays crisp."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Base for homemade Russian dressing."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "ketchup",
+                  "notes": "Stirred into dressing."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Savory deli depth for dressing."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "hot sauce",
+                  "notes": "Optional tang."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Softened for griddling the crust."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk Russian dressing. Combine mayonnaise, ketchup, Worcestershire sauce, hot sauce, and black pepper until smooth.",
+                "Step 2: Dry the sauerkraut. Press drained sauerkraut firmly between paper towels so excess brine cannot soak the bread.",
+                "Step 3: Warm meat and kraut. Briefly sear folded corned beef and squeezed sauerkraut together on a hot griddle 2 minutes until steaming.",
+                "Step 4: Assemble sandwiches. Butter outside faces of bread. Spread dressing generously inside. Layer cheese, hot corned beef, warm sauerkraut, and a second layer of cheese; cap tightly.",
+                "Step 5: Griddle weighted. Toast over medium-low heat 3 to 4 minutes per side, pressing down lightly with a spatula until crust is golden crisp and cheese melts cleanly. Slice diagonally and serve warm."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.25,
+                "Water": 0.2222,
+                "Earth": 0.3722,
+                "Air": 0.1556
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 851,
+                "proteinG": 40,
+                "carbsG": 55,
+                "fatG": 52,
+                "fiberG": 6
+              },
+              "alchemicalProperties": {
+                "Spirit": 1.7,
+                "Essence": 2.48,
+                "Matter": 3.92,
+                "Substance": 3.57
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0257,
+                "entropy": 0.3214,
+                "reactivity": 1.1899,
+                "gregsEnergy": -0.3567,
+                "kalchm": 0.0012,
+                "monica": -0.0445
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "beef",
+                  "substituteOptions": [
+                    "pastrami",
+                    "smoked turkey for a Rachel"
+                  ]
+                },
+                {
+                  "originalIngredient": "sauerkraut",
+                  "substituteOptions": [
+                    "tangy coleslaw"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-creamy-tomato-basil-soup",
+              "name": "Creamy Tomato Basil Soup",
+              "description": "Velvety, restaurant-caliber tomato soup built from butter-sweated onions, sweet carrots, garlic, rich crushed tomatoes, aromatic fresh basil, and a ribbon of heavy cream.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 28,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "San Marzano or sweet plum tomatoes."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "vegetable broth",
+                  "notes": "Low-sodium."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Roughly chopped."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Coarsely chopped; adds natural sweetness without excess sugar."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Smashed."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Softens aromatics into silky body."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Prevents butter browning too fast."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Swirled in after blending."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "basil",
+                  "notes": "Packed fresh leaves, plus extra ribbons for garnish."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "granulated sugar",
+                  "notes": "Optional pinch if tomatoes are sharp."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sweat the aromatics. Melt butter with olive oil in a heavy pot over medium heat. Cook onion and carrots 8 to 10 minutes until tender and sweet without heavy browning. Add garlic 1 minute.",
+                "Step 2: Simmer tomatoes. Pour in crushed tomatoes, vegetable broth, salt, and sugar. Bring to a boil, reduce heat, and simmer 18 to 20 minutes until carrots are completely soft.",
+                "Step 3: Blend velvety smooth. Turn off heat, drop in packed fresh basil leaves, and purée thoroughly with an immersion blender (or carefully in batches in a countertop blender) until silky.",
+                "Step 4: Enrich with cream. Return to very low heat, swirl in heavy cream, and season with cracked black pepper. Do not boil after adding cream.",
+                "Step 5: Ladle hot into bowls with a swirl of cream, basil ribbons, and crisp grilled cheese dippers."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2427,
+                "Water": 0.2518,
+                "Earth": 0.3618,
+                "Air": 0.1437
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 475,
+                "proteinG": 13,
+                "carbsG": 47,
+                "fatG": 29,
+                "fiberG": 8
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.33,
+                "Essence": 4.61,
+                "Matter": 5.47,
+                "Substance": 5.02
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0443,
+                "entropy": 0.318,
+                "reactivity": 1.6961,
+                "gregsEnergy": -0.4951,
+                "kalchm": 0.0018,
+                "monica": -0.046
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "coconut milk for vegan"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-lunch-all-chicken-salad-sandwich",
+              "name": "Chicken Salad Sandwich",
+              "description": "Crisp, creamy deli classic combining tender poached chicken, crunchy diced celery, sweet red onion, fresh dill and parsley, bright lemon juice, and tangy Dijon mayonnaise tucked into toasted bread.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Poached gently, cooled, and neatly diced into 1/2-inch cubes."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "mayonnaise",
+                  "notes": "Rich creamy base."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "greek yogurt",
+                  "notes": "Lightens and adds subtle deli tang."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "celery",
+                  "notes": "Finely diced for signature snap."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "red onion",
+                  "notes": "Finely minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Savory zip."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh squeezed juice."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "dill",
+                  "notes": "Freshly chopped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Freshly chopped."
+                },
+                {
+                  "amount": 8,
+                  "unit": "slices",
+                  "name": "whole grain bread",
+                  "notes": "Lightly toasted."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "romaine lettuce",
+                  "notes": "Crisp leaves for layering."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Plus freshly cracked black pepper."
+                }
+              ],
+              "instructions": [
+                "Step 1: Poach the chicken. Place chicken breasts in a saucepan, cover with cold salted water by 1 inch, bring to a bare simmer, and poach gently 12 to 15 minutes until internal temp reads 165°F (74°C). Cool completely and dice cleanly.",
+                "Step 2: Whisk creamy dressing. Combine mayonnaise, Greek yogurt, Dijon mustard, lemon juice, dill, parsley, salt, and black pepper.",
+                "Step 3: Fold salad together. Toss diced chicken, celery, and red onion gently into the dressing until evenly coated. Chill 15 minutes if time permits so flavors marry.",
+                "Step 4: Toast whole grain bread lightly so sandwiches hold their structure.",
+                "Step 5: Lay crisp lettuce on bottom slices, mound chicken salad generously, cap with remaining bread, slice diagonally, and serve."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "poaching"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1833,
+                "Water": 0.3,
+                "Earth": 0.2892,
+                "Air": 0.2275
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 616,
+                "proteinG": 49,
+                "carbsG": 31,
+                "fatG": 31,
+                "fiberG": 6
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.33,
+                "Essence": 4.11,
+                "Matter": 4.87,
+                "Substance": 4.67
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0531,
+                "entropy": 0.3602,
+                "reactivity": 1.8772,
+                "gregsEnergy": -0.623,
+                "kalchm": 0.0061,
+                "monica": -0.0652
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "greek yogurt",
+                  "substituteOptions": [
+                    "additional mayonnaise",
+                    "sour cream"
+                  ]
+                },
+                {
+                  "originalIngredient": "whole grain bread",
+                  "substituteOptions": [
+                    "brioche",
+                    "croissant"
+                  ]
+                }
+              ]
+            }
+        ],
       spring: [
         {
           "name": "Asparagus and Goat Cheese Tart",
@@ -4616,7 +7063,1383 @@ export const american: Cuisine = {
             }
           ]
         },
-      ],
+            {
+              "id": "american-dinner-all-sloppy-joes",
+              "name": "Sloppy Joes",
+              "description": "Saucy, tangy-sweet American diner favorite of browned ground beef simmered with diced bell pepper and onion in rich tomato sauce, ketchup, brown sugar, mustard, and Worcestershire sauce piled onto toasted brioche buns.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "ground beef",
+                  "notes": "85/15 ground beef for hearty texture without excess grease."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "green bell pepper",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "tomato sauce",
+                  "notes": "Savory base."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "ketchup",
+                  "notes": "Classic sweet diner tang."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "brown sugar",
+                  "notes": "Balances acidity."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Deep umami backbone."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Sharp tang to cut richness."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "apple cider vinegar",
+                  "notes": "Bright lift."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "smoked paprika",
+                  "notes": "Subtle warmth."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "brioche",
+                  "notes": "4 soft hamburger buns, lightly toasted."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For softening aromatics."
+                }
+              ],
+              "instructions": [
+                "Step 1: Brown the beef. Heat oil in a large skillet over medium-high heat. Add ground beef and cook 6 minutes, breaking into fine crumbles until deeply browned. Drain excess fat if needed.",
+                "Step 2: Soften vegetables. Add diced onion and green bell pepper; sauté 5 minutes until tender. Stir in minced garlic and smoked paprika for 30 seconds.",
+                "Step 3: Simmer the tangy sauce. Pour in tomato sauce, ketchup, brown sugar, Worcestershire sauce, Dijon mustard, apple cider vinegar, and 1/4 cup water. Stir well.",
+                "Step 4: Reduce until spoon-thick. Simmer uncovered over medium-low heat 10 to 12 minutes, stirring occasionally, until thick, glossy, and richly saucy (not watery).",
+                "Step 5: Toast brioche buns cut-side down and pile generously with hot Sloppy Joe mixture."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "sandwich"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3308,
+                "Water": 0.2115,
+                "Earth": 0.2962,
+                "Air": 0.1615
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 687,
+                "proteinG": 45,
+                "carbsG": 50,
+                "fatG": 34,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.52,
+                "Essence": 5.14,
+                "Matter": 5.54,
+                "Substance": 5
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0768,
+                "entropy": 0.364,
+                "reactivity": 2.1147,
+                "gregsEnergy": -0.693,
+                "kalchm": 0.1004,
+                "monica": -0.1426
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ground beef",
+                  "substituteOptions": [
+                    "ground turkey",
+                    "brown lentils for vegetarian"
+                  ]
+                },
+                {
+                  "originalIngredient": "dijon mustard",
+                  "substituteOptions": [
+                    "yellow mustard"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-southern-chicken-and-dumplings",
+              "name": "Southern Chicken and Dumplings",
+              "description": "Velvety, thyme-scented Southern comfort stew loaded with tender shredded chicken, carrots, celery, and sweet peas topped with fluffy pillowy buttermilk drop dumplings steamed right in the pot.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 35,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs, trimmed."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Rich low-sodium broth."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Creates classic silky gravy consistency."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Sliced into thick coins."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "celery",
+                  "notes": "Sliced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "peas",
+                  "notes": "Frozen green peas, folded in near the end."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "all-purpose flour",
+                  "notes": "For fluffy dumplings, plus 3 tbsp for thickening the stew."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "baking powder",
+                  "notes": "Lifts the drop dumplings."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "buttermilk",
+                  "notes": "Cold, gives tender tangy dumplings."
+                },
+                {
+                  "amount": 5,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "3 tbsp for stew roux, 2 tbsp melted for dumpling dough."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Fresh thyme leaves."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Divided between stew and dumplings."
+                }
+              ],
+              "instructions": [
+                "Step 1: Brown chicken briefly. Melt 3 tbsp butter in a Dutch oven over medium-high heat. Sear chicken lightly 3 minutes per side for fond; transfer out.",
+                "Step 2: Build creamy stew base. Sauté onion, carrots, and celery 5 minutes. Sprinkle in 3 tbsp flour and thyme; stir 90 seconds to cook out raw flour taste. Slowly whisk in chicken broth and return chicken.",
+                "Step 3: Simmer until tender. Simmer gently 15 minutes until chicken hits 165°F (74°C). Remove chicken, shred into generous chunks, return to pot with heavy cream and peas.",
+                "Step 4: Mix drop dumplings. Whisk remaining 1.5 cups flour, baking powder, and 1/2 tsp salt. Stir in cold buttermilk and 2 tbsp melted butter just until a shaggy soft dough forms (do not overmix).",
+                "Step 5: Steam dumplings. Drop rounded tablespoonfuls of dough over the gently simmering stew. Cover tightly with a lid and simmer untouched on low 14 to 15 minutes until dumplings puff and a toothpick comes out clean. Serve piping hot with cracked black pepper."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course",
+                  "stew"
+                ],
+                "cookingMethods": [
+                  "simmering",
+                  "steaming",
+                  "sautéing"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1685,
+                "Water": 0.3031,
+                "Earth": 0.3408,
+                "Air": 0.1876
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 567,
+                "proteinG": 44,
+                "carbsG": 38,
+                "fatG": 26,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.87,
+                "Essence": 4.51,
+                "Matter": 5.85,
+                "Substance": 5.61
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0293,
+                "entropy": 0.3285,
+                "reactivity": 1.5709,
+                "gregsEnergy": -0.4867,
+                "kalchm": 0,
+                "monica": -0.0304
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "buttermilk",
+                  "substituteOptions": [
+                    "whole milk plus 2 tsp lemon juice"
+                  ]
+                },
+                {
+                  "originalIngredient": "heavy cream",
+                  "substituteOptions": [
+                    "evaporated milk"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-baked-macaroni-and-cheese",
+              "name": "Baked Macaroni and Cheese",
+              "description": "Ultra-creamy Southern-style oven macaroni baked inside a silky sharp cheddar, Gruyère, and Dijon-kissed béchamel crowned with crunchy golden buttered panko breadcrumbs.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "macaroni",
+                  "notes": "Elbow macaroni, boiled 2 minutes shy of al dente."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, freshly grated off the block for silky melting."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "gruyere",
+                  "notes": "Freshly grated, adds nutty depth."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "parmesan",
+                  "notes": "Grated, divided between sauce and breadcrumb crust."
+                },
+                {
+                  "amount": 5,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "4 tbsp for roux, 1 tbsp melted for topping."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "Creates classic stable cheese sauce."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "cups",
+                  "name": "whole milk",
+                  "notes": "Warmed gently before whisking into roux."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "heavy cream",
+                  "notes": "Prevents baked sauce from splitting."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "dijon mustard",
+                  "notes": "Brightens and amplifies cheddar sharpness."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "smoked paprika",
+                  "notes": "Warm golden hue and subtle smoke."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "panko breadcrumbs",
+                  "notes": "Tossed with melted butter for shattering top."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 375°F (190°C) and butter a 9x13-inch baking dish. Boil elbow macaroni 2 minutes shy of package time in salted water; drain.",
+                "Step 2: Cook blond roux. Melt 4 tbsp butter in a large saucepan over medium heat. Whisk in flour and cook 2 minutes until pale and nutty.",
+                "Step 3: Build béchamel. Slowly whisk in warm whole milk and heavy cream. Simmer gently 4 to 5 minutes until thickened enough to coat the back of a spoon.",
+                "Step 4: Melt cheeses off heat. Remove saucepan from burner and whisk in Dijon mustard, smoked paprika, salt, black pepper, and two-thirds of the grated cheddar, Gruyère, and half the Parmesan until satin smooth.",
+                "Step 5: Assemble and top. Fold drained macaroni into the cheese sauce, pour half into the dish, scatter remaining cheddar/Gruyère, then add remaining pasta. Mix panko with 1 tbsp melted butter and remaining Parmesan and scatter across top.",
+                "Step 6: Bake uncovered 20 to 25 minutes until golden brown and bubbling gently at the edges. Rest 10 minutes before scooping."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "side dish",
+                  "casserole"
+                ],
+                "cookingMethods": [
+                  "boiling",
+                  "simmering",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.225,
+                "Water": 0.2208,
+                "Earth": 0.4,
+                "Air": 0.1542
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 774,
+                "proteinG": 31,
+                "carbsG": 59,
+                "fatG": 47,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.12,
+                "Essence": 4.58,
+                "Matter": 6.44,
+                "Substance": 6.04
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0308,
+                "entropy": 0.3416,
+                "reactivity": 1.4388,
+                "gregsEnergy": -0.4607,
+                "kalchm": 0,
+                "monica": -0.026
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "gruyere",
+                  "substituteOptions": [
+                    "monterey jack",
+                    "fontina"
+                  ]
+                },
+                {
+                  "originalIngredient": "panko breadcrumbs",
+                  "substituteOptions": [
+                    "regular breadcrumbs"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-bbq-pulled-pork",
+              "name": "BBQ Pulled Pork",
+              "description": "Slow-braised pork shoulder coated in a smoky paprika-brown-sugar dry rub until fork-shreddable, then tossed with tangy apple cider vinegar and rich barbecue sauce piled onto toasted brioche buns.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 240,
+                "baseServingSize": 8,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 3.5,
+                  "unit": "lbs",
+                  "name": "pork",
+                  "notes": "Boneless pork shoulder (Boston butt), trimmed of excess hard fat."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "brown sugar",
+                  "notes": "Forms a sweet caramelized bark."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "smoked paprika",
+                  "notes": "Delivers classic backyard smoke note indoors."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "chili powder",
+                  "notes": "Adds gentle warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy balance."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even deep seasoning."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "black pepper",
+                  "notes": "Coarsely ground."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Thickly sliced as a braising bed."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Smashed."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "chicken broth",
+                  "notes": "Braising liquid."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "apple cider vinegar",
+                  "notes": "Brightens the rich shredded pork."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "bbq sauce",
+                  "notes": "Classic tomato-molasses barbecue sauce."
+                },
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "brioche",
+                  "notes": "8 toasted hamburger buns for serving."
+                }
+              ],
+              "instructions": [
+                "Step 1: Rub the pork. Whisk brown sugar, smoked paprika, chili powder, cumin, salt, and black pepper. Massage generously all over the pork shoulder.",
+                "Step 2: Sear for bark. Preheat oven to 300°F (150°C). In a heavy Dutch oven over medium-high heat, sear pork briefly on top and bottom (2 minutes per side) until caramelized; transfer out.",
+                "Step 3: Build braising bed. Scatter sliced onion and smashed garlic across the pot bottom. Pour in chicken broth and half the apple cider vinegar, scraping up fond. Nestle pork back in, fat-cap up.",
+                "Step 4: Slow-roast covered. Cover tightly with a lid and roast 3.5 to 4 hours until internal temperature reaches 200°F to 205°F (93°C to 96°C) and meat shreds effortlessly with forks.",
+                "Step 5: Shred and dress. Transfer pork to a large bowl, discard excess fat, and shred into juicy strands. Stir in remaining cider vinegar, 1/2 cup strained braising juices, and barbecue sauce. Pile hot onto toasted brioche buns."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "braising",
+                  "roasting",
+                  "slow-cooking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3438,
+                "Water": 0.2062,
+                "Earth": 0.2985,
+                "Air": 0.1515
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 778,
+                "proteinG": 61,
+                "carbsG": 48,
+                "fatG": 37,
+                "fiberG": 3
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.53,
+                "Essence": 3.86,
+                "Matter": 4.97,
+                "Substance": 4.79
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1013,
+                "entropy": 0.5004,
+                "reactivity": 2.1093,
+                "gregsEnergy": -0.9543,
+                "kalchm": 0.0329,
+                "monica": -0.1325
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "brioche",
+                  "substituteOptions": [
+                    "potato rolls",
+                    "cornbread"
+                  ]
+                },
+                {
+                  "originalIngredient": "bbq sauce",
+                  "substituteOptions": [
+                    "tangy cider vinegar mop sauce"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-beef-chili-con-carne",
+              "name": "Beef Chili con Carne",
+              "description": "Rich, deeply spiced pot of browned chuck beef simmered with chili powder, cumin, smoked paprika, fire-crushed tomatoes, kidney beans, onions, and bell pepper until velvety and ladle-thick.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 60,
+                "baseServingSize": 6,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2,
+                  "unit": "lbs",
+                  "name": "ground beef",
+                  "notes": "Coarse-ground 80/20 chuck."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "red bell pepper",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "chili powder",
+                  "notes": "Rich dried-chile blend."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "ground cumin",
+                  "notes": "Warm earthy backbone."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "smoked paprika",
+                  "notes": "Deepens smokiness."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Dried oregano."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "tomato paste",
+                  "notes": "Caramelized with the spices."
+                },
+                {
+                  "amount": 28,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Hearty body."
+                },
+                {
+                  "amount": 15,
+                  "unit": "oz",
+                  "name": "kidney beans",
+                  "notes": "Drained and rinsed."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "beef broth",
+                  "notes": "Rich simmering base."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For sautéing."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust to taste."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Shredded, for serving.",
+                  "optional": true
+                }
+              ],
+              "instructions": [
+                "Step 1: Brown beef deeply. Heat olive oil in a Dutch oven over medium-high heat. Brown ground beef in two batches until well-seared (8 minutes total); spoon off excess grease if desired.",
+                "Step 2: Soften vegetables. Add onion and red bell pepper; sauté 6 minutes until soft and slightly caramelized. Add garlic, chili powder, cumin, smoked paprika, oregano, and tomato paste; stir 2 minutes until deeply fragrant.",
+                "Step 3: Simmer slowly. Pour in crushed tomatoes, beef broth, kidney beans, and salt. Bring to a boil, reduce heat to low, and simmer partially covered 45 minutes, stirring every 10 minutes so the bottom never catches.",
+                "Step 4: Adjust thickness and seasoning. Simmer uncovered the last 10 minutes for thick spoon-coating body. Taste and balance salt or heat.",
+                "Step 5: Ladle into warmed bowls and top with shredded cheddar cheese, scallions, or sour cream."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "stew"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3347,
+                "Water": 0.212,
+                "Earth": 0.312,
+                "Air": 0.1413
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 643,
+                "proteinG": 54,
+                "carbsG": 32,
+                "fatG": 34,
+                "fiberG": 11
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.87,
+                "Essence": 6.05,
+                "Matter": 7.42,
+                "Substance": 6.8
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0544,
+                "entropy": 0.3579,
+                "reactivity": 1.7854,
+                "gregsEnergy": -0.5846,
+                "kalchm": 0.0001,
+                "monica": -0.0352
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "kidney beans",
+                  "substituteOptions": [
+                    "black beans",
+                    "pinto beans"
+                  ]
+                },
+                {
+                  "originalIngredient": "ground beef",
+                  "substituteOptions": [
+                    "cubed beef chuck",
+                    "ground turkey"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-classic-beef-stew",
+              "name": "Classic Beef Stew",
+              "description": "Deeply comforting slow-braised chuck beef seared dark brown and simmered with red wine, rich beef broth, tomato paste, garlic, thyme, sweet carrots, celery, and tender Yukon gold potatoes.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 120,
+                "baseServingSize": 6,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2.25,
+                  "unit": "lbs",
+                  "name": "beef",
+                  "notes": "Beef chuck roast, cut into 1.5-inch cubes and patted thoroughly dry."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "Lightly dusts the beef to thicken the gravy naturally."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "yukon gold potatoes",
+                  "notes": "Cut into 1.5-inch chunks."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "carrots",
+                  "notes": "Cut into thick 1-inch diagonal chunks."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "cups",
+                  "name": "celery",
+                  "notes": "Cut into 1-inch pieces."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Roughly diced."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "tomato paste",
+                  "notes": "Adds mahogany umami."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "dry red wine",
+                  "notes": "Cabernet or Merlot for rich fond deglaze."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cups",
+                  "name": "beef broth",
+                  "notes": "Low-sodium."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Deepens savory aroma."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "peas",
+                  "notes": "Frozen green peas, folded in at the end."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For hard searing."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "thyme",
+                  "notes": "Fresh thyme leaves."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Adjust as stew reduces."
+                }
+              ],
+              "instructions": [
+                "Step 1: Brown the beef properly. Season dry chuck cubes with salt and pepper and toss lightly in flour. Heat oil in a Dutch oven over medium-high heat. Sear beef in two uncrowded batches until deeply browned on all sides (6 to 8 minutes total); transfer out.",
+                "Step 2: Cook aromatics. Sauté onion, celery, and half the carrots 5 minutes. Stir in garlic, thyme, and tomato paste for 2 minutes until darkened.",
+                "Step 3: Deglaze and braise. Pour in red wine, scraping up all browned bits from the pot bottom, and simmer 3 minutes until reduced slightly. Add beef broth, Worcestershire sauce, and browned beef.",
+                "Step 4: Slow simmer. Bring to a bare simmer, cover tightly, and cook on lowest heat (or 325°F/165°C oven) for 75 minutes until beef starts yielding.",
+                "Step 5: Add root vegetables. Stir in potatoes and remaining carrots; cover and simmer 30 to 35 minutes more until both beef and potatoes are fork-tender and gravy is glossy. Fold in peas for 2 minutes and serve hot."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "stew",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "searing",
+                  "braising",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2467,
+                "Water": 0.2367,
+                "Earth": 0.34,
+                "Air": 0.1766
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 695,
+                "proteinG": 51,
+                "carbsG": 39,
+                "fatG": 31,
+                "fiberG": 6
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.11,
+                "Essence": 4.77,
+                "Matter": 7.28,
+                "Substance": 6.56
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0452,
+                "entropy": 0.3764,
+                "reactivity": 1.4265,
+                "gregsEnergy": -0.4918,
+                "kalchm": 0,
+                "monica": -0.0255
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "dry red wine",
+                  "substituteOptions": [
+                    "extra beef broth plus 1 tbsp balsamic vinegar"
+                  ]
+                },
+                {
+                  "originalIngredient": "yukon gold potatoes",
+                  "substituteOptions": [
+                    "russet potatoes"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-maryland-crab-cakes",
+              "name": "Maryland Crab Cakes",
+              "description": "Delicate Chesapeake-style cakes packed almost entirely with sweet lump crab meat held by just enough mayonnaise, egg, Dijon, Worcestershire, parsley, lemon, and crushed panko crusted golden.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 16,
+                  "unit": "oz",
+                  "name": "crab",
+                  "notes": "Jumbo lump or backfin crab meat, carefully picked for shells."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "panko breadcrumbs",
+                  "notes": "Light minimal binder so crab remains the star."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "mayonnaise",
+                  "notes": "Rich cohesive binder."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Lightly beaten."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dijon mustard",
+                  "notes": "Bright warmth."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "worcestershire sauce",
+                  "notes": "Classic savory backbone."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh juice plus wedges for serving."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "paprika",
+                  "notes": "Echoes Chesapeake seasoning blend."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "cayenne pepper",
+                  "notes": "Subtle tingle."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "parsley",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "Blended with oil for golden sear."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Raises butter smoke point."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk the binder. In a large bowl combine mayonnaise, egg, Dijon mustard, Worcestershire sauce, lemon juice, paprika, cayenne, parsley, and a pinch of salt and pepper.",
+                "Step 2: Fold crab gently. Add crab meat and panko; fold softly with a rubber spatula just to combine while keeping big crab lumps intact.",
+                "Step 3: Shape and chill. Gently form 8 plump 1-inch-thick patties on a parchment-lined tray. Refrigerate 20 to 30 minutes so they hold firmly while searing.",
+                "Step 4: Pan-sear golden. Warm olive oil and butter in a nonstick or cast-iron skillet over medium heat. Fry cakes 3 to 4 minutes per side until deeply browned, crisp, and heated through (165°F/74°C internal).",
+                "Step 5: Transfer to warmed plates and serve right away with fresh lemon wedges and tartar or remoulade sauce."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "seafood",
+                  "appetizer"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "shellfish",
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2458,
+                "Water": 0.275,
+                "Earth": 0.2725,
+                "Air": 0.2067
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 473,
+                "proteinG": 28,
+                "carbsG": 24,
+                "fatG": 30,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.93,
+                "Essence": 5.11,
+                "Matter": 4.53,
+                "Substance": 4.46
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0703,
+                "entropy": 0.3415,
+                "reactivity": 2.672,
+                "gregsEnergy": -0.8421,
+                "kalchm": 1.2242,
+                "monica": 1.5583
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "panko breadcrumbs",
+                  "substituteOptions": [
+                    "crushed saltine crackers"
+                  ]
+                },
+                {
+                  "originalIngredient": "unsalted butter",
+                  "substituteOptions": [
+                    "olive oil"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "american-dinner-all-beer-battered-fish-and-chips",
+              "name": "Beer-Battered Fish and Chips",
+              "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter (traditionally brewed with cold lager or sparkling water) fried golden alongside double-cooked crispy hand-cut russet fries.",
+              "details": {
+                "cuisine": "American",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 25,
+                "baseServingSize": 4,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "cod",
+                  "notes": "Thick loin fillets cut into 4 large pieces and patted bone dry."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "russet potatoes",
+                  "notes": "Cut into 1/2-inch batons, soaked in cold water, and patted dry."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "Plus 1/4 cup extra for dusting the dry fish."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cornstarch",
+                  "notes": "Delivers extra glassy crispness."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "baking powder",
+                  "notes": "Creates bubbly pub-style puff."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "water",
+                  "notes": "Ice-cold sparkling water or light lager beer for maximum lift."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "paprika",
+                  "notes": "Warm golden crust color."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Divided between batter, fish, and hot fries."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "vegetable oil",
+                  "notes": "For deep-frying fish and chips (about 2-inch depth)."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lemon",
+                  "notes": "Fresh wedges for squeezing over the hot crust."
+                }
+              ],
+              "instructions": [
+                "Step 1: Par-fry the chips. Heat oil to 325°F (165°C). Fry dried russet potato batons 5 to 6 minutes until soft inside and pale; drain on a wire rack.",
+                "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold water (or cold lager beer) just until barely smooth with a few tiny lumps.",
+                "Step 3: Dredge and batter fish. Season cod lightly with salt, dust in extra flour (shaking off excess), then dip into cold batter letting excess drip briefly.",
+                "Step 4: Fry fish crisp. Raise oil to 365°F (185°C). Lower battered fillets slowly away from you; fry 5 to 6 minutes turning once until deeply golden, puffed, and 145°F (63°C) flaky inside. Drain on a rack and sprinkle with salt.",
+                "Step 5: Crisp the chips. Refry potatoes at 375°F (190°C) for 2 to 3 minutes until shatteringly crisp and golden. Toss with salt and serve straight away with fish, lemon wedges, and malt vinegar or tartar sauce."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "seafood"
+                ],
+                "cookingMethods": [
+                  "deep-frying"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.179,
+                "Water": 0.319,
+                "Earth": 0.308,
+                "Air": 0.194
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 655,
+                "proteinG": 39,
+                "carbsG": 81,
+                "fatG": 19,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.02,
+                "Essence": 3.09,
+                "Matter": 4.3,
+                "Substance": 4.01
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0275,
+                "entropy": 0.3148,
+                "reactivity": 1.4072,
+                "gregsEnergy": -0.4154,
+                "kalchm": 0.001,
+                "monica": -0.0426
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cod",
+                  "substituteOptions": [
+                    "haddock",
+                    "halibut"
+                  ]
+                },
+                {
+                  "originalIngredient": "water",
+                  "substituteOptions": [
+                    "cold pale lager beer",
+                    "club soda"
+                  ]
+                }
+              ]
+            }
+        ],
       spring: [
         {
           "name": "Spring Pea Risotto with Grilled Lamb Chops",

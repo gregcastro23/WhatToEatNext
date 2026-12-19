@@ -1,7 +1,7 @@
 {
  "source": "scripts/generate-baking-catalogue.ts over getServerRecipes() (the served static catalogue)",
- "servedRecipes": 1113,
- "notBaked": 885,
+ "servedRecipes": 1213,
+ "notBaked": 971,
  "sources": [
   {
    "id": "african-dessert-all-authentic-south-african-malva-pudding",
@@ -241,6 +241,188 @@
     "Step 4: Fold dough over itself 3 times to create layers.",
     "Step 5: Cut with biscuit cutter (don't twist).",
     "Step 6: Bake at 425F for 12-15 mins."
+   ]
+  },
+  {
+   "id": "american-breakfast-all-bacon-egg-and-cheese-biscuit",
+   "name": "Bacon, Egg, and Cheese Biscuit",
+   "cuisine": "american",
+   "category": "biscuit-scone",
+   "servings": 4,
+   "cookMinutes": 15,
+   "lines": [
+    {
+     "name": "all-purpose flour",
+     "amount": 2,
+     "unit": "cups",
+     "notes": "Chilled briefly for extra-flaky biscuit layers.",
+     "optional": false
+    },
+    {
+     "name": "baking powder",
+     "amount": 1,
+     "unit": "tbsp",
+     "notes": "Delivers dramatic biscuit rise.",
+     "optional": false
+    },
+    {
+     "name": "kosher salt",
+     "amount": 0.75,
+     "unit": "tsp",
+     "notes": "Even seasoning.",
+     "optional": false
+    },
+    {
+     "name": "unsalted butter",
+     "amount": 7,
+     "unit": "tbsp",
+     "notes": "6 tbsp cold cubed for biscuits, 1 tbsp for folding eggs.",
+     "optional": false
+    },
+    {
+     "name": "buttermilk",
+     "amount": 0.75,
+     "unit": "cup",
+     "notes": "Ice cold.",
+     "optional": false
+    },
+    {
+     "name": "bacon",
+     "amount": 8,
+     "unit": "slices",
+     "notes": "Thick-cut bacon cooked crisp.",
+     "optional": false
+    },
+    {
+     "name": "egg",
+     "amount": 4,
+     "unit": "large",
+     "notes": "Whisked lightly for soft folded squares.",
+     "optional": false
+    },
+    {
+     "name": "cheddar cheese",
+     "amount": 4,
+     "unit": "oz",
+     "notes": "Sharp cheddar, sliced.",
+     "optional": false
+    },
+    {
+     "name": "black pepper",
+     "amount": 0.25,
+     "unit": "tsp",
+     "notes": "Freshly cracked.",
+     "optional": false
+    }
+   ],
+   "steps": [
+    "Step 1: Preheat oven to 425°F (220°C). Whisk flour, baking powder, and salt. Cut 6 tbsp cold cubed butter into the flour until pea-sized flakes form.",
+    "Step 2: Mix and fold biscuits. Stir in cold buttermilk gently just until cohesive. Pat into a rectangle, fold in thirds twice for flaky layers, pat 3/4 inch thick, and cut 4 large rounds.",
+    "Step 3: Bake biscuits on a parchment-lined sheet 12 to 15 minutes until tall and golden brown.",
+    "Step 4: Crisp bacon in a skillet over medium heat 8 minutes; drain flat. Wipe skillet, melt 1 tbsp butter over medium-low heat, and cook seasoned egg into 4 neat folded pillows.",
+    "Step 5: Split warm biscuits, lay sharp cheddar directly on hot bottoms to melt, stack folded egg and crisscrossed crispy bacon on top, cap, and serve hot."
+   ]
+  },
+  {
+   "id": "american-breakfast-all-homemade-cinnamon-rolls",
+   "name": "Homemade Cinnamon Rolls",
+   "cuisine": "american",
+   "category": "enriched-bread",
+   "servings": 8,
+   "cookMinutes": 25,
+   "lines": [
+    {
+     "name": "all-purpose flour",
+     "amount": 3,
+     "unit": "cups",
+     "notes": "Plus light dusting for rolling.",
+     "optional": false
+    },
+    {
+     "name": "whole milk",
+     "amount": 0.75,
+     "unit": "cup",
+     "notes": "Warmed gently to 105°F (40°C).",
+     "optional": false
+    },
+    {
+     "name": "active dry yeast",
+     "amount": 2.25,
+     "unit": "tsp",
+     "notes": "One standard packet.",
+     "optional": false
+    },
+    {
+     "name": "granulated sugar",
+     "amount": 0.25,
+     "unit": "cup",
+     "notes": "Sweetens dough gently.",
+     "optional": false
+    },
+    {
+     "name": "egg",
+     "amount": 1,
+     "unit": "large",
+     "notes": "Room temperature, enriches crumb.",
+     "optional": false
+    },
+    {
+     "name": "unsalted butter",
+     "amount": 0.5,
+     "unit": "cup",
+     "notes": "Softened, divided: 4 tbsp dough, 3 tbsp filling, 1 tbsp frosting.",
+     "optional": false
+    },
+    {
+     "name": "brown sugar",
+     "amount": 0.67,
+     "unit": "cup",
+     "notes": "Dark brown sugar for gooey swirl.",
+     "optional": false
+    },
+    {
+     "name": "ground cinnamon",
+     "amount": 1.5,
+     "unit": "tbsp",
+     "notes": "Generous fragrant warmth.",
+     "optional": false
+    },
+    {
+     "name": "cream cheese",
+     "amount": 4,
+     "unit": "oz",
+     "notes": "Softened for classic tangy frosting.",
+     "optional": false
+    },
+    {
+     "name": "powdered sugar",
+     "amount": 0.75,
+     "unit": "cup",
+     "notes": "Whisked into frosting until glossy.",
+     "optional": false
+    },
+    {
+     "name": "vanilla extract",
+     "amount": 1,
+     "unit": "tsp",
+     "notes": "Pure vanilla.",
+     "optional": false
+    },
+    {
+     "name": "kosher salt",
+     "amount": 0.5,
+     "unit": "tsp",
+     "notes": "Sharpens sweetness.",
+     "optional": false
+    }
+   ],
+   "steps": [
+    "Step 1: Proof yeast and mix dough. Bloom yeast with 1 tsp sugar in warm milk 5 minutes until foamy. Beat in remaining sugar, egg, and 4 tbsp softened butter. Mix in flour and salt, then knead 6 minutes until supple and elastic.",
+    "Step 2: First rise. Cover dough in a greased bowl and let rise in a warm spot 60 minutes until doubled.",
+    "Step 3: Roll and fill. Roll dough on a lightly floured surface into a 12x18-inch rectangle. Spread 3 tbsp softened butter evenly across the surface, leaving a 1/2-inch top edge. Mix brown sugar and cinnamon and pat evenly over the butter.",
+    "Step 4: Shape and second rise. Roll tightly from the long side into a snug log; pinch seam closed. Slice cleanly into 8 thick rolls using unflavored dental floss or a serrated knife. Arrange in a buttered 9x13-inch dish and rise covered 30 minutes until puffy.",
+    "Step 5: Bake at 350°F (175°C) for 22 to 26 minutes until lightly golden and centers bounce softly.",
+    "Step 6: Beat softened cream cheese, 1 tbsp butter, powdered sugar, and vanilla until fluffy. Spread lavishly over warm rolls so it melts into every swirl and serve immediately."
    ]
   },
   {
@@ -2634,6 +2816,94 @@
    ]
   },
   {
+   "id": "italian-dinner-all-margherita-pizza",
+   "name": "Margherita Pizza",
+   "cuisine": "italian",
+   "category": "flatbread",
+   "servings": 4,
+   "cookMinutes": 12,
+   "lines": [
+    {
+     "name": "all-purpose flour",
+     "amount": 2.5,
+     "unit": "cups",
+     "notes": "Tipo 00 or high-protein bread flour works even better.",
+     "optional": false
+    },
+    {
+     "name": "water",
+     "amount": 0.75,
+     "unit": "cup",
+     "notes": "Lukewarm (105°F/40°C).",
+     "optional": false
+    },
+    {
+     "name": "active dry yeast",
+     "amount": 1.5,
+     "unit": "tsp",
+     "notes": "Gives airy leopard-spotted rim.",
+     "optional": false
+    },
+    {
+     "name": "kosher salt",
+     "amount": 1,
+     "unit": "tsp",
+     "notes": "Plus a pinch for the tomatoes.",
+     "optional": false
+    },
+    {
+     "name": "granulated sugar",
+     "amount": 1,
+     "unit": "tsp",
+     "notes": "Feeds the yeast gently.",
+     "optional": false
+    },
+    {
+     "name": "extra-virgin olive oil",
+     "amount": 2,
+     "unit": "tbsp",
+     "notes": "Divided between dough and final drizzle.",
+     "optional": false
+    },
+    {
+     "name": "canned crushed tomatoes",
+     "amount": 1,
+     "unit": "cup",
+     "notes": "Uncooked bright sauce with just salt.",
+     "optional": false
+    },
+    {
+     "name": "mozzarella",
+     "amount": 8,
+     "unit": "oz",
+     "notes": "Fresh mozzarella torn into chunks and patted dry on towels.",
+     "optional": false
+    },
+    {
+     "name": "basil",
+     "amount": 0.33,
+     "unit": "cup",
+     "notes": "Whole fresh leaves.",
+     "optional": false
+    },
+    {
+     "name": "parmesan",
+     "amount": 0.25,
+     "unit": "cup",
+     "notes": "Optional fine dusting before baking.",
+     "optional": false
+    }
+   ],
+   "steps": [
+    "Step 1: Mix and knead dough. Dissolve yeast and sugar in warm water 5 minutes until foamy. Stir in flour, salt, and 1 tbsp olive oil, then knead 6 to 8 minutes until smooth and elastic.",
+    "Step 2: Proof until doubled. Transfer dough to a lightly oiled bowl, cover, and rise 60 to 90 minutes (or cold-ferment overnight for deeper flavor).",
+    "Step 3: Preheat oven blistering hot. Place a baking steel or inverted sheet pan in the oven at 500°F (260°C) for at least 30 minutes.",
+    "Step 4: Stretch and top. Divide dough into 2 balls. Gently press and stretch into thin 11-inch rounds leaving a puffy outer rim. Spread 1/2 cup salted crushed tomatoes thinly over each, dot with patted-dry mozzarella, and dust with Parmesan.",
+    "Step 5: Bake until charred and bubbling. Slide pizzas onto the hot steel/pan and bake 8 to 11 minutes until edges puff and blister dark gold and cheese melts cleanly.",
+    "Step 6: Top hot pies with whole fresh basil leaves and remaining extra-virgin olive oil; slice and serve right away."
+   ]
+  },
+  {
    "id": "italian-dessert-winter-authentic-panettone",
    "name": "Authentic Panettone",
    "cuisine": "italian",
@@ -2721,6 +2991,94 @@
     "Step 6: The Scarpatura. Let the dough sit uncovered for 15 mins to form a dry skin. Using a razor, cut a shallow cross on the top. Place a pat of cold butter in the center of the cross.",
     "Step 7: Bake. Bake at 320°F (160°C) for 50-55 minutes until the internal temperature reads 200°F (93°C).",
     "Step 8: The Hang. Immediately upon removing from the oven, pierce the base of the Panettone with two long metal skewers. Hang it upside down between two pots or chairs to cool completely (12 hours). If cooled upright, the delicate, butter-heavy structure will collapse."
+   ]
+  },
+  {
+   "id": "mexican-dessert-all-tres-leches-cake",
+   "name": "Tres Leches Cake",
+   "cuisine": "mexican",
+   "category": "cake",
+   "servings": 8,
+   "cookMinutes": 30,
+   "lines": [
+    {
+     "name": "all-purpose flour",
+     "amount": 1,
+     "unit": "cup",
+     "notes": "Sifted for delicate sponge.",
+     "optional": false
+    },
+    {
+     "name": "baking powder",
+     "amount": 1.5,
+     "unit": "tsp",
+     "notes": "Gives open airy crumb to absorb milk.",
+     "optional": false
+    },
+    {
+     "name": "kosher salt",
+     "amount": 0.5,
+     "unit": "tsp",
+     "notes": "Balances sweetness.",
+     "optional": false
+    },
+    {
+     "name": "egg",
+     "amount": 5,
+     "unit": "large",
+     "notes": "Separated into yolks and whites (whip whites stiff).",
+     "optional": false
+    },
+    {
+     "name": "granulated sugar",
+     "amount": 1,
+     "unit": "cup",
+     "notes": "Divided between sponge batter, milk soak, and whipped cream.",
+     "optional": false
+    },
+    {
+     "name": "whole milk",
+     "amount": 0.33,
+     "unit": "cup",
+     "notes": "For sponge batter, plus 1/2 cup more in the milk soak.",
+     "optional": false
+    },
+    {
+     "name": "evaporated milk",
+     "amount": 1.5,
+     "unit": "cups",
+     "notes": "Provides rich caramelized dairy depth in the soak.",
+     "optional": false
+    },
+    {
+     "name": "heavy cream",
+     "amount": 1.5,
+     "unit": "cups",
+     "notes": "1/2 cup in milk soak; 1 cup whipped for topping.",
+     "optional": false
+    },
+    {
+     "name": "vanilla extract",
+     "amount": 2,
+     "unit": "tsp",
+     "notes": "Divided between cake, milk soak, and whipped topping.",
+     "optional": false
+    },
+    {
+     "name": "ground cinnamon",
+     "amount": 0.5,
+     "unit": "tsp",
+     "notes": "Light dusting right before serving.",
+     "optional": false
+    }
+   ],
+   "steps": [
+    "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
+    "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+    "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
+    "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
+    "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+    "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
    ]
   },
   {
@@ -12900,6 +13258,12 @@
    "structureShare": null
   },
   {
+   "id": "american-breakfast-all-crispy-belgian-waffles",
+   "name": "Crispy Belgian Waffles",
+   "reason": "not-a-baked-good",
+   "structureShare": 0.27674190382728164
+  },
+  {
    "id": "american-lunch-winter-authentic-loaded-baked-potato-soup",
    "name": "Authentic Loaded Baked Potato Soup",
    "reason": "not-a-baked-good",
@@ -12928,6 +13292,12 @@
    "name": "Authentic Meatloaf with Mashed Potatoes",
    "reason": "no-structure-line",
    "structureShare": null
+  },
+  {
+   "id": "american-dinner-all-baked-macaroni-and-cheese",
+   "name": "Baked Macaroni and Cheese",
+   "reason": "not-a-baked-good",
+   "structureShare": 0.01738536289552123
   },
   {
    "id": "american-dessert-summer-smores-ice-cream-pie",
@@ -12994,6 +13364,12 @@
    "name": "Authentic Soufflé au Chocolat",
    "reason": "no-structure-line",
    "structureShare": null
+  },
+  {
+   "id": "french-dinner-all-chicken-cordon-bleu",
+   "name": "Chicken Cordon Bleu",
+   "reason": "not-a-baked-good",
+   "structureShare": 0.0506004083546059
   },
   {
    "id": "french-dessert-all-authentic-crme-brle",
@@ -13086,8 +13462,44 @@
    "structureShare": 0.18679950186799502
   },
   {
+   "id": "italian-dinner-all-chicken-parmesan",
+   "name": "Chicken Parmesan",
+   "reason": "not-a-baked-good",
+   "structureShare": 0.055150640046561616
+  },
+  {
+   "id": "italian-dinner-all-baked-ziti",
+   "name": "Baked Ziti",
+   "reason": "no-structure-line",
+   "structureShare": null
+  },
+  {
+   "id": "italian-dinner-all-ricotta-stuffed-shells",
+   "name": "Ricotta Stuffed Shells",
+   "reason": "no-structure-line",
+   "structureShare": null
+  },
+  {
    "id": "mexican-breakfast-all-molletes",
    "name": "Molletes",
+   "reason": "no-structure-line",
+   "structureShare": null
+  },
+  {
+   "id": "mexican-lunch-all-chicken-tortilla-soup",
+   "name": "Chicken Tortilla Soup",
+   "reason": "no-structure-line",
+   "structureShare": null
+  },
+  {
+   "id": "mexican-lunch-all-loaded-beef-nachos",
+   "name": "Loaded Beef Nachos",
+   "reason": "no-structure-line",
+   "structureShare": null
+  },
+  {
+   "id": "mexican-dinner-all-red-chile-beef-enchiladas",
+   "name": "Red Chile Beef Enchiladas",
    "reason": "no-structure-line",
    "structureShare": null
   },
@@ -13114,6 +13526,12 @@
    "name": "Authentic Golubtsy (Stuffed Cabbage Rolls)",
    "reason": "no-structure-line",
    "structureShare": null
+  },
+  {
+   "id": "russian-dinner-all-chicken-kiev",
+   "name": "Chicken Kiev",
+   "reason": "not-a-baked-good",
+   "structureShare": 0.05854109658273561
   },
   {
    "id": "hsca-breakfast-all-tempeh-reuben-sandwich",

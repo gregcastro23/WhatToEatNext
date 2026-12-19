@@ -3236,6 +3236,509 @@ export const middleEastern: Cuisine = {
           substitutions: [{"originalIngredient":"ground lamb","substituteOptions":["ground beef only","ground turkey (lower fat, add olive oil)"]},{"originalIngredient":"allspice","substituteOptions":["baharat spice blend","equal parts cinnamon and nutmeg"]}],
             nutritionPerServing: {"calories":83,"proteinG":9,"carbsG":3,"fatG":4,"fiberG":1,"sodiumMg":604,"sugarG":1,"vitamins":["Vitamin B12","Niacin","Vitamin B6","Riboflavin","Vitamin pantothenic_acid","Thiamin","Vitamin C","Folate","Vitamin K","Vitamin A"],"minerals":["Zinc","Selenium","Phosphorus","Iron","Copper","Magnesium","Potassium","Manganese","Calcium"]}
         },
+          {
+            "id": "middleeastern-dinner-all-shish-tawook",
+            "name": "Shish Tawook",
+            "description": "Classic Levantine grilled chicken skewers marinated in tangy lemon-garlic yogurt, olive oil, warm cumin, coriander, cinnamon, and paprika until smoky-charred outside and extraordinarily tender inside.",
+            "details": {
+              "cuisine": "Middle Eastern",
+              "prepTimeMinutes": 30,
+              "cookTimeMinutes": 14,
+              "baseServingSize": 4,
+              "spiceLevel": "Mild",
+              "season": [
+                "all"
+              ]
+            },
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "lbs",
+                "name": "chicken breast",
+                "notes": "Cut into sturdy 1.5-inch cubes (thighs work equally well)."
+              },
+              {
+                "amount": 0.5,
+                "unit": "cup",
+                "name": "greek yogurt",
+                "notes": "Tenderizes and forms a smoky golden crust."
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "lemon",
+                "notes": "Fresh squeezed juice."
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "olive oil",
+                "notes": "Extra-virgin preferred."
+              },
+              {
+                "amount": 5,
+                "unit": "cloves",
+                "name": "garlic",
+                "notes": "Grated into a silky paste."
+              },
+              {
+                "amount": 1.5,
+                "unit": "tbsp",
+                "name": "tomato paste",
+                "notes": "Gives warm sunset glaze."
+              },
+              {
+                "amount": 1.5,
+                "unit": "tsp",
+                "name": "paprika",
+                "notes": "Vibrant color and gentle sweetness."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "ground cumin",
+                "notes": "Warm earthy note."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "ground coriander",
+                "notes": "Floral balance."
+              },
+              {
+                "amount": 0.25,
+                "unit": "tsp",
+                "name": "ground cinnamon",
+                "notes": "Classic subtle Levantine warmth."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "oregano",
+                "notes": "Dried oregano."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "kosher salt",
+                "notes": "Even seasoning."
+              },
+              {
+                "amount": 0.25,
+                "unit": "cup",
+                "name": "parsley",
+                "notes": "Chopped garnish."
+              },
+              {
+                "amount": 8,
+                "unit": "oz",
+                "name": "pita bread",
+                "notes": "Warmed for serving."
+              }
+            ],
+            "instructions": [
+              "Step 1: Whisk marinade. Combine Greek yogurt, lemon juice, olive oil, garlic paste, tomato paste, paprika, cumin, coriander, cinnamon, oregano, salt, and black pepper.",
+              "Step 2: Marinate chicken. Toss cubes until thickly coated. Refrigerate at least 2 hours (up to overnight).",
+              "Step 3: Thread onto soaked wooden or metal skewers snugly so pieces stay juicy.",
+              "Step 4: Grill or broil blistering hot. Cook on a lightly oiled grill or cast-iron grill pan over medium-high heat 12 to 14 minutes, turning every 3 minutes, until edges char beautifully and centers read 165°F (74°C).",
+              "Step 5: Rest 3 minutes, scatter with chopped parsley, and serve warm with pita bread and garlic toum or cucumber yogurt."
+            ],
+            "classifications": {
+              "mealType": [
+                "dinner",
+                "lunch",
+                "main course"
+              ],
+              "cookingMethods": [
+                "marinating",
+                "grilling"
+              ]
+            },
+            "allergens": [
+              "dairy",
+              "wheat"
+            ],
+            "elementalProperties": {
+              "Fire": 0.2586,
+              "Water": 0.22,
+              "Earth": 0.3,
+              "Air": 0.2214
+            },
+            "astrologicalAffinities": {
+              "planets": [
+                "Saturn",
+                "Mercury"
+              ],
+              "signs": [
+                "Virgo",
+                "Capricorn"
+              ],
+              "lunarPhases": [
+                "New Moon"
+              ]
+            },
+            "nutritionPerServing": {
+              "calories": 569,
+              "proteinG": 56,
+              "carbsG": 39,
+              "fatG": 19,
+              "fiberG": 4
+            },
+            "alchemicalProperties": {
+              "Spirit": 4.42,
+              "Essence": 4.81,
+              "Matter": 5.6,
+              "Substance": 5.29
+            },
+            "thermodynamicProperties": {
+              "heat": 0.0725,
+              "entropy": 0.3987,
+              "reactivity": 2.0345,
+              "gregsEnergy": -0.7387,
+              "kalchm": 0.0131,
+              "monica": -0.0837
+            },
+            "substitutions": [
+              {
+                "originalIngredient": "greek yogurt",
+                "substituteOptions": [
+                  "plain yogurt"
+                ]
+              },
+              {
+                "originalIngredient": "pita bread",
+                "substituteOptions": [
+                  "flatbread"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "middleeastern-dinner-all-turkish-adana-kebab",
+            "name": "Turkish Adana Kebab",
+            "description": "Smoky hand-kneaded Turkish spiced minced lamb skewers flavored with sweet red bell pepper, onion, garlic, smoked paprika, cumin, red pepper flakes, and parsley, charred over roaring heat with pita.",
+            "details": {
+              "cuisine": "Middle Eastern",
+              "prepTimeMinutes": 25,
+              "cookTimeMinutes": 12,
+              "baseServingSize": 4,
+              "spiceLevel": "Medium",
+              "season": [
+                "all"
+              ]
+            },
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "lbs",
+                "name": "ground beef",
+                "notes": "Use 80/20 ground lamb or a 50/50 lamb-and-beef blend for authentic richness."
+              },
+              {
+                "amount": 0.5,
+                "unit": "cup",
+                "name": "red bell pepper",
+                "notes": "Finely minced and squeezed dry of excess juice."
+              },
+              {
+                "amount": 0.5,
+                "unit": "cup",
+                "name": "yellow onion",
+                "notes": "Grated and squeezed very dry so skewers stay firmly attached."
+              },
+              {
+                "amount": 3,
+                "unit": "cloves",
+                "name": "garlic",
+                "notes": "Finely grated."
+              },
+              {
+                "amount": 2,
+                "unit": "tsp",
+                "name": "smoked paprika",
+                "notes": "Echoes smoky charcoal fragrance."
+              },
+              {
+                "amount": 1.5,
+                "unit": "tsp",
+                "name": "red pepper flakes",
+                "notes": "Aleppo pepper ideal for fruity heat."
+              },
+              {
+                "amount": 1.5,
+                "unit": "tsp",
+                "name": "ground cumin",
+                "notes": "Warm backbone."
+              },
+              {
+                "amount": 0.33,
+                "unit": "cup",
+                "name": "parsley",
+                "notes": "Finely minced flat-leaf parsley."
+              },
+              {
+                "amount": 1,
+                "unit": "tbsp",
+                "name": "olive oil",
+                "notes": "For brushing grill grates."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "kosher salt",
+                "notes": "Develops tacky binding protein."
+              },
+              {
+                "amount": 8,
+                "unit": "oz",
+                "name": "pita bread",
+                "notes": "Warmed directly over the skewers to catch spiced drippings."
+              },
+              {
+                "amount": 2,
+                "unit": "tbsp",
+                "name": "lemon",
+                "notes": "Fresh wedges for finishing."
+              }
+            ],
+            "instructions": [
+              "Step 1: Squeeze moisture thoroughly from grated onion and minced red bell pepper in a clean towel — wet vegetables make kebabs fall off skewers.",
+              "Step 2: Knead sticky mixture. Combine meat, squeezed onion and pepper, garlic, smoked paprika, red pepper flakes, cumin, parsley, and salt. Knead vigorously 4 minutes until mixture turns cohesive and tacky.",
+              "Step 3: Press onto wide flat skewers. Dampen hands and mold meat tightly around skewers into ribbed 1-inch-wide logs. Chill 20 minutes to firm.",
+              "Step 4: Grill hot. Cook over high heat 4 to 5 minutes per side until dark, sizzling, and seared through (160°F/71°C internal).",
+              "Step 5: Press warm pita bread briefly over the sizzling skewers to absorb flavorful juices, slide meat onto platters, and serve with grilled tomatoes and lemon wedges."
+            ],
+            "classifications": {
+              "mealType": [
+                "dinner",
+                "main course"
+              ],
+              "cookingMethods": [
+                "kneading",
+                "grilling"
+              ]
+            },
+            "allergens": [
+              "wheat"
+            ],
+            "elementalProperties": {
+              "Fire": 0.31,
+              "Water": 0.1983,
+              "Earth": 0.3125,
+              "Air": 0.1792
+            },
+            "astrologicalAffinities": {
+              "planets": [
+                "Saturn",
+                "Mercury"
+              ],
+              "signs": [
+                "Virgo",
+                "Capricorn"
+              ],
+              "lunarPhases": [
+                "New Moon"
+              ]
+            },
+            "nutritionPerServing": {
+              "calories": 653,
+              "proteinG": 51,
+              "carbsG": 37,
+              "fatG": 32,
+              "fiberG": 5
+            },
+            "alchemicalProperties": {
+              "Spirit": 4.08,
+              "Essence": 4.59,
+              "Matter": 5.34,
+              "Substance": 4.91
+            },
+            "thermodynamicProperties": {
+              "heat": 0.0694,
+              "entropy": 0.375,
+              "reactivity": 1.9402,
+              "gregsEnergy": -0.6582,
+              "kalchm": 0.0178,
+              "monica": -0.0842
+            },
+            "substitutions": [
+              {
+                "originalIngredient": "ground beef",
+                "substituteOptions": [
+                  "ground lamb"
+                ]
+              },
+              {
+                "originalIngredient": "red pepper flakes",
+                "substituteOptions": [
+                  "aleppo pepper"
+                ]
+              }
+            ]
+          },
+          {
+            "id": "middleeastern-dinner-all-ghormeh-sabzi",
+            "name": "Ghormeh Sabzi",
+            "description": "Iran's beloved national herb stew: deeply sautéed parsley, cilantro, scallions, and spinach simmered slowly with tender seared beef/lamb, hearty kidney beans, turmeric, and bright citrus-tart lime.",
+            "details": {
+              "cuisine": "Middle Eastern",
+              "prepTimeMinutes": 30,
+              "cookTimeMinutes": 105,
+              "baseServingSize": 6,
+              "spiceLevel": "Mild",
+              "season": [
+                "all"
+              ]
+            },
+            "ingredients": [
+              {
+                "amount": 1.5,
+                "unit": "lbs",
+                "name": "beef",
+                "notes": "Beef chuck or boneless lamb shoulder, cut into 1.25-inch cubes."
+              },
+              {
+                "amount": 1,
+                "unit": "medium",
+                "name": "yellow onion",
+                "notes": "Finely diced."
+              },
+              {
+                "amount": 2,
+                "unit": "cups",
+                "name": "parsley",
+                "notes": "Fresh flat-leaf parsley, finely chopped."
+              },
+              {
+                "amount": 1.5,
+                "unit": "cups",
+                "name": "cilantro",
+                "notes": "Fresh cilantro, finely chopped."
+              },
+              {
+                "amount": 1,
+                "unit": "cup",
+                "name": "scallions",
+                "notes": "Finely sliced green tops (stand-in for Persian tareh/chives)."
+              },
+              {
+                "amount": 1.5,
+                "unit": "cups",
+                "name": "spinach",
+                "notes": "Finely chopped."
+              },
+              {
+                "amount": 15,
+                "unit": "oz",
+                "name": "kidney beans",
+                "notes": "Drained and rinsed."
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "lime",
+                "notes": "Fresh lime juice (or pierced dried limes/limoo amani for classic musk-tart depth)."
+              },
+              {
+                "amount": 1,
+                "unit": "tsp",
+                "name": "ground turmeric",
+                "notes": "Warm earthy gold."
+              },
+              {
+                "amount": 3,
+                "unit": "tbsp",
+                "name": "olive oil",
+                "notes": "Divided for searing meat and patiently frying the herbs."
+              },
+              {
+                "amount": 3,
+                "unit": "cups",
+                "name": "beef broth",
+                "notes": "Or water for simmering."
+              },
+              {
+                "amount": 1.25,
+                "unit": "tsp",
+                "name": "kosher salt",
+                "notes": "Adjust to taste."
+              }
+            ],
+            "instructions": [
+              "Step 1: Brown onion and meat. Heat 1.5 tbsp olive oil in a Dutch oven over medium heat. Soften diced onion with turmeric 8 minutes until golden. Add beef cubes and brown well on all sides (6 minutes).",
+              "Step 2: Deeply fry the herb blend. In a separate wide skillet heat remaining 1.5 tbsp oil over medium heat. Cook chopped parsley, cilantro, scallions, and spinach slowly 12 to 15 minutes, stirring often, until dark forest green, glossy, and reduced to a rich paste — this builds the stew's soul.",
+              "Step 3: Combine and simmer slow. Add fried herbs, beef broth, kidney beans, salt, and black pepper to the meat pot. Bring to a boil, reduce heat to lowest simmer, cover tightly, and cook 90 minutes until meat is meltingly tender and dark emerald oil glistens on top.",
+              "Step 4: Brighten with tart lime. Stir in fresh lime juice during the last 10 minutes of simmering (or simmer 3 pierced dried limes throughout).",
+              "Step 5: Rest 10 minutes and ladle generously alongside fluffy saffron basmati rice."
+            ],
+            "classifications": {
+              "mealType": [
+                "dinner",
+                "stew",
+                "main course"
+              ],
+              "cookingMethods": [
+                "sautéing",
+                "braising",
+                "simmering"
+              ]
+            },
+            "allergens": [],
+            "elementalProperties": {
+              "Fire": 0.215,
+              "Water": 0.2892,
+              "Earth": 0.2933,
+              "Air": 0.2025
+            },
+            "astrologicalAffinities": {
+              "planets": [
+                "Saturn",
+                "Mercury"
+              ],
+              "signs": [
+                "Virgo",
+                "Capricorn"
+              ],
+              "lunarPhases": [
+                "New Moon"
+              ]
+            },
+            "nutritionPerServing": {
+              "calories": 479,
+              "proteinG": 40,
+              "carbsG": 24,
+              "fatG": 25,
+              "fiberG": 9
+            },
+            "alchemicalProperties": {
+              "Spirit": 3.3,
+              "Essence": 4.61,
+              "Matter": 5.5,
+              "Substance": 5.23
+            },
+            "thermodynamicProperties": {
+              "heat": 0.0421,
+              "entropy": 0.3353,
+              "reactivity": 1.7778,
+              "gregsEnergy": -0.554,
+              "kalchm": 0.0009,
+              "monica": -0.0442
+            },
+            "substitutions": [
+              {
+                "originalIngredient": "beef",
+                "substituteOptions": [
+                  "boneless lamb shoulder"
+                ]
+              },
+              {
+                "originalIngredient": "lime",
+                "substituteOptions": [
+                  "dried Persian limes (limoo amani)"
+                ]
+              }
+            ]
+          }
     ],
     },
   },

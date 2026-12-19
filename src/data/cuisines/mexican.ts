@@ -320,7 +320,169 @@ export const mexican = {
           substitutions: [{"originalIngredient":"Cooked ham","substituteOptions":["Roasted turkey","Omit for vegetarian"]}],
             nutritionPerServing: {"calories":109,"proteinG":1,"carbsG":29,"fatG":0,"fiberG":2,"sodiumMg":4,"sugarG":14,"vitamins":["Vitamin C","Vitamin B6","Vitamin A"],"minerals":["Potassium","Magnesium"]}
         },
-      ],
+            {
+              "id": "mexican-breakfast-all-breakfast-burrito",
+              "name": "Breakfast Burrito",
+              "description": "Warm griddled tortilla packed generously with fluffy scrambled eggs, crispy chorizo or bacon, golden diced potatoes, black beans, melted cheddar, creamy avocado, and tangy salsa verde.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 20,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 8,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Whisked softly for creamy curds."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "chorizo",
+                  "notes": "Fresh Mexican chorizo, casings removed."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "yukon gold potatoes",
+                  "notes": "Finely diced into 1/2-inch cubes for crisp hash."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "black beans",
+                  "notes": "Drained, rinsed, and warmed."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Freshly grated."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Sliced or lightly mashed with lime."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "salsa verde",
+                  "notes": "Bright roasted tomatillo salsa."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "flatbread",
+                  "notes": "4 large 10-inch flour burrito tortillas, warmed."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "For softly scrambling eggs."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For crisping potatoes."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh leaves."
+                }
+              ],
+              "instructions": [
+                "Step 1: Crisp the potatoes. Heat olive oil in a large skillet over medium-high heat. Cook diced potatoes with salt 8 to 10 minutes until golden and tender; transfer out.",
+                "Step 2: Brown chorizo. In the same skillet over medium heat, crumble and cook chorizo 6 minutes until deeply browned and crisp; drain excess oil and transfer out.",
+                "Step 3: Soft-scramble eggs. Wipe skillet lightly, melt butter over medium-low heat, add eggs, and fold slowly into plush tender curds just before fully dry.",
+                "Step 4: Warm tortillas so they fold without tearing. Layer cheddar cheese, crispy potatoes, black beans, chorizo, scrambled eggs, avocado, cilantro, and salsa verde across the lower center.",
+                "Step 5: Tuck sides tightly, roll into snug burritos, and sear seam-side down on the dry hot skillet 60 seconds per side until lightly golden and sealed. Slice in half and serve."
+              ],
+              "classifications": {
+                "mealType": [
+                  "breakfast",
+                  "brunch",
+                  "lunch"
+                ],
+                "cookingMethods": [
+                  "pan-frying",
+                  "sautéing"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.1845,
+                "Water": 0.2882,
+                "Earth": 0.3409,
+                "Air": 0.1864
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 876,
+                "proteinG": 46,
+                "carbsG": 76,
+                "fatG": 45,
+                "fiberG": 12
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.36,
+                "Essence": 4.16,
+                "Matter": 5.53,
+                "Substance": 5.28
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0225,
+                "entropy": 0.3148,
+                "reactivity": 1.4769,
+                "gregsEnergy": -0.4424,
+                "kalchm": 0,
+                "monica": -0.0291
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chorizo",
+                  "substituteOptions": [
+                    "bacon",
+                    "sautéed bell peppers and onions"
+                  ]
+                },
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "oaxaca cheese",
+                    "monterey jack"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Licuado de Frutas",
@@ -356,7 +518,701 @@ export const mexican = {
           substitutions: [{"originalIngredient":"Whole chicken","substituteOptions":["Beef shank (for Caldo de Res)"]}],
             nutritionPerServing: {"calories":67,"proteinG":8,"carbsG":7,"fatG":1,"fiberG":2,"sodiumMg":29,"sugarG":2,"vitamins":["Vitamin B6","Niacin","Vitamin B12","Vitamin A","Vitamin K","Vitamin C","Folate"],"minerals":["Selenium","Phosphorus","Zinc","Potassium","Manganese"]}
         },
-      ],
+            {
+              "id": "mexican-lunch-all-chicken-quesadillas",
+              "name": "Chicken Quesadillas",
+              "description": "Crisp butter-griddled tortillas stuffed with juicy chili-cumin chicken, sautéed peppers and onions, sweet corn, and double-layered melted cheddar and Oaxaca cheese served with bright lime and cilantro.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "chicken breast",
+                  "notes": "Diced small or shredded."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "flatbread",
+                  "notes": "4 large 10-inch flour tortillas."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Freshly grated."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "oaxaca cheese",
+                  "notes": "Shredded for signature silky stretch."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "red bell pepper",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "red onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "sweet corn",
+                  "notes": "Charred briefly in the skillet."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Seasons chicken."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Warm earthy backbone."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "unsalted butter",
+                  "notes": "For golden crisp griddling."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For cooking chicken and vegetables."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Chopped inside."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh wedges for squeezing."
+                }
+              ],
+              "instructions": [
+                "Step 1: Cook spiced chicken. Toss chicken with chili powder, cumin, and salt. Sauté in olive oil over medium-high heat 5 minutes until golden and cooked through; transfer out.",
+                "Step 2: Sauté vegetables. In the same pan cook bell pepper, red onion, and sweet corn 3 minutes until slightly blistered and sweet; combine with chicken and chopped cilantro.",
+                "Step 3: Assemble quesadillas. Sprinkle blended cheddar and Oaxaca cheese over one half of each tortilla, mound chicken-vegetable filling over the cheese, scatter more cheese on top, and fold closed.",
+                "Step 4: Griddle until golden and crisp. Melt butter lightly in a wide skillet over medium heat. Toast quesadillas 2 to 3 minutes per side until blistered golden brown and cheese oozes cleanly.",
+                "Step 5: Rest 1 minute, slice into crisp wedges, and serve immediately with fresh lime, salsa, and sour cream."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "snack"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2269,
+                "Water": 0.2808,
+                "Earth": 0.3023,
+                "Air": 0.19
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 697,
+                "proteinG": 49,
+                "carbsG": 43,
+                "fatG": 37,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.73,
+                "Essence": 5.49,
+                "Matter": 5.43,
+                "Substance": 5.01
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0501,
+                "entropy": 0.2955,
+                "reactivity": 2.1096,
+                "gregsEnergy": -0.5733,
+                "kalchm": 0.0497,
+                "monica": -0.0906
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "oaxaca cheese",
+                  "substituteOptions": [
+                    "monterey jack",
+                    "mozzarella"
+                  ]
+                },
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "black beans",
+                    "sautéed mushrooms"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-lunch-all-chicken-tortilla-soup",
+              "name": "Chicken Tortilla Soup",
+              "description": "Vibrant smoky-lime Mexican soup (Sopa Azteca) brimming with shredded chicken, sweet corn, black beans, jalapeño, and roasted tomato broth crowned with crisp fried corn tortilla strips, avocado, and cotija.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 6,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Poached in the spiced broth and shredded."
+                },
+                {
+                  "amount": 6,
+                  "unit": "cups",
+                  "name": "chicken broth",
+                  "notes": "Low-sodium."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "canned crushed tomatoes",
+                  "notes": "Rich tomato base."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "sweet corn",
+                  "notes": "Fresh or frozen kernels."
+                },
+                {
+                  "amount": 15,
+                  "unit": "oz",
+                  "name": "black beans",
+                  "notes": "Drained and rinsed."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "About 1 medium pepper, seeded and minced."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "Sliced into crisp ribbons and pan-toasted."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Diced for topping."
+                },
+                {
+                  "amount": 2,
+                  "unit": "oz",
+                  "name": "cotija cheese",
+                  "notes": "Crumbled garnish."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Freshly squeezed right before serving."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Warm depth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Classic smoky note."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Divided for sweating aromatics and crisping tortilla strips."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Crisp tortilla strips. Toss corn tortilla ribbons with 1 tbsp olive oil and salt; bake or pan-fry at 375°F (190°C) 8 to 10 minutes until crunchy and golden.",
+                "Step 2: Sauté base aromatics. Warm remaining oil in a large pot over medium heat. Cook onion and jalapeño 5 minutes; add garlic, cumin, and chili powder for 1 minute.",
+                "Step 3: Simmer soup and poach chicken. Add crushed tomatoes, chicken broth, whole chicken breasts, corn, and black beans. Bring to a boil, reduce heat, and simmer 16 to 18 minutes until chicken reaches 165°F (74°C).",
+                "Step 4: Shred chicken and return to pot. Stir in fresh lime juice and half the cilantro; adjust salt to taste.",
+                "Step 5: Ladle hot into bowls and heap with crisp tortilla strips, diced avocado, crumbled cotija cheese, and remaining cilantro."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "soup"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2313,
+                "Water": 0.2938,
+                "Earth": 0.2894,
+                "Air": 0.1855
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 534,
+                "proteinG": 47,
+                "carbsG": 51,
+                "fatG": 18,
+                "fiberG": 11
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.81,
+                "Essence": 6.08,
+                "Matter": 6.2,
+                "Substance": 5.78
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0654,
+                "entropy": 0.3423,
+                "reactivity": 2.2246,
+                "gregsEnergy": -0.696,
+                "kalchm": 0.0538,
+                "monica": -0.107
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cotija cheese",
+                  "substituteOptions": [
+                    "feta cheese",
+                    "cheddar cheese"
+                  ]
+                },
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "rotisserie chicken"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-lunch-all-loaded-beef-nachos",
+              "name": "Loaded Beef Nachos",
+              "description": "Layered sheet-pan fiesta of crisp corn tortilla chips shingled with seasoned ground beef, black beans, sweet corn, jalapeños, and melted cheddar-Oaxaca cheese, finished cold with avocado, tomatoes, cilantro, and sour cream.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 6,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "Cut into wedges and crisped (or sturdy restaurant tortilla chips)."
+                },
+                {
+                  "amount": 1,
+                  "unit": "lb",
+                  "name": "ground beef",
+                  "notes": "85/15 ground beef."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "black beans",
+                  "notes": "Drained and rinsed."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "sweet corn",
+                  "notes": "Drained kernels."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar, freshly grated for superior melt."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "oaxaca cheese",
+                  "notes": "Grated."
+                },
+                {
+                  "amount": 1,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "Freshly sliced rings."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "roma tomatoes",
+                  "notes": "Seeded and diced fresh."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Diced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "sour cream",
+                  "notes": "Cool creamy drizzle."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "red onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Seasons beef."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Bright squeeze over fresh toppings."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 400°F (205°C) and line a large rimmed baking sheet with parchment.",
+                "Step 2: Brown spiced beef. Cook ground beef in a skillet over medium-high heat 6 minutes until browned. Drain excess fat; stir in chili powder, cumin, salt, and 1/4 cup water, simmering 2 minutes until glossy.",
+                "Step 3: Build double layers (no naked chips!). Spread half the crisp chips on the sheet pan, top with half the seasoned beef, black beans, corn, jalapeño, and grated cheddar/Oaxaca blend. Repeat with remaining chips and toppings.",
+                "Step 4: Bake 8 to 10 minutes until cheese bubbles vigorously and chip edges turn golden brown.",
+                "Step 5: Scatter cold fresh toppings over hot nachos: diced Roma tomatoes, red onion, avocado, cilantro, lime juice, and dollops of sour cream. Serve straight off the sheet pan."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "appetizer",
+                  "snack",
+                  "dinner"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2367,
+                "Water": 0.2933,
+                "Earth": 0.3087,
+                "Air": 0.1613
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 714,
+                "proteinG": 44,
+                "carbsG": 46,
+                "fatG": 40,
+                "fiberG": 8
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.03,
+                "Essence": 5.66,
+                "Matter": 6.35,
+                "Substance": 5.85
+              },
+              "thermodynamicProperties": {
+                "heat": 0.047,
+                "entropy": 0.3178,
+                "reactivity": 1.8645,
+                "gregsEnergy": -0.5455,
+                "kalchm": 0.0013,
+                "monica": -0.044
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ground beef",
+                  "substituteOptions": [
+                    "shredded chicken",
+                    "additional black beans"
+                  ]
+                },
+                {
+                  "originalIngredient": "oaxaca cheese",
+                  "substituteOptions": [
+                    "monterey jack"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-lunch-all-queso-fundido-with-chorizo",
+              "name": "Queso Fundido with Chorizo",
+              "description": "Bubbling cast-iron Mexican tavern dip of irresistibly stretchy melted Oaxaca and cheddar cheese studded with spicy rendered chorizo, charred jalapeño, garlic, white onion, and fresh cilantro.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 10,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 10,
+                  "unit": "oz",
+                  "name": "oaxaca cheese",
+                  "notes": "Shredded for dramatic golden stretch."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Sharp cheddar for rich tangy depth."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "chorizo",
+                  "notes": "Fresh Mexican chorizo, casings removed."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "white onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "Seeded and finely minced."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped garnish."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "Warmed for scooping or broken into chips."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh squeeze over top cuts the richness."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat broiler (or 425°F/220°C oven).",
+                "Step 2: Render chorizo. Cook crumbled Mexican chorizo in an 8-inch cast-iron skillet over medium heat 5 to 6 minutes until browned and crisp. Transfer chorizo out with a slotted spoon, leaving 1 tbsp spiced paprika oil.",
+                "Step 3: Soften aromatics. Sauté white onion and minced jalapeño in the chorizo oil 3 minutes until soft; add garlic 30 seconds.",
+                "Step 4: Layer and melt. Scatter blended Oaxaca and cheddar cheeses evenly across the warm aromatics in the skillet, top with most of the crispy chorizo, and bake/broil 5 to 7 minutes until violently bubbling and bronzed in spots.",
+                "Step 5: Finish with remaining chorizo, fresh cilantro, and a bright squeeze of lime. Serve bubbling hot with warm corn tortillas."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "appetizer",
+                  "snack"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "broiling"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2422,
+                "Water": 0.2467,
+                "Earth": 0.3278,
+                "Air": 0.1833
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 701,
+                "proteinG": 41,
+                "carbsG": 36,
+                "fatG": 44,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.22,
+                "Essence": 3.41,
+                "Matter": 3.57,
+                "Substance": 3.15
+              },
+              "thermodynamicProperties": {
+                "heat": 0.088,
+                "entropy": 0.3572,
+                "reactivity": 2.111,
+                "gregsEnergy": -0.666,
+                "kalchm": 0.8115,
+                "monica": -1.5104
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "oaxaca cheese",
+                  "substituteOptions": [
+                    "monterey jack",
+                    "mozzarella"
+                  ]
+                },
+                {
+                  "originalIngredient": "chorizo",
+                  "substituteOptions": [
+                    "sautéed mushrooms and poblano for vegetarian"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Aguachile",
@@ -2781,6 +3637,1042 @@ export const mexican = {
               alchemicalProperties: {"Spirit":0.7,"Essence":0.7,"Matter":0.7,"Substance":0.7},
               thermodynamicProperties: {"heat":0.0892,"entropy":0.3642,"reactivity":1.517,"gregsEnergy":-0.4633,"kalchm":1.0,"monica":0.4188},
               "substitutions": []
+            },
+            {
+              "id": "mexican-dinner-all-sizzling-chicken-fajitas",
+              "name": "Sizzling Chicken Fajitas",
+              "description": "Smoky lime-cumin-chili marinated chicken seared hard over roaring cast-iron heat alongside blistered red and green bell peppers and sweet charred onions, served with warm tortillas and fresh cilantro.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken breast",
+                  "notes": "Sliced into even 1/2-inch strips."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "red bell pepper",
+                  "notes": "Thinly sliced into strips."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "green bell pepper",
+                  "notes": "Thinly sliced into strips."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Sliced into thick petals."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh lime juice for marinade and finishing."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Divided between marinade and sizzling skillet."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Warm earthy base."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Signature Tex-Mex fragrance."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "smoked paprika",
+                  "notes": "Deep charred grill note."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Mexican oregano preferred."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "flatbread",
+                  "notes": "8 warm flour tortillas (or corn tortillas)."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh leaves for topping."
+                }
+              ],
+              "instructions": [
+                "Step 1: Marinate chicken. Whisk 2 tbsp olive oil, 2 tbsp lime juice, garlic, chili powder, cumin, smoked paprika, oregano, salt, and black pepper. Toss chicken strips well and marinate 20 minutes.",
+                "Step 2: Sear chicken hot. Heat remaining 1 tbsp oil in a wide cast-iron skillet over high heat until smoking. Spread chicken in a single layer; sear 2 to 3 minutes undisturbed for char, then toss 2 minutes until cooked through (165°F/74°C). Transfer out.",
+                "Step 3: Blister peppers and onions. Add bell peppers and onion to the blazing hot skillet. Sear undisturbed 2 minutes, then toss 3 minutes until edges char and vegetables stay crisp-tender.",
+                "Step 4: Warm tortillas on a dry comal or wrapped in foil in a low oven.",
+                "Step 5: Return chicken to the skillet, splash with remaining lime juice and cilantro, and serve sizzling hot with warm tortillas and toppings."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "marinating",
+                  "searing",
+                  "stir-frying"
+                ]
+              },
+              "allergens": [
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3038,
+                "Water": 0.2231,
+                "Earth": 0.2562,
+                "Air": 0.2169
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 572,
+                "proteinG": 57,
+                "carbsG": 46,
+                "fatG": 18,
+                "fiberG": 7
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.82,
+                "Essence": 5.46,
+                "Matter": 4.51,
+                "Substance": 4.15
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1063,
+                "entropy": 0.3718,
+                "reactivity": 3.1015,
+                "gregsEnergy": -1.0468,
+                "kalchm": 63.4049,
+                "monica": 0.0813
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "beef flank steak",
+                    "shrimp"
+                  ]
+                },
+                {
+                  "originalIngredient": "flatbread",
+                  "substituteOptions": [
+                    "corn tortillas"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-dinner-all-red-chile-beef-enchiladas",
+              "name": "Red Chile Beef Enchiladas",
+              "description": "Corn tortillas dipped into velvety homemade chili-cumin-tomato red enchilada sauce, rolled tight around spiced ground beef and cheese, then baked bubbling beneath melted cheddar and fresh cilantro.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 6,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "ground beef",
+                  "notes": "85/15 chuck."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "12 standard 6-inch tortillas, warmed briefly so they roll cleanly."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "tomato sauce",
+                  "notes": "Simmered into rich red chile enchilada sauce."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "beef broth",
+                  "notes": "Thins sauce to silky pouring consistency."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "chili powder",
+                  "notes": "Classic warm red chile flavor."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Aromatic depth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Mexican oregano."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Diced, divided between filling and garnish."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Freshly grated, divided inside and bubbling on top."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For sauce and beef."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Simmer red enchilada sauce. Warm 1 tbsp oil in a saucepan, toast chili powder, half the cumin, oregano, and 1 clove garlic 30 seconds. Whisk in tomato sauce and beef broth; simmer 10 minutes until glossy.",
+                "Step 2: Cook beef filling. Heat remaining oil in a skillet over medium-high heat. Brown ground beef with most of the diced onion 7 minutes. Stir in remaining garlic, cumin, salt, and 1/3 cup red sauce.",
+                "Step 3: Preheat oven to 375°F (190°C) and coat the bottom of a 9x13-inch baking dish with 1/2 cup enchilada sauce.",
+                "Step 4: Dip and roll. Soften corn tortillas briefly in warm sauce, spoon generous beef filling and a pinch of cheese down the center, roll snugly, and arrange seam-side down in the dish.",
+                "Step 5: Bake until bubbling. Pour remaining red sauce over all rolled tortillas, scatter remaining cheddar across top, and bake 20 minutes until deeply bubbling and browned. Rest 5 minutes and top with cilantro and remaining onion."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course",
+                  "casserole"
+                ],
+                "cookingMethods": [
+                  "simmering",
+                  "sautéing",
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.3292,
+                "Water": 0.1792,
+                "Earth": 0.3108,
+                "Air": 0.1808
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 698,
+                "proteinG": 47,
+                "carbsG": 43,
+                "fatG": 38,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.09,
+                "Essence": 4.47,
+                "Matter": 5.12,
+                "Substance": 4.65
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0757,
+                "entropy": 0.3788,
+                "reactivity": 1.9836,
+                "gregsEnergy": -0.6757,
+                "kalchm": 0.0472,
+                "monica": -0.1115
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "ground beef",
+                  "substituteOptions": [
+                    "shredded chicken",
+                    "black beans"
+                  ]
+                },
+                {
+                  "originalIngredient": "cheddar cheese",
+                  "substituteOptions": [
+                    "oaxaca cheese",
+                    "monterey jack"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-dinner-all-carne-asada-tacos",
+              "name": "Carne Asada Tacos",
+              "description": "Citrus-marinated skirt/flank steak seared smoky and blistered over high heat, chopped finely and piled into charred warm corn tortillas with crisp diced white onion, cilantro, avocado, and lime.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 30,
+                "cookTimeMinutes": 10,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "beef",
+                  "notes": "Skirt steak or flank steak, patted dry."
+                },
+                {
+                  "amount": 4,
+                  "unit": "oz",
+                  "name": "orange",
+                  "notes": "Fresh orange juice (about 1/2 cup) tenderizes and caramelizes."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh lime juice plus wedges for serving."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Plus light brushing for skillet."
+                },
+                {
+                  "amount": 4,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Minced."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy warmth."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Balanced smoky edge."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Mexican oregano."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "12 small street-taco corn tortillas."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "white onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Finely chopped."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Sliced cleanly."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "For crusting the steak."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk citrus marinade. Combine orange juice, 2 tbsp lime juice, olive oil, minced garlic, cumin, chili powder, oregano, and salt.",
+                "Step 2: Marinate steak. Coat steak thoroughly and chill 30 minutes to 4 hours (avoid overnight so citrus never turns meat mushy).",
+                "Step 3: Sear smoky-charred. Pat steak surface dry, then sear on a blazing hot grill or cast-iron pan 3 to 4 minutes per side until dark crusted edges form and center reads 130°F (54°C) medium-rare.",
+                "Step 4: Rest 8 minutes so juices settle, then slice thinly against the grain and chop into tender street-taco dice.",
+                "Step 5: Char corn tortillas briefly on a dry griddle. Fill with warm carne asada, diced white onion, cilantro, avocado slices, and fresh lime wedges."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "marinating",
+                  "grilling",
+                  "searing"
+                ]
+              },
+              "allergens": [],
+              "elementalProperties": {
+                "Fire": 0.3269,
+                "Water": 0.2077,
+                "Earth": 0.2715,
+                "Air": 0.1939
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Sun",
+                  "Mars"
+                ],
+                "signs": [
+                  "Aries",
+                  "Leo"
+                ],
+                "lunarPhases": [
+                  "Full Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 850,
+                "proteinG": 54,
+                "carbsG": 57,
+                "fatG": 45,
+                "fiberG": 7
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.67,
+                "Essence": 5.05,
+                "Matter": 5.27,
+                "Substance": 4.9
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0868,
+                "entropy": 0.3941,
+                "reactivity": 2.3287,
+                "gregsEnergy": -0.831,
+                "kalchm": 0.31,
+                "monica": -0.3047
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "beef",
+                  "substituteOptions": [
+                    "sirloin steak",
+                    "portobello mushrooms"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-dinner-all-pork-carnitas-tacos",
+              "name": "Pork Carnitas Tacos",
+              "description": "Crispy-edged, juicy Michoacán-style slow-braised pork shoulder infused with fresh orange, lime, garlic, oregano, and cumin, broiled golden and piled into warm corn tortillas with white onion, cilantro, and salsa verde.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 180,
+                "baseServingSize": 6,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 2.5,
+                  "unit": "lbs",
+                  "name": "pork",
+                  "notes": "Boneless pork shoulder cut into 2-inch cubes."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "orange",
+                  "notes": "Juice of 1 large orange (about 3/4 cup) plus peel strips for braising."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh lime juice, divided between braise and serving."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Quartered for the braising pot."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Smashed."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Earthy warmth."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "oregano",
+                  "notes": "Mexican oregano preferred."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "chicken broth",
+                  "notes": "Helps braise the pork gently."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "Or traditional pork lard for crisping."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "12 small street-taco corn tortillas."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "white onion",
+                  "notes": "Finely diced for garnish."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh chopped garnish."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "salsa verde",
+                  "notes": "Bright roasted tomatillo salsa."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Even seasoning."
+                }
+              ],
+              "instructions": [
+                "Step 1: Season and braise. Toss pork cubes with salt, cumin, oregano, and olive oil in a Dutch oven. Add quartered onion, smashed garlic, orange juice, half the lime juice, and chicken broth.",
+                "Step 2: Slow-cook tender. Cover tightly and simmer over low heat (or 300°F/150°C oven) for 2.5 hours until pork pulls apart effortlessly with forks.",
+                "Step 3: Reduce juices. Uncover, lift pork into a bowl, shred into generous chunks, and simmer braising liquid 10 minutes until syrupy.",
+                "Step 4: Broil crisp edges. Spread shredded pork on a foil-lined sheet pan, drizzle with reduced citrus juices, and broil 5 to 7 minutes until darkly golden and crackling crisp at the tips.",
+                "Step 5: Assemble tacos. Char corn tortillas briefly on a dry griddle. Pile high with crispy carnitas, diced white onion, cilantro, salsa verde, and remaining fresh lime wedges."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "braising",
+                  "slow-cooking",
+                  "broiling"
+                ]
+              },
+              "allergens": [],
+              "elementalProperties": {
+                "Fire": 0.2643,
+                "Water": 0.2607,
+                "Earth": 0.295,
+                "Air": 0.18
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 744,
+                "proteinG": 60,
+                "carbsG": 46,
+                "fatG": 35,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 4.97,
+                "Essence": 5.63,
+                "Matter": 5.99,
+                "Substance": 5.46
+              },
+              "thermodynamicProperties": {
+                "heat": 0.078,
+                "entropy": 0.3684,
+                "reactivity": 2.1868,
+                "gregsEnergy": -0.7276,
+                "kalchm": 0.101,
+                "monica": -0.1451
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "olive oil",
+                  "substituteOptions": [
+                    "pork lard"
+                  ]
+                },
+                {
+                  "originalIngredient": "salsa verde",
+                  "substituteOptions": [
+                    "pico de gallo",
+                    "pickled red onions"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-dinner-all-baja-fish-tacos",
+              "name": "Baja Fish Tacos",
+              "description": "Ensenada coastal classic featuring crisp golden battered white cod tucked into warm corn tortillas beneath crunchy lime-dressed cabbage slaw, cool crema, fresh cilantro, and sliced avocado.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 15,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "cod",
+                  "notes": "Firm white fish cut into 1-inch wide strips and patted dry."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "Batter base."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cornstarch",
+                  "notes": "Adds light shattering crunch."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "baking powder",
+                  "notes": "Puffs the golden coating."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "water",
+                  "notes": "Ice-cold sparkling water (or cold lager beer)."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Seasons batter."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "cabbage",
+                  "notes": "Thinly shredded green cabbage for crunch."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "sour cream",
+                  "notes": "Stirred with lime juice for quick crema."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "mayonnaise",
+                  "notes": "Rounds out the taco crema."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Divided between crema, slaw, and serving."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "corn tortillas",
+                  "notes": "8 warm corn tortillas."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh leaves."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "vegetable oil",
+                  "notes": "For shallow-frying fish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Make lime crema and slaw. Whisk sour cream, mayonnaise, 1.5 tbsp lime juice, and a pinch of salt. Toss shredded cabbage with remaining lime juice and half the cilantro.",
+                "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold water (or lager) just before frying until barely smooth.",
+                "Step 3: Fry fish strips crisp. Heat oil to 360°F (182°C). Dip seasoned cod strips into batter and fry in batches 3 to 4 minutes until puffed, deeply golden, and flaky inside (145°F/63°C). Drain on a rack.",
+                "Step 4: Warm corn tortillas cleanly on a hot dry skillet.",
+                "Step 5: Assemble tacos with crunchy lime cabbage, golden fish, avocado slices, a drizzle of crema, and fresh cilantro leaves. Serve immediately with extra lime."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "seafood"
+                ],
+                "cookingMethods": [
+                  "deep-frying"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "wheat",
+                "dairy",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.18,
+                "Water": 0.3329,
+                "Earth": 0.2736,
+                "Air": 0.2135
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 729,
+                "proteinG": 37,
+                "carbsG": 75,
+                "fatG": 32,
+                "fiberG": 9
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.31,
+                "Essence": 4.55,
+                "Matter": 4.41,
+                "Substance": 4.11
+              },
+              "thermodynamicProperties": {
+                "heat": 0.057,
+                "entropy": 0.3051,
+                "reactivity": 2.2219,
+                "gregsEnergy": -0.621,
+                "kalchm": 0.2237,
+                "monica": -0.1867
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cod",
+                  "substituteOptions": [
+                    "mahi mahi",
+                    "halibut",
+                    "tilapia"
+                  ]
+                },
+                {
+                  "originalIngredient": "water",
+                  "substituteOptions": [
+                    "cold pale lager beer"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "mexican-dinner-all-chicken-burrito",
+              "name": "Chicken Burrito",
+              "description": "Hearty Mission-style griddled tortilla packed with smoky lime-cumin chicken, fluffy seasoned jasmine rice, black beans, sweet corn, melted cheddar-Oaxaca cheese, avocado, and salsa verde.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 20,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs, diced into bite-sized pieces."
+                },
+                {
+                  "amount": 8,
+                  "unit": "oz",
+                  "name": "flatbread",
+                  "notes": "4 extra-large 12-inch flour burrito tortillas."
+                },
+                {
+                  "amount": 2,
+                  "unit": "cups",
+                  "name": "jasmine rice",
+                  "notes": "Cooked warm and tossed with lime juice and cilantro."
+                },
+                {
+                  "amount": 1.25,
+                  "unit": "cups",
+                  "name": "black beans",
+                  "notes": "Warm, drained, and seasoned with cumin."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "sweet corn",
+                  "notes": "Warm kernels."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "cheddar cheese",
+                  "notes": "Freshly grated."
+                },
+                {
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "avocado",
+                  "notes": "Sliced or mashed with lime."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "salsa verde",
+                  "notes": "Tangy tomatillo salsa."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "sour cream",
+                  "notes": "Creamy cool contrast."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Chopped fresh leaves."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh juice."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "chili powder",
+                  "notes": "Seasons chicken."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "ground cumin",
+                  "notes": "Warm seasoning."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "olive oil",
+                  "notes": "For searing chicken."
+                }
+              ],
+              "instructions": [
+                "Step 1: Cook spiced chicken. Toss diced chicken with chili powder, 1 tsp cumin, salt, and half the lime juice. Sear in olive oil over medium-high heat 6 to 7 minutes until browned and cooked through (165°F/74°C).",
+                "Step 2: Season rice and beans. Fold remaining lime juice and half the cilantro into warm rice. Warm black beans with remaining cumin and corn.",
+                "Step 3: Soften tortillas briefly on a warm skillet so they roll tightly without splitting.",
+                "Step 4: Build burritos. Layer cheese, cilantro-lime rice, seasoned black beans, corn, smoky chicken, avocado, sour cream, and salsa verde across the lower center.",
+                "Step 5: Fold sides inward, roll tightly away from you, and sear seam-side down in a hot dry skillet 60 seconds per side until crisp and golden. Cut diagonally and serve hot."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2107,
+                "Water": 0.2679,
+                "Earth": 0.32,
+                "Air": 0.2014
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 1273,
+                "proteinG": 77,
+                "carbsG": 163,
+                "fatG": 36,
+                "fiberG": 15
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.64,
+                "Essence": 5.07,
+                "Matter": 5.8,
+                "Substance": 5.48
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0453,
+                "entropy": 0.3303,
+                "reactivity": 1.846,
+                "gregsEnergy": -0.5645,
+                "kalchm": 0.0014,
+                "monica": -0.0464
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken",
+                  "substituteOptions": [
+                    "carne asada",
+                    "pork carnitas"
+                  ]
+                },
+                {
+                  "originalIngredient": "black beans",
+                  "substituteOptions": [
+                    "pinto beans"
+                  ]
+                }
+              ]
             }
         ],
       winter: [
@@ -2990,7 +4882,153 @@ export const mexican = {
           thermodynamicProperties: {"heat":0.127,"entropy":0.3459,"reactivity":1.426,"gregsEnergy":-0.3664,"kalchm":1.0,"monica":0.4376},
           "substitutions": []
         },
-      ],
+            {
+              "id": "mexican-dessert-all-tres-leches-cake",
+              "name": "Tres Leches Cake",
+              "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, whole milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
+              "details": {
+                "cuisine": "Mexican",
+                "prepTimeMinutes": 25,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 8,
+                "spiceLevel": "None",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "all-purpose flour",
+                  "notes": "Sifted for delicate sponge."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "baking powder",
+                  "notes": "Gives open airy crumb to absorb milk."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "kosher salt",
+                  "notes": "Balances sweetness."
+                },
+                {
+                  "amount": 5,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Separated into yolks and whites (whip whites stiff)."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "granulated sugar",
+                  "notes": "Divided between sponge batter, milk soak, and whipped cream."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "whole milk",
+                  "notes": "For sponge batter, plus 1/2 cup more in the milk soak."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "evaporated milk",
+                  "notes": "Provides rich caramelized dairy depth in the soak."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "heavy cream",
+                  "notes": "1/2 cup in milk soak; 1 cup whipped for topping."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tsp",
+                  "name": "vanilla extract",
+                  "notes": "Divided between cake, milk soak, and whipped topping."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "tsp",
+                  "name": "ground cinnamon",
+                  "notes": "Light dusting right before serving."
+                }
+              ],
+              "instructions": [
+                "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
+                "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+                "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
+                "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
+                "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+                "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dessert"
+                ],
+                "cookingMethods": [
+                  "baking"
+                ]
+              },
+              "allergens": [
+                "wheat",
+                "egg",
+                "dairy"
+              ],
+              "elementalProperties": {
+                "Fire": 0.204,
+                "Water": 0.279,
+                "Earth": 0.358,
+                "Air": 0.159
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Saturn",
+                  "Mercury"
+                ],
+                "signs": [
+                  "Virgo",
+                  "Capricorn"
+                ],
+                "lunarPhases": [
+                  "New Moon"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 398,
+                "proteinG": 9,
+                "carbsG": 42,
+                "fatG": 22,
+                "fiberG": 1
+              },
+              "alchemicalProperties": {
+                "Spirit": 2.23,
+                "Essence": 3.65,
+                "Matter": 4.52,
+                "Substance": 4.46
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0278,
+                "entropy": 0.3214,
+                "reactivity": 1.6109,
+                "gregsEnergy": -0.49,
+                "kalchm": 0.0009,
+                "monica": -0.0436
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "evaporated milk",
+                  "substituteOptions": [
+                    "sweetened condensed milk blended with whole milk"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Paletas",

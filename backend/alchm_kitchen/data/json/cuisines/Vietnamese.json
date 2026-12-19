@@ -1,10 +1,10 @@
 {
   "name": "Vietnamese",
   "elementalProperties": {
-    "Fire": 0.272,
-    "Water": 0.3366,
-    "Earth": 0.2537,
-    "Air": 0.1378
+    "Fire": 0.2705,
+    "Water": 0.3338,
+    "Earth": 0.2535,
+    "Air": 0.1423
   },
   "description": "Fresh, light flavors with an emphasis on herbs and clear broths.",
   "imageUrl": "/images/cuisines/vietnamese.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 41
+    "recipes": 43
   }
 }

@@ -6,6 +6,7 @@
  */
 import { getServerRecipes } from "@/actions/recipes";
 import type { Recipe } from "@/types/recipe";
+import { generateTransliteratedRecipeId } from "@/utils/recipe/recipeStandardization";
 
 /** The identity index's exact-name key: lowercase, punctuation runs collapsed. */
 function exactName(name: string): string {
@@ -48,5 +49,14 @@ describe("static recipe ids", () => {
       .filter((group) => new Set(group.map(ingredientList)).size < group.length)
       .map((group) => group.map((r) => `${r.id}: ${r.name}`));
     expect(duplicates).toEqual([]);
+  });
+
+  it("transliterates diacritics in new canonical IDs without mutating legacy IDs", async () => {
+    expect(
+      generateTransliteratedRecipeId("Chicken Pho (Phở Gà)", "Vietnamese", "lunch", "all"),
+    ).toBe("vietnamese-lunch-all-chicken-pho-pho-ga");
+    const byId = new Map((await getServerRecipes()).map((r) => [r.id, r]));
+    expect(byId.get("vietnamese-lunch-all-chicken-pho-pho-ga")?.name).toBe("Chicken Pho (Phở Gà)");
+    expect(byId.get("vietnamese-breakfast-all-bnh-m-p-la")?.name).toBe("Bánh Mì Ốp La");
   });
 });

@@ -1,10 +1,10 @@
 {
   "name": "French",
   "elementalProperties": {
-    "Fire": 0.1864,
-    "Water": 0.3171,
-    "Earth": 0.3321,
-    "Air": 0.1643
+    "Fire": 0.1938,
+    "Water": 0.3068,
+    "Earth": 0.3315,
+    "Air": 0.1678
   },
   "description": "Classical techniques and a focus on high-quality ingredients and sauces.",
   "imageUrl": "/images/cuisines/french.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 35
+    "recipes": 40
   }
 }

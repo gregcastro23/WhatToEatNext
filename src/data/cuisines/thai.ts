@@ -399,7 +399,346 @@ export const thai: Cuisine = {
           substitutions: [{"originalIngredient":"glass noodles","substituteOptions":["rice vermicelli","shirataki noodles (low-carb)"]},{"originalIngredient":"dried shrimp","substituteOptions":["1 tbsp fish sauce plus toasted sesame seeds","nori flakes for umami (vegetarian)"]}],
             nutritionPerServing: {"calories":61,"proteinG":9,"carbsG":3,"fatG":2,"fiberG":1,"sodiumMg":89,"sugarG":2,"vitamins":["Thiamin","Vitamin B6","Niacin","Vitamin B12","Riboflavin","Vitamin C","Vitamin K","Vitamin A","Folate"],"minerals":["Selenium","Zinc","Phosphorus","Iron","Potassium","Manganese"]}
         },
-      ],
+            {
+              "id": "thai-lunch-all-thai-chicken-fried-rice-khao-pad-gai",
+              "name": "Thai Chicken Fried Rice (Khao Pad Gai)",
+              "description": "Fragrant, brighter-than-Chinese Thai wok fried rice featuring chilled jasmine rice kissed with fish sauce, light soy, sweet onion, tender chicken, silky egg, cucumber ribbons, scallions, and bright lime.",
+              "details": {
+                "cuisine": "Thai",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 4,
+                  "unit": "cups",
+                  "name": "jasmine rice",
+                  "notes": "Day-old chilled jasmine rice, grains separated."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "chicken breast",
+                  "notes": "Thinly sliced across the grain."
+                },
+                {
+                  "amount": 3,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Lightly beaten."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "yellow onion",
+                  "notes": "Finely diced."
+                },
+                {
+                  "amount": 3,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Finely minced."
+                },
+                {
+                  "amount": 0.5,
+                  "unit": "cup",
+                  "name": "scallions",
+                  "notes": "Thinly sliced, greens saved for finish."
+                },
+                {
+                  "amount": 6,
+                  "unit": "oz",
+                  "name": "roma tomatoes",
+                  "notes": "Seeded wedges folded in briefly at the end."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Authentic Thai savory signature."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "soy sauce",
+                  "notes": "Golden color and depth."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tsp",
+                  "name": "granulated sugar",
+                  "notes": "Balances salty fish sauce."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Squeezed generously at the table."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "High-heat wok oil."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "tsp",
+                  "name": "white pepper",
+                  "notes": "Fragrant heat."
+                }
+              ],
+              "instructions": [
+                "Step 1: Sear chicken. Heat 1.5 tbsp oil in a hot wok over high heat. Stir-fry garlic and sliced chicken 3 minutes until cooked through.",
+                "Step 2: Scramble egg on the side. Push chicken up the wok wall, add 1 tbsp oil, crack in beaten eggs, and scramble lightly into soft ribbons.",
+                "Step 3: Add rice and aromatics. Toss in chilled jasmine rice, diced onion, and scallion whites. Stir-fry briskly over high heat 3 minutes until grains dance separately.",
+                "Step 4: Season cleanly. Drizzle fish sauce, soy sauce, sugar, and white pepper around the wok rim; toss vigorously 90 seconds until lightly smoky and uniform.",
+                "Step 5: Fold in tomato wedges and scallion greens for 20 seconds just to warm. Plate immediately with cilantro, cucumber slices, and fresh lime wedges."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "stir-frying"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "soy",
+                "wheat",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2486,
+                "Water": 0.3014,
+                "Earth": 0.2571,
+                "Air": 0.1929
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 1150,
+                "proteinG": 50,
+                "carbsG": 198,
+                "fatG": 17,
+                "fiberG": 4
+              },
+              "alchemicalProperties": {
+                "Spirit": 5.18,
+                "Essence": 5.83,
+                "Matter": 4.73,
+                "Substance": 4.63
+              },
+              "thermodynamicProperties": {
+                "heat": 0.1058,
+                "entropy": 0.3913,
+                "reactivity": 3.315,
+                "gregsEnergy": -1.1912,
+                "kalchm": 77.686,
+                "monica": 0.0826
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken breast",
+                  "substituteOptions": [
+                    "shrimp",
+                    "pork"
+                  ]
+                },
+                {
+                  "originalIngredient": "fish sauce",
+                  "substituteOptions": [
+                    "additional soy sauce"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "thai-lunch-all-thai-fish-cakes-tod-mun-pla",
+              "name": "Thai Fish Cakes (Tod Mun Pla)",
+              "description": "Bouncy, aromatic Thai street-food patties blending firm white fish paste with red curry paste, crisp finely sliced green beans, lemongrass, fish sauce, lime, and cilantro, pan-fried golden.",
+              "details": {
+                "cuisine": "Thai",
+                "prepTimeMinutes": 20,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Medium",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.25,
+                  "unit": "lbs",
+                  "name": "cod",
+                  "notes": "Firm cold white fish fillets, patted bone dry and cubed."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "red curry paste",
+                  "notes": "Classic vibrant aromatic base."
+                },
+                {
+                  "amount": 1,
+                  "unit": "large",
+                  "name": "egg",
+                  "notes": "Binds the bouncy fish paste."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Deep savory seasoning."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "cornstarch",
+                  "notes": "Delivers snappy springy bite."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "brown sugar",
+                  "notes": "Balances salty and spicy paste."
+                },
+                {
+                  "amount": 0.75,
+                  "unit": "cup",
+                  "name": "green beans",
+                  "notes": "Paper-thin crosswise rounds for signature crisp crunch."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "lemongrass",
+                  "notes": "Very finely minced tender inner stalk."
+                },
+                {
+                  "amount": 0.33,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Finely chopped stems and leaves."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh zest and juice."
+                },
+                {
+                  "amount": 3,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "For golden pan-frying."
+                }
+              ],
+              "instructions": [
+                "Step 1: Pulse fish paste. In a food processor blend cold cod, red curry paste, egg, fish sauce, cornstarch, brown sugar, lemongrass, and lime zest until completely smooth, glossy, and sticky (about 60 seconds).",
+                "Step 2: Fold crunchy mix-ins. Transfer paste to a bowl and fold in thinly sliced green beans and chopped cilantro vigorously by hand or spatula so the mixture becomes resilient and bouncy.",
+                "Step 3: Shape neat patties. With lightly oiled hands, flatten 12 small 1/2-inch thick patties.",
+                "Step 4: Fry golden. Heat vegetable oil in a skillet over medium-high heat. Fry fish cakes in batches 2 to 3 minutes per side until puffed, deeply amber, and springy to the touch (145°F/63°C internal). Drain on paper towels.",
+                "Step 5: Serve warm with lime wedges and sweet chili cucumber dipping sauce."
+              ],
+              "classifications": {
+                "mealType": [
+                  "lunch",
+                  "appetizer",
+                  "snack"
+                ],
+                "cookingMethods": [
+                  "pan-frying"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "egg"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2118,
+                "Water": 0.3382,
+                "Earth": 0.2364,
+                "Air": 0.2136
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 291,
+                "proteinG": 29,
+                "carbsG": 15,
+                "fatG": 13,
+                "fiberG": 2
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.4,
+                "Essence": 4.11,
+                "Matter": 3.24,
+                "Substance": 3.26
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0893,
+                "entropy": 0.3548,
+                "reactivity": 3.2506,
+                "gregsEnergy": -1.0638,
+                "kalchm": 10.0615,
+                "monica": 0.1418
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "cod",
+                  "substituteOptions": [
+                    "tilapia",
+                    "snapper",
+                    "shrimp"
+                  ]
+                },
+                {
+                  "originalIngredient": "green beans",
+                  "substituteOptions": [
+                    "yardlong beans"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Som Tam Thai",
@@ -2554,7 +2893,363 @@ export const thai: Cuisine = {
           ],
             nutritionPerServing: {"calories":602,"proteinG":57,"carbsG":17,"fatG":33,"fiberG":3,"sodiumMg":157,"sugarG":10,"vitamins":["Vitamin B12","Vitamin B6","Niacin","Riboflavin","Thiamin","Vitamin C","Vitamin B1","Vitamin B3","Folate"],"minerals":["Zinc","Iron","Phosphorus","Selenium","Magnesium","Manganese","Calcium","Potassium"]}
         },
-      ],
+            {
+              "id": "thai-dinner-all-drunken-noodles-pad-kee-mao",
+              "name": "Drunken Noodles (Pad Kee Mao)",
+              "description": "Fiery, smoky Thai street-food favorite tossing wide chewy rice noodles with savory minced chicken, garlic, jalapeño/chili heat, sweet bell pepper, glossy dark-soy oyster sauce, and wilted fragrant basil.",
+              "details": {
+                "cuisine": "Thai",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 12,
+                "baseServingSize": 4,
+                "spiceLevel": "Hot",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "thick rice noodles",
+                  "notes": "Wide fresh sen yai flat rice noodles, gently loosened."
+                },
+                {
+                  "amount": 1,
+                  "unit": "lb",
+                  "name": "chicken",
+                  "notes": "Boneless chicken thighs, thinly sliced or coarsely minced."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "cups",
+                  "name": "basil",
+                  "notes": "Packed fresh Thai holy basil or sweet basil leaves."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "red bell pepper",
+                  "notes": "Thinly sliced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "oz",
+                  "name": "jalapeno",
+                  "notes": "Sliced, or 3 Thai bird's eye chilies pounded with garlic."
+                },
+                {
+                  "amount": 5,
+                  "unit": "cloves",
+                  "name": "garlic",
+                  "notes": "Coarsely smashed and minced."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "oyster sauce",
+                  "notes": "Rich caramelized backbone."
+                },
+                {
+                  "amount": 1.5,
+                  "unit": "tbsp",
+                  "name": "soy sauce",
+                  "notes": "Balanced savory salt."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "dark soy sauce",
+                  "notes": "Classic deep amber noodle gloss."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Unmistakable Thai umami."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "brown sugar",
+                  "notes": "Caramelizes in the blistering wok."
+                },
+                {
+                  "amount": 2.5,
+                  "unit": "tbsp",
+                  "name": "vegetable oil",
+                  "notes": "High-heat neutral oil."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Fresh squeeze at serving."
+                }
+              ],
+              "instructions": [
+                "Step 1: Whisk sauce. Combine oyster sauce, soy sauce, dark soy sauce, fish sauce, and brown sugar in a small bowl.",
+                "Step 2: Sear garlic and chili. Heat vegetable oil in a wok over high heat. Fry garlic and jalapeño/chilies 30 seconds until intensely aromatic.",
+                "Step 3: Cook chicken hard. Add sliced chicken and stir-fry 3 to 4 minutes until browned at the edges and nearly cooked through.",
+                "Step 4: Toss bell pepper and noodles. Add red bell pepper for 1 minute, then pile in wide flat rice noodles and drizzle the sauce over. Lift and toss over roaring heat 2 minutes until noodles lightly blister and turn glossy mahogany.",
+                "Step 5: Kill heat and fold in packed fresh basil leaves until just wilted from residual steam. Serve hot with fresh lime wedges."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "lunch",
+                  "noodles"
+                ],
+                "cookingMethods": [
+                  "stir-frying",
+                  "searing"
+                ]
+              },
+              "allergens": [
+                "fish",
+                "shellfish",
+                "soy",
+                "wheat"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2515,
+                "Water": 0.2862,
+                "Earth": 0.2792,
+                "Air": 0.1831
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 686,
+                "proteinG": 41,
+                "carbsG": 95,
+                "fatG": 13,
+                "fiberG": 5
+              },
+              "alchemicalProperties": {
+                "Spirit": 3.7,
+                "Essence": 4.53,
+                "Matter": 4.34,
+                "Substance": 4.12
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0729,
+                "entropy": 0.3455,
+                "reactivity": 2.4073,
+                "gregsEnergy": -0.7589,
+                "kalchm": 0.5948,
+                "monica": -0.6069
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "chicken",
+                  "substituteOptions": [
+                    "pork",
+                    "shrimp",
+                    "firm tofu"
+                  ]
+                },
+                {
+                  "originalIngredient": "fish sauce",
+                  "substituteOptions": [
+                    "extra soy sauce"
+                  ]
+                }
+              ]
+            },
+            {
+              "id": "thai-dinner-all-thai-yellow-curry-chicken",
+              "name": "Thai Yellow Curry Chicken",
+              "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and red curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
+              "details": {
+                "cuisine": "Thai",
+                "prepTimeMinutes": 15,
+                "cookTimeMinutes": 30,
+                "baseServingSize": 4,
+                "spiceLevel": "Mild",
+                "season": [
+                  "all"
+                ]
+              },
+              "ingredients": [
+                {
+                  "amount": 1.5,
+                  "unit": "lbs",
+                  "name": "chicken",
+                  "notes": "Boneless skinless chicken thighs, cut into 1.5-inch pieces."
+                },
+                {
+                  "amount": 14,
+                  "unit": "oz",
+                  "name": "coconut milk",
+                  "notes": "Full-fat coconut milk; scoop thick cream from the top to fry the aromatics."
+                },
+                {
+                  "amount": 12,
+                  "unit": "oz",
+                  "name": "yukon gold potatoes",
+                  "notes": "Peeled and cubed."
+                },
+                {
+                  "amount": 1,
+                  "unit": "medium",
+                  "name": "yellow onion",
+                  "notes": "Cut into thick wedges."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "carrots",
+                  "notes": "Sliced diagonally into 1/2-inch rounds."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "red curry paste",
+                  "notes": "Blended with turmeric and curry powder for classic Thai yellow profile."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "curry powder",
+                  "notes": "Signature warm golden fragrance."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tsp",
+                  "name": "ground turmeric",
+                  "notes": "Vibrant sunshine hue."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lemongrass",
+                  "notes": "Tender inner stalk, finely minced."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "fresh ginger",
+                  "notes": "Grated."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "fish sauce",
+                  "notes": "Savory balance."
+                },
+                {
+                  "amount": 1,
+                  "unit": "tbsp",
+                  "name": "brown sugar",
+                  "notes": "Rounds out citrus and spice."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "chicken broth",
+                  "notes": "Balances rich coconut cream."
+                },
+                {
+                  "amount": 2,
+                  "unit": "tbsp",
+                  "name": "lime",
+                  "notes": "Bright finish."
+                },
+                {
+                  "amount": 0.25,
+                  "unit": "cup",
+                  "name": "cilantro",
+                  "notes": "Fresh garnish."
+                }
+              ],
+              "instructions": [
+                "Step 1: Fry the curry cream. Spoon the thick coconut cream off the top of the can into a large pot over medium-high heat; bubble 3 minutes until oil separates slightly.",
+                "Step 2: Bloom aromatics. Stir in red curry paste, curry powder, turmeric, minced lemongrass, and grated ginger; fry 2 minutes until intensely fragrant and bright gold.",
+                "Step 3: Coat chicken and simmer. Add chicken pieces and toss 2 minutes. Pour in remaining coconut milk, chicken broth, potatoes, carrots, and onion wedges.",
+                "Step 4: Simmer until plush. Cover partially and simmer gently 18 to 20 minutes until potatoes are fork-tender and chicken reaches 170°F (77°C).",
+                "Step 5: Season with fish sauce, brown sugar, and bright lime juice off heat. Serve steaming over jasmine rice topped with fresh cilantro."
+              ],
+              "classifications": {
+                "mealType": [
+                  "dinner",
+                  "main course"
+                ],
+                "cookingMethods": [
+                  "sautéing",
+                  "simmering"
+                ]
+              },
+              "allergens": [
+                "fish"
+              ],
+              "elementalProperties": {
+                "Fire": 0.2553,
+                "Water": 0.2813,
+                "Earth": 0.2587,
+                "Air": 0.2047
+              },
+              "astrologicalAffinities": {
+                "planets": [
+                  "Moon",
+                  "Neptune"
+                ],
+                "signs": [
+                  "Cancer",
+                  "Pisces"
+                ],
+                "lunarPhases": [
+                  "First Quarter"
+                ]
+              },
+              "nutritionPerServing": {
+                "calories": 656,
+                "proteinG": 57,
+                "carbsG": 41,
+                "fatG": 31,
+                "fiberG": 7
+              },
+              "alchemicalProperties": {
+                "Spirit": 5.04,
+                "Essence": 5.41,
+                "Matter": 5.29,
+                "Substance": 5.07
+              },
+              "thermodynamicProperties": {
+                "heat": 0.0934,
+                "entropy": 0.4054,
+                "reactivity": 2.6166,
+                "gregsEnergy": -0.9673,
+                "kalchm": 1.2746,
+                "monica": 1.5236
+              },
+              "substitutions": [
+                {
+                  "originalIngredient": "red curry paste",
+                  "substituteOptions": [
+                    "thai yellow curry paste"
+                  ]
+                },
+                {
+                  "originalIngredient": "fish sauce",
+                  "substituteOptions": [
+                    "soy sauce"
+                  ]
+                }
+              ]
+            }
+        ],
       summer: [
         {
           name: "Nam Kang Sai",

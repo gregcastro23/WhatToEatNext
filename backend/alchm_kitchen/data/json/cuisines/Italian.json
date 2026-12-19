@@ -1,10 +1,10 @@
 {
   "name": "Italian",
   "elementalProperties": {
-    "Fire": 0.202,
-    "Water": 0.3259,
-    "Earth": 0.3171,
-    "Air": 0.155
+    "Fire": 0.2161,
+    "Water": 0.3048,
+    "Earth": 0.3179,
+    "Air": 0.1613
   },
   "description": "Regional specialties with a focus on fresh pasta, tomatoes, and olive oil.",
   "imageUrl": "/images/cuisines/italian.webp",
@@ -50,6 +50,6 @@
   "astrologicalInfluences": [],
   "elementalProfileBasis": {
     "method": "recipe-mean",
-    "recipes": 37
+    "recipes": 53
   }
 }

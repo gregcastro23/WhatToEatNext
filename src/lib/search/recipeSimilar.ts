@@ -24,6 +24,8 @@ const PANTRY_STAPLES: ReadonlySet<string> = new Set([
   "salt", "sea salt", "kosher salt", "water", "olive oil", "vegetable oil", "coconut oil", "black pepper", "pepper",
   "sugar", "granulated sugar", "flour", "all-purpose flour", "butter", "unsalted butter",
 ]);
+/** Aromatics explicitly excluded from staple pruning (see doc comment above). */
+const KEPT_AROMATICS: ReadonlySet<string> = new Set(["garlic", "onion", "yellow onion"]);
 export const MIN_SHARED = 3;
 /** Below this cosine the shared ingredients stop reading as the same kind of dish. */
 export const MIN_SCORE = 0.22;
@@ -59,6 +61,7 @@ function vectorOf(weights: ReadonlyMap<string, number>): Vector {
 
 function isStaple(index: SearchIndex, key: string, uses: number): boolean {
   const name = index.ingredients.get(key)?.name.toLowerCase() ?? key;
+  if (KEPT_AROMATICS.has(name)) return false;
   return PANTRY_STAPLES.has(name) || uses / Math.max(index.recipes.size, 1) > STAPLE_SHARE;
 }
 
