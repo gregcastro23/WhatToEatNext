@@ -80,6 +80,9 @@ const LIQUID_SAUCE_KEYS: ReadonlySet<string> = new Set([
   "white_miso",
   "red_curry_paste",
   "green_curry_paste",
+  "thai_yellow_curry_paste",
+  "enchilada_sauce",
+  "sweetened_condensed_milk",
   "tahini",
   "tomato_paste",
 ]);
@@ -134,6 +137,7 @@ export const THICKENER_KEYS: ReadonlySet<string> = new Set([
   "tapioca_starch",
   "arrowroot_powder",
   "xanthan_gum",
+  "gelatin",
   "baking_powder",
   "baking_soda",
 ]);
@@ -210,7 +214,18 @@ export function defaultGramsForIngredient(key: string, role: CulinaryRole): numb
   if (key === "scallion") return 20;
   if (key === "red_pepper_flakes") return 2;
   if (key === "soy_sauce" || key === "tamari" || key === "sesame_oil") return 15;
-  if (key === "spaghetti" || key === "rice" || key === "white_rice") return 110;
+  if (
+    key === "spaghetti" ||
+    key === "penne" ||
+    key === "fettuccine" ||
+    key === "ziti" ||
+    key === "linguine" ||
+    key === "jumbo_pasta_shells" ||
+    key === "rice" ||
+    key === "white_rice"
+  ) {
+    return 110;
+  }
   if (key === "chicken_broth" || key === "chicken_stock" || key === "vegetable_broth") return 180;
   return DEFAULT_GRAMS_BY_ROLE[role];
 }

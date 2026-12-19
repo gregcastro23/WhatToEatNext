@@ -205,6 +205,15 @@ describe("Guided Pan Simulator Engine (real 1,213-recipe corpus)", () => {
     const names = ev.forks.map((f) => f.name);
     expect(names.some((n) => /aglio e olio/i.test(n))).toBe(true);
     expect(names.some((n) => /shrimp scampi|arrabbiata|chicken piccata|vongole|ratatouille/i.test(n))).toBe(true);
+    const arrabbiata = ev.forks.find((f) => f.recipeId === "italian-dinner-all-penne-allarrabbiata");
+    if (arrabbiata) {
+      expect(arrabbiata.bridgeIngredients.map((b) => b.ingredientId)).toContain("penne");
+      expect(arrabbiata.bridgeIngredients.map((b) => b.name)).toContain("Penne");
+      expect(arrabbiata.bridgeIngredients.map((b) => b.ingredientId)).not.toContain("macaroni");
+    }
+    const penneRec = recipeById.get("italian-dinner-all-penne-allarrabbiata");
+    expect(penneRec?.coreIngredientIds).toContain("penne");
+    expect(penneRec?.coreIngredientIds).not.toContain("macaroni");
   });
 
   it("prioritizes complete pan-deglazed dishes over standalone Almond Sauce on Pan-Sear", () => {
@@ -215,9 +224,12 @@ describe("Guided Pan Simulator Engine (real 1,213-recipe corpus)", () => {
     expect(entreeHits.length).toBeGreaterThanOrEqual(2);
   });
 
-  it("preserves classic roux sauces for Simmer + Unsalted Butter + All-Purpose Flour", () => {
+  it("preserves classic roux sauces and excludes dry-oven pastries for Simmer + Unsalted Butter + All-Purpose Flour", () => {
     const ev = evaluatePanSimulation(corpus, panWith("simmering", ["unsalted_butter", "all_purpose_flour"]));
     const names = ev.forks.map((f) => f.name);
     expect(names.some((n) => /velout[eé]|b[eé]chamel|mornay/i.test(n))).toBe(true);
+    for (const name of names) {
+      expect(name).not.toMatch(/shortbread|cookies?|challah|waffles?|flaky biscuits?|cr[eê]pes?/i);
+    }
   });
 });

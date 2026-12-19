@@ -380,7 +380,7 @@ export const mexican = {
                 {
                   "amount": 8,
                   "unit": "oz",
-                  "name": "flatbread",
+                  "name": "flour tortillas",
                   "notes": "4 large 10-inch flour burrito tortillas, warmed."
                 },
                 {
@@ -426,9 +426,9 @@ export const mexican = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.1845,
-                "Water": 0.2882,
-                "Earth": 0.3409,
+                "Fire": 0.1982,
+                "Water": 0.2791,
+                "Earth": 0.3364,
                 "Air": 0.1864
               },
               "astrologicalAffinities": {
@@ -445,25 +445,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 876,
+                "calories": 897,
                 "proteinG": 46,
-                "carbsG": 76,
-                "fatG": 45,
+                "carbsG": 75,
+                "fatG": 48,
                 "fiberG": 12
               },
               "alchemicalProperties": {
-                "Spirit": 2.36,
-                "Essence": 4.16,
-                "Matter": 5.53,
-                "Substance": 5.28
+                "Spirit": 2.42,
+                "Essence": 4.21,
+                "Matter": 5.74,
+                "Substance": 5.42
               },
               "thermodynamicProperties": {
                 "heat": 0.0225,
-                "entropy": 0.3148,
-                "reactivity": 1.4769,
-                "gregsEnergy": -0.4424,
+                "entropy": 0.3163,
+                "reactivity": 1.4384,
+                "gregsEnergy": -0.4324,
                 "kalchm": 0,
-                "monica": -0.0291
+                "monica": -0.0273
               },
               "substitutions": [
                 {
@@ -542,7 +542,7 @@ export const mexican = {
                 {
                   "amount": 8,
                   "unit": "oz",
-                  "name": "flatbread",
+                  "name": "flour tortillas",
                   "notes": "4 large 10-inch flour tortillas."
                 },
                 {
@@ -635,9 +635,9 @@ export const mexican = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.2269,
-                "Water": 0.2808,
-                "Earth": 0.3023,
+                "Fire": 0.2385,
+                "Water": 0.2731,
+                "Earth": 0.2985,
                 "Air": 0.19
               },
               "astrologicalAffinities": {
@@ -654,25 +654,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 697,
+                "calories": 717,
                 "proteinG": 49,
-                "carbsG": 43,
-                "fatG": 37,
+                "carbsG": 42,
+                "fatG": 40,
                 "fiberG": 4
               },
               "alchemicalProperties": {
-                "Spirit": 3.73,
-                "Essence": 5.49,
-                "Matter": 5.43,
-                "Substance": 5.01
+                "Spirit": 3.79,
+                "Essence": 5.54,
+                "Matter": 5.64,
+                "Substance": 5.15
               },
               "thermodynamicProperties": {
-                "heat": 0.0501,
-                "entropy": 0.2955,
-                "reactivity": 2.1096,
-                "gregsEnergy": -0.5733,
-                "kalchm": 0.0497,
-                "monica": -0.0906
+                "heat": 0.0494,
+                "entropy": 0.2967,
+                "reactivity": 2.0344,
+                "gregsEnergy": -0.5543,
+                "kalchm": 0.0256,
+                "monica": -0.0744
               },
               "substitutions": [
                 {
@@ -3722,7 +3722,7 @@ export const mexican = {
                 {
                   "amount": 8,
                   "unit": "oz",
-                  "name": "flatbread",
+                  "name": "flour tortillas",
                   "notes": "8 warm flour tortillas (or corn tortillas)."
                 },
                 {
@@ -3754,9 +3754,9 @@ export const mexican = {
                 "wheat"
               ],
               "elementalProperties": {
-                "Fire": 0.3038,
-                "Water": 0.2231,
-                "Earth": 0.2562,
+                "Fire": 0.3154,
+                "Water": 0.2154,
+                "Earth": 0.2523,
                 "Air": 0.2169
               },
               "astrologicalAffinities": {
@@ -3773,25 +3773,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 572,
+                "calories": 593,
                 "proteinG": 57,
-                "carbsG": 46,
-                "fatG": 18,
+                "carbsG": 45,
+                "fatG": 21,
                 "fiberG": 7
               },
               "alchemicalProperties": {
-                "Spirit": 4.82,
-                "Essence": 5.46,
-                "Matter": 4.51,
-                "Substance": 4.15
+                "Spirit": 4.88,
+                "Essence": 5.51,
+                "Matter": 4.72,
+                "Substance": 4.29
               },
               "thermodynamicProperties": {
-                "heat": 0.1063,
-                "entropy": 0.3718,
-                "reactivity": 3.1015,
-                "gregsEnergy": -1.0468,
-                "kalchm": 63.4049,
-                "monica": 0.0813
+                "heat": 0.1034,
+                "entropy": 0.3702,
+                "reactivity": 2.9434,
+                "gregsEnergy": -0.9862,
+                "kalchm": 35.3986,
+                "monica": 0.0939
               },
               "substitutions": [
                 {
@@ -3839,8 +3839,8 @@ export const mexican = {
                 {
                   "amount": 2,
                   "unit": "cups",
-                  "name": "tomato sauce",
-                  "notes": "Simmered into rich red chile enchilada sauce."
+                  "name": "enchilada sauce",
+                  "notes": "Rich red chile enchilada sauce, warmed before dipping tortillas."
                 },
                 {
                   "amount": 1,
@@ -3920,10 +3920,10 @@ export const mexican = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.3292,
+                "Fire": 0.35,
                 "Water": 0.1792,
-                "Earth": 0.3108,
-                "Air": 0.1808
+                "Earth": 0.2942,
+                "Air": 0.1767
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -3939,25 +3939,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 698,
-                "proteinG": 47,
-                "carbsG": 43,
-                "fatG": 38,
+                "calories": 704,
+                "proteinG": 46,
+                "carbsG": 42,
+                "fatG": 39,
                 "fiberG": 5
               },
               "alchemicalProperties": {
-                "Spirit": 4.09,
-                "Essence": 4.47,
-                "Matter": 5.12,
-                "Substance": 4.65
+                "Spirit": 4.23,
+                "Essence": 4.4,
+                "Matter": 5.02,
+                "Substance": 4.75
               },
               "thermodynamicProperties": {
-                "heat": 0.0757,
-                "entropy": 0.3788,
-                "reactivity": 1.9836,
-                "gregsEnergy": -0.6757,
-                "kalchm": 0.0472,
-                "monica": -0.1115
+                "heat": 0.082,
+                "entropy": 0.4149,
+                "reactivity": 2.1246,
+                "gregsEnergy": -0.7995,
+                "kalchm": 0.0561,
+                "monica": -0.1306
               },
               "substitutions": [
                 {
@@ -4358,8 +4358,8 @@ export const mexican = {
                 {
                   "amount": 0.75,
                   "unit": "cup",
-                  "name": "water",
-                  "notes": "Ice-cold sparkling water (or cold lager beer)."
+                  "name": "lager beer",
+                  "notes": "Ice-cold pale lager beer for crisp, airy batter lift."
                 },
                 {
                   "amount": 1,
@@ -4418,7 +4418,7 @@ export const mexican = {
               ],
               "instructions": [
                 "Step 1: Make lime crema and slaw. Whisk sour cream, mayonnaise, 1.5 tbsp lime juice, and a pinch of salt. Toss shredded cabbage with remaining lime juice and half the cilantro.",
-                "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold water (or lager) just before frying until barely smooth.",
+                "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold lager beer just before frying until barely smooth.",
                 "Step 3: Fry fish strips crisp. Heat oil to 360°F (182°C). Dip seasoned cod strips into batter and fry in batches 3 to 4 minutes until puffed, deeply golden, and flaky inside (145°F/63°C). Drain on a rack.",
                 "Step 4: Warm corn tortillas cleanly on a hot dry skillet.",
                 "Step 5: Assemble tacos with crunchy lime cabbage, golden fish, avocado slices, a drizzle of crema, and fresh cilantro leaves. Serve immediately with extra lime."
@@ -4440,10 +4440,10 @@ export const mexican = {
                 "egg"
               ],
               "elementalProperties": {
-                "Fire": 0.18,
-                "Water": 0.3329,
+                "Fire": 0.1907,
+                "Water": 0.3079,
                 "Earth": 0.2736,
-                "Air": 0.2135
+                "Air": 0.2279
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -4459,25 +4459,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 729,
+                "calories": 747,
                 "proteinG": 37,
-                "carbsG": 75,
+                "carbsG": 77,
                 "fatG": 32,
                 "fiberG": 9
               },
               "alchemicalProperties": {
-                "Spirit": 3.31,
-                "Essence": 4.55,
-                "Matter": 4.41,
-                "Substance": 4.11
+                "Spirit": 3.83,
+                "Essence": 4.41,
+                "Matter": 4.26,
+                "Substance": 4.22
               },
               "thermodynamicProperties": {
-                "heat": 0.057,
-                "entropy": 0.3051,
-                "reactivity": 2.2219,
-                "gregsEnergy": -0.621,
-                "kalchm": 0.2237,
-                "monica": -0.1867
+                "heat": 0.0784,
+                "entropy": 0.3805,
+                "reactivity": 2.5353,
+                "gregsEnergy": -0.8863,
+                "kalchm": 0.5695,
+                "monica": -0.621
               },
               "substitutions": [
                 {
@@ -4489,9 +4489,9 @@ export const mexican = {
                   ]
                 },
                 {
-                  "originalIngredient": "water",
+                  "originalIngredient": "lager beer",
                   "substituteOptions": [
-                    "cold pale lager beer"
+                    "ice-cold sparkling water"
                   ]
                 }
               ]
@@ -4520,7 +4520,7 @@ export const mexican = {
                 {
                   "amount": 8,
                   "unit": "oz",
-                  "name": "flatbread",
+                  "name": "flour tortillas",
                   "notes": "4 extra-large 12-inch flour burrito tortillas."
                 },
                 {
@@ -4619,9 +4619,9 @@ export const mexican = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.2107,
-                "Water": 0.2679,
-                "Earth": 0.32,
+                "Fire": 0.2214,
+                "Water": 0.2607,
+                "Earth": 0.3164,
                 "Air": 0.2014
               },
               "astrologicalAffinities": {
@@ -4638,25 +4638,25 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 1273,
+                "calories": 1294,
                 "proteinG": 77,
                 "carbsG": 163,
-                "fatG": 36,
+                "fatG": 39,
                 "fiberG": 15
               },
               "alchemicalProperties": {
-                "Spirit": 3.64,
-                "Essence": 5.07,
-                "Matter": 5.8,
-                "Substance": 5.48
+                "Spirit": 3.7,
+                "Essence": 5.12,
+                "Matter": 6.01,
+                "Substance": 5.62
               },
               "thermodynamicProperties": {
-                "heat": 0.0453,
-                "entropy": 0.3303,
-                "reactivity": 1.846,
-                "gregsEnergy": -0.5645,
-                "kalchm": 0.0014,
-                "monica": -0.0464
+                "heat": 0.0447,
+                "entropy": 0.331,
+                "reactivity": 1.7901,
+                "gregsEnergy": -0.5478,
+                "kalchm": 0.0007,
+                "monica": -0.042
               },
               "substitutions": [
                 {
@@ -4885,7 +4885,7 @@ export const mexican = {
             {
               "id": "mexican-dessert-all-tres-leches-cake",
               "name": "Tres Leches Cake",
-              "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, whole milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
+              "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, sweetened condensed milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
               "details": {
                 "cuisine": "Mexican",
                 "prepTimeMinutes": 25,
@@ -4922,22 +4922,28 @@ export const mexican = {
                   "notes": "Separated into yolks and whites (whip whites stiff)."
                 },
                 {
-                  "amount": 1,
+                  "amount": 0.75,
                   "unit": "cup",
                   "name": "granulated sugar",
-                  "notes": "Divided between sponge batter, milk soak, and whipped cream."
+                  "notes": "Divided between sponge batter and whipped cream topping."
                 },
                 {
                   "amount": 0.33,
                   "unit": "cup",
                   "name": "whole milk",
-                  "notes": "For sponge batter, plus 1/2 cup more in the milk soak."
+                  "notes": "For sponge batter."
                 },
                 {
                   "amount": 1.5,
                   "unit": "cups",
                   "name": "evaporated milk",
                   "notes": "Provides rich caramelized dairy depth in the soak."
+                },
+                {
+                  "amount": 1,
+                  "unit": "cup",
+                  "name": "sweetened condensed milk",
+                  "notes": "Adds signature syrupy sweetness and silky body to the three-milk soak."
                 },
                 {
                   "amount": 1.5,
@@ -4960,10 +4966,10 @@ export const mexican = {
               ],
               "instructions": [
                 "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
-                "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+                "Step 2: Build sponge batter. Beat egg yolks with 1/2 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
                 "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
                 "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
-                "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+                "Step 5: Mix milk soak. Whisk evaporated milk, sweetened condensed milk, 1/2 cup heavy cream, and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
                 "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
               ],
               "classifications": {
@@ -4980,10 +4986,10 @@ export const mexican = {
                 "dairy"
               ],
               "elementalProperties": {
-                "Fire": 0.204,
-                "Water": 0.279,
-                "Earth": 0.358,
-                "Air": 0.159
+                "Fire": 0.1991,
+                "Water": 0.2855,
+                "Earth": 0.3618,
+                "Air": 0.1536
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -4999,31 +5005,31 @@ export const mexican = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 398,
-                "proteinG": 9,
-                "carbsG": 42,
-                "fatG": 22,
+                "calories": 400,
+                "proteinG": 10,
+                "carbsG": 38,
+                "fatG": 23,
                 "fiberG": 1
               },
               "alchemicalProperties": {
-                "Spirit": 2.23,
-                "Essence": 3.65,
-                "Matter": 4.52,
-                "Substance": 4.46
+                "Spirit": 2.39,
+                "Essence": 4.27,
+                "Matter": 5.08,
+                "Substance": 5.18
               },
               "thermodynamicProperties": {
-                "heat": 0.0278,
-                "entropy": 0.3214,
-                "reactivity": 1.6109,
-                "gregsEnergy": -0.49,
-                "kalchm": 0.0009,
-                "monica": -0.0436
+                "heat": 0.0245,
+                "entropy": 0.3263,
+                "reactivity": 1.7196,
+                "gregsEnergy": -0.5365,
+                "kalchm": 0.0002,
+                "monica": -0.0367
               },
               "substitutions": [
                 {
-                  "originalIngredient": "evaporated milk",
+                  "originalIngredient": "sweetened condensed milk",
                   "substituteOptions": [
-                    "sweetened condensed milk blended with whole milk"
+                    "evaporated milk simmered gently with sugar"
                   ]
                 }
               ]

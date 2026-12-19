@@ -3071,7 +3071,7 @@ export const thai: Cuisine = {
             {
               "id": "thai-dinner-all-thai-yellow-curry-chicken",
               "name": "Thai Yellow Curry Chicken",
-              "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and red curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
+              "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and Thai yellow curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
               "details": {
                 "cuisine": "Thai",
                 "prepTimeMinutes": 15,
@@ -3114,10 +3114,10 @@ export const thai: Cuisine = {
                   "notes": "Sliced diagonally into 1/2-inch rounds."
                 },
                 {
-                  "amount": 2,
+                  "amount": 3,
                   "unit": "tbsp",
-                  "name": "red curry paste",
-                  "notes": "Blended with turmeric and curry powder for classic Thai yellow profile."
+                  "name": "thai yellow curry paste",
+                  "notes": "Fragrant turmeric-forward Thai kaeng kari paste bloomed in coconut cream."
                 },
                 {
                   "amount": 1,
@@ -3197,8 +3197,8 @@ export const thai: Cuisine = {
               "elementalProperties": {
                 "Fire": 0.2553,
                 "Water": 0.2813,
-                "Earth": 0.2587,
-                "Air": 0.2047
+                "Earth": 0.262,
+                "Air": 0.2013
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -3214,31 +3214,31 @@ export const thai: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 656,
+                "calories": 659,
                 "proteinG": 57,
-                "carbsG": 41,
+                "carbsG": 42,
                 "fatG": 31,
-                "fiberG": 7
+                "fiberG": 8
               },
               "alchemicalProperties": {
-                "Spirit": 5.04,
-                "Essence": 5.41,
-                "Matter": 5.29,
-                "Substance": 5.07
+                "Spirit": 5.31,
+                "Essence": 5.75,
+                "Matter": 5.36,
+                "Substance": 5.2
               },
               "thermodynamicProperties": {
-                "heat": 0.0934,
-                "entropy": 0.4054,
-                "reactivity": 2.6166,
-                "gregsEnergy": -0.9673,
-                "kalchm": 1.2746,
-                "monica": 1.5236
+                "heat": 0.0972,
+                "entropy": 0.4075,
+                "reactivity": 2.7995,
+                "gregsEnergy": -1.0437,
+                "kalchm": 3.8619,
+                "monica": 0.2759
               },
               "substitutions": [
                 {
-                  "originalIngredient": "red curry paste",
+                  "originalIngredient": "thai yellow curry paste",
                   "substituteOptions": [
-                    "thai yellow curry paste"
+                    "red curry paste blended with turmeric and curry powder"
                   ]
                 },
                 {

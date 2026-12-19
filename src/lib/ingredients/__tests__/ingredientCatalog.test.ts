@@ -24,8 +24,12 @@ describe("union catalog", () => {
     // +2 legumes merged-skip via proteins/legumes in unified), raising keys to
     // 1,014 and entries to 1,009. Merged: bay_leaves, curry_leaves (unified plural
     // fold); soymilk, radish, mam_ruo_c (SAME_CARD).
-    expect(keys.size).toBe(1014);
-    expect(entries).toHaveLength(1009);
+    // [MEASURED 2026-12-19] Added 15 canonical staple cards in misc.ts (penne, fettuccine,
+    // ziti, linguine, jumbo_pasta_shells, flour_tortillas, english_muffins, bagels,
+    // rye_bread, swiss_cheese, gelatin, lager_beer, sweetened_condensed_milk,
+    // thai_yellow_curry_paste, enchilada_sauce), raising keys to 1,029 and entries to 1,024.
+    expect(keys.size).toBe(1029);
+    expect(entries).toHaveLength(1024);
     const merged = [...keys].filter((key) => !entries.some((candidate) => candidate.key === key)).sort();
     expect(merged).toEqual(["bay_leaves", "curry_leaves", "mam_ruo_c", "radish", "soymilk"]);
   });

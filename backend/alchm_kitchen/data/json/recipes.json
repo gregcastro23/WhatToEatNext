@@ -7075,7 +7075,7 @@
   {
     "id": "american-breakfast-all-eggs-benedict",
     "name": "Eggs Benedict",
-    "description": "Show-stopping brunch classic layering crisp toasted bread, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
+    "description": "Show-stopping brunch classic layering fork-split toasted English muffins, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
     "details": {
       "cuisine": "American",
       "prepTimeMinutes": 15,
@@ -7113,9 +7113,9 @@
       },
       {
         "amount": 4,
-        "unit": "slices",
-        "name": "brioche",
-        "notes": "Or 2 split toasted English muffins."
+        "unit": "oz",
+        "name": "english muffins",
+        "notes": "2 split toasted English muffins."
       },
       {
         "amount": 1.5,
@@ -7172,10 +7172,10 @@
       "wheat"
     ],
     "elementalProperties": {
-      "Fire": 0.24,
-      "Water": 0.285,
-      "Earth": 0.275,
-      "Air": 0.2
+      "Fire": 0.23,
+      "Water": 0.275,
+      "Earth": 0.287,
+      "Air": 0.208
     },
     "astrologicalAffinities": {
       "planets": [
@@ -7191,25 +7191,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 903,
-      "proteinG": 35,
+      "calories": 829,
+      "proteinG": 33,
       "carbsG": 30,
-      "fatG": 72,
-      "fiberG": 1
+      "fatG": 64,
+      "fiberG": 2
     },
     "alchemicalProperties": {
-      "Spirit": 3.37,
-      "Essence": 4.3,
-      "Matter": 3.89,
-      "Substance": 3.95
+      "Spirit": 3.34,
+      "Essence": 4.28,
+      "Matter": 4.2,
+      "Substance": 4.14
     },
     "thermodynamicProperties": {
-      "heat": 0.0686,
-      "entropy": 0.3534,
-      "reactivity": 2.6303,
-      "gregsEnergy": -0.8609,
-      "kalchm": 0.7089,
-      "monica": -0.9513
+      "heat": 0.0625,
+      "entropy": 0.3473,
+      "reactivity": 2.3238,
+      "gregsEnergy": -0.7445,
+      "kalchm": 0.1905,
+      "monica": -0.1932
     },
     "substitutions": [
       {
@@ -8102,7 +8102,7 @@
   {
     "id": "american-breakfast-all-bagel-with-lox-and-cream-cheese",
     "name": "Bagel with Lox and Cream Cheese",
-    "description": "Classic New York appetizing counter breakfast pairing chewy toasted bread/bagel halves slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
+    "description": "Classic New York appetizing counter breakfast pairing chewy toasted bagels slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
     "details": {
       "cuisine": "American",
       "prepTimeMinutes": 10,
@@ -8117,8 +8117,8 @@
       {
         "amount": 8,
         "unit": "oz",
-        "name": "white bread",
-        "notes": "Use 2 chewy New York bagels split horizontally (toasted lightly)."
+        "name": "bagels",
+        "notes": "2 chewy New York-style bagels, split horizontally and lightly toasted."
       },
       {
         "amount": 4,
@@ -8192,9 +8192,9 @@
       "wheat"
     ],
     "elementalProperties": {
-      "Fire": 0.2333,
-      "Water": 0.3,
-      "Earth": 0.2778,
+      "Fire": 0.2444,
+      "Water": 0.2944,
+      "Earth": 0.2722,
       "Air": 0.1889
     },
     "astrologicalAffinities": {
@@ -8211,25 +8211,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 628,
-      "proteinG": 28,
-      "carbsG": 74,
-      "fatG": 14,
-      "fiberG": 6
+      "calories": 593,
+      "proteinG": 29,
+      "carbsG": 71,
+      "fatG": 11,
+      "fiberG": 5
     },
     "alchemicalProperties": {
-      "Spirit": 3.26,
-      "Essence": 3.88,
-      "Matter": 3.15,
-      "Substance": 2.91
+      "Spirit": 3.32,
+      "Essence": 3.92,
+      "Matter": 3.36,
+      "Substance": 3.1
     },
     "thermodynamicProperties": {
-      "heat": 0.0932,
-      "entropy": 0.3315,
-      "reactivity": 2.9218,
-      "gregsEnergy": -0.8753,
-      "kalchm": 10.9182,
-      "monica": 0.1253
+      "heat": 0.0894,
+      "entropy": 0.3367,
+      "reactivity": 2.7425,
+      "gregsEnergy": -0.8339,
+      "kalchm": 5.8095,
+      "monica": 0.1728
     },
     "substitutions": [
       {
@@ -10110,7 +10110,7 @@
   {
     "id": "american-lunch-all-patty-melt",
     "name": "Patty Melt",
-    "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted gruyere/Swiss cheese griddled inside golden buttered sandwich bread.",
+    "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted Swiss cheese griddled inside golden buttered rye bread.",
     "details": {
       "cuisine": "American",
       "prepTimeMinutes": 10,
@@ -10135,16 +10135,16 @@
         "notes": "Thinly sliced into half-moons."
       },
       {
-        "amount": 4,
-        "unit": "slices",
-        "name": "sourdough bread",
-        "notes": "Marbled rye traditionally; sturdy sourdough works cleanly."
+        "amount": 5,
+        "unit": "oz",
+        "name": "rye bread",
+        "notes": "4 slices sturdy seeded or marbled rye bread."
       },
       {
         "amount": 4,
         "unit": "oz",
-        "name": "gruyere",
-        "notes": "Sliced (or Swiss cheese)."
+        "name": "swiss cheese",
+        "notes": "Thinly sliced."
       },
       {
         "amount": 3,
@@ -10196,9 +10196,9 @@
     ],
     "elementalProperties": {
       "Fire": 0.225,
-      "Water": 0.225,
-      "Earth": 0.4125,
-      "Air": 0.1375
+      "Water": 0.2313,
+      "Earth": 0.41,
+      "Air": 0.1338
     },
     "astrologicalAffinities": {
       "planets": [
@@ -10214,25 +10214,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 903,
-      "proteinG": 46,
-      "carbsG": 51,
-      "fatG": 56,
+      "calories": 1053,
+      "proteinG": 59,
+      "carbsG": 41,
+      "fatG": 71,
       "fiberG": 5
     },
     "alchemicalProperties": {
-      "Spirit": 1.64,
-      "Essence": 2.34,
-      "Matter": 4.46,
-      "Substance": 4.11
+      "Spirit": 1.7,
+      "Essence": 2.59,
+      "Matter": 4.96,
+      "Substance": 4.66
     },
     "thermodynamicProperties": {
-      "heat": 0.0201,
-      "entropy": 0.3553,
-      "reactivity": 1.0605,
-      "gregsEnergy": -0.3567,
-      "kalchm": 0.0001,
-      "monica": -0.0348
+      "heat": 0.0174,
+      "entropy": 0.3677,
+      "reactivity": 1.0901,
+      "gregsEnergy": -0.3834,
+      "kalchm": 0,
+      "monica": -0.0299
     },
     "substitutions": [
       {
@@ -10589,7 +10589,7 @@
   {
     "id": "american-lunch-all-corned-beef-reuben-sandwich",
     "name": "Corned Beef Reuben Sandwich",
-    "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Gruyère/Swiss cheese, and zesty Russian dressing between crisp butter-griddled bread.",
+    "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Swiss cheese, and zesty Russian dressing between crisp butter-griddled rye bread.",
     "details": {
       "cuisine": "American",
       "prepTimeMinutes": 10,
@@ -10608,16 +10608,16 @@
         "notes": "Thinly sliced deli corned beef brisket."
       },
       {
-        "amount": 4,
-        "unit": "slices",
-        "name": "sourdough bread",
-        "notes": "Use seeded marbled rye bread when available."
+        "amount": 5,
+        "unit": "oz",
+        "name": "rye bread",
+        "notes": "4 slices seeded or marbled deli rye bread."
       },
       {
         "amount": 4,
         "unit": "oz",
-        "name": "gruyere",
-        "notes": "Sliced (or classic Swiss cheese)."
+        "name": "swiss cheese",
+        "notes": "Thinly sliced."
       },
       {
         "amount": 0.75,
@@ -10680,9 +10680,9 @@
     ],
     "elementalProperties": {
       "Fire": 0.25,
-      "Water": 0.2222,
-      "Earth": 0.3722,
-      "Air": 0.1556
+      "Water": 0.2278,
+      "Earth": 0.37,
+      "Air": 0.1522
     },
     "astrologicalAffinities": {
       "planets": [
@@ -10698,25 +10698,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 851,
-      "proteinG": 40,
-      "carbsG": 55,
-      "fatG": 52,
-      "fiberG": 6
+      "calories": 1001,
+      "proteinG": 53,
+      "carbsG": 45,
+      "fatG": 67,
+      "fiberG": 7
     },
     "alchemicalProperties": {
-      "Spirit": 1.7,
-      "Essence": 2.48,
-      "Matter": 3.92,
-      "Substance": 3.57
+      "Spirit": 1.76,
+      "Essence": 2.72,
+      "Matter": 4.41,
+      "Substance": 4.13
     },
     "thermodynamicProperties": {
-      "heat": 0.0257,
-      "entropy": 0.3214,
-      "reactivity": 1.1899,
-      "gregsEnergy": -0.3567,
-      "kalchm": 0.0012,
-      "monica": -0.0445
+      "heat": 0.0219,
+      "entropy": 0.3389,
+      "reactivity": 1.2119,
+      "gregsEnergy": -0.3888,
+      "kalchm": 0.0002,
+      "monica": -0.0369
     },
     "substitutions": [
       {
@@ -15892,7 +15892,7 @@
   {
     "id": "american-dinner-all-beer-battered-fish-and-chips",
     "name": "Beer-Battered Fish and Chips",
-    "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter (traditionally brewed with cold lager or sparkling water) fried golden alongside double-cooked crispy hand-cut russet fries.",
+    "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter brewed with cold pale lager beer, fried golden alongside double-cooked crispy hand-cut russet fries.",
     "details": {
       "cuisine": "American",
       "prepTimeMinutes": 25,
@@ -15937,8 +15937,8 @@
       {
         "amount": 1,
         "unit": "cup",
-        "name": "water",
-        "notes": "Ice-cold sparkling water or light lager beer for maximum lift."
+        "name": "lager beer",
+        "notes": "Ice-cold pale lager beer for maximum lift and golden crust."
       },
       {
         "amount": 0.5,
@@ -15967,7 +15967,7 @@
     ],
     "instructions": [
       "Step 1: Par-fry the chips. Heat oil to 325°F (165°C). Fry dried russet potato batons 5 to 6 minutes until soft inside and pale; drain on a wire rack.",
-      "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold water (or cold lager beer) just until barely smooth with a few tiny lumps.",
+      "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold lager beer just until barely smooth with a few tiny lumps.",
       "Step 3: Dredge and batter fish. Season cod lightly with salt, dust in extra flour (shaking off excess), then dip into cold batter letting excess drip briefly.",
       "Step 4: Fry fish crisp. Raise oil to 365°F (185°C). Lower battered fillets slowly away from you; fry 5 to 6 minutes turning once until deeply golden, puffed, and 145°F (63°C) flaky inside. Drain on a rack and sprinkle with salt.",
       "Step 5: Crisp the chips. Refry potatoes at 375°F (190°C) for 2 to 3 minutes until shatteringly crisp and golden. Toss with salt and serve straight away with fish, lemon wedges, and malt vinegar or tartar sauce."
@@ -15987,10 +15987,10 @@
       "wheat"
     ],
     "elementalProperties": {
-      "Fire": 0.179,
-      "Water": 0.319,
+      "Fire": 0.194,
+      "Water": 0.284,
       "Earth": 0.308,
-      "Air": 0.194
+      "Air": 0.214
     },
     "astrologicalAffinities": {
       "planets": [
@@ -16006,25 +16006,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 655,
+      "calories": 679,
       "proteinG": 39,
-      "carbsG": 81,
+      "carbsG": 83,
       "fatG": 19,
       "fiberG": 5
     },
     "alchemicalProperties": {
-      "Spirit": 2.02,
-      "Essence": 3.09,
-      "Matter": 4.3,
-      "Substance": 4.01
+      "Spirit": 2.54,
+      "Essence": 2.95,
+      "Matter": 4.15,
+      "Substance": 4.12
     },
     "thermodynamicProperties": {
-      "heat": 0.0275,
-      "entropy": 0.3148,
-      "reactivity": 1.4072,
-      "gregsEnergy": -0.4154,
-      "kalchm": 0.001,
-      "monica": -0.0426
+      "heat": 0.0449,
+      "entropy": 0.3973,
+      "reactivity": 1.6249,
+      "gregsEnergy": -0.6008,
+      "kalchm": 0.0021,
+      "monica": -0.0598
     },
     "substitutions": [
       {
@@ -16035,9 +16035,9 @@
         ]
       },
       {
-        "originalIngredient": "water",
+        "originalIngredient": "lager beer",
         "substituteOptions": [
-          "cold pale lager beer",
+          "ice-cold sparkling water",
           "club soda"
         ]
       }
@@ -52537,8 +52537,8 @@
       {
         "amount": 16,
         "unit": "oz",
-        "name": "spaghetti",
-        "notes": "Use wide flat fettuccine ribbons when available; long pasta holds the emulsion best."
+        "name": "fettuccine",
+        "notes": "Wide flat fettuccine ribbons hold the butter-cheese emulsion best."
       },
       {
         "amount": 0.5,
@@ -52615,8 +52615,8 @@
     "elementalProperties": {
       "Fire": 0.2889,
       "Water": 0.1833,
-      "Earth": 0.3578,
-      "Air": 0.17
+      "Earth": 0.3467,
+      "Air": 0.1811
     },
     "astrologicalAffinities": {
       "planets": [
@@ -52634,23 +52634,23 @@
     "nutritionPerServing": {
       "calories": 1237,
       "proteinG": 54,
-      "carbsG": 91,
+      "carbsG": 90,
       "fatG": 75,
-      "fiberG": 5
+      "fiberG": 4
     },
     "alchemicalProperties": {
-      "Spirit": 3.2,
-      "Essence": 3.48,
-      "Matter": 4.44,
-      "Substance": 4.24
+      "Spirit": 3.24,
+      "Essence": 3.57,
+      "Matter": 4.64,
+      "Substance": 4.43
     },
     "thermodynamicProperties": {
-      "heat": 0.0623,
-      "entropy": 0.3957,
-      "reactivity": 1.7583,
-      "gregsEnergy": -0.6335,
-      "kalchm": 0.0093,
-      "monica": -0.077
+      "heat": 0.0594,
+      "entropy": 0.3959,
+      "reactivity": 1.7299,
+      "gregsEnergy": -0.6254,
+      "kalchm": 0.0047,
+      "monica": -0.0674
     },
     "substitutions": [
       {
@@ -52900,8 +52900,8 @@
       {
         "amount": 16,
         "unit": "oz",
-        "name": "macaroni",
-        "notes": "Use tubular ziti or rigatoni pasta when available; cook 2 minutes shy of al dente."
+        "name": "ziti",
+        "notes": "Tubular ziti pasta; cook 2 minutes shy of al dente before baking."
       },
       {
         "amount": 1,
@@ -52996,10 +52996,10 @@
       "egg"
     ],
     "elementalProperties": {
-      "Fire": 0.2517,
-      "Water": 0.2892,
-      "Earth": 0.315,
-      "Air": 0.1441
+      "Fire": 0.2433,
+      "Water": 0.2825,
+      "Earth": 0.33,
+      "Air": 0.1442
     },
     "astrologicalAffinities": {
       "planets": [
@@ -53015,25 +53015,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 833,
-      "proteinG": 44,
-      "carbsG": 36,
-      "fatG": 48,
-      "fiberG": 5
+      "calories": 989,
+      "proteinG": 50,
+      "carbsG": 75,
+      "fatG": 47,
+      "fiberG": 6
     },
     "alchemicalProperties": {
-      "Spirit": 3.97,
-      "Essence": 5.16,
-      "Matter": 5.68,
-      "Substance": 5.48
+      "Spirit": 3.89,
+      "Essence": 5.14,
+      "Matter": 6.06,
+      "Substance": 5.76
     },
     "thermodynamicProperties": {
-      "heat": 0.0543,
-      "entropy": 0.3503,
-      "reactivity": 2.0196,
-      "gregsEnergy": -0.6531,
-      "kalchm": 0.0053,
-      "monica": -0.0616
+      "heat": 0.0484,
+      "entropy": 0.3468,
+      "reactivity": 1.8341,
+      "gregsEnergy": -0.5876,
+      "kalchm": 0.0007,
+      "monica": -0.0439
     },
     "substitutions": [
       {
@@ -53082,8 +53082,8 @@
       {
         "amount": 16,
         "unit": "oz",
-        "name": "macaroni",
-        "notes": "Use ridged penne rigate when available to trap the creamy sauce."
+        "name": "penne",
+        "notes": "Ridged penne rigate to trap the creamy vodka sauce."
       },
       {
         "amount": 0.5,
@@ -53177,10 +53177,10 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.2642,
-      "Water": 0.2142,
-      "Earth": 0.3608,
-      "Air": 0.1608
+      "Fire": 0.2558,
+      "Water": 0.2058,
+      "Earth": 0.3733,
+      "Air": 0.165
     },
     "astrologicalAffinities": {
       "planets": [
@@ -53196,25 +53196,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 724,
-      "proteinG": 27,
-      "carbsG": 47,
-      "fatG": 49,
+      "calories": 959,
+      "proteinG": 36,
+      "carbsG": 105,
+      "fatG": 47,
       "fiberG": 7
     },
     "alchemicalProperties": {
-      "Spirit": 3.95,
-      "Essence": 5.07,
-      "Matter": 6.24,
-      "Substance": 5.73
+      "Spirit": 3.89,
+      "Essence": 5.05,
+      "Matter": 6.58,
+      "Substance": 5.98
     },
     "thermodynamicProperties": {
-      "heat": 0.0496,
-      "entropy": 0.3436,
-      "reactivity": 1.7049,
-      "gregsEnergy": -0.5361,
-      "kalchm": 0.0004,
-      "monica": -0.0405
+      "heat": 0.0451,
+      "entropy": 0.342,
+      "reactivity": 1.5829,
+      "gregsEnergy": -0.4963,
+      "kalchm": 0.0001,
+      "monica": -0.0326
     },
     "substitutions": [
       {
@@ -53953,8 +53953,8 @@
       {
         "amount": 16,
         "unit": "oz",
-        "name": "macaroni",
-        "notes": "Use ridged penne rigate to hold the fiery tomato sauce."
+        "name": "penne",
+        "notes": "Ridged penne rigate to hold the fiery tomato sauce."
       },
       {
         "amount": 28,
@@ -54023,10 +54023,10 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.29,
-      "Water": 0.2037,
-      "Earth": 0.3237,
-      "Air": 0.1826
+      "Fire": 0.2775,
+      "Water": 0.1913,
+      "Earth": 0.3425,
+      "Air": 0.1888
     },
     "astrologicalAffinities": {
       "planets": [
@@ -54042,25 +54042,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 449,
-      "proteinG": 18,
-      "carbsG": 38,
-      "fatG": 26,
+      "calories": 684,
+      "proteinG": 26,
+      "carbsG": 96,
+      "fatG": 24,
       "fiberG": 7
     },
     "alchemicalProperties": {
-      "Spirit": 2.47,
-      "Essence": 2.84,
-      "Matter": 3.34,
-      "Substance": 3.25
+      "Spirit": 2.41,
+      "Essence": 2.82,
+      "Matter": 3.68,
+      "Substance": 3.5
     },
     "thermodynamicProperties": {
-      "heat": 0.0602,
-      "entropy": 0.373,
-      "reactivity": 1.8542,
-      "gregsEnergy": -0.6314,
-      "kalchm": 0.0699,
-      "monica": -0.128
+      "heat": 0.0512,
+      "entropy": 0.3673,
+      "reactivity": 1.6167,
+      "gregsEnergy": -0.5426,
+      "kalchm": 0.016,
+      "monica": -0.0811
     },
     "substitutions": [
       {
@@ -54109,8 +54109,8 @@
       {
         "amount": 14,
         "unit": "oz",
-        "name": "spaghetti",
-        "notes": "Use flat linguine or spaghetti."
+        "name": "linguine",
+        "notes": "Flat linguine ribbons catch emulsified clam broth and garlic oil cleanly."
       },
       {
         "amount": 0.75,
@@ -54181,9 +54181,9 @@
     ],
     "elementalProperties": {
       "Fire": 0.2389,
-      "Water": 0.2833,
-      "Earth": 0.2689,
-      "Air": 0.2089
+      "Water": 0.2856,
+      "Earth": 0.2522,
+      "Air": 0.2233
     },
     "astrologicalAffinities": {
       "planets": [
@@ -54206,18 +54206,18 @@
       "fiberG": 4
     },
     "alchemicalProperties": {
-      "Spirit": 3.14,
-      "Essence": 3.85,
-      "Matter": 3.33,
-      "Substance": 3.05
+      "Spirit": 3.2,
+      "Essence": 3.95,
+      "Matter": 3.47,
+      "Substance": 3.18
     },
     "thermodynamicProperties": {
-      "heat": 0.0821,
-      "entropy": 0.3222,
-      "reactivity": 2.6378,
-      "gregsEnergy": -0.7678,
-      "kalchm": 3.9585,
-      "monica": 0.2116
+      "heat": 0.0798,
+      "entropy": 0.3231,
+      "reactivity": 2.6087,
+      "gregsEnergy": -0.763,
+      "kalchm": 3.165,
+      "monica": 0.2539
     },
     "substitutions": [
       {
@@ -54434,8 +54434,8 @@
       {
         "amount": 12,
         "unit": "oz",
-        "name": "macaroni",
-        "notes": "Use jumbo pasta shells when available; cook 2 minutes shy of al dente."
+        "name": "jumbo pasta shells",
+        "notes": "Large cupped pasta shells; cook 2 minutes shy of al dente."
       },
       {
         "amount": 15,
@@ -54522,10 +54522,10 @@
       "egg"
     ],
     "elementalProperties": {
-      "Fire": 0.22,
-      "Water": 0.2927,
-      "Earth": 0.3164,
-      "Air": 0.1709
+      "Fire": 0.2109,
+      "Water": 0.2855,
+      "Earth": 0.3345,
+      "Air": 0.1691
     },
     "astrologicalAffinities": {
       "planets": [
@@ -54541,25 +54541,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 526,
-      "proteinG": 31,
-      "carbsG": 37,
-      "fatG": 21,
+      "calories": 643,
+      "proteinG": 35,
+      "carbsG": 66,
+      "fatG": 20,
       "fiberG": 9
     },
     "alchemicalProperties": {
-      "Spirit": 3.2,
-      "Essence": 4.18,
-      "Matter": 4.82,
-      "Substance": 4.77
+      "Spirit": 3.12,
+      "Essence": 4.14,
+      "Matter": 5.22,
+      "Substance": 5.07
     },
     "thermodynamicProperties": {
-      "heat": 0.0486,
-      "entropy": 0.3582,
-      "reactivity": 1.919,
-      "gregsEnergy": -0.6387,
-      "kalchm": 0.0048,
-      "monica": -0.0624
+      "heat": 0.0422,
+      "entropy": 0.3565,
+      "reactivity": 1.7092,
+      "gregsEnergy": -0.5672,
+      "kalchm": 0.0006,
+      "monica": -0.0447
     },
     "substitutions": [
       {
@@ -55087,7 +55087,7 @@
   {
     "id": "italian-dessert-all-vanilla-bean-panna-cotta",
     "name": "Vanilla Bean Panna Cotta",
-    "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with agar powder for a spoon-trembling satin finish.",
+    "description": "Silky Piedmontese custard of gently simmered heavy cream, whole milk, sugar, and scraped vanilla bean set delicately with unflavored gelatin for a spoon-trembling satin finish.",
     "details": {
       "cuisine": "Italian",
       "prepTimeMinutes": 10,
@@ -55118,10 +55118,10 @@
         "notes": "Balanced delicate sweetness."
       },
       {
-        "amount": 0.75,
+        "amount": 2.25,
         "unit": "tsp",
-        "name": "agar powder",
-        "notes": "Sets a delicate wobbly custard; unflavored gelatin may substitute 1:1 in traditional prep."
+        "name": "gelatin",
+        "notes": "1 standard envelope unflavored powdered gelatin for a silky, spoon-trembling custard."
       },
       {
         "amount": 1,
@@ -55143,10 +55143,10 @@
       }
     ],
     "instructions": [
-      "Step 1: Whisk cold base. In a saucepan whisk agar powder thoroughly into the cold whole milk so no lumps form; rest 5 minutes.",
-      "Step 2: Add cream and aromatics. Pour in heavy cream, sugar, scraped vanilla bean seeds, and salt.",
-      "Step 3: Bring to a gentle simmer. Heat over medium, stirring frequently, until just bubbling at the edges. Simmer 2 full minutes so the agar activates completely.",
-      "Step 4: Infuse vanilla extract. Remove from heat and stir in vanilla extract. Strain through a fine-mesh sieve into a spouted pitcher.",
+      "Step 1: Bloom gelatin. Sprinkle unflavored gelatin evenly over the cold whole milk in a small bowl and let stand 5 to 10 minutes until spongy.",
+      "Step 2: Heat cream and aromatics. Combine heavy cream, sugar, scraped vanilla bean seeds, and salt in a saucepan over medium heat, stirring until sugar dissolves and edges barely steam (do not boil vigorously).",
+      "Step 3: Dissolve gelatin gently. Remove saucepan from heat and whisk in the bloomed gelatin milk until completely smooth and dissolved.",
+      "Step 4: Infuse vanilla extract. Stir in vanilla extract and strain through a fine-mesh sieve into a spouted pitcher.",
       "Step 5: Chill to set. Pour evenly into 4 ramekins or dessert glasses. Cool to room temperature, cover, and chill at least 4 hours until delicately set and trembling. Serve plain or topped with berry compote."
     ],
     "classifications": {
@@ -55161,10 +55161,10 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.1571,
-      "Water": 0.35,
-      "Earth": 0.3786,
-      "Air": 0.1143
+      "Fire": 0.1614,
+      "Water": 0.3571,
+      "Earth": 0.3643,
+      "Air": 0.1171
     },
     "astrologicalAffinities": {
       "planets": [
@@ -55180,32 +55180,32 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 395,
-      "proteinG": 4,
-      "carbsG": 21,
+      "calories": 401,
+      "proteinG": 6,
+      "carbsG": 20,
       "fatG": 34,
-      "fiberG": 1,
+      "fiberG": 0,
       "sugarG": 20
     },
     "alchemicalProperties": {
-      "Spirit": 1.1,
-      "Essence": 2.44,
-      "Matter": 3.42,
-      "Substance": 3.39
+      "Spirit": 1.13,
+      "Essence": 2.56,
+      "Matter": 3.43,
+      "Substance": 3.83
     },
     "thermodynamicProperties": {
-      "heat": 0.0121,
-      "entropy": 0.2935,
-      "reactivity": 1.304,
-      "gregsEnergy": -0.3706,
-      "kalchm": 0.0023,
-      "monica": -0.0469
+      "heat": 0.0115,
+      "entropy": 0.3549,
+      "reactivity": 1.5744,
+      "gregsEnergy": -0.5473,
+      "kalchm": 0.0011,
+      "monica": -0.0509
     },
     "substitutions": [
       {
-        "originalIngredient": "agar powder",
+        "originalIngredient": "gelatin",
         "substituteOptions": [
-          "unflavored gelatin"
+          "agar powder (0.75 tsp simmered 2 minutes for vegetarian prep)"
         ]
       },
       {
@@ -71230,7 +71230,7 @@
       {
         "amount": 8,
         "unit": "oz",
-        "name": "flatbread",
+        "name": "flour tortillas",
         "notes": "4 large 10-inch flour burrito tortillas, warmed."
       },
       {
@@ -71276,9 +71276,9 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.1845,
-      "Water": 0.2882,
-      "Earth": 0.3409,
+      "Fire": 0.1982,
+      "Water": 0.2791,
+      "Earth": 0.3364,
       "Air": 0.1864
     },
     "astrologicalAffinities": {
@@ -71295,25 +71295,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 876,
+      "calories": 897,
       "proteinG": 46,
-      "carbsG": 76,
-      "fatG": 45,
+      "carbsG": 75,
+      "fatG": 48,
       "fiberG": 12
     },
     "alchemicalProperties": {
-      "Spirit": 2.36,
-      "Essence": 4.16,
-      "Matter": 5.53,
-      "Substance": 5.28
+      "Spirit": 2.42,
+      "Essence": 4.21,
+      "Matter": 5.74,
+      "Substance": 5.42
     },
     "thermodynamicProperties": {
       "heat": 0.0225,
-      "entropy": 0.3148,
-      "reactivity": 1.4769,
-      "gregsEnergy": -0.4424,
+      "entropy": 0.3163,
+      "reactivity": 1.4384,
+      "gregsEnergy": -0.4324,
       "kalchm": 0,
-      "monica": -0.0291
+      "monica": -0.0273
     },
     "substitutions": [
       {
@@ -71778,7 +71778,7 @@
       {
         "amount": 8,
         "unit": "oz",
-        "name": "flatbread",
+        "name": "flour tortillas",
         "notes": "4 large 10-inch flour tortillas."
       },
       {
@@ -71871,9 +71871,9 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.2269,
-      "Water": 0.2808,
-      "Earth": 0.3023,
+      "Fire": 0.2385,
+      "Water": 0.2731,
+      "Earth": 0.2985,
       "Air": 0.19
     },
     "astrologicalAffinities": {
@@ -71890,25 +71890,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 697,
+      "calories": 717,
       "proteinG": 49,
-      "carbsG": 43,
-      "fatG": 37,
+      "carbsG": 42,
+      "fatG": 40,
       "fiberG": 4
     },
     "alchemicalProperties": {
-      "Spirit": 3.73,
-      "Essence": 5.49,
-      "Matter": 5.43,
-      "Substance": 5.01
+      "Spirit": 3.79,
+      "Essence": 5.54,
+      "Matter": 5.64,
+      "Substance": 5.15
     },
     "thermodynamicProperties": {
-      "heat": 0.0501,
-      "entropy": 0.2955,
-      "reactivity": 2.1096,
-      "gregsEnergy": -0.5733,
-      "kalchm": 0.0497,
-      "monica": -0.0906
+      "heat": 0.0494,
+      "entropy": 0.2967,
+      "reactivity": 2.0344,
+      "gregsEnergy": -0.5543,
+      "kalchm": 0.0256,
+      "monica": -0.0744
     },
     "substitutions": [
       {
@@ -76795,7 +76795,7 @@
       {
         "amount": 8,
         "unit": "oz",
-        "name": "flatbread",
+        "name": "flour tortillas",
         "notes": "8 warm flour tortillas (or corn tortillas)."
       },
       {
@@ -76827,9 +76827,9 @@
       "wheat"
     ],
     "elementalProperties": {
-      "Fire": 0.3038,
-      "Water": 0.2231,
-      "Earth": 0.2562,
+      "Fire": 0.3154,
+      "Water": 0.2154,
+      "Earth": 0.2523,
       "Air": 0.2169
     },
     "astrologicalAffinities": {
@@ -76846,25 +76846,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 572,
+      "calories": 593,
       "proteinG": 57,
-      "carbsG": 46,
-      "fatG": 18,
+      "carbsG": 45,
+      "fatG": 21,
       "fiberG": 7
     },
     "alchemicalProperties": {
-      "Spirit": 4.82,
-      "Essence": 5.46,
-      "Matter": 4.51,
-      "Substance": 4.15
+      "Spirit": 4.88,
+      "Essence": 5.51,
+      "Matter": 4.72,
+      "Substance": 4.29
     },
     "thermodynamicProperties": {
-      "heat": 0.1063,
-      "entropy": 0.3718,
-      "reactivity": 3.1015,
-      "gregsEnergy": -1.0468,
-      "kalchm": 63.4049,
-      "monica": 0.0813
+      "heat": 0.1034,
+      "entropy": 0.3702,
+      "reactivity": 2.9434,
+      "gregsEnergy": -0.9862,
+      "kalchm": 35.3986,
+      "monica": 0.0939
     },
     "substitutions": [
       {
@@ -76925,8 +76925,8 @@
       {
         "amount": 2,
         "unit": "cups",
-        "name": "tomato sauce",
-        "notes": "Simmered into rich red chile enchilada sauce."
+        "name": "enchilada sauce",
+        "notes": "Rich red chile enchilada sauce, warmed before dipping tortillas."
       },
       {
         "amount": 1,
@@ -77006,10 +77006,10 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.3292,
+      "Fire": 0.35,
       "Water": 0.1792,
-      "Earth": 0.3108,
-      "Air": 0.1808
+      "Earth": 0.2942,
+      "Air": 0.1767
     },
     "astrologicalAffinities": {
       "planets": [
@@ -77025,25 +77025,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 698,
-      "proteinG": 47,
-      "carbsG": 43,
-      "fatG": 38,
+      "calories": 704,
+      "proteinG": 46,
+      "carbsG": 42,
+      "fatG": 39,
       "fiberG": 5
     },
     "alchemicalProperties": {
-      "Spirit": 4.09,
-      "Essence": 4.47,
-      "Matter": 5.12,
-      "Substance": 4.65
+      "Spirit": 4.23,
+      "Essence": 4.4,
+      "Matter": 5.02,
+      "Substance": 4.75
     },
     "thermodynamicProperties": {
-      "heat": 0.0757,
-      "entropy": 0.3788,
-      "reactivity": 1.9836,
-      "gregsEnergy": -0.6757,
-      "kalchm": 0.0472,
-      "monica": -0.1115
+      "heat": 0.082,
+      "entropy": 0.4149,
+      "reactivity": 2.1246,
+      "gregsEnergy": -0.7995,
+      "kalchm": 0.0561,
+      "monica": -0.1306
     },
     "substitutions": [
       {
@@ -77485,8 +77485,8 @@
       {
         "amount": 0.75,
         "unit": "cup",
-        "name": "water",
-        "notes": "Ice-cold sparkling water (or cold lager beer)."
+        "name": "lager beer",
+        "notes": "Ice-cold pale lager beer for crisp, airy batter lift."
       },
       {
         "amount": 1,
@@ -77545,7 +77545,7 @@
     ],
     "instructions": [
       "Step 1: Make lime crema and slaw. Whisk sour cream, mayonnaise, 1.5 tbsp lime juice, and a pinch of salt. Toss shredded cabbage with remaining lime juice and half the cilantro.",
-      "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold water (or lager) just before frying until barely smooth.",
+      "Step 2: Whisk cold batter. Combine flour, cornstarch, baking powder, chili powder, and 1/2 tsp salt. Stir in ice-cold lager beer just before frying until barely smooth.",
       "Step 3: Fry fish strips crisp. Heat oil to 360°F (182°C). Dip seasoned cod strips into batter and fry in batches 3 to 4 minutes until puffed, deeply golden, and flaky inside (145°F/63°C). Drain on a rack.",
       "Step 4: Warm corn tortillas cleanly on a hot dry skillet.",
       "Step 5: Assemble tacos with crunchy lime cabbage, golden fish, avocado slices, a drizzle of crema, and fresh cilantro leaves. Serve immediately with extra lime."
@@ -77567,10 +77567,10 @@
       "egg"
     ],
     "elementalProperties": {
-      "Fire": 0.18,
-      "Water": 0.3329,
+      "Fire": 0.1907,
+      "Water": 0.3079,
       "Earth": 0.2736,
-      "Air": 0.2135
+      "Air": 0.2279
     },
     "astrologicalAffinities": {
       "planets": [
@@ -77586,25 +77586,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 729,
+      "calories": 747,
       "proteinG": 37,
-      "carbsG": 75,
+      "carbsG": 77,
       "fatG": 32,
       "fiberG": 9
     },
     "alchemicalProperties": {
-      "Spirit": 3.31,
-      "Essence": 4.55,
-      "Matter": 4.41,
-      "Substance": 4.11
+      "Spirit": 3.83,
+      "Essence": 4.41,
+      "Matter": 4.26,
+      "Substance": 4.22
     },
     "thermodynamicProperties": {
-      "heat": 0.057,
-      "entropy": 0.3051,
-      "reactivity": 2.2219,
-      "gregsEnergy": -0.621,
-      "kalchm": 0.2237,
-      "monica": -0.1867
+      "heat": 0.0784,
+      "entropy": 0.3805,
+      "reactivity": 2.5353,
+      "gregsEnergy": -0.8863,
+      "kalchm": 0.5695,
+      "monica": -0.621
     },
     "substitutions": [
       {
@@ -77616,9 +77616,9 @@
         ]
       },
       {
-        "originalIngredient": "water",
+        "originalIngredient": "lager beer",
         "substituteOptions": [
-          "cold pale lager beer"
+          "ice-cold sparkling water"
         ]
       }
     ],
@@ -77661,7 +77661,7 @@
       {
         "amount": 8,
         "unit": "oz",
-        "name": "flatbread",
+        "name": "flour tortillas",
         "notes": "4 extra-large 12-inch flour burrito tortillas."
       },
       {
@@ -77760,9 +77760,9 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.2107,
-      "Water": 0.2679,
-      "Earth": 0.32,
+      "Fire": 0.2214,
+      "Water": 0.2607,
+      "Earth": 0.3164,
       "Air": 0.2014
     },
     "astrologicalAffinities": {
@@ -77779,25 +77779,25 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 1273,
+      "calories": 1294,
       "proteinG": 77,
       "carbsG": 163,
-      "fatG": 36,
+      "fatG": 39,
       "fiberG": 15
     },
     "alchemicalProperties": {
-      "Spirit": 3.64,
-      "Essence": 5.07,
-      "Matter": 5.8,
-      "Substance": 5.48
+      "Spirit": 3.7,
+      "Essence": 5.12,
+      "Matter": 6.01,
+      "Substance": 5.62
     },
     "thermodynamicProperties": {
-      "heat": 0.0453,
-      "entropy": 0.3303,
-      "reactivity": 1.846,
-      "gregsEnergy": -0.5645,
-      "kalchm": 0.0014,
-      "monica": -0.0464
+      "heat": 0.0447,
+      "entropy": 0.331,
+      "reactivity": 1.7901,
+      "gregsEnergy": -0.5478,
+      "kalchm": 0.0007,
+      "monica": -0.042
     },
     "substitutions": [
       {
@@ -78119,7 +78119,7 @@
   {
     "id": "mexican-dessert-all-tres-leches-cake",
     "name": "Tres Leches Cake",
-    "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, whole milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
+    "description": "Cloud-soft Latin American sponge cake pierced all over and drenched in a sweet trio of evaporated milk, sweetened condensed milk, and heavy cream, crowned with pillowy vanilla whipped cream and warm cinnamon.",
     "details": {
       "cuisine": "Mexican",
       "prepTimeMinutes": 25,
@@ -78156,22 +78156,28 @@
         "notes": "Separated into yolks and whites (whip whites stiff)."
       },
       {
-        "amount": 1,
+        "amount": 0.75,
         "unit": "cup",
         "name": "granulated sugar",
-        "notes": "Divided between sponge batter, milk soak, and whipped cream."
+        "notes": "Divided between sponge batter and whipped cream topping."
       },
       {
         "amount": 0.33,
         "unit": "cup",
         "name": "whole milk",
-        "notes": "For sponge batter, plus 1/2 cup more in the milk soak."
+        "notes": "For sponge batter."
       },
       {
         "amount": 1.5,
         "unit": "cups",
         "name": "evaporated milk",
         "notes": "Provides rich caramelized dairy depth in the soak."
+      },
+      {
+        "amount": 1,
+        "unit": "cup",
+        "name": "sweetened condensed milk",
+        "notes": "Adds signature syrupy sweetness and silky body to the three-milk soak."
       },
       {
         "amount": 1.5,
@@ -78194,10 +78200,10 @@
     ],
     "instructions": [
       "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
-      "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+      "Step 2: Build sponge batter. Beat egg yolks with 1/2 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
       "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
       "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
-      "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+      "Step 5: Mix milk soak. Whisk evaporated milk, sweetened condensed milk, 1/2 cup heavy cream, and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
       "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
     ],
     "classifications": {
@@ -78214,10 +78220,10 @@
       "dairy"
     ],
     "elementalProperties": {
-      "Fire": 0.204,
-      "Water": 0.279,
-      "Earth": 0.358,
-      "Air": 0.159
+      "Fire": 0.1991,
+      "Water": 0.2855,
+      "Earth": 0.3618,
+      "Air": 0.1536
     },
     "astrologicalAffinities": {
       "planets": [
@@ -78233,31 +78239,31 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 398,
-      "proteinG": 9,
-      "carbsG": 42,
-      "fatG": 22,
+      "calories": 400,
+      "proteinG": 10,
+      "carbsG": 38,
+      "fatG": 23,
       "fiberG": 1
     },
     "alchemicalProperties": {
-      "Spirit": 2.23,
-      "Essence": 3.65,
-      "Matter": 4.52,
-      "Substance": 4.46
+      "Spirit": 2.39,
+      "Essence": 4.27,
+      "Matter": 5.08,
+      "Substance": 5.18
     },
     "thermodynamicProperties": {
-      "heat": 0.0278,
-      "entropy": 0.3214,
-      "reactivity": 1.6109,
-      "gregsEnergy": -0.49,
-      "kalchm": 0.0009,
-      "monica": -0.0436
+      "heat": 0.0245,
+      "entropy": 0.3263,
+      "reactivity": 1.7196,
+      "gregsEnergy": -0.5365,
+      "kalchm": 0.0002,
+      "monica": -0.0367
     },
     "substitutions": [
       {
-        "originalIngredient": "evaporated milk",
+        "originalIngredient": "sweetened condensed milk",
         "substituteOptions": [
-          "sweetened condensed milk blended with whole milk"
+          "evaporated milk simmered gently with sugar"
         ]
       }
     ],
@@ -99895,7 +99901,7 @@
   {
     "id": "thai-dinner-all-thai-yellow-curry-chicken",
     "name": "Thai Yellow Curry Chicken",
-    "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and red curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
+    "description": "Golden, gently spiced coconut-milk curry infused with aromatic lemongrass, turmeric, ginger, garlic, curry powder, and Thai yellow curry paste, brimming with juicy chicken thighs, Yukon gold potatoes, and sweet onions.",
     "details": {
       "cuisine": "Thai",
       "prepTimeMinutes": 15,
@@ -99938,10 +99944,10 @@
         "notes": "Sliced diagonally into 1/2-inch rounds."
       },
       {
-        "amount": 2,
+        "amount": 3,
         "unit": "tbsp",
-        "name": "red curry paste",
-        "notes": "Blended with turmeric and curry powder for classic Thai yellow profile."
+        "name": "thai yellow curry paste",
+        "notes": "Fragrant turmeric-forward Thai kaeng kari paste bloomed in coconut cream."
       },
       {
         "amount": 1,
@@ -100021,8 +100027,8 @@
     "elementalProperties": {
       "Fire": 0.2553,
       "Water": 0.2813,
-      "Earth": 0.2587,
-      "Air": 0.2047
+      "Earth": 0.262,
+      "Air": 0.2013
     },
     "astrologicalAffinities": {
       "planets": [
@@ -100038,31 +100044,31 @@
       ]
     },
     "nutritionPerServing": {
-      "calories": 656,
+      "calories": 659,
       "proteinG": 57,
-      "carbsG": 41,
+      "carbsG": 42,
       "fatG": 31,
-      "fiberG": 7
+      "fiberG": 8
     },
     "alchemicalProperties": {
-      "Spirit": 5.04,
-      "Essence": 5.41,
-      "Matter": 5.29,
-      "Substance": 5.07
+      "Spirit": 5.31,
+      "Essence": 5.75,
+      "Matter": 5.36,
+      "Substance": 5.2
     },
     "thermodynamicProperties": {
-      "heat": 0.0934,
-      "entropy": 0.4054,
-      "reactivity": 2.6166,
-      "gregsEnergy": -0.9673,
-      "kalchm": 1.2746,
-      "monica": 1.5236
+      "heat": 0.0972,
+      "entropy": 0.4075,
+      "reactivity": 2.7995,
+      "gregsEnergy": -1.0437,
+      "kalchm": 3.8619,
+      "monica": 0.2759
     },
     "substitutions": [
       {
-        "originalIngredient": "red curry paste",
+        "originalIngredient": "thai yellow curry paste",
         "substituteOptions": [
-          "thai yellow curry paste"
+          "red curry paste blended with turmeric and curry powder"
         ]
       },
       {

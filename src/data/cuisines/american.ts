@@ -375,7 +375,7 @@ export const american: Cuisine = {
             {
               "id": "american-breakfast-all-eggs-benedict",
               "name": "Eggs Benedict",
-              "description": "Show-stopping brunch classic layering crisp toasted bread, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
+              "description": "Show-stopping brunch classic layering fork-split toasted English muffins, seared smoky ham, tender poached eggs with molten golden yolks, and warm velvety lemon-butter hollandaise sauce.",
               "details": {
                 "cuisine": "American",
                 "prepTimeMinutes": 15,
@@ -413,9 +413,9 @@ export const american: Cuisine = {
                 },
                 {
                   "amount": 4,
-                  "unit": "slices",
-                  "name": "brioche",
-                  "notes": "Or 2 split toasted English muffins."
+                  "unit": "oz",
+                  "name": "english muffins",
+                  "notes": "2 split toasted English muffins."
                 },
                 {
                   "amount": 1.5,
@@ -472,10 +472,10 @@ export const american: Cuisine = {
                 "wheat"
               ],
               "elementalProperties": {
-                "Fire": 0.24,
-                "Water": 0.285,
-                "Earth": 0.275,
-                "Air": 0.2
+                "Fire": 0.23,
+                "Water": 0.275,
+                "Earth": 0.287,
+                "Air": 0.208
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -491,25 +491,25 @@ export const american: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 903,
-                "proteinG": 35,
+                "calories": 829,
+                "proteinG": 33,
                 "carbsG": 30,
-                "fatG": 72,
-                "fiberG": 1
+                "fatG": 64,
+                "fiberG": 2
               },
               "alchemicalProperties": {
-                "Spirit": 3.37,
-                "Essence": 4.3,
-                "Matter": 3.89,
-                "Substance": 3.95
+                "Spirit": 3.34,
+                "Essence": 4.28,
+                "Matter": 4.2,
+                "Substance": 4.14
               },
               "thermodynamicProperties": {
-                "heat": 0.0686,
-                "entropy": 0.3534,
-                "reactivity": 2.6303,
-                "gregsEnergy": -0.8609,
-                "kalchm": 0.7089,
-                "monica": -0.9513
+                "heat": 0.0625,
+                "entropy": 0.3473,
+                "reactivity": 2.3238,
+                "gregsEnergy": -0.7445,
+                "kalchm": 0.1905,
+                "monica": -0.1932
               },
               "substitutions": [
                 {
@@ -1323,7 +1323,7 @@ export const american: Cuisine = {
             {
               "id": "american-breakfast-all-bagel-with-lox-and-cream-cheese",
               "name": "Bagel with Lox and Cream Cheese",
-              "description": "Classic New York appetizing counter breakfast pairing chewy toasted bread/bagel halves slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
+              "description": "Classic New York appetizing counter breakfast pairing chewy toasted bagels slathered thickly with whipped cream cheese, silky cold-smoked salmon, briny capers, red onion, tomato, lemon, and fresh dill.",
               "details": {
                 "cuisine": "American",
                 "prepTimeMinutes": 10,
@@ -1338,8 +1338,8 @@ export const american: Cuisine = {
                 {
                   "amount": 8,
                   "unit": "oz",
-                  "name": "white bread",
-                  "notes": "Use 2 chewy New York bagels split horizontally (toasted lightly)."
+                  "name": "bagels",
+                  "notes": "2 chewy New York-style bagels, split horizontally and lightly toasted."
                 },
                 {
                   "amount": 4,
@@ -1413,9 +1413,9 @@ export const american: Cuisine = {
                 "wheat"
               ],
               "elementalProperties": {
-                "Fire": 0.2333,
-                "Water": 0.3,
-                "Earth": 0.2778,
+                "Fire": 0.2444,
+                "Water": 0.2944,
+                "Earth": 0.2722,
                 "Air": 0.1889
               },
               "astrologicalAffinities": {
@@ -1432,25 +1432,25 @@ export const american: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 628,
-                "proteinG": 28,
-                "carbsG": 74,
-                "fatG": 14,
-                "fiberG": 6
+                "calories": 593,
+                "proteinG": 29,
+                "carbsG": 71,
+                "fatG": 11,
+                "fiberG": 5
               },
               "alchemicalProperties": {
-                "Spirit": 3.26,
-                "Essence": 3.88,
-                "Matter": 3.15,
-                "Substance": 2.91
+                "Spirit": 3.32,
+                "Essence": 3.92,
+                "Matter": 3.36,
+                "Substance": 3.1
               },
               "thermodynamicProperties": {
-                "heat": 0.0932,
-                "entropy": 0.3315,
-                "reactivity": 2.9218,
-                "gregsEnergy": -0.8753,
-                "kalchm": 10.9182,
-                "monica": 0.1253
+                "heat": 0.0894,
+                "entropy": 0.3367,
+                "reactivity": 2.7425,
+                "gregsEnergy": -0.8339,
+                "kalchm": 5.8095,
+                "monica": 0.1728
               },
               "substitutions": [
                 {
@@ -2914,7 +2914,7 @@ export const american: Cuisine = {
             {
               "id": "american-lunch-all-patty-melt",
               "name": "Patty Melt",
-              "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted gruyere/Swiss cheese griddled inside golden buttered sandwich bread.",
+              "description": "Classic retro diner melt uniting a seared crispy-edged beef patty, jammy caramelized onions, and melted Swiss cheese griddled inside golden buttered rye bread.",
               "details": {
                 "cuisine": "American",
                 "prepTimeMinutes": 10,
@@ -2939,16 +2939,16 @@ export const american: Cuisine = {
                   "notes": "Thinly sliced into half-moons."
                 },
                 {
-                  "amount": 4,
-                  "unit": "slices",
-                  "name": "sourdough bread",
-                  "notes": "Marbled rye traditionally; sturdy sourdough works cleanly."
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "rye bread",
+                  "notes": "4 slices sturdy seeded or marbled rye bread."
                 },
                 {
                   "amount": 4,
                   "unit": "oz",
-                  "name": "gruyere",
-                  "notes": "Sliced (or Swiss cheese)."
+                  "name": "swiss cheese",
+                  "notes": "Thinly sliced."
                 },
                 {
                   "amount": 3,
@@ -3000,9 +3000,9 @@ export const american: Cuisine = {
               ],
               "elementalProperties": {
                 "Fire": 0.225,
-                "Water": 0.225,
-                "Earth": 0.4125,
-                "Air": 0.1375
+                "Water": 0.2313,
+                "Earth": 0.41,
+                "Air": 0.1338
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -3018,25 +3018,25 @@ export const american: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 903,
-                "proteinG": 46,
-                "carbsG": 51,
-                "fatG": 56,
+                "calories": 1053,
+                "proteinG": 59,
+                "carbsG": 41,
+                "fatG": 71,
                 "fiberG": 5
               },
               "alchemicalProperties": {
-                "Spirit": 1.64,
-                "Essence": 2.34,
-                "Matter": 4.46,
-                "Substance": 4.11
+                "Spirit": 1.7,
+                "Essence": 2.59,
+                "Matter": 4.96,
+                "Substance": 4.66
               },
               "thermodynamicProperties": {
-                "heat": 0.0201,
-                "entropy": 0.3553,
-                "reactivity": 1.0605,
-                "gregsEnergy": -0.3567,
-                "kalchm": 0.0001,
-                "monica": -0.0348
+                "heat": 0.0174,
+                "entropy": 0.3677,
+                "reactivity": 1.0901,
+                "gregsEnergy": -0.3834,
+                "kalchm": 0,
+                "monica": -0.0299
               },
               "substitutions": [
                 {
@@ -3353,7 +3353,7 @@ export const american: Cuisine = {
             {
               "id": "american-lunch-all-corned-beef-reuben-sandwich",
               "name": "Corned Beef Reuben Sandwich",
-              "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Gruyère/Swiss cheese, and zesty Russian dressing between crisp butter-griddled bread.",
+              "description": "Iconic delicatessen hot-pressed sandwich piling savory thinly sliced corned beef, tangy drained sauerkraut, nutty melted Swiss cheese, and zesty Russian dressing between crisp butter-griddled rye bread.",
               "details": {
                 "cuisine": "American",
                 "prepTimeMinutes": 10,
@@ -3372,16 +3372,16 @@ export const american: Cuisine = {
                   "notes": "Thinly sliced deli corned beef brisket."
                 },
                 {
-                  "amount": 4,
-                  "unit": "slices",
-                  "name": "sourdough bread",
-                  "notes": "Use seeded marbled rye bread when available."
+                  "amount": 5,
+                  "unit": "oz",
+                  "name": "rye bread",
+                  "notes": "4 slices seeded or marbled deli rye bread."
                 },
                 {
                   "amount": 4,
                   "unit": "oz",
-                  "name": "gruyere",
-                  "notes": "Sliced (or classic Swiss cheese)."
+                  "name": "swiss cheese",
+                  "notes": "Thinly sliced."
                 },
                 {
                   "amount": 0.75,
@@ -3444,9 +3444,9 @@ export const american: Cuisine = {
               ],
               "elementalProperties": {
                 "Fire": 0.25,
-                "Water": 0.2222,
-                "Earth": 0.3722,
-                "Air": 0.1556
+                "Water": 0.2278,
+                "Earth": 0.37,
+                "Air": 0.1522
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -3462,25 +3462,25 @@ export const american: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 851,
-                "proteinG": 40,
-                "carbsG": 55,
-                "fatG": 52,
-                "fiberG": 6
+                "calories": 1001,
+                "proteinG": 53,
+                "carbsG": 45,
+                "fatG": 67,
+                "fiberG": 7
               },
               "alchemicalProperties": {
-                "Spirit": 1.7,
-                "Essence": 2.48,
-                "Matter": 3.92,
-                "Substance": 3.57
+                "Spirit": 1.76,
+                "Essence": 2.72,
+                "Matter": 4.41,
+                "Substance": 4.13
               },
               "thermodynamicProperties": {
-                "heat": 0.0257,
-                "entropy": 0.3214,
-                "reactivity": 1.1899,
-                "gregsEnergy": -0.3567,
-                "kalchm": 0.0012,
-                "monica": -0.0445
+                "heat": 0.0219,
+                "entropy": 0.3389,
+                "reactivity": 1.2119,
+                "gregsEnergy": -0.3888,
+                "kalchm": 0.0002,
+                "monica": -0.0369
               },
               "substitutions": [
                 {
@@ -8288,7 +8288,7 @@ export const american: Cuisine = {
             {
               "id": "american-dinner-all-beer-battered-fish-and-chips",
               "name": "Beer-Battered Fish and Chips",
-              "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter (traditionally brewed with cold lager or sparkling water) fried golden alongside double-cooked crispy hand-cut russet fries.",
+              "description": "Pub-style flaky white cod cloaked in an airy, shattering cornstarch-and-flour batter brewed with cold pale lager beer, fried golden alongside double-cooked crispy hand-cut russet fries.",
               "details": {
                 "cuisine": "American",
                 "prepTimeMinutes": 25,
@@ -8333,8 +8333,8 @@ export const american: Cuisine = {
                 {
                   "amount": 1,
                   "unit": "cup",
-                  "name": "water",
-                  "notes": "Ice-cold sparkling water or light lager beer for maximum lift."
+                  "name": "lager beer",
+                  "notes": "Ice-cold pale lager beer for maximum lift and golden crust."
                 },
                 {
                   "amount": 0.5,
@@ -8363,7 +8363,7 @@ export const american: Cuisine = {
               ],
               "instructions": [
                 "Step 1: Par-fry the chips. Heat oil to 325°F (165°C). Fry dried russet potato batons 5 to 6 minutes until soft inside and pale; drain on a wire rack.",
-                "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold water (or cold lager beer) just until barely smooth with a few tiny lumps.",
+                "Step 2: Whisk cold batter right before frying. Combine 1 cup flour, cornstarch, baking powder, paprika, and 1/2 tsp salt. Whisk in ice-cold lager beer just until barely smooth with a few tiny lumps.",
                 "Step 3: Dredge and batter fish. Season cod lightly with salt, dust in extra flour (shaking off excess), then dip into cold batter letting excess drip briefly.",
                 "Step 4: Fry fish crisp. Raise oil to 365°F (185°C). Lower battered fillets slowly away from you; fry 5 to 6 minutes turning once until deeply golden, puffed, and 145°F (63°C) flaky inside. Drain on a rack and sprinkle with salt.",
                 "Step 5: Crisp the chips. Refry potatoes at 375°F (190°C) for 2 to 3 minutes until shatteringly crisp and golden. Toss with salt and serve straight away with fish, lemon wedges, and malt vinegar or tartar sauce."
@@ -8383,10 +8383,10 @@ export const american: Cuisine = {
                 "wheat"
               ],
               "elementalProperties": {
-                "Fire": 0.179,
-                "Water": 0.319,
+                "Fire": 0.194,
+                "Water": 0.284,
                 "Earth": 0.308,
-                "Air": 0.194
+                "Air": 0.214
               },
               "astrologicalAffinities": {
                 "planets": [
@@ -8402,25 +8402,25 @@ export const american: Cuisine = {
                 ]
               },
               "nutritionPerServing": {
-                "calories": 655,
+                "calories": 679,
                 "proteinG": 39,
-                "carbsG": 81,
+                "carbsG": 83,
                 "fatG": 19,
                 "fiberG": 5
               },
               "alchemicalProperties": {
-                "Spirit": 2.02,
-                "Essence": 3.09,
-                "Matter": 4.3,
-                "Substance": 4.01
+                "Spirit": 2.54,
+                "Essence": 2.95,
+                "Matter": 4.15,
+                "Substance": 4.12
               },
               "thermodynamicProperties": {
-                "heat": 0.0275,
-                "entropy": 0.3148,
-                "reactivity": 1.4072,
-                "gregsEnergy": -0.4154,
-                "kalchm": 0.001,
-                "monica": -0.0426
+                "heat": 0.0449,
+                "entropy": 0.3973,
+                "reactivity": 1.6249,
+                "gregsEnergy": -0.6008,
+                "kalchm": 0.0021,
+                "monica": -0.0598
               },
               "substitutions": [
                 {
@@ -8431,9 +8431,9 @@ export const american: Cuisine = {
                   ]
                 },
                 {
-                  "originalIngredient": "water",
+                  "originalIngredient": "lager beer",
                   "substituteOptions": [
-                    "cold pale lager beer",
+                    "ice-cold sparkling water",
                     "club soda"
                   ]
                 }

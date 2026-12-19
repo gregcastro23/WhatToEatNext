@@ -428,10 +428,10 @@
    "name": "American",
    "description": "Diverse culinary influences reflecting the melting pot of American culture.",
    "elementalProperties": {
-    "Fire": 0.2412,
-    "Water": 0.2766,
+    "Fire": 0.2415,
+    "Water": 0.276,
     "Earth": 0.3337,
-    "Air": 0.1484
+    "Air": 0.1487
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -2898,10 +2898,10 @@
    "name": "Italian",
    "description": "Regional specialties with a focus on fresh pasta, tomatoes, and olive oil.",
    "elementalProperties": {
-    "Fire": 0.2161,
-    "Water": 0.3048,
-    "Earth": 0.3179,
-    "Air": 0.1613
+    "Fire": 0.2154,
+    "Water": 0.3043,
+    "Earth": 0.3183,
+    "Air": 0.162
    },
    "motherSauces": {
     "marinaraBase": {
@@ -4467,10 +4467,10 @@
    "name": "Mexican",
    "description": "Vibrant flavors with a focus on chilies, corn, and traditional salsas.",
    "elementalProperties": {
-    "Fire": 0.2622,
-    "Water": 0.2997,
-    "Earth": 0.3102,
-    "Air": 0.1278
+    "Fire": 0.2637,
+    "Water": 0.2988,
+    "Earth": 0.3097,
+    "Air": 0.1279
    },
    "motherSauces": {},
    "traditionalSauces": {
@@ -6009,7 +6009,7 @@
    "elementalProperties": {
     "Fire": 0.3032,
     "Water": 0.3274,
-    "Earth": 0.2479,
+    "Earth": 0.248,
     "Air": 0.1215
    },
    "motherSauces": {},

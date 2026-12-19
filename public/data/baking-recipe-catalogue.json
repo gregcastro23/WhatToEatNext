@@ -3031,16 +3031,16 @@
     },
     {
      "name": "granulated sugar",
-     "amount": 1,
+     "amount": 0.75,
      "unit": "cup",
-     "notes": "Divided between sponge batter, milk soak, and whipped cream.",
+     "notes": "Divided between sponge batter and whipped cream topping.",
      "optional": false
     },
     {
      "name": "whole milk",
      "amount": 0.33,
      "unit": "cup",
-     "notes": "For sponge batter, plus 1/2 cup more in the milk soak.",
+     "notes": "For sponge batter.",
      "optional": false
     },
     {
@@ -3048,6 +3048,13 @@
      "amount": 1.5,
      "unit": "cups",
      "notes": "Provides rich caramelized dairy depth in the soak.",
+     "optional": false
+    },
+    {
+     "name": "sweetened condensed milk",
+     "amount": 1,
+     "unit": "cup",
+     "notes": "Adds signature syrupy sweetness and silky body to the three-milk soak.",
      "optional": false
     },
     {
@@ -3074,10 +3081,10 @@
    ],
    "steps": [
     "Step 1: Preheat oven to 350°F (175°C) and grease a 9x13-inch baking dish. Whisk flour, baking powder, and salt.",
-    "Step 2: Build sponge batter. Beat egg yolks with 3/4 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
+    "Step 2: Build sponge batter. Beat egg yolks with 1/2 cup sugar until thick and pale lemon. Stir in 1/3 cup whole milk and 1 tsp vanilla. Fold in flour mixture gently.",
     "Step 3: Whip egg whites to stiff glossy peaks in a clean bowl; fold gently into batter in two additions.",
     "Step 4: Bake 25 to 30 minutes until lightly golden and a toothpick exits clean. Cool completely, then poke holes densely across the entire cake with a skewer or fork.",
-    "Step 5: Mix milk soak. Whisk evaporated milk, 1/2 cup heavy cream, 2 tbsp sugar (sweetened condensed milk style substitute), and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
+    "Step 5: Mix milk soak. Whisk evaporated milk, sweetened condensed milk, 1/2 cup heavy cream, and 1/2 tsp vanilla. Slowly drizzle evenly across the poked cake; chill at least 4 hours (or overnight) until lushly soaked.",
     "Step 6: Whip remaining 1 cup heavy cream with remaining sugar and vanilla to soft peaks, spread over chilled cake, and dust delicately with ground cinnamon."
    ]
   },

@@ -129,8 +129,10 @@ describe("diet: derived from ingredients, the basis shown", () => {
     const vegan = new Set(search("vegan", ALL).recipes.map((r) => r.name));
     const vegetarian = new Set(search("vegetarian", ALL).recipes.map((r) => r.name));
     // [MEASURED 2026-12-18] 100 canonical staples added (+2 vegan, +21 vegetarian; 0 existing flips).
+    // [MEASURED 2026-12-19] Vanilla Bean Panna Cotta upgraded from agar powder to unflavored gelatin
+    // (animal collagen): vegetarian 697 -> 696, vegan unchanged at 414.
     expect(vegan.size).toBe(414);
-    expect(vegetarian.size).toBe(697);
+    expect(vegetarian.size).toBe(696);
     for (const name of ["BASIL-WALNUT PESTO", "BASIC SEITAN RECIPE", "MUHAMMARA", "Authentic Churros"]) {
       expect(vegan.has(name)).toBe(true);
     }
