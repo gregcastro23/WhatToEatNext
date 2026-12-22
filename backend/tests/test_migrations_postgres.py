@@ -599,8 +599,10 @@ SHOP_ORDERS_BASE = {
 
 
 def test_113_creates_esms_shop_orders_enforces_open_term_uniqueness_and_is_reexecutable(database_url, schema, apply):
-    base = {**SHOP_ORDERS_BASE, **real_files(M113)}
-    code, out = apply(base)
+    code, out = apply(SHOP_ORDERS_BASE)
+    assert code == 0, out
+
+    code, out = apply({**SHOP_ORDERS_BASE, **real_files(M113)})
     assert code == 0, out
     assert f"applying {M113}" in out and "done. applied 1 new migration" in out, out
 
