@@ -29,6 +29,7 @@ const mockProve = jest.fn<(order: ShopBurnOrder) => Promise<RedeemProof>>();
 const mockRedeem = jest.fn<() => Promise<string>>();
 const mockFulfillable = jest.fn<(subject: FulfillmentSubject) => boolean>();
 
+jest.mock("server-only", () => ({}));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
     getShopItem: (slug: string): Promise<ShopItemRow | null> => mockGetShopItem(slug),

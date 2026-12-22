@@ -1,18 +1,18 @@
 {
   "trackedTotal": 361,
   "casts": {
-    "total": 72,
+    "total": 71,
     "asAny": 0,
-    "asUnknownAs": 72,
-    "production": 52,
+    "asUnknownAs": 71,
+    "production": 51,
     "test": 20
   },
   "assertionSites": {
-    "total": 2296,
+    "total": 2292,
     "asAny": 0,
-    "chained": 72,
-    "single": 2224,
-    "production": 1752,
+    "chained": 71,
+    "single": 2221,
+    "production": 1748,
     "test": 544,
     "asConst": 618,
     "nonNull": 529

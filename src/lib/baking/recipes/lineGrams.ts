@@ -114,7 +114,7 @@ export function unmatchedLineGrams(line: SourceLine, normalised: string): Unread
   const reading = readUnit(line.unit);
   if (reading.kind === "weight") return { grams: line.amount * reading.gramsPerUnit, bound: false, basis: basisOf("COMPUTED", "NIST_HB44", `${line.amount} ${reading.label}`) };
   const measured = convertToGramsDetailed(line.amount, line.unit, normalised, lineText(line));
-  if (measured !== null && measured.basis === "usda-measured") {
+  if (measured?.basis === "usda-measured") {
     return { grams: measured.grams, bound: false, basis: { ...basisOf("MEASURED", "USDA_FDC", "the repo's measured household portion (src/data/cooking)"), ...(measured.fdcId === undefined ? {} : { fdcId: measured.fdcId }) } };
   }
   if (reading.kind === "volume" && (reading.measure === "tsp" || reading.measure === "tbsp")) {

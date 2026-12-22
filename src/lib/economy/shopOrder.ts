@@ -14,14 +14,27 @@ export function normalizeRepeatableNonce(raw: string | number | undefined): stri
 }
 
 /**
+ * Generate a 128-bit CSPRNG nonce (32 lowercase hex chars) for an on-chain shop
+ * burn order. Used server-side for one-time items so order ids are unguessable
+ * and cannot be pre-redeemed by a third party.
+ */
+export function newShopOrderNonce(): string {
+  const bytes = globalThis.crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+
+/**
  * The bytes32 order id that guards BOTH the on-chain burn
- * (EsmsToken.redeemedOrders) and the entitlement grant. One-time items pass an
- * empty nonce, so a re-purchase reconciles to the same order (the order the
- * hourly heal in src/services/shopBurnHeal.ts recomputes); repeatable items fold in
- * their per-attempt nonce, so two distinct purchases never share an order.
+ * (EsmsToken.redeemedOrders) and the entitlement grant. Every order (both
+ * one-time and repeatable) must carry a valid 8–64 character nonce: empty or
+ * malformed nonces are refused so predictable order ids can never be minted.
  */
 export function shopOrderId(userId: string, slug: string, nonce: string): Hex {
-  return keccak256(toHex(`shop:${userId}:${slug}:${nonce}`));
+  const valid = normalizeRepeatableNonce(nonce);
+  if (valid === null) {
+    throw new Error("shopOrderId requires an 8-64 character alphanumeric/hyphen nonce");
+  }
+  return keccak256(toHex(`shop:${userId}:${slug}:${valid}`));
 }
 
 /**

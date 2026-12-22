@@ -1,12 +1,11 @@
 /**
  * @jest-environment node
  *
- * The hourly heal of burned-but-ungranted one-time shop purchases grants a pair
- * only when the order's {Redeemed} event PAYS for it (the user's wallet, the
- * item's exact amounts), only for slugs a reader honours, and through the
- * route's own grant with the order's deterministic transaction_group_id. The
- * chain is an in-memory stand-in; its logs are encoded by viem from the
- * deployed ABI.
+ * The hourly heal of persisted shop orders (`esms_shop_orders`, migration 113)
+ * grants an open order only when its {Redeemed} event pays against the order's
+ * own snapshotted wallet and cost. Mismatch verdicts persist on the row so
+ * subsequent runs count them in `unpaid` via SQL without wasting
+ * MAX_BURN_SEARCHES_PER_RUN re-searching them.
  */
 jest.mock("server-only", () => ({}));
 
@@ -41,34 +40,42 @@ const PRICE = [0n, parseEther("10"), parseEther("10"), 0n];
 const HEAD = 71_385_297n;
 const ONE_TIME_GUARD = "WHERE user_id = $1::uuid AND shop_item_id = $2::uuid";
 
-interface PairRow {
+interface OrderRow {
+  order_id: Hex;
   user_id: string;
-  wallet_address: string;
   item_id: string;
   slug: string;
+  is_one_time: boolean;
+  wallet_address: string;
   cost_spirit: string | null;
   cost_essence: string | null;
   cost_matter: string | null;
   cost_substance: string | null;
+  tx_hash: string | null;
+  stale_unattempted: boolean;
 }
 
-function pairRow(n: number, over: Partial<PairRow> = {}): PairRow {
+function orderRow(n: number, over: Partial<OrderRow> = {}): OrderRow {
+  const user_id = `5b1f0c9e-2d4a-4b8e-9c3f-7a6d5e4c3b${n.toString().padStart(2, "0")}`;
+  const slug = over.slug ?? SLUG;
+  const nonce = `order-nonce-${n.toString().padStart(4, "0")}`;
   return {
-    user_id: `5b1f0c9e-2d4a-4b8e-9c3f-7a6d5e4c3b${n.toString().padStart(2, "0")}`,
-    wallet_address: getAddress(`0x${n.toString(16).padStart(2, "0").repeat(20)}`),
+    order_id: shopOrderId(user_id, slug, nonce),
+    user_id,
     item_id: ITEM_ID,
-    slug: SLUG,
+    slug,
+    is_one_time: true,
+    wallet_address: getAddress(`0x${n.toString(16).padStart(2, "0").repeat(20)}`),
     cost_spirit: "0.0000",
     cost_essence: "10.0000",
     cost_matter: "10.0000",
     cost_substance: "0.0000",
+    tx_hash: null,
+    stale_unattempted: false,
     ...over,
   };
 }
 
-const orderOf = (row: PairRow): Hex => shopOrderId(row.user_id, row.slug, "");
-
-/** The event's topics as a log carries them (viem leaves an unset indexed arg null). */
 function topicsOf(from: Address, orderId: Hex): [Hex, ...Hex[]] {
   const [signature, ...indexed] = encodeEventTopics({ abi: ESMS_ABI, eventName: "Redeemed", args: { from, orderId } });
   return [signature, ...indexed.flatMap((topic) => (typeof topic === "string" ? [topic] : []))];
@@ -93,36 +100,45 @@ interface Burn {
   logs: Log[];
 }
 
-/** An in-memory chain: each burned order flips to redeemed at its block and holds its logs there. */
-function fakeChain(burns: Map<Hex, Burn>): RedeemChainReader & { headReads: () => number } {
+function fakeChain(burns: Map<Hex, Burn>): RedeemChainReader & { headReads: () => number; logReads: () => Hex[] } {
   let headReads = 0;
+  const logReads: Hex[] = [];
   return {
     contract: CONTRACT,
     headReads: () => headReads,
+    logReads: () => logReads,
     headBlock: () => {
       headReads++;
       return Promise.resolve(HEAD);
     },
     redeemedAt: (orderId, block) => Promise.resolve(block >= (burns.get(orderId)?.block ?? HEAD + 1n)),
-    redeemedLogs: (orderId, block) => Promise.resolve(burns.get(orderId)?.block === block ? (burns.get(orderId)?.logs ?? []) : []),
+    redeemedLogs: (orderId, block) => {
+      logReads.push(orderId);
+      return Promise.resolve(burns.get(orderId)?.block === block ? (burns.get(orderId)?.logs ?? []) : []);
+    },
   };
 }
 
-/** The user's order burned at `block`, by `from` (the user's own wallet by default), for `amounts`. */
-function burnOf(row: PairRow, over: { from?: Address; amounts?: readonly bigint[]; block?: bigint } = {}): [Hex, Burn] {
+function burnOf(row: OrderRow, over: { from?: Address; amounts?: readonly bigint[]; block?: bigint } = {}): [Hex, Burn] {
   const block = over.block ?? HEAD - 9_000n;
   const from = over.from ?? getAddress(row.wallet_address);
-  return [orderOf(row), { block, logs: [redeemedLog(from, orderOf(row), over.amounts ?? PRICE, block)] }];
+  return [row.order_id, { block, logs: [redeemedLog(from, row.order_id, over.amounts ?? PRICE, block)] }];
 }
 
-function given(rows: PairRow[], burns: Array<[Hex, Burn]>): RedeemChainReader & { headReads: () => number } {
-  mockExecute.mockImplementation((sql: string) => Promise.resolve({ rows: sql.includes("CROSS JOIN shop_items") ? rows : [] }));
+function given(rows: OrderRow[], burns: Array<[Hex, Burn]>, storedMismatches = 0) {
+  mockExecute.mockImplementation((sql: string) => {
+    if (sql.includes("SELECT COUNT(*)")) return Promise.resolve({ rows: [{ count: storedMismatches }] });
+    if (sql.includes("FROM esms_shop_orders o")) return Promise.resolve({ rows });
+    return Promise.resolve({ rows: [] });
+  });
   const chain = fakeChain(new Map(burns));
   mockReader.mockReturnValue(chain);
   return chain;
 }
 
 const grants = (): unknown[][] => mockExecute.mock.calls.filter(([sql]) => String(sql).includes("INSERT INTO user_purchases"));
+const updates = (fragment: string): unknown[][] =>
+  mockExecute.mock.calls.filter(([sql]) => String(sql).includes("UPDATE esms_shop_orders") && String(sql).includes(fragment));
 
 beforeEach(() => {
   mockExecute.mockReset();
@@ -131,76 +147,85 @@ beforeEach(() => {
 });
 
 describe("healBurnedPurchases", () => {
-  it("grants a pair whose burn pays for its order, with the route's deterministic transaction_group_id", async () => {
-    const row = pairRow(1);
+  it("grants an open order whose burn pays for its snapshot, then marks it granted", async () => {
+    const row = orderRow(1);
     given([row], [burnOf(row)]);
     await expect(healBurnedPurchases(40)).resolves.toEqual({
       pairsChecked: 1, healed: 1, unpaid: 0, deferred: 0, failures: 0, preflight: "ready",
     });
-    expect(grants()).toEqual([[expect.stringContaining(ONE_TIME_GUARD), [row.user_id, ITEM_ID, orderTransactionGroupId(orderOf(row))]]]);
+    expect(grants()).toEqual([[expect.stringContaining(ONE_TIME_GUARD), [row.user_id, ITEM_ID, orderTransactionGroupId(row.order_id)]]]);
+    expect(updates("status = 'granted'")).toHaveLength(1);
   });
 
-  it("never grants a redemption of the user's order by another address", async () => {
-    const row = pairRow(1);
-    given([row], [burnOf(row, { from: getAddress(`0x${"66".repeat(20)}`) })]);
+  it("persists mismatch verdicts and counts them via SQL without re-searching them on the next run", async () => {
+    const bad = orderRow(1);
+    const good = orderRow(2);
+    const firstChain = given([bad], [burnOf(bad, { from: getAddress(`0x${"66".repeat(20)}`) })], 0);
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 0, unpaid: 1, failures: 0 });
+    expect(firstChain.logReads()).toEqual([bad.order_id]);
+    expect(updates("status = 'mismatch'")).toHaveLength(1);
     expect(grants()).toEqual([]);
-    expect(mockLoggerError).toHaveBeenCalledWith(
-      expect.stringContaining("not by a burn that pays for it"),
-      expect.objectContaining({ userId: row.user_id, orderId: orderOf(row) }),
-    );
+
+    // Next hourly run: bad is stored as mismatch (excluded from open rows), so good heals immediately.
+    mockExecute.mockReset();
+    const secondChain = given([good], [burnOf(good)], 1);
+    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 1, unpaid: 1, deferred: 0, failures: 0 });
+    expect(secondChain.logReads()).toEqual([good.order_id]);
+    expect(grants()).toHaveLength(1);
   });
 
   it.each<[string, readonly bigint[]]>([
     ["a zero burn", [0n, 0n, 0n, 0n]],
     ["a burn one wei short", [0n, parseEther("10"), parseEther("10") - 1n, 0n]],
-  ])("never grants %s from the user's own wallet", async (_label, amounts) => {
-    const row = pairRow(1);
+  ])("never grants %s from the order's wallet", async (_label, amounts) => {
+    const row = orderRow(1);
     given([row], [burnOf(row, { amounts })]);
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ healed: 0, unpaid: 1, failures: 0 });
     expect(grants()).toEqual([]);
+    expect(updates("status = 'mismatch'")).toHaveLength(1);
   });
 
-  it("enumerates only fulfillable one-time slugs, and checks no pair a burn could not pay for", async () => {
-    const unpriced = pairRow(1, { cost_essence: "0.0000", cost_matter: null });
-    const unread = pairRow(2, { slug: "theme-fire" });
-    const badWallet = pairRow(3, { wallet_address: "not-a-wallet" });
-    const chain = given([unpriced, unread, badWallet], [burnOf(unpriced), burnOf(unread), burnOf(pairRow(3))]);
+  it("enumerates only fulfillable slugs and skips invalid snapshot rows before reading chain head", async () => {
+    const unpriced = orderRow(1, { cost_essence: "0.0000", cost_matter: null });
+    const unread = orderRow(2, { slug: "theme-fire" });
+    const badWallet = orderRow(3, { wallet_address: "not-a-wallet" });
+    const chain = given([unpriced, unread, badWallet], [burnOf(unpriced), burnOf(unread), burnOf(orderRow(3))]);
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 0, healed: 0, failures: 0 });
-    const [[sql, params]] = mockExecute.mock.calls;
-    expect(sql).toContain("si.slug = ANY($2::text[])");
-    expect(sql).toContain("si.is_one_time = true");
-    expect(params).toEqual([40, [...FULFILLABLE_SHOP_SLUGS]]);
+    const openQueryCall = mockExecute.mock.calls.find(([sql]) => String(sql).includes("o.status = 'open'"));
+    expect(openQueryCall?.[0]).toContain("o.item_slug = ANY($2::text[])");
+    expect(openQueryCall?.[1]).toEqual([40, [...FULFILLABLE_SHOP_SLUGS]]);
     expect(chain.headReads()).toBe(0);
     expect(grants()).toEqual([]);
   });
 
+  it("expires stale unredeemed orders without tx_hash while leaving orders with tx_hash open", async () => {
+    const stale = orderRow(1, { stale_unattempted: true, tx_hash: null });
+    const sent = orderRow(2, { stale_unattempted: false, tx_hash: `0x${"aa".repeat(32)}` });
+    given([stale, sent], []);
+    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 2, healed: 0, unpaid: 0, failures: 0 });
+    expect(updates("status = 'expired'")).toEqual([[expect.any(String), [stale.order_id]]]);
+  });
+
   it("counts a burn it cannot verify as a failure, and grants nothing", async () => {
-    const row = pairRow(1);
-    given([row], [[orderOf(row), { block: HEAD - 5n, logs: [] }]]);
+    const row = orderRow(1);
+    given([row], [[row.order_id, { block: HEAD - 5n, logs: [] }]]);
     const summary = await healBurnedPurchases(40);
     expect(summary).toMatchObject({ healed: 0, unpaid: 0, failures: 1 });
     expect(summary.firstError).toContain("could not be verified");
     expect(grants()).toEqual([]);
   });
 
-  it("searches for one redeemed order's burn per run, reads the head once, and leaves the rest for a later run", async () => {
+  it("searches for one redeemed order's burn per run, reads the head once, and defers the rest", async () => {
     expect(MAX_BURN_SEARCHES_PER_RUN).toBe(1);
-    const [first, second, third] = [pairRow(1), pairRow(2), pairRow(3)];
+    const [first, second, third] = [orderRow(1), orderRow(2), orderRow(3)];
     const chain = given([first, second, third], [burnOf(first), burnOf(third)]);
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 3, healed: 1, deferred: 1, failures: 0 });
     expect(chain.headReads()).toBe(1);
     expect(grants()).toHaveLength(1);
   });
 
-  it("leaves an unredeemed order alone", async () => {
-    given([pairRow(1)], []);
-    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 0, unpaid: 0, deferred: 0, failures: 0 });
-    expect(grants()).toEqual([]);
-  });
-
-  it("fails the run, reading no pair, when the chain head cannot be read", async () => {
-    given([pairRow(1)], []);
+  it("fails the run, reading no order, when the chain head cannot be read", async () => {
+    given([orderRow(1)], []);
     mockReader.mockReturnValue({ ...fakeChain(new Map()), headBlock: () => Promise.reject(new Error("RPC down")) });
     const summary = await healBurnedPurchases(40);
     expect(summary).toMatchObject({ pairsChecked: 0, failures: 1 });
@@ -208,11 +233,14 @@ describe("healBurnedPurchases", () => {
   });
 
   it("counts a failed grant as a failure", async () => {
-    const row = pairRow(1);
+    const row = orderRow(1);
     given([row], [burnOf(row)]);
-    mockExecute.mockImplementation((sql: string) =>
-      sql.includes("CROSS JOIN shop_items") ? Promise.resolve({ rows: [row] }) : Promise.reject(new Error("deadlock detected")),
-    );
+    mockExecute.mockImplementation((sql: string) => {
+      if (sql.includes("SELECT COUNT(*)")) return Promise.resolve({ rows: [{ count: 0 }] });
+      if (sql.includes("FROM esms_shop_orders o")) return Promise.resolve({ rows: [row] });
+      if (sql.includes("INSERT INTO user_purchases")) return Promise.reject(new Error("deadlock detected"));
+      return Promise.resolve({ rows: [] });
+    });
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ healed: 0, failures: 1, firstError: "deadlock detected" });
   });
 });

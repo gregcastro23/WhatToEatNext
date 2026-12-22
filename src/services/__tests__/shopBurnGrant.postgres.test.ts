@@ -1,14 +1,11 @@
 /**
  * @jest-environment node
  *
- * The /shop grant SQL over real PostgreSQL, in a disposable schema. The route's
- * grant (grantShopEntitlement) and the hourly heal (healBurnedPurchases) write
- * ONE row for a one-time order whichever runs first, both keyed to the order's
- * deterministic transaction_group_id. The heal enumerates only wallet-linked
- * users × fulfillable one-time items they don't own, and a redemption of the
- * user's order by another address, or for other amounts, grants nothing. A
- * repeatable order is granted once per order. The chain is an in-memory
- * stand-in whose logs viem encodes from the deployed ABI.
+ * The /shop grant and nonced order SQL over real PostgreSQL, in a disposable
+ * schema (migrations 111–113). Verifies single-row convergence for one-time
+ * and repeatable orders, wallet/price snapshot healing after re-link/reprice,
+ * and persisted mismatch suppression so subsequent runs heal other open orders
+ * without re-searching a stored mismatch.
  */
 import { randomUUID } from "node:crypto";
 import { readFile } from "node:fs/promises";
@@ -16,7 +13,7 @@ import { join } from "node:path";
 import { Client } from "pg";
 import { encodeAbiParameters, encodeEventTopics, formatLog, getAddress, parseEther, type Address, type Hex, type Log } from "viem";
 import { grantShopEntitlement } from "@/lib/economy/shopEntitlement";
-import { orderTransactionGroupId, shopOrderId } from "@/lib/economy/shopOrder";
+import { newShopOrderNonce, orderTransactionGroupId, shopOrderId } from "@/lib/economy/shopOrder";
 import { ESMS_ABI, ESMS_IDS } from "@/lib/esms-chain/contract";
 import type { RedeemChainReader } from "@/lib/esms-chain/redeemProof";
 import { healBurnedPurchases } from "@/services/shopBurnHeal";
@@ -64,7 +61,6 @@ const CONTRACT = getAddress("0x124eca1bb1e106d3614a22a256f9a412ffeead8f");
 const STRANGER = getAddress(`0x${"66".repeat(20)}`);
 const HEAD = 71_385_297n;
 const SLUG = "unlock-restaurant-creator";
-/** The seeded costs (migration 17) as their burns carry them: the unlock is 0/10/10/0, theme-fire 0/0/50/0. */
 const UNLOCK_PRICE = [0n, parseEther("10"), parseEther("10"), 0n];
 const THEME_PRICE = [0n, 0n, parseEther("50"), 0n];
 
@@ -79,9 +75,7 @@ function topicsOf(from: Address, orderId: Hex): [Hex, ...Hex[]] {
   return [signature, ...indexed.flatMap((topic) => (typeof topic === "string" ? [topic] : []))];
 }
 
-/** Record that `from` redeemed the user's one-time order for `slug` with `amounts`; returns the order id. */
-function burn(userId: string, from: Address, amounts: readonly bigint[] = UNLOCK_PRICE, slug = SLUG): Hex {
-  const orderId = shopOrderId(userId, slug, "");
+function recordChainBurn(orderId: Hex, from: Address, amounts: readonly bigint[]): void {
   const block = HEAD - 900n;
   const log = formatLog({
     address: CONTRACT,
@@ -95,7 +89,6 @@ function burn(userId: string, from: Address, amounts: readonly bigint[] = UNLOCK
     removed: false,
   });
   burns.set(orderId, { block, logs: [log] });
-  return orderId;
 }
 
 const chain: RedeemChainReader = {
@@ -131,15 +124,19 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
       "82-shop-items-is-one-time-not-null.sql",
       "111-unlock-restaurant-creator-one-time.sql",
       "112-user-purchases-unique-transaction-group.sql",
+      "113-esms-shop-orders.sql",
     ]) {
       await client.query(await readFile(join(init, migration), "utf8"));
     }
     const isolation = await client.query<{ count: number }>(
       `SELECT count(*)::int AS count FROM pg_class c JOIN pg_namespace n ON n.oid = c.relnamespace
-        WHERE n.nspname = $1 AND c.oid IN (to_regclass('users'), to_regclass('shop_items'), to_regclass('user_purchases'))`,
+        WHERE n.nspname = $1 AND c.oid IN (
+          to_regclass('users'), to_regclass('shop_items'),
+          to_regclass('user_purchases'), to_regclass('esms_shop_orders')
+        )`,
       [schema],
     );
-    expect(isolation.rows).toEqual([{ count: 3 }]);
+    expect(isolation.rows).toEqual([{ count: 4 }]);
     mockExecute.mockImplementation((sql: string, params?: unknown[]) => db().query(sql, params));
     mockReader.mockReturnValue(chain);
   });
@@ -155,10 +152,10 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
 
   beforeEach(async () => {
     burns.clear();
+    await db().query("DELETE FROM esms_shop_orders");
     await db().query("DELETE FROM user_purchases");
     await db().query("DELETE FROM users");
-    // What the proposed migration does; the seed (migration 17) makes the unlock repeatable.
-    await db().query("UPDATE shop_items SET is_one_time = true WHERE slug = $1", [SLUG]);
+    await db().query("UPDATE shop_items SET is_one_time = true, cost_essence = 10, cost_matter = 10 WHERE slug = $1", [SLUG]);
   });
 
   async function user(name: string, wallet: Address | null): Promise<string> {
@@ -178,6 +175,42 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
     return row.id;
   }
 
+  async function seedOrder(params: {
+    userId: string;
+    slug: string;
+    wallet: Address;
+    isOneTime?: boolean;
+    essence?: string;
+    matter?: string;
+  }): Promise<Hex> {
+    const nonce = newShopOrderNonce();
+    const orderId = shopOrderId(params.userId, params.slug, nonce);
+    await db().query(
+      `INSERT INTO esms_shop_orders (
+         order_id, user_id, shop_item_id, item_slug, is_one_time, nonce,
+         wallet_address, cost_spirit, cost_essence, cost_matter, cost_substance
+       ) VALUES ($1, $2, $3, $4, $5, $6, $7, 0, $8, $9, 0)`,
+      [
+        orderId,
+        params.userId,
+        await itemId(params.slug),
+        params.slug,
+        params.isOneTime ?? true,
+        nonce,
+        params.wallet,
+        params.essence ?? "10.0000",
+        params.matter ?? "10.0000",
+      ],
+    );
+    return orderId;
+  }
+
+  async function burn(userId: string, orderWallet: Address, burner: Address, amounts: readonly bigint[] = UNLOCK_PRICE, slug = SLUG): Promise<Hex> {
+    const orderId = await seedOrder({ userId, slug, wallet: orderWallet });
+    recordChainBurn(orderId, burner, amounts);
+    return orderId;
+  }
+
   async function purchases(userId: string): Promise<Array<{ slug: string; transaction_group_id: string }>> {
     const res = await db().query<{ slug: string; transaction_group_id: string }>(
       `SELECT si.slug, up.transaction_group_id FROM user_purchases up JOIN shop_items si ON si.id = up.shop_item_id
@@ -189,17 +222,9 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
 
   const wallet = (n: number): Address => getAddress(`0x${n.toString(16).padStart(2, "0").repeat(20)}`);
 
-  it("heals nothing while the restaurant unlock is seeded repeatable, even for a paying burn", async () => {
-    await db().query("UPDATE shop_items SET is_one_time = false WHERE slug = $1", [SLUG]);
-    const buyer = await user("seeded", wallet(1));
-    burn(buyer, wallet(1));
-    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 0, healed: 0, failures: 0 });
-    expect(await purchases(buyer)).toEqual([]);
-  });
-
   it("the route's grant, then the heal: one row, keyed to the order", async () => {
     const buyer = await user("route-first", wallet(1));
-    const orderId = burn(buyer, wallet(1));
+    const orderId = await burn(buyer, wallet(1), wallet(1));
     await grantShopEntitlement({ userId: buyer, itemId: await itemId(SLUG), orderId, isOneTime: true });
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 0, healed: 0, failures: 0 });
     expect(await purchases(buyer)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(orderId) }]);
@@ -207,35 +232,47 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
 
   it("the heal, then the route's grant: one row, keyed to the order", async () => {
     const buyer = await user("heal-first", wallet(1));
-    const orderId = burn(buyer, wallet(1));
+    const orderId = await burn(buyer, wallet(1), wallet(1));
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 1, failures: 0 });
     await grantShopEntitlement({ userId: buyer, itemId: await itemId(SLUG), orderId, isOneTime: true });
     await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 0, healed: 0 });
     expect(await purchases(buyer)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(orderId) }]);
   });
 
-  it("grants nothing for a redemption of the user's order by another address, or for other amounts", async () => {
+  it("persists a mismatch on run 1 so run 2 heals the other open order without re-searching the mismatch", async () => {
     const robbed = await user("robbed", wallet(1));
-    const shortPaid = await user("short-paid", wallet(2));
-    burn(robbed, STRANGER);
-    burn(shortPaid, wallet(2), [0n, 0n, 0n, 0n]);
-    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 2, healed: 0, unpaid: 1, deferred: 1 });
-    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 2, healed: 0, unpaid: 1, deferred: 1 });
+    const honest = await user("honest", wallet(2));
+    const badOrder = await burn(robbed, wallet(1), STRANGER);
+    const goodOrder = await burn(honest, wallet(2), wallet(2));
+
+    const first = await healBurnedPurchases(40);
+    expect(first).toMatchObject({ pairsChecked: 2, deferred: 1, failures: 0 });
+    expect(first.healed + first.unpaid).toBe(1);
+
+    const second = await healBurnedPurchases(40);
+    expect(second).toMatchObject({ failures: 0, deferred: 0 });
+    // After two runs, the honest buyer is healed and the robbed order is persisted as mismatch.
     expect(await purchases(robbed)).toEqual([]);
-    expect(await purchases(shortPaid)).toEqual([]);
+    expect(await purchases(honest)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(goodOrder) }]);
+    const status = await db().query<{ status: string }>("SELECT status FROM esms_shop_orders WHERE order_id = $1", [badOrder]);
+    expect(status.rows).toEqual([{ status: "mismatch" }]);
   });
 
-  it("enumerates only wallet-linked users and fulfillable one-time items they don't own", async () => {
-    const buyer = await user("buyer", wallet(1));
-    const owner = await user("owner", wallet(2));
-    await user("no-wallet", null);
-    const owned = burn(owner, wallet(2));
-    await grantShopEntitlement({ userId: owner, itemId: await itemId(SLUG), orderId: owned, isOneTime: true });
-    const paid = burn(buyer, wallet(1));
-    burn(buyer, wallet(1), THEME_PRICE, "theme-fire"); // one-time, active, priced, but nothing reads it
-    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 1, failures: 0 });
-    expect(await purchases(buyer)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(paid) }]);
-    expect(await purchases(owner)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(owned) }]);
+  it("heals from the order's snapshotted wallet and price even after re-link and price change", async () => {
+    const buyer = await user("snapshot", wallet(1));
+    const orderId = await burn(buyer, wallet(1), wallet(1));
+    await db().query("UPDATE users SET wallet_address = $2 WHERE id = $1", [buyer, wallet(9)]);
+    await db().query("UPDATE shop_items SET cost_essence = 99, cost_matter = 99 WHERE slug = $1", [SLUG]);
+
+    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 1, healed: 1, unpaid: 0, failures: 0 });
+    expect(await purchases(buyer)).toEqual([{ slug: SLUG, transaction_group_id: orderTransactionGroupId(orderId) }]);
+  });
+
+  it("skips non-fulfillable slugs even if an order row exists", async () => {
+    const buyer = await user("unread", wallet(1));
+    await burn(buyer, wallet(1), wallet(1), THEME_PRICE, "theme-fire");
+    await expect(healBurnedPurchases(40)).resolves.toMatchObject({ pairsChecked: 0, healed: 0, failures: 0 });
+    expect(await purchases(buyer)).toEqual([]);
   });
 
   it("grants a repeatable item once per order", async () => {
@@ -255,7 +292,7 @@ suite("the /shop grant SQL on disposable PostgreSQL", () => {
   it("enforces unique transaction_group_id at the index level while concurrent grants converge to one row", async () => {
     const buyer = await user("concurrent", wallet(1));
     const item = await itemId(SLUG);
-    const orderId = burn(buyer, wallet(1));
+    const orderId = await burn(buyer, wallet(1), wallet(1));
     await Promise.all([
       grantShopEntitlement({ userId: buyer, itemId: item, orderId, isOneTime: true }),
       grantShopEntitlement({ userId: buyer, itemId: item, orderId, isOneTime: true }),

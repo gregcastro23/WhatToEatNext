@@ -443,7 +443,7 @@ export function isCompanionsResponse(
   value: unknown,
 ): value is CompanionsResponse {
   const parsed = parseCompanionsResponse(value);
-  return parsed !== null && parsed.dropped === 0;
+  return parsed?.dropped === 0;
 }
 
 function isProfileFeedEvent(value: unknown): value is ProfileFeedEvent {

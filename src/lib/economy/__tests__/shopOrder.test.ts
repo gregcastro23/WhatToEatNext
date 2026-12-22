@@ -2,14 +2,13 @@
  * @jest-environment node
  *
  * The order id is the settlement key for both the burn
- * (EsmsToken.redeemedOrders) and the entitlement row, so its derivation is
- * pinned here: one-time items hash an empty nonce (the string
- * chainReconcileService's oneTimeOrderId hashes), and every repeatable
- * attempt hashes its own nonce.
+ * (EsmsToken.redeemedOrders) and the entitlement row. Both one-time and
+ * repeatable orders must carry a valid 8–64 character nonce: empty or
+ * malformed nonces are refused so predictable order ids can never be minted.
  */
 import { describe, expect, it } from "@jest/globals";
 import { keccak256, toHex } from "viem";
-import { normalizeRepeatableNonce, orderTransactionGroupId, shopOrderId } from "../shopOrder";
+import { newShopOrderNonce, normalizeRepeatableNonce, orderTransactionGroupId, shopOrderId } from "../shopOrder";
 
 const UUID_LAYOUT = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -34,11 +33,29 @@ describe("normalizeRepeatableNonce", () => {
   );
 });
 
-describe("shopOrderId", () => {
-  it("hashes shop:<user>:<slug>:<nonce>, with an empty nonce for one-time items", () => {
-    expect(shopOrderId("u-1", "unlock-x", "")).toBe(keccak256(toHex("shop:u-1:unlock-x:")));
-    expect(shopOrderId("u-1", "boost", "nonce-0001")).toBe(keccak256(toHex("shop:u-1:boost:nonce-0001")));
+describe("newShopOrderNonce", () => {
+  it("mints distinct 32-character lowercase hex nonces accepted by normalizeRepeatableNonce", () => {
+    const first = newShopOrderNonce();
+    const second = newShopOrderNonce();
+    expect(first).toMatch(/^[0-9a-f]{32}$/);
+    expect(second).toMatch(/^[0-9a-f]{32}$/);
+    expect(normalizeRepeatableNonce(first)).toBe(first);
+    expect(second).not.toBe(first);
   });
+});
+
+describe("shopOrderId", () => {
+  it("hashes shop:<user>:<slug>:<nonce> for valid nonces", () => {
+    expect(shopOrderId("u-1", "boost", "nonce-0001")).toBe(keccak256(toHex("shop:u-1:boost:nonce-0001")));
+    expect(shopOrderId("u-1", "boost", "  nonce-0001  ")).toBe(keccak256(toHex("shop:u-1:boost:nonce-0001")));
+  });
+
+  it.each(["", "   ", "short7", "a".repeat(65), "bad space!"])(
+    "refuses empty or invalid nonce %p so deterministic one-time ids cannot be minted",
+    (bad) => {
+      expect(() => shopOrderId("u-1", "unlock-x", bad)).toThrow(/8-64 character/);
+    },
+  );
 
   it("gives the same order the same id and distinct orders distinct ids", () => {
     const first = shopOrderId("u-1", "boost", "nonce-aaaa1");
