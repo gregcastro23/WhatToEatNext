@@ -73,7 +73,7 @@ function parseStoredShopOrder(row: ShopOrderRow): StoredShopOrder | null {
   if (row.order_id.length !== 66 || !isHex(row.order_id)) return null;
   if (!isAddress(row.wallet_address, { strict: false })) return null;
   if (!isOrderStatus(row.status)) return null;
-  const txHash = row.tx_hash !== null && row.tx_hash.length === 66 && isHex(row.tx_hash) ? row.tx_hash : null;
+  const txHash = row.tx_hash?.length === 66 && isHex(row.tx_hash) ? row.tx_hash : null;
   const redeemedBlock =
     row.redeemed_block !== null && /^\d+$/.test(row.redeemed_block) ? BigInt(row.redeemed_block) : null;
   return {
