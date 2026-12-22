@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "engine": "alchm-crucible",
+  "repoName": "WhatToEatNext",
+  "headSha": "345a39143a7a00b93dcd909da9aaefffc68f53f1",
+  "branch": "master",
+  "updatedAt": "2026-12-22T17:55:35.844Z",
+  "sealSha256": "8aaaa9bbd204afe393065209d200b74c15b1d31128abd3a2c9b44e713b786643",
+  "health": {
+    "overall": 89,
+    "typeSafety": 83,
+    "lintHygiene": 100,
+    "boundarySafety": 82,
+    "architecture": 88,
+    "gitReadiness": 100
+  },
+  "metrics": {
+    "asAnyProduction": 0,
+    "asAnyTest": 47,
+    "asUnknownAsProduction": 51,
+    "asUnknownAsTest": 33,
+    "singleAsProduction": 1693,
+    "singleAsTest": 784,
+    "asConstInfo": 795,
+    "nonNullBangProduction": 195,
+    "nonNullBangTest": 395,
+    "wireJsonCastsProduction": 0,
+    "wireJsonCastsTest": 22,
+    "jsonParseCastsProduction": 34,
+    "jsonParseCastsTest": 23,
+    "unvalidatedRequestBodies": 2,
+    "deadModules": 3,
+    "untrackedSourceFiles": 0,
+    "migrationCollisions": 0,
+    "tscErrors": 0,
+    "tscErrorsByCode": {},
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "eslintByRule": {}
+  },
+  "zeroGates": [
+    "asAnyProduction",
+    "eslintErrors",
+    "eslintWarnings",
+    "migrationCollisions",
+    "tscErrors",
+    "untrackedSourceFiles",
+    "wireJsonCastsProduction"
+  ]
+}

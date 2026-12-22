@@ -177,3 +177,8 @@ backend/.env
 #
 # Committing the output (~68 KB) is what puts the compiled engine in front of
 # users. Keeping it honest is scripts/thermo-wasm-manifest.sh, run by CI.
+
+# Alchm Crucible local caches & ephemeral run outputs
+.alchm/cache/
+.alchm/runs/
+.alchm/workspaces.json

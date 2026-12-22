@@ -6,6 +6,16 @@
 - Verify: `bun run verify`
 - Test: `bun run test`
 
+## Alchm Crucible v1.1 Workflow
+Crucible runs alongside WTEN's existing static ratchets (`.lint-debt-baseline.json`, `.bare-json-casts-baseline.json`, `.read-json-baseline.json`, `.route-validation-baseline.json`) and `bun run verify:static` gates — never delete or hand-edit any baseline JSON or `.alchm/history/completed-tracks.xml`.
+- Boot context (`<1,200` tokens): `alchm brief --task <ID>`
+- Isolated worktree (outside iCloud `~/Desktop`): `alchm worktree create <slug> --base origin/master`
+- Fast inner loop: `alchm check --agent`
+- Risk-gated adversarial review (`.alchm/config.json`): `alchm crosscheck --agent`
+- Atomic closeout & clean HEAD receipt: `alchm seal --agent`
+- Pre-push hook (`.husky/pre-push`) exports `PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"` and chains `ALCHM_AGENT=1 alchm verify --pre-push --agent`.
+- See `AGENTS.md` for the full operating protocol.
+
 ## Agent skills
 
 ### Issue tracker
