@@ -34,8 +34,9 @@ function groupByCuisine(
   const map = new Map<string, AlchmScoredRestaurant[]>();
   for (const entry of list) {
     const label = entry.cuisineLabel ?? "Other";
-    if (!map.has(label)) map.set(label, []);
-    map.get(label)!.push(entry);
+    const bucket = map.get(label);
+    if (bucket) bucket.push(entry);
+    else map.set(label, [entry]);
   }
   return Array.from(map.entries())
     .map(([cuisine, items]) => ({ cuisine, items }))

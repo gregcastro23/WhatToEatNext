@@ -16,6 +16,8 @@ import type { Variants } from "framer-motion";
 
 type ElementName = "Fire" | "Water" | "Earth" | "Air";
 
+const ELEMENT_NAMES: readonly ElementName[] = ["Fire", "Water", "Earth", "Air"];
+
 interface ElementMeta {
   emoji: string;
   label: ElementName;
@@ -59,13 +61,13 @@ function dominantElement(props: Partial<Record<ElementName, number>> | undefined
   if (!props) return "Earth";
   let max: ElementName = "Earth";
   let maxValue = -Infinity;
-  (Object.keys(ELEMENT_META) as ElementName[]).forEach((el) => {
+  for (const el of ELEMENT_NAMES) {
     const v = props[el] ?? 0;
     if (v > maxValue) {
       maxValue = v;
       max = el;
     }
-  });
+  }
   return max;
 }
 

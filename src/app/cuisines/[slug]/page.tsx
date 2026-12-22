@@ -18,6 +18,8 @@ const CuisineRestaurantFinder = dynamic(
 
 type ElementName = "Fire" | "Water" | "Earth" | "Air";
 
+const ELEMENT_NAMES: readonly ElementName[] = ["Fire", "Water", "Earth", "Air"];
+
 const ELEMENT_GLYPH: Record<ElementName, { emoji: string; chip: string; glow: string }> = {
   Fire:  { emoji: "🔥", chip: "bg-rose-500/15 text-rose-200 border-rose-400/30",       glow: "bg-rose-600/15" },
   Water: { emoji: "💧", chip: "bg-blue-500/15 text-blue-200 border-blue-400/30",       glow: "bg-blue-600/15" },
@@ -63,15 +65,17 @@ export default async function CuisineDetailPage({
   const name = meta?.name ?? key;
   const description = meta?.description ?? "";
 
-  const props = meta?.elementalProperties ?? {};
-  const ordered = (Object.entries(props) as Array<[ElementName, number]>).sort(
-    (a, b) => b[1] - a[1],
-  );
+  const props = meta?.elementalProperties;
+  const ordered: Array<[ElementName, number]> = props
+    ? ELEMENT_NAMES.map((el): [ElementName, number] => [el, props[el]]).sort(
+        (a, b) => b[1] - a[1],
+      )
+    : [];
   const dominant: ElementName = ordered[0]?.[0] ?? "Earth";
   const dominantDecoration = ELEMENT_GLYPH[dominant];
 
   return (
-    <main className="min-h-screen bg-[#08080e] text-white p-4 md:p-8">
+    <div className="min-h-screen bg-[#08080e] text-white p-4 md:p-8">
       <div className="max-w-4xl mx-auto pb-16">
         <Link
           href="/cuisines"
@@ -146,6 +150,6 @@ export default async function CuisineDetailPage({
           <CuisineRestaurantFinder initialCuisineType={name} />
         </section>
       </div>
-    </main>
+    </div>
   );
 }

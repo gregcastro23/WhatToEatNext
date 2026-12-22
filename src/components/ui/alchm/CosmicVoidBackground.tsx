@@ -14,56 +14,54 @@ interface CosmicVoidProps {
   className?: string;
 }
 
+const OPACITY_MAP = {
+  low: {
+    grid: 'opacity-[0.02]',
+    stars: 0.3,
+    nebula: 'opacity-[0.03]',
+  },
+  medium: {
+    grid: 'opacity-[0.04]',
+    stars: 0.6,
+    nebula: 'opacity-[0.06]',
+  },
+} as const;
+
+const STARS = [
+  { id: 1, top: '10%', left: '15%', size: 1, color: 'white', delay: 0, duration: 3.37 },
+  { id: 2, top: '25%', left: '80%', size: 2, color: 'white', delay: 2, duration: 4.74 },
+  { id: 3, top: '45%', left: '30%', size: 1.5, color: 'fire', delay: 1, duration: 2.11 },
+  { id: 4, top: '60%', left: '70%', size: 1, color: 'white', delay: 3, duration: 3.48 },
+  { id: 5, top: '85%', left: '20%', size: 2, color: 'water', delay: 0.5, duration: 4.85 },
+  { id: 6, top: '15%', left: '50%', size: 1, color: 'white', delay: 4, duration: 2.22 },
+  { id: 7, top: '70%', left: '40%', size: 1.5, color: 'earth', delay: 1.5, duration: 3.59 },
+  { id: 8, top: '35%', left: '10%', size: 1, color: 'white', delay: 2.5, duration: 4.96 },
+  { id: 9, top: '50%', left: '90%', size: 2, color: 'air', delay: 3.5, duration: 2.33 },
+  { id: 10, top: '80%', left: '85%', size: 1, color: 'violet', delay: 0.2, duration: 3.7 },
+  { id: 11, top: '5%', left: '75%', size: 1.5, color: 'white', delay: 1.2, duration: 5.07 },
+  { id: 12, top: '90%', left: '55%', size: 1, color: 'white', delay: 2.8, duration: 2.44 },
+  { id: 13, top: '20%', left: '40%', size: 1, color: 'white', delay: 5, duration: 3.81 },
+  { id: 14, top: '65%', left: '15%', size: 2, color: 'copper', delay: 0.8, duration: 5.18 },
+  { id: 15, top: '40%', left: '60%', size: 1, color: 'white', delay: 1.1, duration: 2.55 },
+] as const;
+
+function getColor(color: string): string {
+  switch (color) {
+    case 'fire': return 'oklch(0.74 0.17 35)';
+    case 'water': return 'oklch(0.74 0.13 230)';
+    case 'earth': return 'oklch(0.74 0.11 130)';
+    case 'air': return 'oklch(0.85 0.07 90)';
+    case 'violet': return 'oklch(0.72 0.18 305)';
+    case 'copper': return 'oklch(0.78 0.14 65)';
+    default: return '#FFFFFF';
+  }
+}
+
 const CosmicVoidBackground: React.FC<CosmicVoidProps> = ({ 
   intensity = 'low', 
   className = "" 
 }) => {
-  // Intensity mapping for opacity levels
-  const opacityMap = {
-    low: {
-      grid: 'opacity-[0.02]',
-      stars: 0.3,
-      nebula: 'opacity-[0.03]',
-    },
-    medium: {
-      grid: 'opacity-[0.04]',
-      stars: 0.6,
-      nebula: 'opacity-[0.06]',
-    }
-  };
-
-  const currentOpacity = opacityMap[intensity];
-
-  // Procedural Star Data
-  const stars = [
-    { id: 1, top: '10%', left: '15%', size: 1, color: 'white', delay: 0 },
-    { id: 2, top: '25%', left: '80%', size: 2, color: 'white', delay: 2 },
-    { id: 3, top: '45%', left: '30%', size: 1.5, color: 'fire', delay: 1 },
-    { id: 4, top: '60%', left: '70%', size: 1, color: 'white', delay: 3 },
-    { id: 5, top: '85%', left: '20%', size: 2, color: 'water', delay: 0.5 },
-    { id: 6, top: '15%', left: '50%', size: 1, color: 'white', delay: 4 },
-    { id: 7, top: '70%', left: '40%', size: 1.5, color: 'earth', delay: 1.5 },
-    { id: 8, top: '35%', left: '10%', size: 1, color: 'white', delay: 2.5 },
-    { id: 9, top: '50%', left: '90%', size: 2, color: 'air', delay: 3.5 },
-    { id: 10, top: '80%', left: '85%', size: 1, color: 'violet', delay: 0.2 },
-    { id: 11, top: '5%', left: '75%', size: 1.5, color: 'white', delay: 1.2 },
-    { id: 12, top: '90%', left: '55%', size: 1, color: 'white', delay: 2.8 },
-    { id: 13, top: '20%', left: '40%', size: 1, color: 'white', delay: 5 },
-    { id: 14, top: '65%', left: '15%', size: 2, color: 'copper', delay: 0.8 },
-    { id: 15, top: '40%', left: '60%', size: 1, color: 'white', delay: 1.1 },
-  ];
-
-  const getColor = (color: string) => {
-    switch (color) {
-      case 'fire': return 'oklch(0.74 0.17 35)';
-      case 'water': return 'oklch(0.74 0.13 230)';
-      case 'earth': return 'oklch(0.74 0.11 130)';
-      case 'air': return 'oklch(0.85 0.07 90)';
-      case 'violet': return 'oklch(0.72 0.18 305)';
-      case 'copper': return 'oklch(0.78 0.14 65)';
-      default: return '#FFFFFF';
-    }
-  };
+  const currentOpacity = OPACITY_MAP[intensity];
 
   return (
     <div 
@@ -112,7 +110,7 @@ const CosmicVoidBackground: React.FC<CosmicVoidProps> = ({
 
       {/* 4. Procedural Stardust (Stars) */}
       <div className="absolute inset-0">
-        {stars.map((star) => (
+        {STARS.map((star) => (
           <motion.div
             key={star.id}
             initial={{ opacity: 0.2 }}
@@ -121,7 +119,7 @@ const CosmicVoidBackground: React.FC<CosmicVoidProps> = ({
               scale: [1, 1.2, 1],
             }}
             transition={{
-              duration: 2 + Math.random() * 4,
+              duration: star.duration,
               repeat: Infinity,
               delay: star.delay,
               ease: "easeInOut",

@@ -54,7 +54,7 @@ const fadeInItem: Variants = {
 
 export default function CuisinesPage() {
   return (
-    <main className="min-h-screen bg-[#08080e] text-white p-4 md:p-8">
+    <div className="min-h-screen bg-[#08080e] text-white p-4 md:p-8">
       <motion.div 
         className="max-w-4xl mx-auto space-y-8 pb-16"
         initial="hidden"
@@ -113,6 +113,6 @@ export default function CuisinesPage() {
           </div>
         </motion.section>
       </motion.div>
-    </main>
+    </div>
   );
 }

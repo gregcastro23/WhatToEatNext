@@ -8,14 +8,14 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2292,
+    "total": 2290,
     "asAny": 0,
     "chained": 71,
-    "single": 2221,
-    "production": 1748,
+    "single": 2219,
+    "production": 1746,
     "test": 544,
     "asConst": 618,
-    "nonNull": 529
+    "nonNull": 528
   },
   "looseOptionality": {
     "total": 133,
@@ -49,9 +49,9 @@
     }
   },
   "declined": {
-    "total": 4409,
+    "total": 4408,
     "rules": {
-      "@typescript-eslint/explicit-function-return-type": 1167,
+      "@typescript-eslint/explicit-function-return-type": 1166,
       "@typescript-eslint/explicit-module-boundary-types": 527,
       "complexity": 299,
       "max-depth": 72,
