@@ -15,5 +15,23 @@
   "highRiskDiffPatterns": [
     "\\b(?:JWT_SECRET|INTERNAL_API_SECRET|ALCHM_KITCHEN_SYNC_SECRET|VERCEL_WEBHOOK_SECRET|STRIPE_SECRET_KEY|PRIVY_AUTHORIZATION_PRIVATE_KEY)\\b",
     "\\b(?:FOR\\s+UPDATE\\s+SKIP\\s+LOCKED|DROP\\s+TABLE|ALTER\\s+TABLE|TRUNCATE)\\b"
+  ],
+  "migrationUniquePrefixFloor": 105,
+  "migrationFrozenPreFloorCount": 111,
+  "migrationLegacyAllowlist": [
+    "19-quests-claim.sql",
+    "19-recipe-social-schema.sql",
+    "57-practice-events.sql",
+    "57-recipe-nft-content-envelope.sql",
+    "59-commensalships-unordered-pair.sql",
+    "59-recipe-embeddings.sql",
+    "95-recipes-read-model-and-image-url.sql",
+    "95-restaurant-dish-reviews.sql",
+    "96-cuisine-type-fusion.sql",
+    "96-restaurant-favorites-and-alchemize-optin.sql",
+    "100-search-zero-result-gaps.sql",
+    "100-viewer-session-tracking.sql",
+    "101-cosmic-generation-operations.sql",
+    "101-traffic-indexes-and-retention.sql"
   ]
 }
