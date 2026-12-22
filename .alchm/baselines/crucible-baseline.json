@@ -1,0 +1,46 @@
+{
+  "schemaVersion": 1,
+  "engine": "alchm-crucible",
+  "repoName": "crucible-v1-rollout",
+  "headSha": "7936f007408645cbaf27a596958f460a8ba3cecb",
+  "branch": "crucible/crucible-v1-rollout",
+  "updatedAt": "2026-12-22T16:26:20.226Z",
+  "sealSha256": "221cfb07b522893e7a26638f14079405ffaaa8af89130a4fb1607aa2a7bd38e4",
+  "health": {
+    "overall": 34,
+    "typeSafety": 0,
+    "lintHygiene": 100,
+    "boundarySafety": 0,
+    "architecture": 0,
+    "gitReadiness": 100
+  },
+  "metrics": {
+    "asAnyProduction": 0,
+    "asAnyTest": 47,
+    "asUnknownAsProduction": 58,
+    "asUnknownAsTest": 26,
+    "singleAsProduction": 1821,
+    "singleAsTest": 656,
+    "asConstInfo": 795,
+    "nonNullBangProduction": 256,
+    "nonNullBangTest": 334,
+    "bareJsonCastsProduction": 50,
+    "bareJsonCastsTest": 29,
+    "unvalidatedRequestBodies": 1,
+    "deadModules": 1219,
+    "untrackedSourceFiles": 0,
+    "migrationCollisions": 7,
+    "tscErrors": 0,
+    "tscErrorsByCode": {},
+    "eslintErrors": 0,
+    "eslintWarnings": 0,
+    "eslintByRule": {}
+  },
+  "zeroGates": [
+    "asAnyProduction",
+    "eslintErrors",
+    "eslintWarnings",
+    "tscErrors",
+    "untrackedSourceFiles"
+  ]
+}

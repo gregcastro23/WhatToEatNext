@@ -1,5 +1,5 @@
 #!/bin/sh
-export PATH="$HOME/.bun/bin:$PATH"
+export PATH="$HOME/.bun/bin:/opt/homebrew/bin:/usr/local/bin:$PATH"
 
 # Verification creates temporary Git repositories. Clear the hook's inherited
 # repository selectors so those fixtures cannot operate on this checkout.
@@ -15,6 +15,11 @@ if [ "$SKIP_VERIFY" = "1" ] || [ "$FAST_PUSH" = "1" ]; then
   printf "\n⏩ Skipping pre-push verification (SKIP_VERIFY=1 set).\n\n"
 else
   bun run verify || exit 1
+fi
+
+# Alchm Crucible pre-push gate (clean HEAD receipt verification; fails closed on dirty tree).
+if command -v alchm >/dev/null 2>&1; then
+  ALCHM_AGENT=1 alchm verify --pre-push --agent || exit 1
 fi
 
 # git-lfs pre-push: warn if lfs is missing but don't block the push,

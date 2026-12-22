@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "maxLowRiskLines": 150,
+  "highRiskGlobs": [
+    "database/init/**",
+    "crates/thermo-core/**",
+    "public/wasm/**",
+    "src/app/api/**",
+    "src/lib/auth/**",
+    "src/lib/database/**",
+    "src/lib/economy/**",
+    "scripts/check-route-sizes.cjs",
+    "next.config.*"
+  ],
+  "highRiskDiffPatterns": [
+    "\\b(?:JWT_SECRET|INTERNAL_API_SECRET|ALCHM_KITCHEN_SYNC_SECRET|VERCEL_WEBHOOK_SECRET|STRIPE_SECRET_KEY|PRIVY_AUTHORIZATION_PRIVATE_KEY)\\b",
+    "\\b(?:FOR\\s+UPDATE\\s+SKIP\\s+LOCKED|DROP\\s+TABLE|ALTER\\s+TABLE|TRUNCATE)\\b"
+  ]
+}
