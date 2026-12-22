@@ -107,7 +107,7 @@ function requestHost(request: OriginRequest): ParsedHost | null {
 function previewOrigin(candidate: ParsedHost | null, env: AuthOriginEnv): string {
   const deploymentHost = parseHost(env.VERCEL_URL)?.host ?? null;
   const branchHost = parseHost(env.VERCEL_BRANCH_URL)?.host ?? null;
-  if (candidate !== null && candidate.host === branchHost) return `https://${branchHost}`;
+  if (branchHost !== null && candidate?.host === branchHost) return `https://${branchHost}`;
   const ownHost = deploymentHost ?? branchHost;
   return ownHost === null ? CANONICAL_PRODUCTION_ORIGIN : `https://${ownHost}`;
 }

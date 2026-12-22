@@ -12,6 +12,7 @@ const toOnchainAmountsMock = jest.fn();
 const redeemEsmsForMock = jest.fn();
 const proveShopBurnMock = jest.fn();
 
+jest.mock("server-only", () => ({}));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
     getShopItem: (...args: unknown[]) => getShopItemMock(...args),

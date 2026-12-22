@@ -1,89 +1,114 @@
 /**
- * Job 2 of chainReconcileService: grant a one-time shop purchase whose burn is
+ * Job 2 of chainReconcileService: grant persisted shop orders whose burn is
  * on-chain but whose grant was lost (a request that ended between the burn and
- * its INSERT).
+ * its INSERT into user_purchases).
  *
- * One-time items burn against a DETERMINISTIC order id (shopOrderId with an
- * empty nonce), so the job recomputes it for wallet-linked users' ungranted
- * one-time items. A redeemed order id proves nothing by itself:
- * EsmsToken.redeem lets any holder redeem any order id with any amounts. A pair
- * is granted only when the order's {Redeemed} event PAYS for it, burned from
- * the user's linked wallet with exactly the item's ids and amounts
- * (shopBurnProof, the check POST /api/economy/shop/purchase uses). A redemption
- * of the user's order id by another address, or for other amounts, is counted
- * as `unpaid` and never granted.
- *
- * Only slugs a live reader honours are healed (FULFILLABLE_SHOP_SLUGS). The
- * grant is the route's own, grantShopEntitlement with the order's deterministic
- * transaction_group_id, so this job and the route write the same row.
+ * Reads open rows from `esms_shop_orders` (migration 113) so every order is
+ * checked against its own snapshotted wallet and ESMS cost — a later wallet
+ * re-link or price change never turns a valid burn into a mismatch. Known
+ * `mismatch` verdicts are persisted on the row and counted via SQL for
+ * `summary.unpaid` alerting without wasting `MAX_BURN_SEARCHES_PER_RUN`
+ * re-searching them every hour.
  */
 
-import { isAddress } from "viem";
+import { isAddress, isHex, type Address, type Hex } from "viem";
 import { executeQuery } from "@/lib/database";
 import { shopBurnAmounts, shopRedeemExpectation, type ShopItemCost } from "@/lib/economy/shopBurnProof";
 import { grantShopEntitlement } from "@/lib/economy/shopEntitlement";
 import { FULFILLABLE_SHOP_SLUGS, isShopItemFulfillable } from "@/lib/economy/shopFulfillment";
-import { shopOrderId } from "@/lib/economy/shopOrder";
+import {
+  isShopOrdersTableMissing,
+  markShopOrderExpired,
+  markShopOrderGranted,
+  markShopOrderMismatch,
+} from "@/lib/economy/shopOrderStore";
 import { esmsOnchainConfigured, probeEsmsContract, type EsmsContractStatus } from "@/lib/esms-chain/contract";
 import { esmsRedeemReader, isRedeemedAt, proveRedeemedOrder, type RedeemChainReader } from "@/lib/esms-chain/redeemProof";
 import { _logger } from "@/lib/logger";
-import type { Address, Hex } from "viem";
 
 export interface BurnHealSummary {
   pairsChecked: number;
-  healed: number; // the burn pays for the order; grant inserted
-  unpaid: number; // redeemed on-chain, but not by a burn that pays for the order: never granted
-  deferred: number; // redeemed, but this run's block searches were spent: checked again on a later run
+  healed: number;
+  unpaid: number;
+  deferred: number;
   failures: number;
   firstError?: string;
   preflight?: EsmsContractStatus;
 }
 
-/**
- * Redeemed orders whose burn is located and checked per run; the rest wait for
- * a later run. Basis: a search costs about 2·log2(depth) reads of historical
- * state. Measured 2026-12-13 on sepolia.base.org (head 71,396,012): the ESMS
- * proxy's first Redeemed event, at block 42,981,701, took 51 reads (1 at the
- * head, 26 bracketing, 24 bisecting) and one log read, in 2.0–4.3 s. The cron's
- * maxDuration is 60 s and recipe NFT backfill alone may wait 3 × 12 s after
- * this job; the route's reconcile also heals an order when its buyer retries.
- */
 export const MAX_BURN_SEARCHES_PER_RUN = 1;
 
-interface HealPairRow {
+interface OpenOrderRow {
+  order_id: string;
   user_id: string;
-  wallet_address: string;
   item_id: string;
   slug: string;
+  is_one_time: boolean;
+  wallet_address: string;
   cost_spirit: string | null;
   cost_essence: string | null;
   cost_matter: string | null;
   cost_substance: string | null;
+  tx_hash: string | null;
+  stale_unattempted: boolean;
 }
 
-interface HealPair {
+interface HealOrder {
+  orderId: Hex;
   userId: string;
   itemId: string;
   slug: string;
+  isOneTime: boolean;
   wallet: Address;
-  orderId: Hex;
   cost: ShopItemCost;
+  staleUnattempted: boolean;
 }
 
-/** The chain state one run reads every pair against. */
 interface HealRun {
   reader: RedeemChainReader;
   head: bigint;
   searchesLeft: number;
 }
 
-/** A DECIMAL cost column as tokenEconomy.getShopItem maps it: NULL or unparsable is 0. */
+const UNRESOLVED_MISMATCH_SQL = `SELECT COUNT(*)::int AS count
+  FROM esms_shop_orders o
+  WHERE o.status = 'mismatch'
+    AND o.item_slug = ANY($1::text[])
+    AND NOT (
+      o.is_one_time = true
+      AND EXISTS (
+        SELECT 1 FROM user_purchases up
+        WHERE up.user_id = o.user_id AND up.shop_item_id = o.shop_item_id
+      )
+    )`;
+
+const OPEN_ORDERS_SQL = `SELECT o.order_id, o.user_id::text AS user_id, o.shop_item_id::text AS item_id,
+    o.item_slug AS slug, o.is_one_time, o.wallet_address,
+    o.cost_spirit::text AS cost_spirit, o.cost_essence::text AS cost_essence,
+    o.cost_matter::text AS cost_matter, o.cost_substance::text AS cost_substance,
+    o.tx_hash,
+    (o.tx_hash IS NULL AND o.created_at < now() - interval '24 hours') AS stale_unattempted
+  FROM esms_shop_orders o
+  WHERE o.status = 'open'
+    AND o.item_slug = ANY($2::text[])
+    AND NOT (
+      o.is_one_time = true
+      AND EXISTS (
+        SELECT 1 FROM user_purchases up
+        WHERE up.user_id = o.user_id AND up.shop_item_id = o.shop_item_id
+      )
+    )
+  ORDER BY (o.tx_hash IS NOT NULL) DESC,
+           md5(o.order_id || to_char(now(), 'YYYY-MM-DD-HH24'))
+  LIMIT $1::int`;
+
 function costOf(column: string | null): number {
   return parseFloat(column ?? "") || 0;
 }
 
-/** The pair to check, or null when no burn could pay for it: no valid wallet, or an item no reader honours. */
-function healPairOf(row: HealPairRow): HealPair | null {
+function healOrderOf(row: OpenOrderRow): HealOrder | null {
+  if (row.order_id.length !== 66 || !isHex(row.order_id)) return null;
+  if (!isAddress(row.wallet_address, { strict: false })) return null;
   const cost: ShopItemCost = {
     costSpirit: costOf(row.cost_spirit),
     costEssence: costOf(row.cost_essence),
@@ -92,85 +117,95 @@ function healPairOf(row: HealPairRow): HealPair | null {
   };
   const subject = {
     slug: row.slug,
-    isOneTime: true,
+    isOneTime: row.is_one_time,
     cost: { spirit: cost.costSpirit, essence: cost.costEssence, matter: cost.costMatter, substance: cost.costSubstance },
   };
-  if (!isAddress(row.wallet_address, { strict: false }) || !isShopItemFulfillable(subject)) return null;
+  if (!isShopItemFulfillable(subject)) return null;
   return {
+    orderId: row.order_id,
     userId: row.user_id,
     itemId: row.item_id,
     slug: row.slug,
+    isOneTime: row.is_one_time,
     wallet: row.wallet_address,
-    orderId: shopOrderId(row.user_id, row.slug, ""),
     cost,
+    staleUnattempted: row.stale_unattempted,
   };
 }
 
-/**
- * Wallet-linked users × active one-time fulfillable items they DON'T own. The
- * hourly hash shuffle rotates which slice of a large pair-space each run
- * scans; healed pairs drop out of the set, so the scan always makes progress.
- */
-async function listHealPairs(maxReads: number, summary: BurnHealSummary): Promise<HealPair[] | null> {
+let missingTableLogged = false;
+
+function logMissingTableOnce(): void {
+  if (missingTableLogged) return;
+  missingTableLogged = true;
+  _logger.warn("[chainReconcile] esms_shop_orders missing (migration 113 pending); skipping shop burn heal");
+}
+
+async function countStoredMismatches(): Promise<number | "missing"> {
   try {
-    const res = await executeQuery<HealPairRow>(
-      `SELECT u.id AS user_id, u.wallet_address, si.id AS item_id, si.slug,
-              si.cost_spirit, si.cost_essence, si.cost_matter, si.cost_substance
-       FROM users u
-       CROSS JOIN shop_items si
-       WHERE u.wallet_address IS NOT NULL
-         AND si.slug = ANY($2::text[])
-         AND si.is_active = true AND si.is_one_time = true
-         AND NOT EXISTS (
-           SELECT 1 FROM user_purchases up
-           WHERE up.user_id = u.id AND up.shop_item_id = si.id
-         )
-       ORDER BY md5(u.id::text || si.slug || to_char(now(), 'YYYY-MM-DD-HH24'))
-       LIMIT $1`,
-      [Math.min(Math.max(maxReads, 1), 100), [...FULFILLABLE_SHOP_SLUGS]],
-    );
-    return res.rows.flatMap((row) => healPairOf(row) ?? []);
+    const res = await executeQuery<{ count: string | number }>(UNRESOLVED_MISMATCH_SQL, [[...FULFILLABLE_SHOP_SLUGS]]);
+    return Number(res.rows[0]?.count ?? 0);
   } catch (err) {
-    _logger.error("[chainReconcile] pair enumeration failed:", err);
-    summary.failures++;
-    summary.firstError = `Shop pair enumeration failed: ${err instanceof Error ? err.message : String(err)}`;
-    return null;
+    if (isShopOrdersTableMissing(err)) {
+      logMissingTableOnce();
+      return "missing";
+    }
+    throw err;
   }
 }
 
-/** Grant the pair when its order's burn pays for it; count what the chain says. Throws on a failed read or grant. */
-async function healPair(pair: HealPair, run: HealRun, summary: BurnHealSummary): Promise<void> {
-  if (!(await isRedeemedAt(run.reader, pair.orderId, run.head))) return;
+async function listOpenOrders(maxReads: number): Promise<HealOrder[] | "missing"> {
+  try {
+    const res = await executeQuery<OpenOrderRow>(OPEN_ORDERS_SQL, [
+      Math.min(Math.max(maxReads, 1), 100),
+      [...FULFILLABLE_SHOP_SLUGS],
+    ]);
+    return res.rows.flatMap((row) => healOrderOf(row) ?? []);
+  } catch (err) {
+    if (isShopOrdersTableMissing(err)) {
+      logMissingTableOnce();
+      return "missing";
+    }
+    throw err;
+  }
+}
+
+async function healOrder(order: HealOrder, run: HealRun, summary: BurnHealSummary): Promise<void> {
+  if (!(await isRedeemedAt(run.reader, order.orderId, run.head))) {
+    if (order.staleUnattempted) await markShopOrderExpired(order.orderId);
+    return;
+  }
   if (run.searchesLeft === 0) {
     summary.deferred++;
     return;
   }
   run.searchesLeft--;
-  const expected = shopRedeemExpectation({ orderId: pair.orderId, wallet: pair.wallet, amounts: shopBurnAmounts(pair.cost) });
+  const expected = shopRedeemExpectation({ orderId: order.orderId, wallet: order.wallet, amounts: shopBurnAmounts(order.cost) });
   const proof = await proveRedeemedOrder(run.reader, expected, run.head);
   if (proof.state === "unverified") throw new Error(`The order's burn could not be verified: ${proof.reason}`);
   if (proof.state === "mismatch") {
+    await markShopOrderMismatch(order.orderId, proof.block);
     summary.unpaid++;
-    _logger.error("[chainReconcile] a one-time shop order is redeemed on-chain, but not by a burn that pays for it; nothing granted", {
-      userId: pair.userId,
-      slug: pair.slug,
-      orderId: pair.orderId,
+    _logger.error("[chainReconcile] a shop order is redeemed on-chain, but not by a burn that pays for it; nothing granted", {
+      userId: order.userId,
+      slug: order.slug,
+      orderId: order.orderId,
       block: proof.block.toString(),
     });
     return;
   }
-  await grantShopEntitlement({ userId: pair.userId, itemId: pair.itemId, orderId: pair.orderId, isOneTime: true });
+  await grantShopEntitlement({ userId: order.userId, itemId: order.itemId, orderId: order.orderId, isOneTime: order.isOneTime });
+  await markShopOrderGranted(order.orderId);
   summary.healed++;
 }
 
-function recordFailure(summary: BurnHealSummary, pair: HealPair, err: unknown): void {
+function recordFailure(summary: BurnHealSummary, order: HealOrder, err: unknown): void {
   summary.failures++;
   if (summary.firstError !== undefined) return;
   summary.firstError = err instanceof Error ? err.message : String(err);
-  _logger.error(`[chainReconcile] healBurnedPurchases failed for pair (${pair.userId}, ${pair.slug}):`, err);
+  _logger.error(`[chainReconcile] healBurnedPurchases failed for order (${order.orderId}, ${order.slug}):`, err);
 }
 
-/** One chain head for the whole run, so each pair costs a single read until its order is redeemed. */
 async function startRun(summary: BurnHealSummary): Promise<HealRun | null> {
   try {
     const reader = esmsRedeemReader();
@@ -182,13 +217,10 @@ async function startRun(summary: BurnHealSummary): Promise<HealRun | null> {
   }
 }
 
-/** 2. Grant one-time purchases whose burn confirmed and pays for the order but whose grant was lost. */
 export async function healBurnedPurchases(maxReads = 40): Promise<BurnHealSummary> {
   const summary: BurnHealSummary = { pairsChecked: 0, healed: 0, unpaid: 0, deferred: 0, failures: 0 };
   if (!esmsOnchainConfigured()) return summary;
 
-  // A broken deployment setting affects every pair. Diagnose it once before
-  // enumerating users, instead of producing forty identical read failures.
   const check = await probeEsmsContract();
   summary.preflight = check.status;
   if (check.status !== "ready") {
@@ -197,16 +229,29 @@ export async function healBurnedPurchases(maxReads = 40): Promise<BurnHealSummar
     return summary;
   }
 
-  const pairs = await listHealPairs(maxReads, summary);
-  if (!pairs || pairs.length === 0) return summary;
+  let orders: HealOrder[] | "missing";
+  try {
+    const storedMismatches = await countStoredMismatches();
+    if (storedMismatches === "missing") return summary;
+    summary.unpaid = storedMismatches;
+    orders = await listOpenOrders(maxReads);
+    if (orders === "missing") return summary;
+  } catch (err) {
+    _logger.error("[chainReconcile] open order enumeration failed:", err);
+    summary.failures++;
+    summary.firstError = `Shop order enumeration failed: ${err instanceof Error ? err.message : String(err)}`;
+    return summary;
+  }
+
+  if (orders.length === 0) return summary;
   const run = await startRun(summary);
   if (!run) return summary;
-  for (const pair of pairs) {
+  for (const order of orders) {
     summary.pairsChecked++;
     try {
-      await healPair(pair, run, summary);
+      await healOrder(order, run, summary);
     } catch (err) {
-      recordFailure(summary, pair, err);
+      recordFailure(summary, order, err);
     }
   }
   return summary;

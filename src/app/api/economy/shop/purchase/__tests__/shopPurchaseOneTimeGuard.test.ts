@@ -20,6 +20,7 @@ const getDatabaseUserFromRequestMock = jest.fn();
 const esmsOnchainConfiguredMock = jest.fn();
 const proveShopBurnMock = jest.fn();
 
+jest.mock("server-only", () => ({}));
 jest.mock("@/services/TokenEconomyService", () => ({
   tokenEconomy: {
     getShopItem: (...args: unknown[]) => getShopItemMock(...args),
@@ -102,7 +103,7 @@ describe("POST /api/economy/shop/purchase isOneTime null-guard regression", () =
     expect(hasActivePurchaseMock).toHaveBeenCalledWith("user-uuid-123", "theme-celestial");
   });
 
-  it("forces fixed empty nonce on null isOneTime when generating orderId", async () => {
+  it("ignores client nonce and avoids predictable empty-nonce orderId on null isOneTime", async () => {
     getShopItemMock.mockResolvedValue({
       id: "item-uuid-1",
       slug: "theme-celestial",
@@ -127,10 +128,9 @@ describe("POST /api/economy/shop/purchase isOneTime null-guard regression", () =
 
     expect(res.status).toBe(200);
     expect(data.mode).toBe("sign");
-
-    // Expected orderId uses '' instead of attacker-chosen-nonce
-    const expectedOrderId = keccak256(toHex("shop:user-uuid-123:theme-celestial:"));
-    expect(data.orderId).toBe(expectedOrderId);
+    expect(data.orderId).toMatch(/^0x[0-9a-f]{64}$/);
+    expect(data.orderId).not.toBe(keccak256(toHex("shop:user-uuid-123:theme-celestial:attacker-chosen-nonce")));
+    expect(data.orderId).not.toBe(keccak256(toHex("shop:user-uuid-123:theme-celestial:")));
   });
 
   it("allows repeatable item (isOneTime: false) to incorporate client nonce", async () => {

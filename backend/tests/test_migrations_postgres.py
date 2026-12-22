@@ -585,3 +585,60 @@ def test_110_adds_physics_model_version_and_is_safe_to_re_execute(database_url, 
     sql(database_url, schema, (INIT / M110).read_text(encoding="utf-8"))
     assert sql(database_url, schema, "SELECT physics_model_version FROM alchemical_constitutions") == [("esms-v2.0",)]
     assert sql(database_url, schema, "SELECT physics_model_version FROM user_profiles") == [(None,)]
+
+
+# --- migration 113: persisted nonced shop burn orders (esms_shop_orders) -----------------------
+
+M113 = "113-esms-shop-orders.sql"
+SHOP_ORDERS_BASE = {
+    "00-shop-orders-base.sql": (
+        "CREATE TABLE users (id UUID PRIMARY KEY);\n"
+        "CREATE TABLE shop_items (id UUID PRIMARY KEY);\n"
+    )
+}
+
+
+def test_113_creates_esms_shop_orders_enforces_open_term_uniqueness_and_is_reexecutable(database_url, schema, apply):
+    base = {**SHOP_ORDERS_BASE, **real_files(M113)}
+    code, out = apply(base)
+    assert code == 0, out
+    assert f"applying {M113}" in out and "done. applied 1 new migration" in out, out
+
+    uid = "00000000-0000-4000-8000-000000000001"
+    iid = "00000000-0000-4000-8000-000000000002"
+    w1 = "0x1111111111111111111111111111111111111111"
+    w2 = "0x2222222222222222222222222222222222222222"
+    o1 = "0x" + "11" * 32
+    o2 = "0x" + "22" * 32
+    o3 = "0x" + "33" * 32
+    o4 = "0x" + "44" * 32
+
+    sql(database_url, schema, "INSERT INTO users (id) VALUES (%s)", (uid,))
+    sql(database_url, schema, "INSERT INTO shop_items (id) VALUES (%s)", (iid,))
+    insert_sql = (
+        "INSERT INTO esms_shop_orders ("
+        "  order_id, user_id, shop_item_id, item_slug, is_one_time, nonce,"
+        "  wallet_address, cost_spirit, cost_essence, cost_matter, cost_substance, status"
+        ") VALUES (%s, %s, %s, 'unlock-restaurant-creator', true, %s, %s, 0, %s, 10, 0, 'open')"
+    )
+    sql(database_url, schema, insert_sql, (o1, uid, iid, "nonce-00000001", w1, 10))
+
+    # Duplicate open one-time terms (case-insensitive wallet) must fail uq_esms_shop_orders_one_time_open_terms.
+    with pytest.raises(psycopg2.IntegrityError):
+        sql(database_url, schema, insert_sql, (o2, uid, iid, "nonce-00000002", w1.upper(), 10))
+
+    # Different wallet or cost is allowed as a concurrent open order (preserves old burn snapshot).
+    sql(database_url, schema, insert_sql, (o2, uid, iid, "nonce-00000002", w2, 10))
+    sql(database_url, schema, insert_sql, (o3, uid, iid, "nonce-00000003", w1, 20))
+
+    # Once o1 becomes 'mismatch', a fresh open order with the same terms is allowed.
+    sql(database_url, schema, "UPDATE esms_shop_orders SET status = 'mismatch', redeemed_block = 42 WHERE order_id = %s", (o1,))
+    sql(database_url, schema, insert_sql, (o4, uid, iid, "nonce-00000004", w1, 10))
+
+    # Duplicate (user_id, shop_item_id, nonce) must fail uq_esms_shop_orders_user_item_nonce.
+    with pytest.raises(psycopg2.IntegrityError):
+        sql(database_url, schema, insert_sql, ("0x" + "55" * 32, uid, iid, "nonce-00000004", w2, 30))
+
+    # Re-executing the migration SQL directly is an idempotent no-op.
+    sql(database_url, schema, (INIT / M113).read_text(encoding="utf-8"))
+    assert sql(database_url, schema, "SELECT count(*) FROM esms_shop_orders") == [(4,)]

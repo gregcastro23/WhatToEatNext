@@ -14,7 +14,6 @@ import { Lock, LockOpen, Plus, Sparkles, Utensils, X } from "lucide-react";
 import Link from "next/link";
 import React, { useState } from "react";
 import { useMenuPlanner } from "@/contexts/MenuPlannerContext";
-import type { MonicaOptimizedRecipe } from "@/data/unified/recipeBuilding";
 import { getDayName, type MealSlot as MealSlotType, type MealType } from "@/types/menuPlanner";
 import type { Recipe } from "@/types/recipe";
 import RecipeSelector from "../RecipeSelector";
@@ -92,7 +91,7 @@ export default function MealRowCard({
         addMealToSlot(
           mealSlot.dayOfWeek,
           mealSlot.mealType,
-          r as unknown as MonicaOptimizedRecipe,
+          r,
         ).catch(() => {});
         setShowSelector(false);
       }}

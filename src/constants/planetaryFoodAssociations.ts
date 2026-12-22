@@ -222,6 +222,10 @@ export interface PlanetaryCookingGuide {
   traditionalRecipes: string[];
 }
 
+function isPlanetAssociationKey(key: string): key is Planet {
+  return Object.prototype.hasOwnProperty.call(planetaryFoodAssociations, key);
+}
+
 /**
  * Calculate planetary boost for an ingredient based on current astrological state
  */
@@ -237,8 +241,8 @@ export const _calculatePlanetaryBoost = (
 
   // Planetary position calculations
   Object.entries(planetPositions).forEach(([_planet, _position]) => {
-    const planetInfo = planetaryFoodAssociations[_planet as Planet];
-    if (!planetInfo) return;
+    if (!isPlanetAssociationKey(_planet)) return;
+    const planetInfo = planetaryFoodAssociations[_planet];
 
     // Basic planetary boost
     const baseBoost = planetInfo.boostValue ?? 0.1;
@@ -477,10 +481,8 @@ export const _formatelementalState = (
   elements: Partial<Record<string, number>>,
 ): string => {
   const validEntries = Object.entries(elements)
-    .filter(([_, val]) => Number.isFinite(val as number))
-    .map(
-      ([elem, val]) => `${elem} ${Math.round(((val as number) || 0) * 100)}%`,
-    )
+    .filter((entry): entry is [string, number] => typeof entry[1] === "number" && Number.isFinite(entry[1]))
+    .map(([elem, val]) => `${elem} ${Math.round((val || 0) * 100)}%`)
     .join(" · ");
 
   return validEntries;
