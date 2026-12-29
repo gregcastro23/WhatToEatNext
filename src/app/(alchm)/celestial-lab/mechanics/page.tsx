@@ -16,8 +16,8 @@ import {
   type FBDPositionInput,
   type PlanetFBD,
 } from "@/calculations/planetaryFBD";
+import { PlanetaryEcosystemExplorer } from "@/components/ui/alchm/PlanetaryEcosystemExplorer";
 import { planetColor, planetGlyph } from "@/components/ui/alchm/planetColors";
-import PlanetFBDCard from "@/components/ui/alchm/PlanetFBDCard";
 import {
   alchemizeDetailed,
   type PlanetaryPosition,
@@ -353,74 +353,49 @@ export default async function PlanetaryChartPage() {
         </section>
 
         {/* How to read */}
-        <section className="alchm-panel" style={{ padding: 16 }}>
+        <section className="alchm-panel" style={{ padding: 18 }}>
           <div className="t-tag" style={{ marginBottom: 8 }}>
-            HOW TO READ A FREE-BODY DIAGRAM
+            HOW TO READ A 3D FREE-BODY DIAGRAM
           </div>
           <div
-            className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-1"
+            className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-2"
             style={{ color: "var(--fg-dim)", fontSize: 12.5, lineHeight: 1.65 }}
           >
             <p>
-              Each card centers a planet on the exact arc minute it occupies —
-              the curved ruler behind it is the surrounding slice of the
-              zodiac. Aspect vectors point along the true ecliptic bearing of
-              the other planet (0° = ahead along the zodiac).
+              In the <strong style={{ color: "var(--fg)" }}>3D Observatory</strong>, harmonious
+              aspects arch above the ecliptic torus (+Y teal Harmony Vault),
+              challenging aspects arch below (−Y ember Tension Vault), and
+              violet ESMS spires show each planet&apos;s net alchemical pull.
+            </p>
+            <p>
+              Each <strong style={{ color: "var(--fg)" }}>3D planet card</strong> separates
+              orthogonal force subspaces along Z: major aspects and orbital
+              momentum lie on the ecliptic plane (Z ≈ 0), minor aspects lift off-plane,
+              sign pulls sit in the upper +Z stratum, sect pulls in the lower −Z
+              stratum, and dignity raises (+Z) or drags (−Z) along the axis.
+            </p>
+            <p>
+              Drag any diagram (or focus and use arrow keys) to orbit in 3D,
+              switch camera presets (3D Iso, Top, Strata), or filter layers
+              (All, Majors, Alchemy). Displaced callout pills keep leader lines
+              to their exact vector tips so clustered forces never overlap.
             </p>
             <p>
               A <strong style={{ color: "#4ecdc4" }}>solid arrowhead at the planet</strong>{" "}
-              is an applying force still closing in (with days to exact); an{" "}
-              <strong style={{ color: "var(--fg)" }}>open arrowhead angled away</strong>{" "}
-              is separating. Teal = harmonious, ember = challenging.
-            </p>
-            <p>
-              Sign, sect, and dignity forces read on the fixed element compass
-              (Fire ↑, Air →, Water ↓, Earth ←); the violet resultant reads on
-              the ESMS compass (Spirit ↑, Essence →, Matter ↓, Substance ←) —
-              the planet&apos;s net alchemical tendency.
-            </p>
-            <p>
-              Vector lengths are real engine magnitudes normalized within each
-              card; hover or tap any vector for its raw numbers. Momentum is
-              dashed violet along the planet&apos;s direction of motion (℞ flips
-              it).
+              is an applying force closing in (with days to exact); an{" "}
+              <strong style={{ color: "var(--fg)" }}>open arrowhead</strong> is separating.
+              The glowing violet arrow is the 3D ESMS resultant with a dashed
+              drop-stem down to its equatorial shadow.
             </p>
           </div>
         </section>
 
-        {/* Free-body diagram grid */}
-        <section aria-label="Planet free-body diagrams">
-          <div
-            style={{
-              display: "flex",
-              flexWrap: "wrap",
-              alignItems: "baseline",
-              gap: 10,
-              marginBottom: 10,
-            }}
-          >
-            <span className="t-tag">
-              FREE-BODY DIAGRAMS · {sky.fbds.length} PLANETS
-            </span>
-            <span
-              className="t-mono"
-              style={{ fontSize: 9, color: "var(--fg-mute)", letterSpacing: "0.1em" }}
-              title="The Ascendant is not a planet and gets no card, and aspects to it keep half their effect off-card — so the ten cards intentionally do not sum to the sky totals above."
-            >
-              + {unattributedTotal.toFixed(2)} ESMS OFF-CARD
-              {sky.totals.groundingVessel
-                ? ` (ASCENDANT GROUNDING VESSEL${
-                    sky.totals.groundingVessel.injected ? ", INJECTED" : ""
-                  })`
-                : ""}
-            </span>
-          </div>
-          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4">
-            {sky.fbds.map((fbd) => (
-              <PlanetFBDCard key={fbd.planet} fbd={fbd} />
-            ))}
-          </div>
-        </section>
+        {/* 3D Observatory + Spacious 2-column Free-Body Diagram Deck */}
+        <PlanetaryEcosystemExplorer
+          fbds={sky.fbds}
+          unattributedTotal={unattributedTotal}
+          groundingVesselInjected={sky.totals.groundingVessel?.injected ?? null}
+        />
 
         {/* Interactive wheel + alchemical/kinetic tooling */}
         <section aria-label="Interactive chart">

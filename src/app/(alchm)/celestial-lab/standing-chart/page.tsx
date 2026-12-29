@@ -90,7 +90,7 @@ export default async function BirthChartPage() {
       </div>
 
       {/* Main Content */}
-      <main className="relative z-10 max-w-4xl mx-auto px-4 py-8 md:py-16 space-y-8">
+      <main className="relative z-10 max-w-6xl mx-auto px-4 py-8 md:py-16 space-y-8">
         
         <div className="flex items-center gap-4 text-sm font-medium text-white/50 hover:text-white/80 transition-colors uppercase tracking-wider mb-8">
           <Link href="/profile" className="flex items-center gap-2 group">
@@ -136,17 +136,19 @@ export default async function BirthChartPage() {
           {/* Natal free-body diagrams (alchm-root scope provides the design tokens) */}
           <div className="alchm-root bg-gray-950 rounded-3xl p-6 border border-white/5 shadow-2xl mt-8">
             <div className="mb-6">
-              <h3 className="text-lg font-bold text-white uppercase tracking-widest">Natal Free-Body Diagrams</h3>
+              <h3 className="text-lg font-bold text-white uppercase tracking-widest">Natal Free-Body Diagrams (3D)</h3>
               <p className="text-white/40 text-sm mt-1">
-                The forces frozen into each planet at your birth moment — aspects at true ecliptic
-                bearings, sign and sect pulls on the element compass, dignity boosts and drags, and
-                the violet ESMS resultant. A stored chart carries no daily motions, so
-                applying/separating dynamics and momentum are shown only on the live sky
+                The forces frozen into each planet at your birth moment, separated into 3D strata —
+                major aspects on the ecliptic plane (Z ≈ 0), minor aspects lifted off-plane, sign
+                pulls in the upper +Z stratum, sect pulls in the lower −Z stratum, dignity along the
+                vertical axis, and the violet ESMS resultant. Drag any diagram to orbit or switch
+                camera angles (3D Iso, Top, Strata). A stored chart carries no daily motions, so
+                applying/separating dynamics and momentum appear only on the live sky
                 (<Link href="/celestial-lab/mechanics" className="underline decoration-white/20 hover:text-white/70">planetary ecosystem</Link>).
               </p>
             </div>
             {natalFBDs ? (
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {natalFBDs.map((fbd) => (
                   <PlanetFBDCard key={fbd.planet} fbd={fbd} />
                 ))}
