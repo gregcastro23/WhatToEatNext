@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useAlchemicalSafe } from "@/contexts/AlchemicalContext/hooks";
 import type { CSSProperties, JSX } from "react";
@@ -30,6 +31,8 @@ export interface PlanetaryChipProps {
   planet?: string;
   symbol?: string;
   hour?: string;
+  /** Optional link target (e.g. "/#tonight-placements") so placements stay 1 click away. */
+  href?: string;
   /** Set true to skip the live clock — used when the parent passes an explicit hour. */
   static?: boolean;
   style?: CSSProperties;
@@ -47,6 +50,7 @@ export function PlanetaryChip({
   planet,
   symbol,
   hour,
+  href,
   static: isStatic = false,
   style,
 }: PlanetaryChipProps): JSX.Element {
@@ -61,7 +65,9 @@ export function PlanetaryChip({
     setNow(new Date());
     if (isStatic) return;
     const id = setInterval(() => setNow(new Date()), 1000);
-    return () => clearInterval(id);
+    return (): void => {
+      clearInterval(id);
+    };
   }, [isStatic]);
 
   const fallbackIdx = now ? ((now.getHours() - 6) + 14 * 7) % 7 : 0;
@@ -74,20 +80,21 @@ export function PlanetaryChip({
   const resolvedHour = hour ?? (now ? now.toTimeString().slice(0, 5) : "--:--");
   const elementVar = `var(--el-${PLANET_ELEMENT[resolvedPlanet] ?? "fire"})`;
 
-  return (
-    <div
-      style={{
-        display: "flex",
-        alignItems: "center",
-        gap: 8,
-        padding: "5px 10px 5px 6px",
-        background: "rgba(255,255,255,0.025)",
-        border: "1px solid var(--line)",
-        borderRadius: 999,
-        ...style,
-      }}
-      aria-label={`Current planetary hour: ${resolvedPlanet}`}
-    >
+  const chipStyle: CSSProperties = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    padding: "5px 10px 5px 6px",
+    background: "rgba(255,255,255,0.025)",
+    border: "1px solid var(--line)",
+    borderRadius: 999,
+    textDecoration: "none",
+    color: "inherit",
+    ...style,
+  };
+
+  const inner = (
+    <>
       <span
         style={{
           width: 22,
@@ -118,6 +125,28 @@ export function PlanetaryChip({
           {resolvedHour}
         </span>
       </div>
+    </>
+  );
+
+  if (href) {
+    return (
+      <Link
+        href={href}
+        style={chipStyle}
+        title="Jump to current planetary placements"
+        aria-label={`Current planetary hour: ${resolvedPlanet}`}
+      >
+        {inner}
+      </Link>
+    );
+  }
+
+  return (
+    <div
+      style={chipStyle}
+      aria-label={`Current planetary hour: ${resolvedPlanet}`}
+    >
+      {inner}
     </div>
   );
 }

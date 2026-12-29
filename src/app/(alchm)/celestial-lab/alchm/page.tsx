@@ -1047,32 +1047,26 @@ function QuantitiesPageContent(): React.JSX.Element {
             )}
 
             {activeTab === "aspects" && (
-              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-                <SectionCard
-                  title="Active Aspects"
-                  subtitle="Major inter-planetary aspects with applying / separating status"
-                  icon="☌"
-                  gradientFrom="rgba(139,92,246,0.08)"
-                  gradientTo="rgba(99,102,241,0.05)"
-                  borderColor="border-violet-500/20"
-                >
-                  <Suspense fallback={<Spinner />}>
-                    <PlanetaryAspectsDisplay />
-                  </Suspense>
-                </SectionCard>
-                <SectionCard
-                  title="Planetary Contributions"
-                  subtitle="Live sign positions and ESMS contributions per planet"
-                  icon="🪐"
-                  gradientFrom="rgba(99,102,241,0.08)"
-                  gradientTo="rgba(139,92,246,0.05)"
-                  borderColor="border-indigo-500/20"
-                >
-                  <Suspense fallback={<Spinner />}>
-                    <PlanetaryContributionsChart />
-                  </Suspense>
-                </SectionCard>
-              </div>
+              <SectionCard
+                title="Active Aspects"
+                subtitle="Major inter-planetary aspects with applying / separating status"
+                icon="☌"
+                gradientFrom="rgba(139,92,246,0.08)"
+                gradientTo="rgba(99,102,241,0.05)"
+                borderColor="border-violet-500/20"
+              >
+                <div className="mb-4">
+                  <a
+                    href="#alchm-current-placements"
+                    className="inline-flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-amber-300/80 hover:text-amber-200 underline underline-offset-4"
+                  >
+                    View Current Planetary Placements &amp; Wheel ↓
+                  </a>
+                </div>
+                <Suspense fallback={<Spinner />}>
+                  <PlanetaryAspectsDisplay />
+                </Suspense>
+              </SectionCard>
             )}
 
             {activeTab === "zodiac" && (
@@ -1215,7 +1209,28 @@ function QuantitiesPageContent(): React.JSX.Element {
           </motion.div>
         </AnimatePresence>
 
-        {/* ── Historical Echoes (always visible at the bottom) ── */}
+        {/* ── Current Planetary Placements (always visible above Historical Echoes) ── */}
+        <section
+          id="alchm-current-placements"
+          aria-label="Current Planetary Placements"
+          className="mt-16 pt-10 border-t border-white/5 scroll-mt-24 space-y-5"
+        >
+          <div className="flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between">
+            <div className="flex items-baseline gap-3 flex-wrap">
+              <h2 className="text-2xl font-black text-white tracking-tight">
+                Current Planetary Placements
+              </h2>
+              <span className="text-xs text-white/50 italic">
+                Live sign positions, exact degrees, dignities &amp; ESMS contributions
+              </span>
+            </div>
+          </div>
+          <Suspense fallback={<Spinner />}>
+            <PlanetaryContributionsChart />
+          </Suspense>
+        </section>
+
+        {/* ── Historical Echoes (always strictly after Current Planetary Placements) ── */}
         <div className="mt-16 pt-10 border-t border-white/5">
           <Suspense fallback={<Spinner />}>
             <HistoricalEchoes />

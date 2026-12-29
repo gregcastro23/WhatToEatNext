@@ -81,14 +81,14 @@ export function calculateAbsoluteLongitude(
  */
 export function getAspectColor(type: AspectType | undefined): string {
   const colors: Record<AspectType, string> = {
-    conjunction: "#FF6B6B", // Red - powerful
-    opposition: "#4ECDC4", // Teal - tension
-    trine: "#45B7D1", // Blue - harmony
-    square: "#FFA07A", // Orange - challenge
-    sextile: "#98D8C8", // Green - opportunity
+    conjunction: "#fbbf24", // Amber - fusion
+    opposition: "#fb923c", // Orange - polarity
+    trine: "#34d399", // Emerald - harmony
+    square: "#f87171", // Red - tension
+    sextile: "#2dd4bf", // Teal - opportunity
   };
 
-  return type ? colors[type] || "#888888" : "#888888";
+  return type ? colors[type] || "#9ca3af" : "#9ca3af";
 }
 
 /**
@@ -115,9 +115,9 @@ export function getAspectLineStyle(type: AspectType | undefined): string {
  */
 export function getPlanetSymbol(planet: string): string {
   const symbols: Record<string, string> = {
-    Sun: "🝇",
-    Moon: "🝑",
-    Mercury: "🝉",
+    Sun: "☉",
+    Moon: "☽",
+    Mercury: "☿",
     Venus: "♀",
     Mars: "♂",
     Jupiter: "♃",
@@ -155,6 +155,25 @@ export function getZodiacGlyph(sign: ZodiacSignType): string {
   return glyphs[sign] || sign.charAt(0).toUpperCase();
 }
 
+export function getZodiacAbbrev(sign: ZodiacSignType): string {
+  const abbrevs: Record<ZodiacSignType, string> = {
+    aries: "ARI",
+    taurus: "TAU",
+    gemini: "GEM",
+    cancer: "CAN",
+    leo: "LEO",
+    virgo: "VIR",
+    libra: "LIB",
+    scorpio: "SCO",
+    sagittarius: "SAG",
+    capricorn: "CAP",
+    aquarius: "AQU",
+    pisces: "PIS",
+  };
+
+  return abbrevs[sign];
+}
+
 /**
  * Get planet color for visualization
  * @param planet - Planet name
@@ -162,20 +181,20 @@ export function getZodiacGlyph(sign: ZodiacSignType): string {
  */
 export function getPlanetColor(planet: string): string {
   const colors: Record<string, string> = {
-    Sun: "#FFD700", // Gold
-    Moon: "#C0C0C0", // Silver
-    Mercury: "#FFA500", // Orange
-    Venus: "#FF69B4", // Pink
-    Mars: "#FF4500", // Red-Orange
-    Jupiter: "#4169E1", // Royal Blue
-    Saturn: "#8B4513", // Brown
-    Uranus: "#40E0D0", // Turquoise
-    Neptune: "#9370DB", // Purple
-    Pluto: "#8B0000", // Dark Red
-    Ascendant: "#FFFFFF", // White
+    Sun: "#f59e0b",
+    Moon: "#d6cfe8",
+    Mercury: "#fcd34d",
+    Venus: "#f472b6",
+    Mars: "#ef4444",
+    Jupiter: "#fb923c",
+    Saturn: "#94a3b8",
+    Uranus: "#22d3ee",
+    Neptune: "#818cf8",
+    Pluto: "#c084fc",
+    Ascendant: "#f2edff",
   };
 
-  return colors[planet] || "#888888";
+  return colors[planet] || "#9ca3af";
 }
 
 /**
@@ -185,13 +204,13 @@ export function getPlanetColor(planet: string): string {
  */
 export function getElementColor(element: string): string {
   const colors: Record<string, string> = {
-    Fire: "#FF6B6B", // Red
-    Earth: "#8B4513", // Brown
-    Air: "#87CEEB", // Sky Blue
-    Water: "#4682B4", // Steel Blue
+    Fire: "#f87171",
+    Earth: "#34d399",
+    Air: "#c084fc",
+    Water: "#60a5fa",
   };
 
-  return colors[element] || "#888888";
+  return colors[element] || "#9ca3af";
 }
 
 /**
@@ -284,4 +303,175 @@ export function toChartZodiacSign(sign: unknown): ZodiacSignType {
  */
 export function getRetrogradeSymbol(): string {
   return "℞";
+}
+
+function normalizeDegrees(deg: number): number {
+  return ((deg % 360) + 360) % 360;
+}
+
+/**
+ * Resolve a planetary position to a normalized absolute ecliptic longitude (0–360°).
+ * Prefers `exactLongitude` when present and non-placeholder (ignoring 0 on non-Aries
+ * or non-zero-degree positions), otherwise falls back to sign + degree + minutes.
+ */
+export function resolvePlanetLongitude(position: {
+  sign: unknown;
+  degree?: number;
+  minute?: number;
+  minutes?: number;
+  exactLongitude?: number;
+}): number {
+  const sign = toChartZodiacSign(position.sign);
+  const rawDegree =
+    typeof position.degree === "number" && Number.isFinite(position.degree)
+      ? position.degree
+      : 0;
+  const rawMinute =
+    typeof position.minute === "number" && Number.isFinite(position.minute)
+      ? position.minute
+      : typeof position.minutes === "number" && Number.isFinite(position.minutes)
+        ? position.minutes
+        : 0;
+
+  if (
+    typeof position.exactLongitude === "number" &&
+    Number.isFinite(position.exactLongitude) &&
+    (position.exactLongitude !== 0 || (sign === "aries" && rawDegree === 0))
+  ) {
+    return normalizeDegrees(position.exactLongitude);
+  }
+
+  return normalizeDegrees(calculateAbsoluteLongitude(sign, rawDegree + rawMinute / 60));
+}
+
+export interface SpreadAngleItem {
+  key: string;
+  trueLongitude: number;
+}
+
+export interface SpreadAngleResult<T extends SpreadAngleItem> {
+  item: T;
+  displayLongitude: number;
+  radialTier: 0 | 1;
+}
+
+function unwrapAtLargestGap<T extends SpreadAngleItem>(
+  items: readonly T[],
+): Array<{ item: T; trueUnwrapped: number; angle: number }> {
+  const sorted = items
+    .map((item) => ({
+      item,
+      angle: normalizeDegrees(item.trueLongitude),
+    }))
+    .sort((a, b) => a.angle - b.angle);
+
+  const count = sorted.length;
+  let maxGap = -1;
+  let maxGapIdx = count - 1;
+
+  for (let i = 0; i < count; i++) {
+    const curr = sorted[i];
+    const next = sorted[(i + 1) % count];
+    if (!curr || !next) continue;
+    const gap = i + 1 < count ? next.angle - curr.angle : next.angle + 360 - curr.angle;
+    if (gap > maxGap) {
+      maxGap = gap;
+      maxGapIdx = i;
+    }
+  }
+
+  const startIdx = (maxGapIdx + 1) % count;
+  const unwrapped: Array<{ item: T; trueUnwrapped: number; angle: number }> = [];
+  for (let k = 0; k < count; k++) {
+    const idx = (startIdx + k) % count;
+    const entry = sorted[idx];
+    if (!entry) continue;
+    const val = idx < startIdx ? entry.angle + 360 : entry.angle;
+    unwrapped.push({ item: entry.item, trueUnwrapped: val, angle: val });
+  }
+  return unwrapped;
+}
+
+function relaxUnwrappedInPlace(angles: number[], effectiveGap: number): void {
+  const count = angles.length;
+  if (count < 2) return;
+
+  for (let pass = 0; pass < 32; pass++) {
+    for (let i = 0; i < count - 1; i++) {
+      const a = angles[i];
+      const b = angles[i + 1];
+      if (a === undefined || b === undefined) continue;
+      const gap = b - a;
+      if (gap < effectiveGap) {
+        const half = (effectiveGap - gap) * 0.5;
+        angles[i] = a - half;
+        angles[i + 1] = b + half;
+      }
+    }
+
+    const [first] = angles;
+    const last = angles[count - 1];
+    if (first !== undefined && last !== undefined) {
+      const wrapGap = first + 360 - last;
+      if (wrapGap < effectiveGap) {
+        const half = (effectiveGap - wrapGap) * 0.5;
+        angles[count - 1] = last - half;
+        angles[0] = first + half;
+      }
+    }
+  }
+}
+
+/**
+ * Spread circularly placed items (e.g. planets in a stellium or conjunct pair)
+ * so glyphs maintain at least `minGapDeg` angular separation around the 360° ring.
+ * Cuts the circle at the largest empty arc before relaxing so clusters spanning
+ * the 359°/0° boundary preserve cyclic ecliptic order without crossing over.
+ */
+export function spreadCircularAngles<T extends SpreadAngleItem>(
+  items: readonly T[],
+  minGapDeg = 12,
+): Array<SpreadAngleResult<T>> {
+  if (items.length === 0) return [];
+  if (items.length === 1) {
+    const [only] = items;
+    if (!only) return [];
+    return [
+      {
+        item: only,
+        displayLongitude: normalizeDegrees(only.trueLongitude),
+        radialTier: 0,
+      },
+    ];
+  }
+
+  const effectiveGap = Math.min(minGapDeg, 360 / items.length);
+  const unwrapped = unwrapAtLargestGap(items);
+  const angles = unwrapped.map((u) => u.angle);
+  relaxUnwrappedInPlace(angles, effectiveGap);
+
+  const tiers: Array<0 | 1> = unwrapped.map(() => 0);
+  for (let i = 1; i < unwrapped.length; i++) {
+    const prevTrue = unwrapped[i - 1]?.trueUnwrapped;
+    const currTrue = unwrapped[i]?.trueUnwrapped;
+    const prevAngle = angles[i - 1];
+    const currAngle = angles[i];
+    if (
+      prevTrue === undefined ||
+      currTrue === undefined ||
+      prevAngle === undefined ||
+      currAngle === undefined
+    ) {
+      continue;
+    }
+    if (currTrue - prevTrue < minGapDeg * 0.5 || currAngle - prevAngle < minGapDeg * 0.9) {
+      tiers[i] = tiers[i - 1] === 0 ? 1 : 0;
+    }
+  }
+
+  return unwrapped.map((entry, idx) => ({
+    item: entry.item,
+    displayLongitude: normalizeDegrees(angles[idx] ?? entry.angle),
+    radialTier: tiers[idx] ?? 0,
+  }));
 }

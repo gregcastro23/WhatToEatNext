@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useSession } from "next-auth/react";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { parseCuisineResponse } from "@/components/dashboard/parseCuisineResponse";
-import { HOME_SECTION_ANCHORS } from "@/components/home/homeSections";
+import { HOME_SECTION_ANCHORS, HOME_SECTION_IDS } from "@/components/home/homeSections";
 import { QuizBar } from "@/components/home/quiz/QuizBar";
 import {
   localQuizTime,
@@ -135,8 +135,8 @@ const TILES: readonly HeroTile[] = [
       "See which planets are contributing which quantities right now",
       "Every recommender on this page re-ranks as the sky moves",
     ],
-    href: "/celestial-lab/alchm",
-    linkLabel: "See tonight's reading",
+    href: "#tonight-placements",
+    linkLabel: "View current placements",
   },
   {
     id: "cuisines",
@@ -652,8 +652,14 @@ export function LiveHero({
               <Link href="/recipe-builder" className="alchm-lh-cta">
                 Build tonight&apos;s recipe <span aria-hidden="true">→</span>
               </Link>
+              <a
+                href={`#${HOME_SECTION_IDS.placements}`}
+                className="alchm-lh-cta is-secondary"
+              >
+                Current sky placements ↓
+              </a>
               {chartOn ? (
-                <Link href="/kitchen-lab" className="alchm-lh-cta is-secondary">
+                <Link href="/celestial-lab/standing-chart" className="alchm-lh-cta is-secondary">
                   Open my chart
                 </Link>
               ) : (

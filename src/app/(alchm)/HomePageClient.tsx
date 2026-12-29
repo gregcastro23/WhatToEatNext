@@ -3,8 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { useEffect, useState } from "react";
-import LivePriceTicker from "@/components/economy/LivePriceTicker";
+import { useEffect, useRef, useState } from "react";
 import { HOME_SECTION_IDS } from "@/components/home/homeSections";
 import { KitchenTipStrip } from "@/components/home/KitchenTipStrip";
 import { LiveHero } from "@/components/home/LiveHero";
@@ -78,6 +77,89 @@ function NatalPromptBanner(): JSX.Element | null {
       >
         ×
       </button>
+    </div>
+  );
+}
+
+const DynamicLivePriceTicker = dynamic(
+  () => import("@/components/economy/LivePriceTicker"),
+  {
+    ssr: false,
+    loading: () => (
+      <div
+        aria-hidden="true"
+        style={{
+          minHeight: 46,
+          borderRadius: 12,
+          border: "1px solid rgba(139,92,246,0.15)",
+          background: "rgba(18,16,26,0.45)",
+        }}
+      />
+    ),
+  },
+);
+
+const DynamicCurrentPlanetaryPlacements = dynamic(
+  () => import("@/components/PlanetaryContributionsChart"),
+  { ssr: false, loading: () => <SectionLoader label="Reading current planetary placements…" /> },
+);
+
+const DynamicHistoricalEchoes = dynamic(
+  () => import("@/components/HistoricalEchoes"),
+  { ssr: false, loading: () => <SectionLoader label="Computing historical return…" /> },
+);
+
+function LazyHistoricalReturnSection(): JSX.Element {
+  const hostRef = useRef<HTMLDivElement | null>(null);
+  const [activated, setActivated] = useState(false);
+
+  useEffect(() => {
+    if (activated) return;
+    const targetHash = `#${HOME_SECTION_IDS.historicalReturn}`;
+    if (typeof window !== "undefined" && window.location.hash === targetHash) {
+      setActivated(true);
+      return;
+    }
+    const onHash = (): void => {
+      if (window.location.hash === targetHash) setActivated(true);
+    };
+    window.addEventListener("hashchange", onHash);
+    const el = hostRef.current;
+    const observer =
+      el && typeof IntersectionObserver !== "undefined"
+        ? new IntersectionObserver(
+            (entries) => {
+              if (entries.some((e) => e.isIntersecting)) {
+                setActivated(true);
+                observer?.disconnect();
+              }
+            },
+            { rootMargin: "320px" },
+          )
+        : null;
+    if (el && observer) observer.observe(el);
+    return (): void => {
+      window.removeEventListener("hashchange", onHash);
+      observer?.disconnect();
+    };
+  }, [activated]);
+
+  return (
+    <div ref={hostRef}>
+      {activated ? (
+        <DynamicHistoricalEchoes />
+      ) : (
+        <div
+          className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 rounded-xl p-5"
+          style={{ background: "rgba(255,255,255,0.02)", border: "1px solid var(--line)" }}
+        >
+          <div>
+            <p style={{ margin: 0, fontSize: 13.5, color: "var(--fg)" }}>Compare today&apos;s chart placements above against the exact Solar Return or outer-planet epoch return.</p>
+            <p className="t-mono" style={{ margin: "4px 0 0", fontSize: 10.5, color: "var(--fg-mute)" }}>Scroll here or activate to calculate historical returns on demand.</p>
+          </div>
+          <button type="button" onClick={() => setActivated(true)} className="alchm-btn" style={{ whiteSpace: "nowrap", flexShrink: 0 }}>Load Historical Return</button>
+        </div>
+      )}
     </div>
   );
 }
@@ -258,12 +340,32 @@ export default function AlchmKitchenHome(): JSX.Element {
 
         {/* Elemental Exchange ribbon — live per-token index (ADR-011).
             A sibling strip, deliberately outside the locked Living Hero. */}
-        <LivePriceTicker variant="ribbon" />
+        <DynamicLivePriceTicker variant="ribbon" />
 
         {/* Natal chart soft-prompt banner (shown after skip) */}
         <NatalPromptBanner />
 
-        {/* 1 · CUISINE RECOMMENDER */}
+        {/* 1 · CURRENT PLANETARY PLACEMENTS (live wheel + explicit roster) */}
+        <HomeSection
+          id={HOME_SECTION_IDS.placements}
+          tag="EPHEMERIS · LIVE SKY PLACEMENTS"
+          title="Current Planetary Placements"
+          cta={{ label: "Celestial Mechanics", href: "/celestial-lab/mechanics" }}
+        >
+          <DynamicCurrentPlanetaryPlacements />
+        </HomeSection>
+
+        {/* 2 · HISTORICAL RETURN (always strictly after current placements) */}
+        <HomeSection
+          id={HOME_SECTION_IDS.historicalReturn}
+          tag="HISTORICAL RETURN · ANNUAL & EPOCH MIRROR"
+          title="Historical Solar & Planetary Returns"
+          cta={{ label: "Alchm Quantities", href: "/celestial-lab/alchm" }}
+        >
+          <LazyHistoricalReturnSection />
+        </HomeSection>
+
+        {/* 3 · CUISINE RECOMMENDER */}
         <HomeSection
           id={HOME_SECTION_IDS.cuisines}
           tag="CUISINE · LIVE RECOMMENDATION"
