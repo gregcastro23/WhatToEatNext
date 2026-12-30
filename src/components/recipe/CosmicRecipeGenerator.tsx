@@ -42,13 +42,23 @@ interface CosmicRecipeSubmitPayload {
   preferredCuisine?: string;
 }
 
-export default function CosmicRecipeGenerator(): React.JSX.Element {
+export interface CosmicRecipeGeneratorProps {
+  readonly initialPrompt?: string;
+  readonly initialIngredients?: string;
+  readonly initialExperimentId?: string;
+}
+
+export default function CosmicRecipeGenerator({
+  initialPrompt,
+  initialIngredients,
+  initialExperimentId,
+}: CosmicRecipeGeneratorProps = {}): React.JSX.Element {
   const { currentUser } = useUser();
   const builder = useRecipeBuilder();
 
-  const [prompt, setPrompt] = useState("");
-  const [showAdvanced, setShowAdvanced] = useState(false);
-  const [ingredientsMain, setIngredientsMain] = useState("");
+  const [prompt, setPrompt] = useState(initialPrompt ?? "");
+  const [showAdvanced, setShowAdvanced] = useState(Boolean(initialIngredients));
+  const [ingredientsMain, setIngredientsMain] = useState(initialIngredients ?? "");
   const [disallowedIngredients, setDisallowedIngredients] = useState("");
   const [preferredCuisine, setPreferredCuisine] = useState<string>("");
   const [savedRecipeId, setSavedRecipeId] = useState<string | null>(null);
@@ -402,6 +412,11 @@ export default function CosmicRecipeGenerator(): React.JSX.Element {
         </p>
       </div>
 
+      {initialExperimentId ? (
+        <div className="mb-4 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-900 dark:text-amber-100">
+          Pre-seeded from Vessel Experiment <span className="font-mono font-semibold">{initialExperimentId}</span>. Review the prompt and ingredients below before generating.
+        </div>
+      ) : null}
       {/* Input Section */}
       <div className="space-y-4 mb-10 bg-slate-50 dark:bg-slate-800/50 p-6 rounded-xl border border-slate-200 dark:border-slate-700">
         <div className="flex flex-col sm:flex-row gap-4">

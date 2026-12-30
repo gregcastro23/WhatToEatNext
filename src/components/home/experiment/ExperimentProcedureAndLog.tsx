@@ -19,11 +19,13 @@ export interface ExperimentProcedureAndLogProps {
   readonly session: ExperimentSessionRecord;
   readonly vesselName: string;
   readonly archive: readonly ExperimentSessionRecord[];
+  readonly isAuthenticated: boolean;
   readonly onCompleteStep: (stepIndex: number) => void;
   readonly onSelectStep: (stepIndex: number) => void;
   readonly onScoreChange: (axis: EsmsCatalystAxis, score: number) => void;
   readonly onNotesChange: (notes: string) => void;
   readonly onCompleteSession: () => void;
+  readonly onTogglePublic: () => void;
   readonly onLoadArchived: (record: ExperimentSessionRecord) => void;
   readonly onDeleteArchived: (id: string) => void;
 }
@@ -105,7 +107,7 @@ export function ExperimentProcedureAndLog(props: ExperimentProcedureAndLogProps)
         {activeStep ? <StageTimerBar step={activeStep} status={session.status} onCompleteStep={props.onCompleteStep} /> : null}
         <StepGrid steps={session.steps} activeIdx={session.activeStepIndex} onSelect={props.onSelectStep} />
       </div>
-      <ExperimentSensoryAndArchive session={props.session} vesselName={props.vesselName} archive={props.archive} onScoreChange={props.onScoreChange} onNotesChange={props.onNotesChange} onCompleteSession={props.onCompleteSession} onLoadArchived={props.onLoadArchived} onDeleteArchived={props.onDeleteArchived} />
+      <ExperimentSensoryAndArchive session={props.session} vesselName={props.vesselName} archive={props.archive} isAuthenticated={props.isAuthenticated} onScoreChange={props.onScoreChange} onNotesChange={props.onNotesChange} onCompleteSession={props.onCompleteSession} onTogglePublic={props.onTogglePublic} onLoadArchived={props.onLoadArchived} onDeleteArchived={props.onDeleteArchived} />
     </div>
   );
 }

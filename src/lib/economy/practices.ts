@@ -32,6 +32,7 @@ export const PRACTICE_TYPES = [
   "first_follower_gained",
   "visage_revealed",
   "transmutation_shared",
+  "vessel_experiment_completed",
 ] as const;
 
 export type PracticeType = (typeof PRACTICE_TYPES)[number];
@@ -309,6 +310,20 @@ export const PRACTICES: Record<PracticeType, PracticeDefinition> = {
     description:
       "Complete a trade in the Transmutation Circle — each practitioner sends the other the coin they lack, and Essence flows to both.",
   },
+  vessel_experiment_completed: {
+    type: "vessel_experiment_completed",
+    tokenType: "Matter",
+    baseAmount: 2,
+    dedupe: "ever",
+    dailyCap: 2,
+    requiresTarget: true,
+    hints: [
+      "The sealed vessel yielded its measure in Matter",
+      "An Inception Chart logged is a method preserved",
+    ],
+    description:
+      "Complete and seal a chart-stamped Vas Hermeticum Vessel Experiment dossier.",
+  },
 };
 
 /**
@@ -342,6 +357,8 @@ export const SERVER_ONLY_PRACTICES: ReadonlySet<PracticeType> = new Set([
   // Recognized by transmutationService after a fill commits — the filled
   // transmutation_offers row and its four ledger rows are the proof.
   "transmutation_shared",
+  // Recognized inside PATCH /api/experiments/[id] on first transition to completed.
+  "vessel_experiment_completed",
 ]);
 
 /**

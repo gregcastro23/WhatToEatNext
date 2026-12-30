@@ -132,6 +132,13 @@ export type TransactionSourceType =
    */
   | "onchain_claim_refund"
   /**
+   * Optional single-axis ESMS catalyst debit when igniting a Vas Hermeticum
+   * Vessel Experiment session. Idempotency key shape:
+   * `vessel_exp_spend:<userId>:<experimentId>` (refund key:
+   * `vessel_exp_refund:<userId>:<experimentId>` if persistence fails post-debit).
+   */
+  | "vessel_experiment_catalyst"
+  /**
    * Invisible practice reward — a natural product action (cooking a recipe,
    * acting on a recommendation, feed presence, discovering a surface) that
    * quietly pays. No quest UI advertises these; the delight toast reveals

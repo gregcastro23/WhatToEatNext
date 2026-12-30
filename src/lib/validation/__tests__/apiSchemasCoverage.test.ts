@@ -268,6 +268,7 @@ describe("leaf and enum schemas", () => {
         "streak_bonus",
         "transit_attunement",
         "transmutation",
+        "vessel_experiment_catalyst",
       ].sort(),
     );
     expect(schemas.TransactionSourceTypeSchema.safeParse("not_a_source").success).toBe(false);

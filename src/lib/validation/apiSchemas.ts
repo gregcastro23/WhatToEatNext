@@ -244,6 +244,7 @@ export const TransactionSourceTypeSchema = z.enum([
   "practice_reward",
   "recipe_branch",
   "recipe_reflection",
+  "vessel_experiment_catalyst",
 ]);
 
 // Bidirectional parity with the canonical union in @/types/economy. Adding a
