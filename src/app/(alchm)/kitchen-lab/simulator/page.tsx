@@ -35,6 +35,25 @@ function parseInitialQuery(params: SearchParamsRecord): InitialSimulatorQuery {
   };
 }
 
+function parseExperimentContext(params: SearchParamsRecord): {
+  readonly expId?: string;
+  readonly expTitle?: string;
+  readonly tempC?: string;
+  readonly pressureKpa?: string;
+} | undefined {
+  if (readFirst(params, "source") !== "vessel-experiment") return undefined;
+  const expId = readFirst(params, "expId");
+  const expTitle = readFirst(params, "expTitle");
+  const tempC = readFirst(params, "tempC");
+  const pressureKpa = readFirst(params, "pressureKpa");
+  return {
+    ...(expId ? { expId } : {}),
+    ...(expTitle ? { expTitle } : {}),
+    ...(tempC ? { tempC } : {}),
+    ...(pressureKpa ? { pressureKpa } : {}),
+  };
+}
+
 export default async function PanSimulatorPage({
   searchParams,
 }: {
@@ -42,6 +61,13 @@ export default async function PanSimulatorPage({
 }): Promise<JSX.Element> {
   const [params, corpus] = await Promise.all([searchParams, getSimulatorCorpus()]);
   const initialQuery = parseInitialQuery(params);
+  const experimentContext = parseExperimentContext(params);
 
-  return <CookingSimulatorApp corpus={corpus} initialQuery={initialQuery} />;
+  return (
+    <CookingSimulatorApp
+      corpus={corpus}
+      initialQuery={initialQuery}
+      {...(experimentContext ? { experimentContext } : {})}
+    />
+  );
 }

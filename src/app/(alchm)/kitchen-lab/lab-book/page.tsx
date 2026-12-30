@@ -1,5 +1,7 @@
 import LabBookIngest from "@/components/recipes/LabBookIngest";
+import { VesselExperimentsLabBook } from "@/components/recipes/VesselExperimentsLabBook";
 import type { Metadata } from "next";
+import type { JSX } from "react";
 
 export const metadata: Metadata = {
   title: "Lab Book",
@@ -7,7 +9,7 @@ export const metadata: Metadata = {
     "Add recipes by pasting text or a photo — auto-extracted, alchemized (elemental + ESMS), and saved to your personal cookbook.",
 };
 
-export default function LabBookPage() {
+export default function LabBookPage(): JSX.Element {
   return (
     <div className="min-h-screen bg-[#08080e] text-white py-12">
       <div className="max-w-4xl mx-auto px-4 mb-6">
@@ -21,6 +23,7 @@ export default function LabBookPage() {
         </p>
       </div>
       <LabBookIngest />
+      <VesselExperimentsLabBook />
     </div>
   );
 }

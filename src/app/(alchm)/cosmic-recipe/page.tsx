@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import CosmicRecipeGenerator from '@/components/recipe/CosmicRecipeGenerator';
 import type { Metadata } from 'next';
+import type { JSX } from 'react';
 
 export const metadata: Metadata = {
   title: 'Cosmic Recipe Generator',
@@ -9,7 +10,27 @@ export const metadata: Metadata = {
   alternates: { canonical: "/cosmic-recipe" },
 };
 
-export default function CosmicRecipePage() {
+type SearchParamsRecord = Record<string, string | string[] | undefined>;
+
+function readParam(params: SearchParamsRecord, key: string): string | undefined {
+  const raw = params[key];
+  if (typeof raw === 'string' && raw.trim().length > 0) return raw.trim();
+  if (Array.isArray(raw) && typeof raw[0] === 'string' && raw[0].trim().length > 0) {
+    return raw[0].trim();
+  }
+  return undefined;
+}
+
+export default async function CosmicRecipePage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParamsRecord>;
+}): Promise<JSX.Element> {
+  const params = await searchParams;
+  const initialPrompt = readParam(params, 'prompt');
+  const initialIngredients = readParam(params, 'ingredients');
+  const initialExperimentId = readParam(params, 'experimentId');
+
   return (
     <div className="min-h-screen bg-[#08080e] text-white py-12">
       <div className="max-w-4xl mx-auto px-4 mb-6 flex flex-wrap items-center justify-between gap-3">
@@ -42,7 +63,11 @@ export default function CosmicRecipePage() {
           </Link>
         </nav>
       </div>
-      <CosmicRecipeGenerator />
+      <CosmicRecipeGenerator
+        {...(initialPrompt !== undefined ? { initialPrompt } : {})}
+        {...(initialIngredients !== undefined ? { initialIngredients } : {})}
+        {...(initialExperimentId !== undefined ? { initialExperimentId } : {})}
+      />
     </div>
   );
 }

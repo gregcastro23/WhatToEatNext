@@ -2,40 +2,28 @@
 
 /**
  * VesselExperimentSession — Front-page Vas Hermeticum cooking experiment
- * coordinator uniting Acts I–V: ESMS intention & treasury temptation, physical
- * vessel & IAPWS-IF97 parameters, sealed Chart of the Moment ignition, guided
- * 4-stage procedure with live timer, and sensory dossier archive.
+ * coordinator uniting Acts I–V, authenticated persistence + sign-in merge,
+ * optional real ESMS catalyst spend, and server-verified completion rewards.
  */
 
 import { useSession } from "next-auth/react";
-import { useEffect, useMemo, useState, type JSX } from "react";
+import { useEffect, useMemo, useRef, useState, type JSX } from "react";
 import { setVesselState } from "@/components/lab/useVesselState";
 import { useAlchemicalSafe } from "@/contexts/AlchemicalContext/hooks";
 import { VESSELS_DERIVED, getVessel, type VesselDerived } from "@/data/cooking/vessels";
 import { useTokenEconomy } from "@/hooks/useTokenEconomy";
 import { readVessel, type VesselReading } from "@/lib/cooking/thermoVessel";
 import { clampVesselState, type VesselState } from "@/lib/cooking/vesselState";
-import { discoverSurface, firePractice } from "@/lib/economy/practiceClient";
+import { discoverSurface, firePractice, revealPracticeReward } from "@/lib/economy/practiceClient";
 import { computeStageTransformation, type TransformationState } from "@/utils/cauldronTransformation";
+import { deletePersistedExperiment, fetchPersistedExperiments, mergeLocalExperiments, patchPersistedExperiment, persistExperiment } from "./experimentApiClient";
 import { ExperimentInceptionChartCard } from "./ExperimentInceptionChartCard";
 import { ExperimentIntroAndEsmsBar } from "./ExperimentIntroAndEsmsBar";
 import { ExperimentParametersPanel } from "./ExperimentParametersPanel";
 import { ExperimentProcedureAndLog } from "./ExperimentProcedureAndLog";
 import { buildExperimentProcedure, getProtocolByAxis } from "./experimentProtocols";
-import {
-  generateExperimentId,
-  loadExperimentArchive,
-  saveExperimentArchive,
-  type EsmsCatalystAxis,
-  type ExperimentSessionRecord,
-} from "./experimentTypes";
-import {
-  buildInceptionChartSnapshot,
-  computePlanetaryHourLabel,
-  fetchLiveExperimentSky,
-  findDominantEsmsAxis,
-  type LiveExperimentSky,
-} from "./inceptionChartBuilder";
+import { generateExperimentId, loadExperimentArchive, saveExperimentArchive, type EsmsCatalystAxis, type ExperimentSessionRecord } from "./experimentTypes";
+import { buildInceptionChartSnapshot, computePlanetaryHourLabel, fetchLiveExperimentSky, findDominantEsmsAxis, type LiveExperimentSky } from "./inceptionChartBuilder";
 
 function resolveVessel(vesselId: string): VesselDerived {
   const found = getVessel(vesselId);
@@ -45,17 +33,10 @@ function resolveVessel(vesselId: string): VesselDerived {
   return fallback;
 }
 
-function safePhysics(
-  vesselState: VesselState,
-): { readonly reading: VesselReading | null; readonly transformation: TransformationState | null } {
+function safePhysics(vesselState: VesselState): { readonly reading: VesselReading | null; readonly transformation: TransformationState | null } {
   try {
     const reading = readVessel(vesselState);
-    const transformation = computeStageTransformation(
-      vesselState,
-      reading,
-      vesselState.durationMinutes ?? 20,
-    );
-    return { reading, transformation };
+    return { reading, transformation: computeStageTransformation(vesselState, reading, vesselState.durationMinutes ?? 20) };
   } catch {
     return { reading: null, transformation: null };
   }
@@ -66,21 +47,17 @@ function createDraftSession(axis: EsmsCatalystAxis): ExperimentSessionRecord {
   const vessel = resolveVessel(preset.vesselId);
   const state = clampVesselState(preset.vesselState);
   const { reading, transformation } = safePhysics(state);
-    const steps = reading && transformation ? buildExperimentProcedure({ vessel, state, reading, transformation, catalystAxis: axis }) : [];
-    return {
-      id: generateExperimentId(new Date()), title: preset.defaultTitle, hypothesis: preset.hypothesis,
-      catalystAxis: axis, committedEsmsAmount: 2, protocolId: preset.id, vesselId: vessel.id,
-      vesselState: state, status: "configuring", activeStepIndex: 0, steps, notes: "",
-      sensoryScores: { Spirit: 3, Essence: 3, Matter: 3, Substance: 3 },
-    };
+  const steps = reading && transformation ? buildExperimentProcedure({ vessel, state, reading, transformation, catalystAxis: axis }) : [];
+  return {
+    id: generateExperimentId(new Date()), title: preset.defaultTitle, hypothesis: preset.hypothesis,
+    catalystAxis: axis, committedEsmsAmount: 2, protocolId: preset.id, vesselId: vessel.id,
+    vesselState: state, status: "configuring", activeStepIndex: 0, steps, notes: "",
+    sensoryScores: { Spirit: 3, Essence: 3, Matter: 3, Substance: 3 },
+  };
 }
 
-function upsertArchive(
-  list: readonly ExperimentSessionRecord[],
-  record: ExperimentSessionRecord,
-): ExperimentSessionRecord[] {
-  const filtered = list.filter((r) => r.id !== record.id);
-  const next = [record, ...filtered].slice(0, 10);
+function upsertArchive(list: readonly ExperimentSessionRecord[], record: ExperimentSessionRecord): ExperimentSessionRecord[] {
+  const next = [record, ...list.filter((r) => r.id !== record.id)].slice(0, 10);
   saveExperimentArchive(next);
   return next;
 }
@@ -110,61 +87,101 @@ function normalizeFallbackPositions(raw: Record<string, { sign?: unknown; degree
   return out;
 }
 
-function useExperimentSkyAndArchive(): { readonly liveSky: LiveExperimentSky | null; readonly archive: ExperimentSessionRecord[]; readonly setArchive: React.Dispatch<React.SetStateAction<ExperimentSessionRecord[]>> } {
+function useExperimentSkyAndSync(isAuthenticated: boolean): { readonly liveSky: LiveExperimentSky | null; readonly archive: ExperimentSessionRecord[]; readonly setArchive: React.Dispatch<React.SetStateAction<ExperimentSessionRecord[]>> } {
   const [liveSky, setLiveSky] = useState<LiveExperimentSky | null>(null);
   const [archive, setArchive] = useState<ExperimentSessionRecord[]>([]);
+  const syncedAuthRef = useRef(false);
   useEffect((): (() => void) => {
-    discoverSurface("vessel_experiment");
     setArchive(loadExperimentArchive());
     let active = true;
     fetchLiveExperimentSky().then((sky): void => { if (active && sky) setLiveSky(sky); }).catch(() => {});
     return (): void => { active = false; };
   }, []);
+  useEffect((): void => {
+    if (!isAuthenticated || syncedAuthRef.current) return;
+    syncedAuthRef.current = true;
+    discoverSurface("vessel_experiment");
+    const sync = async (): Promise<void> => {
+      const merged = await mergeLocalExperiments(loadExperimentArchive());
+      if (merged) { setArchive(merged.experiments.slice(0, 10)); saveExperimentArchive(merged.experiments); return; }
+      const remote = await fetchPersistedExperiments();
+      if (remote) { setArchive(remote.slice(0, 10)); saveExperimentArchive(remote); }
+    };
+    sync().catch(() => {});
+  }, [isAuthenticated]);
   return { liveSky, archive, setArchive };
 }
 
+function useIgniteHandler(opts: {
+  readonly isAuthenticated: boolean;
+  readonly spendRealEsms: boolean;
+  readonly liveSky: LiveExperimentSky | null;
+  readonly session: ExperimentSessionRecord;
+  readonly alch: ReturnType<typeof useAlchemicalSafe>;
+  readonly setEconomyError: (msg: string | null) => void;
+  readonly setSession: React.Dispatch<React.SetStateAction<ExperimentSessionRecord>>;
+  readonly setArchive: React.Dispatch<React.SetStateAction<ExperimentSessionRecord[]>>;
+  readonly refreshEconomy: () => Promise<void>;
+  readonly applySaved: (saved: ExperimentSessionRecord, reward?: { readonly tokenType: string; readonly amount: number; readonly hint: string }) => void;
+}): () => void {
+  return (): void => {
+    opts.setEconomyError(null);
+    const fallbackPositions = normalizeFallbackPositions(opts.alch?.planetaryPositions ?? {});
+    const chart = buildInceptionChartSnapshot({
+      now: new Date(), liveSky: opts.liveSky,
+      ...(Object.keys(fallbackPositions).length > 0 ? { fallbackPositions } : {}),
+      ...(opts.alch?.planetaryHour ? { contextPlanetaryHour: String(opts.alch.planetaryHour) } : {}),
+      ...(typeof opts.alch?.isDaytime === "boolean" ? { contextIsDiurnal: opts.alch.isDaytime } : {}),
+    });
+    const stamped: ExperimentSessionRecord = { ...opts.session, status: "active", activeStepIndex: 0, inceptionChart: chart };
+    if (!opts.isAuthenticated) {
+      opts.setSession(stamped); opts.setArchive((prev) => upsertArchive(prev, stamped));
+      document.getElementById("experiment-inception-chart")?.scrollIntoView({ behavior: "smooth", block: "center" });
+      return;
+    }
+    const run = async (): Promise<void> => {
+      const res = await persistExperiment({ experiment: stamped, spendEsmsCatalyst: opts.spendRealEsms });
+      if (!res.ok) { opts.setEconomyError(res.message); if (res.status === 402) return; opts.setSession(stamped); opts.setArchive((prev) => upsertArchive(prev, stamped)); }
+      else { opts.applySaved(res.experiment, res.economy?.reward); if (res.economy?.spent) opts.refreshEconomy().catch(() => {}); firePractice("recommendation_acted", stamped.protocolId); }
+      document.getElementById("experiment-inception-chart")?.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+    run().catch(() => {});
+  };
+}
+
 export function VesselExperimentSession(): JSX.Element {
-  const { status: authStatus } = useSession();
-  const isAuthenticated = authStatus === "authenticated";
+  const isAuthenticated = useSession().status === "authenticated";
   const alch = useAlchemicalSafe();
   const economy = useTokenEconomy();
-  const { liveSky, archive, setArchive } = useExperimentSkyAndArchive();
-  const [session, setSession] = useState<ExperimentSessionRecord>(() => createDraftSession("Matter"));
-  const vessel = useMemo(() => resolveVessel(session.vesselId), [session.vesselId]);
+  const { liveSky, archive, setArchive } = useExperimentSkyAndSync(isAuthenticated);
+  const [session, setSession] = useState<ExperimentSessionRecord>((): ExperimentSessionRecord => createDraftSession("Matter"));
+  const [spendRealEsms, setSpendRealEsms] = useState(false);
+  const [economyError, setEconomyError] = useState<string | null>(null);
+  const vessel = useMemo((): VesselDerived => resolveVessel(session.vesselId), [session.vesselId]);
   const physics = useMemo(() => safePhysics(session.vesselState), [session.vesselState]);
   const liveEsms = liveSky?.esms ?? { Spirit: 1, Essence: 1, Matter: 1, Substance: 1 };
-  const handleSelectAxis = (axis: EsmsCatalystAxis): void => {
-    if (session.status !== "configuring") return;
-    const preset = getProtocolByAxis(axis);
-    setSession((prev) => rebuildDraftSession({ ...prev, title: preset.defaultTitle, hypothesis: preset.hypothesis, protocolId: preset.id }, preset.vesselId, preset.vesselState, axis));
+  const applySaved = (saved: ExperimentSessionRecord, reward?: { readonly tokenType: string; readonly amount: number; readonly hint: string }): void => {
+    setSession(saved); setArchive((prev) => upsertArchive(prev, saved));
+    if (reward) { revealPracticeReward({ tokenType: reward.tokenType, amount: reward.amount, hint: reward.hint }); economy.refresh().catch(() => {}); }
   };
-  const handleIgnite = (): void => {
-    const fallbackPositions = normalizeFallbackPositions(alch?.planetaryPositions ?? {});
-    const chart = buildInceptionChartSnapshot({
-      now: new Date(), liveSky,
-      ...(Object.keys(fallbackPositions).length > 0 ? { fallbackPositions } : {}),
-      ...(alch?.planetaryHour ? { contextPlanetaryHour: String(alch.planetaryHour) } : {}),
-      ...(typeof alch?.isDaytime === "boolean" ? { contextIsDiurnal: alch.isDaytime } : {}),
-    });
-    const stamped: ExperimentSessionRecord = { ...session, status: "active", activeStepIndex: 0, inceptionChart: chart };
-    setSession(stamped); setArchive((prev) => upsertArchive(prev, stamped)); firePractice("recommendation_acted", stamped.protocolId);
-    document.getElementById("experiment-inception-chart")?.scrollIntoView({ behavior: "smooth", block: "center" });
+  const handleIgnite = useIgniteHandler({ isAuthenticated, spendRealEsms, liveSky, session, alch, setEconomyError, setSession, setArchive, refreshEconomy: economy.refresh, applySaved });
+  const patchAndSync = (updater: (p: ExperimentSessionRecord) => ExperimentSessionRecord, syncPatch?: (n: ExperimentSessionRecord) => void): void => {
+    setSession((p) => { const next = updater(p); if (next.inceptionChart) setArchive((a) => upsertArchive(a, next)); if (isAuthenticated && next.shareSlug && syncPatch) syncPatch(next); return next; });
   };
-  const handleCompleteStep = (stepIndex: number): void => {
-    const stamp = new Date().toISOString();
-    const steps = session.steps.map((s) => (s.index === stepIndex ? { ...s, completedAtIso: stamp } : s));
-    const updated: ExperimentSessionRecord = { ...session, steps, activeStepIndex: Math.min(steps.length - 1, stepIndex + 1) };
-    setSession(updated); if (updated.inceptionChart) setArchive((prev) => upsertArchive(prev, updated));
+  const handleCompleteSession = (): void => {
+    const completedAtIso = new Date().toISOString();
+    if (isAuthenticated && session.shareSlug) { patchPersistedExperiment(session.id, { status: "completed", completedAtIso, notes: session.notes, sensoryScores: session.sensoryScores }).then((res): void => { if (res.ok) applySaved(res.experiment, res.economy?.reward); }).catch(() => {}); return; }
+    patchAndSync((p) => ({ ...p, status: "completed", completedAtIso }));
   };
-  const patchSession = (updater: (p: ExperimentSessionRecord) => ExperimentSessionRecord): void => {
-    setSession((p) => { const next = updater(p); if (next.inceptionChart) setArchive((a) => upsertArchive(a, next)); return next; });
+  const handleTogglePublic = (): void => {
+    if (isAuthenticated && session.shareSlug) patchPersistedExperiment(session.id, { isPublic: !session.isPublic }).then((res): void => { if (res.ok) applySaved(res.experiment); }).catch(() => {});
   };
   return (
     <div className="space-y-5">
-      <ExperimentIntroAndEsmsBar title={session.title} hypothesis={session.hypothesis} catalystAxis={session.catalystAxis} committedEsmsAmount={session.committedEsmsAmount} dominantSkyAxis={findDominantEsmsAxis(liveEsms)} skyEsms={liveEsms} balances={economy.balances} canClaimDaily={economy.canClaimDaily} isAuthenticated={isAuthenticated} locked={session.status !== "configuring"} onSelectAxis={handleSelectAxis} onTitleChange={(title): void => setSession((p) => ({ ...p, title }))} onHypothesisChange={(hypothesis): void => setSession((p) => ({ ...p, hypothesis }))} onCommitChange={(committedEsmsAmount): void => setSession((p) => ({ ...p, committedEsmsAmount }))} onClaimDaily={(): void => { economy.claimDaily().catch(() => {}); }} />
-      <ExperimentParametersPanel vessel={vessel} state={session.vesselState} reading={physics.reading} transformation={physics.transformation} status={session.status} onVesselChange={(vid): void => setSession((p) => rebuildDraftSession(p, vid, p.vesselState, p.catalystAxis))} onStatePatch={(patch): void => setSession((p) => rebuildDraftSession(p, p.vesselId, { ...p.vesselState, ...patch }, p.catalystAxis))} onIgnite={handleIgnite} onReset={(): void => setSession(createDraftSession(session.catalystAxis))} />
+      <ExperimentIntroAndEsmsBar title={session.title} hypothesis={session.hypothesis} catalystAxis={session.catalystAxis} committedEsmsAmount={session.committedEsmsAmount} spendRealEsms={spendRealEsms} economyError={economyError} dominantSkyAxis={findDominantEsmsAxis(liveEsms)} skyEsms={liveEsms} balances={economy.balances} canClaimDaily={economy.canClaimDaily} isAuthenticated={isAuthenticated} locked={session.status !== "configuring"} onSelectAxis={(axis): void => { if (session.status !== "configuring") return; const preset = getProtocolByAxis(axis); setEconomyError(null); setSession((prev) => rebuildDraftSession({ ...prev, title: preset.defaultTitle, hypothesis: preset.hypothesis, protocolId: preset.id }, preset.vesselId, preset.vesselState, axis)); }} onTitleChange={(title): void => setSession((p) => ({ ...p, title }))} onHypothesisChange={(hypothesis): void => setSession((p) => ({ ...p, hypothesis }))} onCommitChange={(committedEsmsAmount): void => setSession((p) => ({ ...p, committedEsmsAmount }))} onSpendRealEsmsChange={setSpendRealEsms} onClaimDaily={(): void => { economy.claimDaily().catch(() => {}); }} />
+      <ExperimentParametersPanel vessel={vessel} state={session.vesselState} reading={physics.reading} transformation={physics.transformation} status={session.status} onVesselChange={(vid): void => setSession((p) => rebuildDraftSession(p, vid, p.vesselState, p.catalystAxis))} onStatePatch={(patch): void => setSession((p) => rebuildDraftSession(p, p.vesselId, { ...p.vesselState, ...patch }, p.catalystAxis))} onIgnite={handleIgnite} onReset={(): void => { setEconomyError(null); setSession(createDraftSession(session.catalystAxis)); }} />
       <ExperimentInceptionChartCard sessionId={session.id} catalystAxis={session.catalystAxis} committedEsmsAmount={session.committedEsmsAmount} livePlanetaryHour={computePlanetaryHourLabel(new Date(), alch?.planetaryHour ? String(alch.planetaryHour) : undefined)} liveIsDiurnal={liveSky?.isDiurnal ?? alch?.isDaytime ?? true} {...(session.inceptionChart !== undefined ? { chart: session.inceptionChart } : {})} />
-      <ExperimentProcedureAndLog session={session} vesselName={vessel.name} archive={archive} onCompleteStep={handleCompleteStep} onSelectStep={(activeStepIndex): void => setSession((p) => ({ ...p, activeStepIndex }))} onScoreChange={(axis, score): void => patchSession((p) => ({ ...p, sensoryScores: { ...p.sensoryScores, [axis]: score } }))} onNotesChange={(notes): void => patchSession((p) => ({ ...p, notes }))} onCompleteSession={(): void => patchSession((p) => ({ ...p, status: "completed", completedAtIso: new Date().toISOString() }))} onLoadArchived={(rec): void => setSession(rec)} onDeleteArchived={(id): void => setArchive((prev) => { const next = prev.filter((r) => r.id !== id); saveExperimentArchive(next); return next; })} />
+      <ExperimentProcedureAndLog session={session} vesselName={vessel.name} archive={archive} isAuthenticated={isAuthenticated} onCompleteStep={(idx): void => { const stamp = new Date().toISOString(); patchAndSync((p) => ({ ...p, steps: p.steps.map((s) => (s.index === idx ? { ...s, completedAtIso: stamp } : s)), activeStepIndex: Math.min(p.steps.length - 1, idx + 1) }), (n) => { patchPersistedExperiment(n.id, { steps: n.steps, activeStepIndex: n.activeStepIndex }).catch(() => {}); }); }} onSelectStep={(activeStepIndex): void => setSession((p) => ({ ...p, activeStepIndex }))} onScoreChange={(axis, score): void => patchAndSync((p) => ({ ...p, sensoryScores: { ...p.sensoryScores, [axis]: score } }), (n) => { patchPersistedExperiment(n.id, { sensoryScores: n.sensoryScores }).catch(() => {}); })} onNotesChange={(notes): void => patchAndSync((p) => ({ ...p, notes }), (n) => { patchPersistedExperiment(n.id, { notes: n.notes }).catch(() => {}); })} onCompleteSession={handleCompleteSession} onTogglePublic={handleTogglePublic} onLoadArchived={(rec): void => setSession(rec)} onDeleteArchived={(id): void => { setArchive((prev) => { const next = prev.filter((r) => r.id !== id); saveExperimentArchive(next); return next; }); if (isAuthenticated) deletePersistedExperiment(id).catch(() => {}); }} />
     </div>
   );
 }

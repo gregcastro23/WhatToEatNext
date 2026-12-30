@@ -16,6 +16,8 @@ export interface ExperimentIntroProps {
   readonly hypothesis: string;
   readonly catalystAxis: EsmsCatalystAxis;
   readonly committedEsmsAmount: number;
+  readonly spendRealEsms: boolean;
+  readonly economyError: string | null;
   readonly dominantSkyAxis: EsmsCatalystAxis;
   readonly skyEsms: EsmsValues;
   readonly balances: TokenBalances | null;
@@ -26,6 +28,7 @@ export interface ExperimentIntroProps {
   readonly onTitleChange: (value: string) => void;
   readonly onHypothesisChange: (value: string) => void;
   readonly onCommitChange: (amount: number) => void;
+  readonly onSpendRealEsmsChange: (enabled: boolean) => void;
   readonly onClaimDaily: () => void;
 }
 
@@ -65,15 +68,52 @@ function FocusStepper({ committedEsmsAmount, locked, onCommitChange }: { readonl
   );
 }
 
+function SpendToggleControl({
+  catalystAxis,
+  committedEsmsAmount,
+  spendRealEsms,
+  isAuthenticated,
+  locked,
+  onChange,
+}: {
+  readonly catalystAxis: EsmsCatalystAxis;
+  readonly committedEsmsAmount: number;
+  readonly spendRealEsms: boolean;
+  readonly isAuthenticated: boolean;
+  readonly locked: boolean;
+  readonly onChange: (enabled: boolean) => void;
+}): JSX.Element | null {
+  if (!isAuthenticated) return null;
+  const meta = ESMS_CATALYST_META[catalystAxis];
+  return (
+    <label className="inline-flex items-center gap-2 text-[10.5px] text-white/80 cursor-pointer">
+      <input
+        type="checkbox"
+        checked={spendRealEsms}
+        disabled={locked}
+        onChange={(e): void => onChange(e.target.checked)}
+        className="rounded border-white/25 bg-black/40 text-amber-400 focus:ring-amber-400"
+      />
+      <span className="t-mono">
+        Commit Real ESMS on Ignition ({committedEsmsAmount} {meta.symbol} {catalystAxis})
+      </span>
+    </label>
+  );
+}
+
 function EsmsTreasuryStrip(p: {
+  readonly catalystAxis: EsmsCatalystAxis;
   readonly dominantSkyAxis: EsmsCatalystAxis;
   readonly skyEsms: EsmsValues;
   readonly balances: TokenBalances | null;
   readonly canClaimDaily: boolean;
   readonly isAuthenticated: boolean;
   readonly committedEsmsAmount: number;
+  readonly spendRealEsms: boolean;
+  readonly economyError: string | null;
   readonly locked: boolean;
   readonly onCommitChange: (amount: number) => void;
+  readonly onSpendRealEsmsChange: (enabled: boolean) => void;
   readonly onClaimDaily: () => void;
 }): JSX.Element {
   const domMeta = ESMS_CATALYST_META[p.dominantSkyAxis];
@@ -99,6 +139,10 @@ function EsmsTreasuryStrip(p: {
           <span>Free Bench Mode — the Vessel runs client-side for free. Earn ESMS by cooking, claiming daily yield, or minting AI formulas.</span>
         )}
         <FocusStepper committedEsmsAmount={p.committedEsmsAmount} locked={p.locked} onCommitChange={p.onCommitChange} />
+      </div>
+      <div className="flex flex-wrap items-center justify-between gap-2">
+        <SpendToggleControl catalystAxis={p.catalystAxis} committedEsmsAmount={p.committedEsmsAmount} spendRealEsms={p.spendRealEsms} isAuthenticated={p.isAuthenticated} locked={p.locked} onChange={p.onSpendRealEsmsChange} />
+        {p.economyError ? <span role="alert" className="t-mono text-[10.5px] text-rose-300">{p.economyError}</span> : null}
       </div>
     </div>
   );
@@ -150,7 +194,7 @@ export function ExperimentIntroAndEsmsBar(props: ExperimentIntroProps): JSX.Elem
           Every great dish begins as a physical experiment under a specific sky. Pick an <strong className="text-white">ESMS catalyst</strong> to tune the <strong className="text-white">Vas Hermeticum</strong> (temperature, pressure, humidity, and cookware mass). When you ignite the vessel, the <strong className="text-amber-200">exact chart of that moment</strong> is permanently sealed onto your procedure, creating a repeatable culinary record.
         </p>
       </div>
-      <EsmsTreasuryStrip dominantSkyAxis={props.dominantSkyAxis} skyEsms={props.skyEsms} balances={props.balances} canClaimDaily={props.canClaimDaily} isAuthenticated={props.isAuthenticated} committedEsmsAmount={props.committedEsmsAmount} locked={props.locked} onCommitChange={props.onCommitChange} onClaimDaily={props.onClaimDaily} />
+      <EsmsTreasuryStrip catalystAxis={props.catalystAxis} dominantSkyAxis={props.dominantSkyAxis} skyEsms={props.skyEsms} balances={props.balances} canClaimDaily={props.canClaimDaily} isAuthenticated={props.isAuthenticated} committedEsmsAmount={props.committedEsmsAmount} spendRealEsms={props.spendRealEsms} economyError={props.economyError} locked={props.locked} onCommitChange={props.onCommitChange} onSpendRealEsmsChange={props.onSpendRealEsmsChange} onClaimDaily={props.onClaimDaily} />
       <CatalystCards catalystAxis={props.catalystAxis} dominantSkyAxis={props.dominantSkyAxis} locked={props.locked} onSelectAxis={props.onSelectAxis} />
       <SubjectInputs title={props.title} hypothesis={props.hypothesis} locked={props.locked} onTitleChange={props.onTitleChange} onHypothesisChange={props.onHypothesisChange} />
     </div>

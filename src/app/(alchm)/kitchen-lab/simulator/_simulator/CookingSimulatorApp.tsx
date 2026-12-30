@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useReducer, type JSX } from "react";
+import { useCallback, useEffect, useMemo, useReducer, useState, type JSX } from "react";
 import {
   createInitialPanState,
   evaluatePanSimulation,
@@ -16,9 +16,17 @@ import { PanTelemetryPanel } from "./PanTelemetryPanel";
 import { PanWorkspace } from "./PanWorkspace";
 import { TechniqueBar } from "./TechniqueBar";
 
+interface SimulatorExperimentContext {
+  readonly expId?: string;
+  readonly expTitle?: string;
+  readonly tempC?: string;
+  readonly pressureKpa?: string;
+}
+
 interface CookingSimulatorAppProps {
   readonly corpus: SimulatorCorpus;
   readonly initialQuery?: InitialSimulatorQuery;
+  readonly experimentContext?: SimulatorExperimentContext;
 }
 
 function buildQueryString(state: PanSimulationState): string {
@@ -67,7 +75,31 @@ function ActivePanGrid({
   );
 }
 
-export function CookingSimulatorApp({ corpus, initialQuery }: CookingSimulatorAppProps): JSX.Element {
+function ExperimentSeedBanner({
+  context,
+  onDismiss,
+}: {
+  readonly context: SimulatorExperimentContext;
+  readonly onDismiss: () => void;
+}): JSX.Element {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-amber-400/35 bg-amber-500/10 px-4 py-2.5 text-xs text-amber-100">
+      <span>
+        <strong>Seeded from Vessel Experiment</strong>
+        {context.expId ? ` (${context.expId})` : ""}
+        {context.expTitle ? ` · ${context.expTitle}` : ""}
+        {context.tempC ? ` · ${context.tempC}°C` : ""}
+        {context.pressureKpa ? ` · ${context.pressureKpa} kPa` : ""}
+      </span>
+      <button type="button" onClick={onDismiss} className="rounded border border-amber-300/40 px-2 py-0.5 text-[10px] uppercase tracking-wider text-amber-100 hover:bg-amber-400/20">
+        Dismiss
+      </button>
+    </div>
+  );
+}
+
+export function CookingSimulatorApp({ corpus, initialQuery, experimentContext }: CookingSimulatorAppProps): JSX.Element {
+  const [bannerDismissed, setBannerDismissed] = useState(false);
   const [state, dispatch] = useReducer(
     (prev: PanSimulationState, action: PanAction): PanSimulationState => reducePanState(corpus, prev, action),
     initialQuery,
@@ -93,6 +125,9 @@ export function CookingSimulatorApp({ corpus, initialQuery }: CookingSimulatorAp
   return (
     <div className="sim-shell space-y-5">
       <SimulatorHeader totalRecipes={corpus.totalRecipes} />
+      {experimentContext && !bannerDismissed ? (
+        <ExperimentSeedBanner context={experimentContext} onDismiss={(): void => setBannerDismissed(true)} />
+      ) : null}
       <TechniqueBar corpus={corpus} state={state} dispatch={dispatch} onPreset={handlePreset} />
       <div role="status" aria-live="polite" className="sr-only">
         {state.activeIngredients.length} ingredients in pan. Top fork: {evaluation.forks[0]?.name ?? "none"}.

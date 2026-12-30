@@ -1,10 +1,13 @@
 /**
  * Live ephemeris fetcher and immutable Inception Chart snapshot builder
- * using Zod-validated `readJson` calls (zero bare `res.json()`, zero `as` casts).
+ * using zero-dependency `readJson` wire parsers (zero `zod`, zero `as` casts).
  */
 
-import { z } from "zod";
 import { readJson } from "@/lib/api/json";
+import {
+  parseLivePlanetaryWire,
+  parseLiveQuantitiesWire,
+} from "@/lib/api/parsers/vesselExperimentWireParser";
 import type { PlanetaryPosition } from "@/types/celestial";
 import { resolvePlanetLongitude, toChartZodiacSign } from "@/utils/chartRendering";
 import type {
@@ -37,47 +40,6 @@ const FALLBACK_RULERS = [
   "Jupiter",
   "Mars",
 ] as const;
-
-const LivePlanetaryWireSchema = z.object({
-  isDiurnal: z.boolean().optional(),
-  planets: z
-    .array(
-      z.object({
-        name: z.string(),
-        position: z.object({
-          sign: z.string(),
-          degree: z.number(),
-          minute: z.number().optional(),
-          exactLongitude: z.number().optional(),
-          isRetrograde: z.boolean().optional(),
-        }),
-      }),
-    )
-    .optional(),
-});
-
-const LiveQuantitiesWireSchema = z.object({
-  quantities: z
-    .object({
-      Spirit: z.number(),
-      Essence: z.number(),
-      Matter: z.number(),
-      Substance: z.number(),
-    })
-    .optional(),
-  circuit: z
-    .object({
-      elementalBalance: z
-        .object({
-          Fire: z.number(),
-          Water: z.number(),
-          Earth: z.number(),
-          Air: z.number(),
-        })
-        .optional(),
-    })
-    .optional(),
-});
 
 export interface LiveExperimentSky {
   readonly isDiurnal: boolean;
@@ -151,10 +113,9 @@ async function parseLivePlanetaryResponse(
   fallbackDiurnal: boolean,
 ): Promise<{ readonly isDiurnal: boolean; readonly placements: InceptionPlanetPlacement[] }> {
   if (!res.ok) return { isDiurnal: fallbackDiurnal, placements: [] };
-  const parsed = await readJson(res, (raw) => LivePlanetaryWireSchema.parse(raw));
-  const { isDiurnal: parsedDiurnal } = parsed;
+  const parsed = await readJson(res, parseLivePlanetaryWire);
   const map: Record<string, PlanetaryPosition> = {};
-  for (const row of parsed.planets ?? []) {
+  for (const row of parsed.planets) {
     map[row.name] = {
       sign: toChartZodiacSign(row.position.sign),
       degree: row.position.degree,
@@ -164,7 +125,7 @@ async function parseLivePlanetaryResponse(
     };
   }
   return {
-    isDiurnal: typeof parsedDiurnal === "boolean" ? parsedDiurnal : fallbackDiurnal,
+    isDiurnal: parsed.isDiurnal ?? fallbackDiurnal,
     placements: normalizePlacementsFromMap(map),
   };
 }
@@ -182,15 +143,19 @@ export async function fetchLiveExperimentSky(): Promise<LiveExperimentSky | null
     let esms: EsmsValues = DEFAULT_ESMS;
     let elements: ElementValues = DEFAULT_ELEMENTS;
     if (quantitiesRes.ok) {
-      const q = await readJson(quantitiesRes, (raw) => LiveQuantitiesWireSchema.parse(raw));
-      if (q.quantities) ({ quantities: esms } = q);
-      if (q.circuit?.elementalBalance) elements = q.circuit.elementalBalance;
+      const q = await readJson(quantitiesRes, parseLiveQuantitiesWire);
+      if (q.quantities) esms = q.quantities;
+      if (q.elementalBalance) elements = q.elementalBalance;
     }
     if (!hasLivePlacements && !quantitiesRes.ok) return null;
     return { isDiurnal, source: hasLivePlacements ? "live-ephemeris" : "context-ephemeris", esms, elements, placements };
   } catch {
     return null;
   }
+}
+
+function resolveFallbackDiurnal(now: Date, contextIsDiurnal?: boolean): boolean {
+  return contextIsDiurnal ?? (now.getHours() >= 6 && now.getHours() < 18);
 }
 
 export function buildInceptionChartSnapshot(opts: {
@@ -201,21 +166,16 @@ export function buildInceptionChartSnapshot(opts: {
   readonly contextIsDiurnal?: boolean;
 }): InceptionChartSnapshot {
   const { now, liveSky, fallbackPositions, contextPlanetaryHour, contextIsDiurnal } = opts;
-  const fallbackList = fallbackPositions ? normalizePlacementsFromMap(fallbackPositions) : [];
-  const placements =
-    liveSky && liveSky.placements.length > 0 ? liveSky.placements : fallbackList;
+  const hasLive = liveSky !== null && liveSky.placements.length > 0;
+  const placements = hasLive ? liveSky.placements : fallbackPositions ? normalizePlacementsFromMap(fallbackPositions) : [];
   const esms = liveSky?.esms ?? DEFAULT_ESMS;
   const elements = liveSky?.elements ?? DEFAULT_ELEMENTS;
-  const hour = computePlanetaryHourLabel(now, contextPlanetaryHour);
-  const isDiurnal =
-    liveSky?.isDiurnal ?? contextIsDiurnal ?? (now.getHours() >= 6 && now.getHours() < 18);
-
   return {
     capturedAtIso: now.toISOString(),
-    isDiurnal,
-    planetaryHour: hour,
+    isDiurnal: liveSky?.isDiurnal ?? resolveFallbackDiurnal(now, contextIsDiurnal),
+    planetaryHour: computePlanetaryHourLabel(now, contextPlanetaryHour),
     dominantSkyAxis: findDominantEsmsAxis(esms),
-    source: liveSky && liveSky.placements.length > 0 ? "live-ephemeris" : "context-ephemeris",
+    source: hasLive ? "live-ephemeris" : "context-ephemeris",
     esms,
     elements,
     placements,
