@@ -658,6 +658,12 @@ export function LiveHero({
               >
                 Current sky placements ↓
               </a>
+              <a
+                href={`#${HOME_SECTION_IDS.experiment}`}
+                className="alchm-lh-cta is-secondary"
+              >
+                Start Vessel Experiment ↓
+              </a>
               {chartOn ? (
                 <Link href="/celestial-lab/standing-chart" className="alchm-lh-cta is-secondary">
                   Open my chart

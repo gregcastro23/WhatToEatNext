@@ -104,6 +104,11 @@ const DynamicCurrentPlanetaryPlacements = dynamic(
   { ssr: false, loading: () => <SectionLoader label="Reading current planetary placements…" /> },
 );
 
+const DynamicVesselExperimentSession = dynamic(
+  () => import("@/components/home/experiment/VesselExperimentSession"),
+  { ssr: false, loading: () => <SectionLoader label="Preparing the Hermetic Vessel experiment bench…" /> },
+);
+
 const DynamicHistoricalEchoes = dynamic(
   () => import("@/components/HistoricalEchoes"),
   { ssr: false, loading: () => <SectionLoader label="Computing historical return…" /> },
@@ -355,7 +360,17 @@ export default function AlchmKitchenHome(): JSX.Element {
           <DynamicCurrentPlanetaryPlacements />
         </HomeSection>
 
-        {/* 2 · HISTORICAL RETURN (always strictly after current placements) */}
+        {/* 2 · VAS HERMETICUM COOKING EXPERIMENT (stamped to the chart of ignition) */}
+        <HomeSection
+          id={HOME_SECTION_IDS.experiment}
+          tag="VAS HERMETICUM · ELECTIONAL COOKING EXPERIMENT"
+          title="Begin a Vessel Experiment · Sealed to Tonight's Chart"
+          cta={{ label: "Full Cauldron Lab", href: "/kitchen-lab/alchm" }}
+        >
+          <DynamicVesselExperimentSession />
+        </HomeSection>
+
+        {/* 3 · HISTORICAL RETURN (always strictly after current placements) */}
         <HomeSection
           id={HOME_SECTION_IDS.historicalReturn}
           tag="HISTORICAL RETURN · ANNUAL & EPOCH MIRROR"
