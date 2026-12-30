@@ -410,10 +410,18 @@ export default function HistoricalEchoes(): React.JSX.Element {
             <SolarRecipesSection recipes={recipes} echoIso={data.echo.iso} />
           )}
 
-          {/* Two-Column Chart Comparison */}
+          {/* Two-Column Chart Comparison: Current Placements FIRST, Historical Return SECOND */}
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <ChartPanel
-              title={isSolar ? `Solar Return · ${formatDate(data.echo.iso)}` : formatDate(data.echo.iso)}
+              title="Current Chart Placements · Right Now"
+              subtitle="The live sky right now — exact degrees & signs"
+              snapshot={data.reference.snapshot}
+              referenceSnapshot={data.echo.snapshot}
+              highlightPlanet={planet}
+              accent="purple"
+            />
+            <ChartPanel
+              title={isSolar ? `Solar Return · ${formatDate(data.echo.iso)}` : `${planet} Return · ${formatDate(data.echo.iso)}`}
               subtitle={
                 isSolar
                   ? `The cosmos when the Sun was at this exact degree ${solarAgoPhrase(data.echo.yearsAgo)}`
@@ -423,14 +431,7 @@ export default function HistoricalEchoes(): React.JSX.Element {
               referenceSnapshot={data.reference.snapshot}
               highlightPlanet={planet}
               accent="amber"
-            />
-            <ChartPanel
-              title="Today's Celestial Chart"
-              subtitle="The cosmos right now"
-              snapshot={data.reference.snapshot}
-              referenceSnapshot={data.echo.snapshot}
-              highlightPlanet={planet}
-              accent="purple"
+              showShift
             />
           </div>
 
@@ -1026,6 +1027,7 @@ function ChartPanel({
   referenceSnapshot,
   highlightPlanet,
   accent,
+  showShift = false,
 }: {
   title: string;
   subtitle: string;
@@ -1033,6 +1035,7 @@ function ChartPanel({
   referenceSnapshot?: PlanetSnapshot[];
   highlightPlanet: string;
   accent: "amber" | "purple";
+  showShift?: boolean;
 }): React.JSX.Element {
   const accentBorder = accent === "amber" ? "border-amber-500/25" : "border-purple-500/25";
   const accentText = accent === "amber" ? "text-amber-400" : "text-purple-400";
@@ -1091,6 +1094,14 @@ function ChartPanel({
                   {isHighlight && isIdentical && (
                     <span className="text-[8px] font-mono uppercase px-1.5 py-0.2 rounded bg-amber-400/20 text-amber-200 border border-amber-400/30">
                       IDENTICAL
+                    </span>
+                  )}
+                  {showShift && referenceSnapshot && !isIdentical && (
+                    <span
+                      className="text-[8px] font-mono px-1.5 py-0.2 rounded bg-white/5 text-white/50 border border-white/10"
+                      title="Angular shift relative to current placement"
+                    >
+                      {`Δ ${shift >= 0 ? "+" : ""}${Math.round(shift)}°`}
                     </span>
                   )}
                 </div>

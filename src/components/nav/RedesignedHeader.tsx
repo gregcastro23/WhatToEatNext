@@ -448,7 +448,7 @@ export function RedesignedHeader({ active }: RedesignedHeaderProps = {}): JSX.El
                 marginRight: 14,
               }}
             />
-            <PlanetaryChip />
+            <PlanetaryChip href="/#tonight-placements" />
           </div>
         </div>
 

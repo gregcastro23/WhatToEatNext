@@ -12,13 +12,19 @@ import React, { useState } from "react";
 import AlchemicalDisplay from "@/components/AlchemicalDisplay";
 import KineticsDisplay from "@/components/KineticsDisplay";
 import PlanetaryChartControls from "@/components/PlanetaryChartControls";
+import { planetColor, planetGlyph } from "@/components/ui/alchm/planetColors";
 import { useChartData } from "@/hooks/useChartData";
+import {
+  getRetrogradeSymbol,
+  getZodiacGlyph,
+  toChartZodiacSign,
+} from "@/utils/chartRendering";
 
 const PlanetaryChart = dynamic(() => import("@/components/PlanetaryChart"), {
   ssr: false,
 });
 
-export default function PlanetaryChartClient() {
+export default function PlanetaryChartClient(): React.JSX.Element {
   const [dateTime, setDateTime] = useState<Date | undefined>(undefined);
   const [location, setLocation] = useState({
     latitude: 40.7128,
@@ -29,6 +35,7 @@ export default function PlanetaryChartClient() {
   );
   const [showAspects, setShowAspects] = useState(true);
   const [showDegrees, setShowDegrees] = useState(true);
+  const [selectedPlanet, setSelectedPlanet] = useState<string | null>(null);
 
   const chartData = useChartData({
     dateTime,
@@ -158,6 +165,8 @@ export default function PlanetaryChartClient() {
                   size={600}
                   showAspects={showAspects}
                   showDegrees={showDegrees}
+                  selectedPlanet={selectedPlanet}
+                  onSelectPlanet={setSelectedPlanet}
                 />
               </div>
             ) : (
@@ -169,37 +178,60 @@ export default function PlanetaryChartClient() {
             )}
           </div>
 
-          {/* Planetary Positions Table */}
+          {/* Current Planetary Placements */}
           {positions && (
-            <div className="p-6 bg-gradient-to-br from-cyan-900/20 to-blue-900/20 rounded-lg border border-cyan-500/30">
-              <h3 className="text-2xl font-bold text-cyan-300 mb-4">
-                Planetary Positions
-              </h3>
+            <div className="alchm-panel p-6">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+                <h3 className="text-xl font-bold" style={{ color: "var(--fg)" }}>
+                  Current Planetary Placements
+                </h3>
+                <span className="t-mono text-xs" style={{ color: "var(--fg-mute)" }}>
+                  Click any planet to spotlight it on the wheel
+                </span>
+              </div>
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                {Object.entries(positions).map(([planet, position]) => (
-                  <div
-                    key={planet}
-                    className="p-3 bg-cyan-900/20 border border-cyan-500/30 rounded-lg"
-                  >
-                    <div className="flex justify-between items-center">
-                      <span className="font-semibold text-cyan-300">
-                        {planet}
-                      </span>
-                      {position.isRetrograde && (
-                        <span className="text-xs text-red-400 font-bold">
-                          ℞
+                {Object.entries(positions).map(([planet, position]) => {
+                  const degInt = Math.floor(((position.degree % 30) + 30) % 30);
+                  const rawMin = position.minute ?? position.minutes ?? (((position.degree % 1) + 1) % 1) * 60;
+                  const minInt = Math.max(0, Math.min(59, Math.floor(Number.isFinite(rawMin) ? rawMin : 0)));
+                  const pColor = planetColor(planet);
+                  const isSelected = selectedPlanet === planet;
+                  return (
+                    <button
+                      key={planet}
+                      type="button"
+                      onClick={() => setSelectedPlanet((prev) => (prev === planet ? null : planet))}
+                      aria-pressed={isSelected}
+                      className="text-left p-3.5 rounded-xl transition"
+                      style={{
+                        background: isSelected ? "rgba(168,85,247,0.12)" : "rgba(255,255,255,0.03)",
+                        border: isSelected ? `1px solid color-mix(in srgb, ${pColor} 65%, white 10%)` : "1px solid var(--line)",
+                        cursor: "pointer",
+                      }}
+                    >
+                      <div className="flex justify-between items-center gap-2">
+                        <span className="font-semibold flex items-center gap-2" style={{ color: pColor }}>
+                          <span>{planetGlyph(planet)}</span>
+                          <span>{planet}</span>
                         </span>
-                      )}
-                    </div>
-                    <div className="text-sm text-gray-300 capitalize">
-                      {position.degree.toFixed(0)}° {position.sign}
-                    </div>
-                    <div className="text-xs text-gray-500">
-                      Exact: {(position.exactLongitude ?? 0).toFixed(2)}°
-                    </div>
-                  </div>
-                ))}
+                        {position.isRetrograde && (
+                          <span className="t-mono text-[10px] px-1.5 py-0.5 rounded" style={{ color: "#fda4af", background: "rgba(251,113,133,0.14)", border: "1px solid rgba(251,113,133,0.34)" }}>
+                            {`${getRetrogradeSymbol()} Rx`}
+                          </span>
+                        )}
+                      </div>
+                      <div className="text-base font-semibold capitalize mt-1.5" style={{ color: "var(--fg)" }}>
+                        <span className="mr-1.5" style={{ color: "var(--accent-2)" }}>{getZodiacGlyph(toChartZodiacSign(position.sign))}</span>
+                        {position.sign}{" "}
+                        <span className="t-mono text-sm" style={{ color: "var(--fg-dim)" }}>{`${String(degInt).padStart(2, "0")}°${String(minInt).padStart(2, "0")}′`}</span>
+                      </div>
+                      <div className="t-mono text-[11px] mt-0.5" style={{ color: "var(--fg-mute)" }}>
+                        {`Ecliptic: ${(position.exactLongitude ?? 0).toFixed(2)}°`}
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
             </div>
           )}

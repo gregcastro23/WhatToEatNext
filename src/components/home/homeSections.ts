@@ -9,6 +9,9 @@ export interface HomeSectionAnchor {
 }
 
 interface HomeSectionIds {
+  placements: string;
+  experiment: string;
+  historicalReturn: string;
   cuisines: string;
   ingredients: string;
   methods: string;
@@ -16,6 +19,9 @@ interface HomeSectionIds {
 }
 
 export const HOME_SECTION_IDS: Readonly<HomeSectionIds> = {
+  placements: "tonight-placements",
+  experiment: "tonight-experiment",
+  historicalReturn: "tonight-historical-return",
   cuisines: "tonight-cuisines",
   ingredients: "tonight-ingredients",
   methods: "tonight-methods",
@@ -23,6 +29,9 @@ export const HOME_SECTION_IDS: Readonly<HomeSectionIds> = {
 };
 
 export const HOME_SECTION_ANCHORS: readonly HomeSectionAnchor[] = [
+  { id: HOME_SECTION_IDS.placements, label: "Placements" },
+  { id: HOME_SECTION_IDS.experiment, label: "Vessel Experiment" },
+  { id: HOME_SECTION_IDS.historicalReturn, label: "Historical Return" },
   { id: HOME_SECTION_IDS.cuisines, label: "Cuisines" },
   { id: HOME_SECTION_IDS.ingredients, label: "Ingredients" },
   { id: HOME_SECTION_IDS.methods, label: "Methods" },
