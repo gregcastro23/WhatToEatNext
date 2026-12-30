@@ -8,11 +8,11 @@
     "test": 20
   },
   "assertionSites": {
-    "total": 2290,
+    "total": 2289,
     "asAny": 0,
     "chained": 71,
-    "single": 2219,
-    "production": 1746,
+    "single": 2218,
+    "production": 1745,
     "test": 544,
     "asConst": 618,
     "nonNull": 528
@@ -41,7 +41,7 @@
   },
   "subBaselines": {
     "preferNullishCoalescing": {
-      "total": 228,
+      "total": 227,
       "verifiedSafe": 0,
       "semantic": 290,
       "unclassified": 5,
@@ -49,15 +49,15 @@
     }
   },
   "declined": {
-    "total": 4408,
+    "total": 4398,
     "rules": {
-      "@typescript-eslint/explicit-function-return-type": 1166,
-      "@typescript-eslint/explicit-module-boundary-types": 527,
+      "@typescript-eslint/explicit-function-return-type": 1155,
+      "@typescript-eslint/explicit-module-boundary-types": 524,
       "complexity": 299,
       "max-depth": 72,
       "max-lines": 490,
       "max-lines-per-function": 1526,
-      "no-void": 313
+      "no-void": 311
     },
     "note": "Declined rules pool, pinned at the LIVE measurement — no headroom. Ceilings above live are undetectable slack: the gate only fails when the pool EXCEEDS this total, so every granted unit is a regression the ratchet cannot see. An earlier revision carried 21 such units (4924 recorded vs 4903 live, incl. no-void 385 vs 374). Maintain this block with `bun run lint:debt:ratchet`, never by hand."
   },
@@ -103,7 +103,7 @@
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-nullish-coalescing": {
-      "count": 228,
+      "count": 227,
       "autoFixable": 0
     },
     "@typescript-eslint/prefer-optional-chain": {
