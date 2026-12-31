@@ -78,12 +78,23 @@ beforeEach(() => {
 
 describe("VesselExperimentSession", () => {
   it("renders Acts I–V, switches ESMS catalyst protocols, and skips auth-only calls when signed out", async () => {
+    const fetchSpy = installFetchMock(
+      jest.fn((input: RequestInfo | URL) => {
+        const url = String(input);
+        if (url.includes("/api/alchm-quantities/planetary")) return Promise.resolve(jsonRes(MOCK_PLANETARY));
+        if (url.includes("/api/alchm-quantities")) return Promise.resolve(jsonRes(MOCK_QUANTITIES));
+        return Promise.resolve(jsonRes({ success: true, experiments: [] }));
+      }),
+    );
     render(<VesselExperimentSession />);
     await waitFor(() => {
       expect(screen.getByText(/Sky Favors/i)).toHaveTextContent("Spirit");
     });
 
     expect(discoverSurface).not.toHaveBeenCalled();
+    expect(
+      fetchSpy.mock.calls.some(([arg]) => String(arg).includes("/api/economy/balance")),
+    ).toBe(false);
     expect(screen.getAllByText(/Circulatio/i).length).toBeGreaterThanOrEqual(1);
     fireEvent.click(screen.getByRole("button", { name: /Spirit catalyst/i }));
     expect(screen.getAllByText(/Distillatio/i).length).toBeGreaterThanOrEqual(1);

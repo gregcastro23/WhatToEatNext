@@ -68,11 +68,12 @@ function dispatchEconomyEvent(detail: TokenEconomyEventDetail): void {
 
 // ─── Hook ─────────────────────────────────────────────────────────────
 
-export function useTokenEconomy(): UseTokenEconomyResult {
+export function useTokenEconomy(options?: { readonly enabled?: boolean }): UseTokenEconomyResult {
+  const enabled = options?.enabled ?? true;
   const [balances, setBalances] = useState<TokenBalances | null>(null);
   const [streak, setStreak] = useState<UserStreak | null>(null);
   const [canClaimDaily, setCanClaimDaily] = useState(false);
-  const [loading, setLoading] = useState(true);
+  const [loading, setLoading] = useState(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const refresh = useCallback(async () => {
@@ -164,19 +165,23 @@ export function useTokenEconomy(): UseTokenEconomyResult {
   }, []);
 
   // Initial load.
-  useEffect(() => {
-    void refresh();
-  }, [refresh]);
+  useEffect((): void => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+    refresh().catch(() => {});
+  }, [enabled, refresh]);
 
   // Listen to global economy updates from siblings (e.g., quest completions).
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handler = () => {
-      void refresh();
+  useEffect((): (() => void) | undefined => {
+    if (typeof window === 'undefined' || !enabled) return undefined;
+    const handler = (): void => {
+      refresh().catch(() => {});
     };
     window.addEventListener(TOKEN_ECONOMY_EVENT, handler);
-    return () => window.removeEventListener(TOKEN_ECONOMY_EVENT, handler);
-  }, [refresh]);
+    return (): void => window.removeEventListener(TOKEN_ECONOMY_EVENT, handler);
+  }, [enabled, refresh]);
 
   return {
     balances,

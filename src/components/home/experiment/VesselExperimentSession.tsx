@@ -152,7 +152,7 @@ function useIgniteHandler(opts: {
 export function VesselExperimentSession(): JSX.Element {
   const isAuthenticated = useSession().status === "authenticated";
   const alch = useAlchemicalSafe();
-  const economy = useTokenEconomy();
+  const economy = useTokenEconomy({ enabled: isAuthenticated });
   const { liveSky, archive, setArchive } = useExperimentSkyAndSync(isAuthenticated);
   const [session, setSession] = useState<ExperimentSessionRecord>((): ExperimentSessionRecord => createDraftSession("Matter"));
   const [spendRealEsms, setSpendRealEsms] = useState(false);
