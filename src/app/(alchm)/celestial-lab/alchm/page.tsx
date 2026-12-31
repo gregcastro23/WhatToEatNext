@@ -3,6 +3,7 @@
 import { motion, AnimatePresence } from "framer-motion";
 import dynamic from "next/dynamic";
 import { useRouter, useSearchParams } from "next/navigation";
+import { useSession } from "next-auth/react";
 import { Suspense, useState, useEffect, useCallback, useRef } from "react";
 import {
   FaSyncAlt,
@@ -380,6 +381,8 @@ interface EconomyTabProps {
 }
 
 function EconomyTab({ autoClaim = false, onAutoClaimHandled, onSplash }: EconomyTabProps): React.JSX.Element {
+  const { status: authStatus } = useSession();
+  const isAuthenticated = authStatus === "authenticated";
 
   const [balances, setBalances] = useState<TokenBalances | null>(null);
   const prevBalances = useRef<TokenBalances | null>(null);
@@ -465,14 +468,14 @@ function EconomyTab({ autoClaim = false, onAutoClaimHandled, onSplash }: Economy
   }, [balances]);
 
   useEffect(() => {
-    fetchBalances().catch(() => {});
+    if (isAuthenticated) fetchBalances().catch(() => {});
     fetchAlchData().catch(() => {});
     const interval = setInterval(() => {
-      fetchBalances().catch(() => {});
+      if (isAuthenticated) fetchBalances().catch(() => {});
       fetchAlchData().catch(() => {});
     }, 30000);
     return (): void => clearInterval(interval);
-  }, [fetchBalances, fetchAlchData]);
+  }, [isAuthenticated, fetchBalances, fetchAlchData]);
 
   // Claim daily
   const handleClaim = useCallback(async (): Promise<void> => {
@@ -805,7 +808,7 @@ function EconomyTab({ autoClaim = false, onAutoClaimHandled, onSplash }: Economy
           </div>
           <div className="flex-1 h-px bg-white/5" />
           <button
-            onClick={() => { fetchAlchData().catch(() => {}); fetchBalances().catch(() => {}); }}
+            onClick={() => { fetchAlchData().catch(() => {}); if (isAuthenticated) fetchBalances().catch(() => {}); }}
             className="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-[10px] font-bold text-white/30 border border-white/5 hover:border-white/10 hover:text-white/60 transition-all uppercase tracking-widest"
           >
             <FaSyncAlt className="w-3 h-3" />
