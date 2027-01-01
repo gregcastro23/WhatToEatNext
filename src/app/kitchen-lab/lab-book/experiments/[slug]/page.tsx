@@ -1,5 +1,10 @@
 /**
  * Shareable permalink card for a sealed Vas Hermeticum Vessel Experiment.
+ *
+ * Lives outside the `(alchm)` route group because `(alchm)/loading.tsx` wraps
+ * child pages in Suspense, flushing HTTP 200 headers before `notFound()` runs.
+ * Placing it here guarantees a true HTTP 404 for missing or private slugs
+ * (guarded by `src/app/__tests__/httpStatusBoundaries.test.ts`).
  */
 
 import Link from "next/link";
@@ -18,6 +23,7 @@ import type { Metadata } from "next";
 import type { JSX } from "react";
 
 export const dynamic = "force-dynamic";
+export const maxDuration = 30;
 
 interface PageProps {
   readonly params: Promise<{ readonly slug: string }>;
@@ -84,7 +90,7 @@ function SensorySection({ exp }: { readonly exp: ExperimentSessionRecord }): JSX
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { slug } = await params;
   const exp = await getExperimentByIdOrSlug(slug, await readViewerUserId());
-  if (!exp) return { title: "Vessel Experiment Not Found" };
+  if (!exp) return { title: "Vessel Experiment Not Found", robots: { index: false } };
   return { title: `${exp.title} · Vessel Experiment`, description: exp.hypothesis || "Chart-stamped Vas Hermeticum cooking experiment dossier." };
 }
 
@@ -94,23 +100,25 @@ export default async function VesselExperimentPermalinkPage({ params }: PageProp
   if (!exp) notFound();
   const vesselName = getVessel(exp.vesselId)?.name ?? exp.vesselId;
   return (
-    <main className="min-h-screen bg-[#08080e] text-white py-12 px-4">
-      <div className="max-w-4xl mx-auto space-y-6">
-        <header className="space-y-2">
-          <div className="t-mono text-[10px] uppercase tracking-[0.16em] text-amber-300/90">Vas Hermeticum Dossier · {exp.id} · {exp.status.toUpperCase()}</div>
-          <h1 className="text-2xl sm:text-3xl font-bold text-white">{exp.title}</h1>
-          <p className="text-sm text-white/70 max-w-3xl">{exp.hypothesis}</p>
-          <PermalinkBadges exp={exp} vesselName={vesselName} />
-        </header>
-        <ExperimentInceptionChartCard sessionId={exp.id} catalystAxis={exp.catalystAxis} committedEsmsAmount={exp.committedEsmsAmount} livePlanetaryHour={exp.inceptionChart?.planetaryHour ?? "Sun"} liveIsDiurnal={exp.inceptionChart?.isDiurnal ?? true} {...(exp.inceptionChart !== undefined ? { chart: exp.inceptionChart } : {})} />
-        <ProcedureLogSection exp={exp} />
-        <SensorySection exp={exp} />
-        <div className="flex flex-wrap gap-2.5">
-          <Link href={buildSimulatorHandoffUrl(exp)} className="t-mono rounded-lg border border-amber-400/35 bg-amber-500/10 px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-amber-200 hover:bg-amber-500/20">Open in Pan Simulator →</Link>
-          <Link href={buildCosmicRecipeHandoffUrl(exp)} className="t-mono rounded-lg border border-sky-400/35 bg-sky-500/10 px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-sky-200 hover:bg-sky-500/20">Cosmic Formula →</Link>
-          <Link href="/kitchen-lab/lab-book#vessel-experiments" className="t-mono rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-white/80 hover:bg-white/10">← Lab Book</Link>
+    <div data-alchm-route="true" className="alchm-root lab">
+      <main className="min-h-screen bg-[#08080e] text-white py-12 px-4">
+        <div className="max-w-4xl mx-auto space-y-6">
+          <header className="space-y-2">
+            <div className="t-mono text-[10px] uppercase tracking-[0.16em] text-amber-300/90">Vas Hermeticum Dossier · {exp.id} · {exp.status.toUpperCase()}</div>
+            <h1 className="text-2xl sm:text-3xl font-bold text-white">{exp.title}</h1>
+            <p className="text-sm text-white/70 max-w-3xl">{exp.hypothesis}</p>
+            <PermalinkBadges exp={exp} vesselName={vesselName} />
+          </header>
+          <ExperimentInceptionChartCard sessionId={exp.id} catalystAxis={exp.catalystAxis} committedEsmsAmount={exp.committedEsmsAmount} livePlanetaryHour={exp.inceptionChart?.planetaryHour ?? "Sun"} liveIsDiurnal={exp.inceptionChart?.isDiurnal ?? true} {...(exp.inceptionChart !== undefined ? { chart: exp.inceptionChart } : {})} />
+          <ProcedureLogSection exp={exp} />
+          <SensorySection exp={exp} />
+          <div className="flex flex-wrap gap-2.5">
+            <Link href={buildSimulatorHandoffUrl(exp)} className="t-mono rounded-lg border border-amber-400/35 bg-amber-500/10 px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-amber-200 hover:bg-amber-500/20">Open in Pan Simulator →</Link>
+            <Link href={buildCosmicRecipeHandoffUrl(exp)} className="t-mono rounded-lg border border-sky-400/35 bg-sky-500/10 px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-sky-200 hover:bg-sky-500/20">Cosmic Formula →</Link>
+            <Link href="/kitchen-lab/lab-book#vessel-experiments" className="t-mono rounded-lg border border-white/15 bg-white/[0.04] px-4 py-2 text-[10.5px] uppercase tracking-[0.1em] text-white/80 hover:bg-white/10">← Lab Book</Link>
+          </div>
         </div>
-      </div>
-    </main>
+      </main>
+    </div>
   );
 }

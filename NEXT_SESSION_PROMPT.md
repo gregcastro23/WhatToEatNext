@@ -82,7 +82,7 @@
     <track id="87" name="Vas Hermeticum Vessel Experiment Phase 2 — Migration 114, Pure Wire Parsers, ESMS Economy Loop, Lab Book &amp; Handoffs (#1194 2f138b01)">
       <item>Merged `#1194` (`2f138b011b41d2393220c1d821941b47f60b6c0d`, `2026-12-30T23:02:27Z`): (1) added Migration `114` (`database/init/114-vessel-experiments.sql`, applied on live Railway Postgres at `2026-12-30T23:02:55.017Z`, `public.vessel_experiments` live with `26` columns); (2) replaced `zod` inside `experimentTypes.ts` and `inceptionChartBuilder.ts` with zero-dependency runtime wire parsers (`src/lib/api/parsers/vesselExperiment{Primitives,WireParser}.ts`, `0` `as`/`!`/`any`, guard tests); (3) shipped `/api/experiments`, `/api/experiments/merge`, and `/api/experiments/[id]` with opt-in single-axis ESMS catalyst debit (`vessel_experiment_catalyst`, `402` on insufficient funds, idempotent refund on post-debit persist failure), server-only `vessel_experiment_completed` (`2 Matter`, once-ever), and anonymous `localStorage` merge; (4) wired `/kitchen-lab/simulator` and `/cosmic-recipe` handoff banners, permanent Lab Book view (`/kitchen-lab/lab-book#vessel-experiments`), and SSR shareable dossier card (`/kitchen-lab/lab-book/experiments/[slug]`). Verified across `14/14` static gates, `997` Jest suites (`12,778` tests), `18/18` route bundle ceilings (`/` `723.7 / 740 kB`), and `14/14` CI checks.</item>
       <item>Vercel production deploy `alchm-kitchen-3mxus7svt-cookingwithcastro-llc.vercel.app` cleared **`● Ready`** (`2m 27s` build, `1m 27s` post-build, `0` OOM / `0` exit `137` memory pressure under `6144 MB` heap).</item>
-      <item>Signed-out live Phase 2 smoke pass on `https://alchm.kitchen` (`2026-12-31`): `0` console/page/CSP/React `#418`/`#425` errors across all 6 routes; `POST /api/economy/practice` and `/api/experiments` fired `0` times on `/` load and guest ignition (`EXP-20261231-8066`); Simulator banner (`Braise`, `Shallot`, `Red Wine`), Cosmic Formula pre-seed notice, Lab Book local archive, and `404` missing-slug UI all verified. Follow-up cleanup gated `useTokenEconomy({ enabled: isAuthenticated })` in `VesselExperimentSession.tsx` and `fetchBalances()` in `celestial-lab/alchm/page.tsx` to eliminate the remaining signed-out `GET /api/economy/balance` `401`s (and false `Degraded Data` banner on `/celestial-lab/alchm`).</item>
+      <item>Signed-out live Phase 2 smoke pass on `https://alchm.kitchen` (`2026-12-31`): `0` console/page/CSP/React `#418`/`#425` errors across all 6 routes; `POST /api/economy/practice` and `/api/experiments` fired `0` times on `/` load and guest ignition (`EXP-20261231-8066`); Simulator banner (`Braise`, `Shallot`, `Red Wine`), Cosmic Formula pre-seed notice, Lab Book local archive, and `404` missing-slug UI all verified. Follow-up PR `#1195` (`b2de63a5`) gated `useTokenEconomy({ enabled: isAuthenticated })` in `VesselExperimentSession.tsx` and `fetchBalances()` in `celestial-lab/alchm/page.tsx` (eliminating guest `GET /api/economy/balance` `401`s and the false `Degraded Data` banner). Subsequent QA polish moved `/kitchen-lab/lab-book/experiments/[slug]` outside `(alchm)/loading.tsx` for true HTTP `404`s (pinned in `httpStatusBoundaries.test.ts`), added `SIMULATOR_INGREDIENT_ALIASES` in `experimentHandoff.ts` (`100%` of all `4` preset ingredients resolve to verified `SimulatorCorpus` IDs), and gated `useShareIdentityDefault({ enabled: Boolean(currentUser) })` on `/cosmic-recipe` (dropping `zod` for zero-dep wire parsing).</item>
     </track>
   </completed_state>
 
@@ -98,13 +98,6 @@
       <title>Widen `/` True First-Load Bundle Headroom (`723.7 / 740 kB` -&gt; `&lt; 708 kB`)</title>
       <deliverables>
         <item>`zod` was already removed from `experimentTypes.ts` &amp; `inceptionChartBuilder.ts` in `#1194`. Audit shared `/` layout chunks if additional headroom beyond `16.3 kB` is desired.</item>
-      </deliverables>
-    </objective>
-
-    <objective priority="P3" id="simulator_ingredient_alias_handoff">
-      <title>Improve Vessel Experiment -&gt; Pan Simulator Ingredient Alias Matching</title>
-      <deliverables>
-        <item>During the `2026-12-31` live smoke pass, `Beef short rib` and `Black garlic` from the `Matter` preset query string did not resolve to simulator ingredient IDs (only `Shallot` and `Red Wine` matched). Map preset `sampleIngredients` to canonical simulator ingredient IDs.</item>
       </deliverables>
     </objective>
 

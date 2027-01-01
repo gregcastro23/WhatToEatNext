@@ -9,6 +9,44 @@
 import { getProtocolByAxis } from "./experimentProtocols";
 import type { ExperimentSessionRecord } from "./experimentTypes";
 
+export const SIMULATOR_INGREDIENT_ALIASES: Readonly<Record<string, string>> = {
+  "meyer lemon peel": "lemon",
+  "fresh thyme": "fresh_thyme",
+  "cultured butter": "butter",
+  "white wine": "white_wine",
+  "saffron threads": "saffron",
+  "shaved fennel": "fennel",
+  shallot: "shallot",
+  shallots: "shallot",
+  "vegetable stock": "vegetable_stock",
+  "beef short rib": "beef",
+  "black garlic": "garlic",
+  "red wine": "red_wine",
+  "duck breast": "duck",
+  "cracked coriander": "coriander",
+  "aged balsamic": "aged_balsamic",
+  "rich duck stock": "brown_stock",
+};
+
+export function resolveSimulatorIngredientIds(
+  ingredients: readonly string[],
+): string[] {
+  const seen = new Set<string>();
+  const out: string[] = [];
+  for (const raw of ingredients) {
+    const normalized = raw.trim().toLowerCase();
+    if (!normalized) continue;
+    const mapped =
+      SIMULATOR_INGREDIENT_ALIASES[normalized] ??
+      normalized.replace(/\s+/g, "_");
+    if (!seen.has(mapped)) {
+      seen.add(mapped);
+      out.push(mapped);
+    }
+  }
+  return out;
+}
+
 export function resolveSimulatorMethodForExperiment(
   session: ExperimentSessionRecord,
 ): string {
@@ -26,8 +64,9 @@ export function buildSimulatorHandoffUrl(session: ExperimentSessionRecord): stri
   const params = new URLSearchParams();
   params.set("method", resolveSimulatorMethodForExperiment(session));
   const preset = getProtocolByAxis(session.catalystAxis);
-  if (preset.sampleIngredients.length > 0) {
-    params.set("ingredients", preset.sampleIngredients.join(","));
+  const ingredientIds = resolveSimulatorIngredientIds(preset.sampleIngredients);
+  if (ingredientIds.length > 0) {
+    params.set("ingredients", ingredientIds.join(","));
   }
   params.set("source", "vessel-experiment");
   params.set("expId", session.id);
