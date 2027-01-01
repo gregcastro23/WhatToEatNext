@@ -75,7 +75,7 @@ export default function CosmicRecipeGenerator({
   // Identity flip (PR 4): named by default; checkbox = per-post anonymity
   // opt-out, pre-checked when the global share_identity default is off.
   const [postAnonymously, setPostAnonymously] = useState(false);
-  const { shareByDefault } = useShareIdentityDefault();
+  const { shareByDefault } = useShareIdentityDefault({ enabled: Boolean(currentUser) });
   useEffect(() => {
     setPostAnonymously(!shareByDefault);
   }, [shareByDefault]);

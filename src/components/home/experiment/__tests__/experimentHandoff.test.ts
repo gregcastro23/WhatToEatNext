@@ -1,8 +1,11 @@
+import { getSimulatorCorpus } from "@/lib/cooking/simulator/corpusServer";
 import {
   buildCosmicRecipeHandoffUrl,
   buildSimulatorHandoffUrl,
+  resolveSimulatorIngredientIds,
   resolveSimulatorMethodForExperiment,
 } from "../experimentHandoff";
+import { EXPERIMENT_PROTOCOLS } from "../experimentProtocols";
 import type { ExperimentSessionRecord } from "../experimentTypes";
 
 function makeSession(overrides: Partial<ExperimentSessionRecord> = {}): ExperimentSessionRecord {
@@ -51,7 +54,19 @@ describe("experimentHandoff", () => {
     ).toBe("simmering");
   });
 
-  it("builds simulator and cosmic-recipe handoff URLs carrying thermal and chart context", () => {
+  it("maps every protocol preset's ingredients to verified simulator corpus IDs", async () => {
+    const corpus = await getSimulatorCorpus();
+    const knownIds = new Set(corpus.ingredients.map((i) => i.id));
+    for (const preset of EXPERIMENT_PROTOCOLS) {
+      const resolved = resolveSimulatorIngredientIds(preset.sampleIngredients);
+      expect(resolved.length).toBe(preset.sampleIngredients.length);
+      for (const id of resolved) {
+        expect(knownIds.has(id)).toBe(true);
+      }
+    }
+  });
+
+  it("builds simulator and cosmic-recipe handoff URLs carrying canonical IDs and chart context", () => {
     const exp = makeSession({
       inceptionChart: {
         capturedAtIso: "2026-12-30T20:00:00.000Z",
@@ -67,6 +82,7 @@ describe("experimentHandoff", () => {
     const simUrl = buildSimulatorHandoffUrl(exp);
     expect(simUrl).toContain("/kitchen-lab/simulator?");
     expect(simUrl).toContain("method=braising");
+    expect(simUrl).toContain("ingredients=beef%2Cshallot%2Cgarlic%2Cred_wine");
     expect(simUrl).toContain("source=vessel-experiment");
     expect(simUrl).toContain("tempC=118");
     expect(simUrl).toContain("pressureKpa=198");

@@ -18,6 +18,7 @@ const STATUS_DECIDING_SEGMENTS = [
   "cooking-methods/[method]",
   "restaurants/[id]/menu",
   "ingredients/[slug]",
+  "kitchen-lab/lab-book/experiments/[slug]",
 ];
 
 /** "", "recipes", "recipes/[recipeId]" for "recipes/[recipeId]". */
