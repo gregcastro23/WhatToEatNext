@@ -149,12 +149,18 @@ function useIgniteHandler(opts: {
   };
 }
 
-export function VesselExperimentSession(): JSX.Element {
+export interface VesselExperimentSessionProps {
+  readonly initialAxis?: EsmsCatalystAxis;
+}
+
+export function VesselExperimentSession({
+  initialAxis = "Matter",
+}: VesselExperimentSessionProps = {}): JSX.Element {
   const isAuthenticated = useSession().status === "authenticated";
   const alch = useAlchemicalSafe();
   const economy = useTokenEconomy({ enabled: isAuthenticated });
   const { liveSky, archive, setArchive } = useExperimentSkyAndSync(isAuthenticated);
-  const [session, setSession] = useState<ExperimentSessionRecord>((): ExperimentSessionRecord => createDraftSession("Matter"));
+  const [session, setSession] = useState<ExperimentSessionRecord>((): ExperimentSessionRecord => createDraftSession(initialAxis));
   const [spendRealEsms, setSpendRealEsms] = useState(false);
   const [economyError, setEconomyError] = useState<string | null>(null);
   const vessel = useMemo((): VesselDerived => resolveVessel(session.vesselId), [session.vesselId]);

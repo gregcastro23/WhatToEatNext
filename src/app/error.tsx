@@ -82,6 +82,16 @@ export default function Error({
 }): React.JSX.Element {
   useEffect(() => {
     trackClientError("boundary", error.digest ?? error.name);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("alchm:error-boundary", {
+          detail: {
+            message: error.message.length > 0 ? error.message : error.name,
+            stack: error.stack ?? "",
+          },
+        }),
+      );
+    }
     log.error("Root error boundary caught error:", error, { digest: error.digest });
   }, [error]);
 

@@ -72,6 +72,7 @@ describe("NAV_IA — the Lab split", () => {
     expect(NAV_IA.kitchenLab.routes.map((r) => r.path)).toContain("/kitchen-lab/sauces");
     expect(NAV_IA.kitchenLab.routes.map((r) => r.path)).toContain("/kitchen-lab/simulator");
     expect(NAV_IA.kitchenLab.routes.map((r) => r.path)).toContain("/kitchen-lab/alchm");
+    expect(NAV_IA.kitchenLab.routes.map((r) => r.path)).toContain("/kitchen-lab/experiments");
     expect(NAV_IA.celestialLab.routes.map((r) => r.path)).toContain("/celestial-lab/mechanics");
     expect(NAV_IA.celestialLab.routes.map((r) => r.path)).toContain("/celestial-lab/alchm");
   });
@@ -206,6 +207,7 @@ describe("systemFromPathname", () => {
     expect(systemFromPathname("/kitchen-lab/sauces")).toBe("real");
     expect(systemFromPathname("/kitchen-lab/simulator")).toBe("real");
     expect(systemFromPathname("/kitchen-lab/alchm")).toBe("alchm");
+    expect(systemFromPathname("/kitchen-lab/experiments")).toBe("alchm");
     expect(systemFromPathname("/celestial-lab/mechanics")).toBe("real");
     expect(systemFromPathname("/celestial-lab/alchm")).toBe("alchm");
   });

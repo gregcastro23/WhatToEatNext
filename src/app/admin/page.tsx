@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import React, { useState } from "react";
+import { AdminSessionPromptPanel } from "@/components/admin/AdminSessionPromptPanel";
 import AdvancedMetricsPanel from "@/components/admin/AdvancedMetricsPanel";
 import ApiRouteHealthPanel from "@/components/admin/ApiRouteHealthPanel";
 import CosmicOperationsPanel from "@/components/admin/CosmicOperationsPanel";
@@ -234,6 +235,9 @@ export default function AdminDashboardPage(): React.JSX.Element {
 
       {/* Automated Friction & Active Reviewer Alerts */}
       <FrictionAlertBanners alerts={overviewData?.frictionAlerts} />
+
+      {/* Session Prompt Generator (build manifest + live telemetry + dev bridge) */}
+      <AdminSessionPromptPanel theme="light" defaultExpanded={false} />
 
       {/* Tier 1: Live headline pulse per domain (multiplexed via /api/admin/overview-pulse) */}
       <PulseStrip

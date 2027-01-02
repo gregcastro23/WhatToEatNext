@@ -41,7 +41,7 @@ function TreasuryActions({ isAuthenticated, canClaimDaily, onClaimDaily }: { rea
         </button>
       ) : null}
       {!isAuthenticated ? (
-        <Link href="/login?callbackUrl=/%23tonight-experiment" className="t-mono rounded-lg border border-purple-400/40 bg-purple-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-purple-200 hover:bg-purple-500/25 focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2">
+        <Link href="/login?callbackUrl=%2Fkitchen-lab%2Fexperiments" className="t-mono rounded-lg border border-purple-400/40 bg-purple-500/15 px-3 py-1.5 text-[10px] font-bold uppercase tracking-[0.1em] text-purple-200 hover:bg-purple-500/25 focus-visible:outline-2 focus-visible:outline-amber-400 focus-visible:outline-offset-2">
           Sign In to Earn Daily ESMS →
         </Link>
       ) : null}

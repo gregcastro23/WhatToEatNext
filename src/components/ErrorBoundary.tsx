@@ -50,6 +50,17 @@ export class ErrorBoundary extends Component<Props, State> {
       "\n\nComponent Stack:", errorInfo.componentStack,
     );
     this.setState({ error, errorInfo });
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(
+        new CustomEvent("alchm:error-boundary", {
+          detail: {
+            message: error.message,
+            stack: error.stack ?? "",
+            componentStack: errorInfo.componentStack ?? "",
+          },
+        }),
+      );
+    }
 
     // Auto-retry for transient errors (network, chunk loading)
     const isTransient =

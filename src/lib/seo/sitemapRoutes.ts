@@ -27,6 +27,7 @@ export const SITEMAP_STATIC_ROUTES: ReadonlyArray<{
   { path: "/kitchen-lab/butcher", changeFrequency: "weekly", priority: 0.7 },
   { path: "/kitchen-lab/sauces", changeFrequency: "weekly", priority: 0.7 },
   { path: "/kitchen-lab/alchm", changeFrequency: "daily", priority: 0.7 },
+  { path: "/kitchen-lab/experiments", changeFrequency: "daily", priority: 0.75 },
   { path: "/celestial-lab", changeFrequency: "weekly", priority: 0.8 },
   { path: "/celestial-lab/mechanics", changeFrequency: "hourly", priority: 0.8 },
   { path: "/cosmic-recipe", changeFrequency: "daily", priority: 0.7 },

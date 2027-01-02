@@ -182,3 +182,6 @@ backend/.env
 .alchm/cache/
 .alchm/runs/
 .alchm/workspaces.json
+
+# Generated build/dev deployment provenance manifest (served statically from public/)
+public/deployment-manifest.json
