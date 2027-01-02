@@ -8,6 +8,7 @@ import { HOME_SECTION_IDS } from "@/components/home/homeSections";
 import { KitchenTipStrip } from "@/components/home/KitchenTipStrip";
 import { LiveHero } from "@/components/home/LiveHero";
 import { RecipeMintPromo } from "@/components/home/RecipeMintPromo";
+import { VesselExperimentLaunchCard } from "@/components/home/VesselExperimentLaunchCard";
 import type { JSX } from "react";
 
 const NATAL_DISMISSED_KEY = "alchm:natal:dismissed";
@@ -102,11 +103,6 @@ const DynamicLivePriceTicker = dynamic(
 const DynamicCurrentPlanetaryPlacements = dynamic(
   () => import("@/components/PlanetaryContributionsChart"),
   { ssr: false, loading: () => <SectionLoader label="Reading current planetary placements…" /> },
-);
-
-const DynamicVesselExperimentSession = dynamic(
-  () => import("@/components/home/experiment/VesselExperimentSession"),
-  { ssr: false, loading: () => <SectionLoader label="Preparing the Hermetic Vessel experiment bench…" /> },
 );
 
 const DynamicHistoricalEchoes = dynamic(
@@ -360,14 +356,14 @@ export default function AlchmKitchenHome(): JSX.Element {
           <DynamicCurrentPlanetaryPlacements />
         </HomeSection>
 
-        {/* 2 · VAS HERMETICUM COOKING EXPERIMENT (stamped to the chart of ignition) */}
+        {/* 2 · VAS HERMETICUM COOKING EXPERIMENT (links to dedicated page) */}
         <HomeSection
           id={HOME_SECTION_IDS.experiment}
           tag="VAS HERMETICUM · ELECTIONAL COOKING EXPERIMENT"
-          title="Begin a Vessel Experiment · Sealed to Tonight's Chart"
-          cta={{ label: "Full Cauldron Lab", href: "/kitchen-lab/alchm" }}
+          title="Vessel Experiments · Sealed to Tonight's Chart"
+          cta={{ label: "Open Experiment Bench", href: "/kitchen-lab/experiments" }}
         >
-          <DynamicVesselExperimentSession />
+          <VesselExperimentLaunchCard />
         </HomeSection>
 
         {/* 3 · HISTORICAL RETURN (always strictly after current placements) */}

@@ -112,7 +112,7 @@ export function VesselExperimentsLabBook(): JSX.Element {
           <p className="text-xs uppercase tracking-wider text-amber-400 font-bold">Vas Hermeticum · Archive</p>
           <h2 className="text-xl font-semibold text-white/90">Vessel Experiments</h2>
         </div>
-        <Link href="/#tonight-experiment" className="t-mono rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] text-amber-200 hover:bg-amber-500/20">New Experiment →</Link>
+        <Link href="/kitchen-lab/experiments" className="t-mono rounded-lg border border-amber-400/35 bg-amber-500/10 px-3 py-1.5 text-[10px] uppercase tracking-[0.1em] text-amber-200 hover:bg-amber-500/20">New Experiment →</Link>
       </div>
       {!isAuthenticated ? <SignInNotice /> : null}
       {loading ? <p className="text-xs text-white/50">Loading experiments…</p> : null}

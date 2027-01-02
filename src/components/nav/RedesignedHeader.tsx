@@ -107,7 +107,7 @@ const MENU_GROUPS: Partial<
   // to say so before they have clicked anything.
   kitchenLab: [
     { label: "Real physics", paths: ["/kitchen-lab/physics", "/kitchen-lab/simulator"] },
-    { label: "Alchm model", paths: ["/kitchen-lab/alchm", "/kitchen-lab/lab-book", "/grimoire"] },
+    { label: "Alchm model", paths: ["/kitchen-lab/alchm", "/kitchen-lab/experiments", "/kitchen-lab/lab-book", "/grimoire"] },
   ],
   celestialLab: [
     { label: "Real mechanics", paths: ["/celestial-lab/mechanics", "/celestial-lab/current-chart", "/celestial-lab/standing-chart"] },
