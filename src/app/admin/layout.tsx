@@ -8,6 +8,7 @@ import AdminCommandPalette, {
   AdminCommandPaletteTrigger,
 } from "@/components/admin/AdminCommandPalette";
 import { isAdminEmail } from "@/lib/auth/adminEmails";
+import { installDeploymentTelemetry } from "@/lib/deploymentTelemetry";
 import { _logger } from "@/lib/logger";
 
 const SessionResponseSchema = z.object({
@@ -101,6 +102,7 @@ export default function AdminLayout({
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
+    installDeploymentTelemetry();
     const run = async (): Promise<void> => {
       try {
         const { authenticated, admin } = await fetchAdminAuthFlags();

@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { AdminSessionPromptPanel } from "@/components/admin/AdminSessionPromptPanel";
 import { AgentFeedControlRoom } from "./agents";
 import "./dashboard.css";
 import {
@@ -165,6 +166,7 @@ export function Dashboard({ data }: DashboardProps) {
           />
         </section>
         <KPIStrip data={data} />
+        <AdminSessionPromptPanel theme="dark" defaultExpanded={false} />
         <OperationsControlPlane data={data} />
         <SkyConditions data={data.skyConditions} />
 

@@ -9,6 +9,7 @@
  */
 
 import React from "react";
+import { AdminSessionPromptPanel } from "@/components/admin/AdminSessionPromptPanel";
 import { ErrorBlock, LoadingBlock, PageHeader } from "@/components/admin/live/primitives";
 import { useAdminResource } from "@/components/admin/live/useAdminResource";
 import { CodeHealthSchema, type CodeHealthView } from "@/lib/admin/schemas/codeHealth";
@@ -49,6 +50,7 @@ export default function CodeHealthPage(): React.JSX.Element {
         error={error}
         onRefresh={refresh}
       />
+      <AdminSessionPromptPanel theme="light" defaultExpanded />
       {body(data, error, refresh)}
     </div>
   );
